@@ -1,6 +1,7 @@
 import { useState, useEffect, useRef } from 'react';
 import { Link } from 'react-router-dom';
 import { Search, X } from 'lucide-react';
+import { Logo } from './Logo';
 
 interface HeaderProps {
   searchValue: string;
@@ -59,7 +60,7 @@ export function Header({ searchValue, onSearchChange }: HeaderProps) {
             to="/" 
             className="flex items-center flex-shrink-0 focus:outline-none focus:ring-2 focus:ring-sky-400 focus:ring-offset-2 rounded-lg"
           >
-            <img src="/logo.svg" alt="Agenda Maceió" className="w-12 h-12" />
+            <Logo className="w-12 h-12" />
           </Link>
 
           {/* Campo de busca - mais evidente */}

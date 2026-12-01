@@ -21,25 +21,11 @@ const DATE_FILTERS: { value: DateFilter; label: string }[] = [
   { value: 'all', label: 'Qualquer data' },
 ];
 
-// Cores de fundo para cada categoria (gradientes suaves)
-const CATEGORY_COLORS: Record<EventCategory, { bg: string; iconBg: string }> = {
-  [EventCategory.SHOW]: { bg: 'from-rose-100 to-rose-200', iconBg: 'bg-rose-500' },
-  [EventCategory.TEATRO]: { bg: 'from-violet-100 to-violet-200', iconBg: 'bg-violet-500' },
-  [EventCategory.FESTIVAL]: { bg: 'from-orange-100 to-orange-200', iconBg: 'bg-orange-500' },
-  [EventCategory.STANDUP]: { bg: 'from-yellow-100 to-yellow-200', iconBg: 'bg-yellow-500' },
-  [EventCategory.EXPOSICAO]: { bg: 'from-sky-100 to-sky-200', iconBg: 'bg-sky-500' },
-  [EventCategory.CINEMA]: { bg: 'from-slate-100 to-slate-200', iconBg: 'bg-slate-500' },
-  [EventCategory.DANCA]: { bg: 'from-fuchsia-100 to-fuchsia-200', iconBg: 'bg-fuchsia-500' },
-  [EventCategory.BARZINHO]: { bg: 'from-amber-100 to-amber-200', iconBg: 'bg-amber-500' },
-};
-
 export function CategoryFilter({
   selectedCategories,
   onCategoryToggle,
 }: CategoryFilterProps) {
   const categories = Object.values(EventCategory);
-  // Usar sempre as cores do Cinema (slate) para todas as categorias selecionadas
-  const selectedColors = CATEGORY_COLORS[EventCategory.CINEMA];
 
   return (
     <fieldset>
@@ -63,26 +49,23 @@ export function CategoryFilter({
               type="button"
               onClick={() => onCategoryToggle(category)}
               className={`
-                flex flex-col items-center justify-center gap-1.5 p-2 sm:p-3 rounded-xl transition-all duration-300
-                focus:outline-none focus:ring-2 focus:ring-sky-400 focus:ring-offset-1
+                flex flex-col items-center justify-center gap-1.5 p-2 sm:p-3 rounded-xl border transition-colors duration-200
+                focus:outline-none focus-visible:ring-2 focus-visible:ring-sky-400 focus-visible:ring-offset-2
                 aspect-square
-                ${isSelected 
-                  ? `bg-gradient-to-br ${selectedColors.bg} shadow-lg ring-2 ring-sky-400` 
-                  : 'bg-white hover:bg-gray-50 shadow-sm hover:shadow-md border border-gray-100'
+                ${isSelected
+                  ? 'border-sky-400 bg-gradient-to-br from-sky-100 to-sky-200'
+                  : 'border-gray-200 bg-white hover:border-sky-300 hover:bg-sky-50'
                 }
               `}
               aria-pressed={isSelected}
             >
               {/* Ícone SVG com fundo colorido */}
               <div className={`
-                w-8 h-8 sm:w-10 sm:h-10 rounded-lg flex items-center justify-center transition-all duration-300
-                ${isSelected 
-                  ? `${selectedColors.iconBg} shadow-md` 
-                  : 'bg-gray-100'
-                }
+                w-8 h-8 sm:w-10 sm:h-10 rounded-lg flex items-center justify-center transition-colors duration-200
+                ${isSelected ? 'bg-sky-500' : 'bg-gray-100'}
               `}>
                 <svg
-                  className={`w-4 h-4 sm:w-5 sm:h-5 ${isSelected ? 'text-white' : 'text-gray-600'}`}
+                  className={`w-4 h-4 sm:w-5 sm:h-5 ${isSelected ? 'text-white' : 'text-sky-600'}`}
                   fill="none"
                   stroke="currentColor"
                   viewBox="0 0 24 24"

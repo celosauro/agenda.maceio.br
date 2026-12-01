@@ -138,7 +138,7 @@ export function EventDetailsPage() {
               {/* Data */}
               <div className="flex items-center gap-3 p-4 bg-gray-50 rounded-xl">
                 <div className="flex-shrink-0 w-10 h-10 bg-white border border-gray-200 rounded-lg flex items-center justify-center">
-                  <CalendarDays className="w-5 h-5 text-gray-600" aria-hidden="true" />
+                  <CalendarDays className="w-5 h-5 text-sky-600" aria-hidden="true" />
                 </div>
                 <div className="flex-1 min-w-0">
                   <h2 className="text-xs font-medium text-gray-500 uppercase tracking-wide">
@@ -156,7 +156,7 @@ export function EventDetailsPage() {
               {/* Horário */}
               <div className="flex items-center gap-3 p-4 bg-gray-50 rounded-xl">
                 <div className="flex-shrink-0 w-10 h-10 bg-white border border-gray-200 rounded-lg flex items-center justify-center">
-                  <Clock className="w-5 h-5 text-gray-600" aria-hidden="true" />
+                  <Clock className="w-5 h-5 text-sky-600" aria-hidden="true" />
                 </div>
                 <div className="flex-1 min-w-0">
                   <h2 className="text-xs font-medium text-gray-500 uppercase tracking-wide">
@@ -171,7 +171,7 @@ export function EventDetailsPage() {
               {/* Localização */}
               <div className="flex items-center gap-3 p-4 bg-gray-50 rounded-xl">
                 <div className="flex-shrink-0 w-10 h-10 bg-white border border-gray-200 rounded-lg flex items-center justify-center">
-                  <MapPin className="w-5 h-5 text-gray-600" aria-hidden="true" />
+                  <MapPin className="w-5 h-5 text-sky-600" aria-hidden="true" />
                 </div>
                 <div className="flex-1 min-w-0">
                   <h2 className="text-xs font-medium text-gray-500 uppercase tracking-wide">
@@ -186,7 +186,7 @@ export function EventDetailsPage() {
               {/* Preço */}
               <div className="flex items-center gap-3 p-4 bg-gray-50 rounded-xl">
                 <div className="flex-shrink-0 w-10 h-10 bg-white border border-gray-200 rounded-lg flex items-center justify-center">
-                  <Ticket className="w-5 h-5 text-gray-600" aria-hidden="true" />
+                  <Ticket className="w-5 h-5 text-sky-600" aria-hidden="true" />
                 </div>
                 <div className="flex-1 min-w-0">
                   <h2 className="text-xs font-medium text-gray-500 uppercase tracking-wide">

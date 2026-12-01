@@ -57,14 +57,14 @@ export function EventCard({ event, variant = 'default' }: EventCardProps) {
               </Link>
               
               <div className="flex items-center gap-2 text-gray-600 mb-2">
-                <CalendarDays className="w-4 h-4 text-sky-500" />
+                <CalendarDays className="w-4 h-4 text-sky-600" />
                 <time dateTime={getISODate(event.date)} className="text-sm font-medium">
                   {formatShortDate(event.date)} às {formatEventTime(event)}
                 </time>
               </div>
 
               <div className="flex items-center gap-2 text-gray-500 mb-3">
-                <MapPin className="w-4 h-4 text-rose-400" />
+                <MapPin className="w-4 h-4 text-sky-600" />
                 <address className="text-sm not-italic truncate">{event.location}</address>
               </div>
             </div>
@@ -199,14 +199,14 @@ export function EventCard({ event, variant = 'default' }: EventCardProps) {
 
           <div className="space-y-2 mt-auto">
             <div className="flex items-center gap-2 text-gray-600">
-              <CalendarDays className="w-4 h-4 text-sky-500 flex-shrink-0" />
+              <CalendarDays className="w-4 h-4 text-sky-600 flex-shrink-0" />
               <time dateTime={getISODate(event.date)} className="text-sm">
                 {formatShortDate(event.date)} • {formatEventTime(event)}
               </time>
             </div>
 
             <div className="flex items-center gap-2 text-gray-500">
-              <MapPin className="w-4 h-4 text-rose-400 flex-shrink-0" />
+              <MapPin className="w-4 h-4 text-sky-600 flex-shrink-0" />
               <address className="text-sm not-italic truncate">{event.location}</address>
             </div>
           </div>
