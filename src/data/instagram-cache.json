@@ -1,0 +1,48 @@
+{
+  "4041431783108405889": {
+    "processedAt": "2026-11-30T19:33:32.339Z",
+    "method": "heuristic",
+    "reason": null,
+    "eventIds": [
+      "ig-maikaimaceio-4041431783108405889-0"
+    ]
+  },
+  "4041909439530674019": {
+    "processedAt": "2026-11-30T19:33:33.787Z",
+    "method": "heuristic",
+    "reason": null,
+    "eventIds": [
+      "ig-botecolugarnenhum-4041909439530674019-0"
+    ]
+  },
+  "4041494292136530803": {
+    "processedAt": "2026-11-30T20:12:54.709Z",
+    "method": "skipped",
+    "reason": "not-a-cultural-event",
+    "eventIds": []
+  },
+  "4041493329727887967": {
+    "processedAt": "2026-11-30T20:12:56.438Z",
+    "method": "heuristic",
+    "reason": null,
+    "eventIds": [
+      "ig-botecodocervejeiro_-4041493329727887967-0"
+    ]
+  },
+  "4042075578674826320": {
+    "processedAt": "2026-12-01T11:22:45.464Z",
+    "method": "heuristic",
+    "reason": null,
+    "eventIds": [
+      "ig-maikaimaceio-4042075578674826320-0"
+    ]
+  },
+  "4042052932207197608": {
+    "processedAt": "2026-12-01T11:22:46.814Z",
+    "method": "heuristic",
+    "reason": null,
+    "eventIds": [
+      "ig-botecodocervejeiro_-4042052932207197608-0"
+    ]
+  }
+}

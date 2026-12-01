@@ -1,0 +1,104 @@
+{
+  "profiles": [
+    {
+      "username": "maikaimaceio",
+      "category": "BARZINHO",
+      "name": "Maikai Maceió",
+      "defaultLocation": "Maikai",
+      "defaultAddress": "Av. Eng. Paulo Brandão Nogueira - Jatiúca, Maceió - AL",
+      "enabled": true,
+      "scrapeStories": false,
+      "maxPosts": 5
+    },
+    {
+      "username": "botecolugarnenhum",
+      "category": "BARZINHO",
+      "name": "Boteco Lugar Nenhum",
+      "defaultLocation": "Boteco Lugar Nenhum",
+      "defaultAddress": "Maceió - AL",
+      "enabled": true,
+      "scrapeStories": false,
+      "maxPosts": 5
+    },
+    {
+      "username": "fmacmaceio",
+      "category": "SHOW",
+      "name": "Fundação de Ação Cultural",
+      "defaultLocation": "Fundação Municipal de Ação Cultural",
+      "defaultAddress": "Maceió - AL",
+      "enabled": true,
+      "scrapeStories": false,
+      "maxPosts": 5
+    },
+    {
+      "username": "escritoriobotequimmcz",
+      "category": "BARZINHO",
+      "name": "Escritório Botequim",
+      "defaultLocation": "Escritório Botequim",
+      "defaultAddress": "Maceió - AL",
+      "enabled": true,
+      "scrapeStories": false,
+      "maxPosts": 5
+    },
+    {
+      "username": "dicordeiro_",
+      "category": "BARZINHO",
+      "name": "DiCordeiro Gastrobar",
+      "defaultLocation": "DiCordeiro Gastrobar",
+      "defaultAddress": "Ponta Verde, Maceió - AL",
+      "enabled": true,
+      "scrapeStories": false,
+      "maxPosts": 5
+    },
+    {
+      "username": "botecodocervejeiro_",
+      "category": "BARZINHO",
+      "name": "Boteco do Cervejeiro",
+      "defaultLocation": "Boteco do Cervejeiro",
+      "defaultAddress": "Maceió - AL",
+      "enabled": true,
+      "scrapeStories": false,
+      "maxPosts": 5
+    },
+    {
+      "username": "botecoresenha_mcz",
+      "category": "BARZINHO",
+      "name": "Boteco Resenha",
+      "defaultLocation": "Boteco Resenha",
+      "defaultAddress": "Maceió - AL",
+      "enabled": true,
+      "scrapeStories": false,
+      "maxPosts": 5
+    },
+    {
+      "username": "botecodabola77",
+      "category": "BARZINHO",
+      "name": "Boteco da Bola 77",
+      "defaultLocation": "Boteco da Bola 77",
+      "defaultAddress": "Rua Prof. Maria Esther da Costa Barros, 306 - Jatiúca, Maceió - AL",
+      "enabled": true,
+      "scrapeStories": false,
+      "maxPosts": 5
+    },
+    {
+      "username": "ellugar.bar",
+      "category": "BARZINHO",
+      "name": "ElLugar Maceió",
+      "defaultLocation": "ElLugar",
+      "defaultAddress": "Maceió - AL",
+      "enabled": true,
+      "scrapeStories": false,
+      "maxPosts": 5
+    },
+    {
+      "username": "hypehousemaceio",
+      "category": "SHOW",
+      "name": "Hype House",
+      "defaultLocation": "Hype House",
+      "defaultAddress": "R. Barão de Jaraguá, 725 - Jaraguá, Maceió - AL",
+      "enabled": true,
+      "scrapeStories": false,
+      "maxPosts": 5
+    }
+  ]
+}

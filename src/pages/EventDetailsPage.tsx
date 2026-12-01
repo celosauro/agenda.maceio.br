@@ -1,10 +1,15 @@
 import { useParams, Link, useNavigate } from 'react-router-dom';
 import { useMemo } from 'react';
 import { CalendarDays, MapPin, Ticket, ArrowLeft, Share2, AlertCircle, Clock } from 'lucide-react';
-import type { Event } from '../types/event';
 import { CategoryBadge } from '../components';
-import { formatFullDate, formatTime, getISODate, formatPrice, generateEventSlug } from '../utils/date';
-import eventsData from '../data/events.json';
+import {
+  formatFullDate,
+  formatEventTime,
+  getISODate,
+  formatEventPrice,
+  generateEventSlug,
+} from '../utils/date';
+import { allEvents } from '../data/allEvents';
 
 const PLACEHOLDER_IMAGE = 'https://placehold.co/800x400/f0f9ff/0ea5e9?text=Evento';
 
@@ -13,9 +18,8 @@ export function EventDetailsPage() {
   const navigate = useNavigate();
 
   const event = useMemo(() => {
-    const events = eventsData as Event[];
     // Encontrar evento pelo slug (comparando o slug gerado)
-    return events.find((e) => generateEventSlug(e.date, e.title) === slug);
+    return allEvents.find((e) => generateEventSlug(e.date, e.title) === slug);
   }, [slug]);
 
   if (!event) {
@@ -105,6 +109,25 @@ export function EventDetailsPage() {
               <CategoryBadge category={event.category} size="md" />
             </div>
 
+            {/* Crédito da fonte quando vier do Instagram */}
+            {event.source === 'instagram' && (
+              <p className="mb-4 text-xs text-gray-500">
+                Divulgação via{' '}
+                {event.sourceUrl ? (
+                  <a
+                    href={event.sourceUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="font-medium text-sky-600 hover:underline"
+                  >
+                    @{event.sourceUsername || 'Instagram'}
+                  </a>
+                ) : (
+                  <span className="font-medium">@{event.sourceUsername || 'Instagram'}</span>
+                )}
+              </p>
+            )}
+
             {/* Título */}
             <h1 className="text-2xl sm:text-3xl font-bold text-gray-800 mb-6">
               {event.title}
@@ -140,7 +163,7 @@ export function EventDetailsPage() {
                     Horário
                   </h2>
                   <p className="text-sm font-semibold text-gray-800">
-                    {formatTime(event.date)}
+                    {formatEventTime(event)}
                   </p>
                 </div>
               </div>
@@ -174,7 +197,7 @@ export function EventDetailsPage() {
                       event.price === null ? 'text-emerald-600' : 'text-gray-800'
                     }`}
                   >
-                    {formatPrice(event.price)}
+                    {formatEventPrice(event)}
                   </p>
                 </div>
               </div>

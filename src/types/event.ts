@@ -89,12 +89,21 @@ export interface Event {
   title: string;
   category: EventCategory;
   thumbnail?: string;
-  date: string; // ISO 8601 format: "2026-02-15T19:00:00"
+  date: string; // ISO 8601 format: "2026-02-15T19:00:00" ou "2026-02-15"
+  time?: string | null;
   description: string;
   location: string;
   address: string;
   price: number | null; // null = gratuito
+  priceNote?: string | null; // "Consulte" ou detalhes de lote
+  ticketUrl?: string | null;
   destaque?: 'sim' | 'nao'; // exibir no carrossel de destaque
+  // Rastreabilidade de origem (Instagram)
+  source?: 'sheets' | 'instagram';
+  sourceType?: 'post' | 'story';
+  sourceUsername?: string;
+  sourceUrl?: string;
+  extraction?: 'heuristic' | 'gemini';
 }
 
 // Tipo para filtro de data

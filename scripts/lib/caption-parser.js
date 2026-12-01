@@ -1,0 +1,528 @@
+/**
+ * Parser heurístico de legendas do Instagram (pt-BR).
+ *
+ * Objetivo: extrair data, horário, título, local, preço e categoria sem IA.
+ * Quando data ou título não são encontrados, o pipeline marca o item como
+ * `needsGemini` e o extrator multimodal assume.
+ */
+
+const MACEIO_TZ = 'America/Maceio';
+const MACEIO_OFFSET = '-03:00';
+
+const WEEKDAYS = [
+  ['domingo', 0],
+  ['segunda', 1],
+  ['terca', 2],
+  ['quarta', 3],
+  ['quinta', 4],
+  ['sexta', 5],
+  ['sabado', 6],
+];
+
+const MONTHS = {
+  janeiro: 1,
+  fevereiro: 2,
+  marco: 3,
+  abril: 4,
+  maio: 5,
+  junho: 6,
+  julho: 7,
+  agosto: 8,
+  setembro: 9,
+  outubro: 10,
+  novembro: 11,
+  dezembro: 12,
+};
+
+const MONTH_ABBR = {
+  jan: 1,
+  fev: 2,
+  mar: 3,
+  abr: 4,
+  mai: 5,
+  jun: 6,
+  jul: 7,
+  ago: 8,
+  set: 9,
+  out: 10,
+  nov: 11,
+  dez: 12,
+};
+
+const EMOJI_RE =
+  /[\u{1F000}-\u{1FAFF}\u{2600}-\u{27BF}\u{2B00}-\u{2BFF}\u{FE0F}\u{200D}\u{20E3}]/gu;
+
+const EVENT_SIGNAL_RE =
+  /\b(show|evento|festa|pagode|forro|samba|teatro|peca|festival|stand|comedia|exposicao|cinema|danca|ingresso|entrada|atracao|apresentacao|lote|aberto|programacao|flyer|agenda|sexta|sabado|domingo|segunda|terca|quarta|quinta|hoje|amanha|dia \d|as \d+h)\b/;
+
+const TITLE_SKIP_RE =
+  /^(r\$|gratuito|gratis|entrada|ingressos?|informacoes|informacao|link na bio|siga|compartilhe|programacao|confira|cardapio|menu)\b/i;
+
+const PURE_GREETING_RE =
+  /^(sextou|domingou|e hoje|é hoje|hoje|amanha|amanhã|bom dia|boa tarde|boa noite)[\s!.,]*$/i;
+
+const DATE_OR_TIME_RE =
+  /\b(\d{1,2}\/\d{1,2}|\d{1,2}\s*(?:h|horas?|:)\s*\d{0,2}|dia\s+\d{1,2}|hoje|amanha|amanhã|sexta|sabado|sábado|domingo)\b/i;
+
+export function stripAccents(value = '') {
+  return value.normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+}
+
+/**
+ * Colapsa letras repetidas ("Domingooo" -> "Domingo", "Tooomaaa" -> "Toma")
+ * apenas para casar palavras-chave.
+ */
+function collapseRepeatedLetters(value = '') {
+  return value.replace(/([a-z])\1{2,}/g, '$1');
+}
+
+function cleanText(value = '') {
+  return value
+    .replace(/<br\s*\/?>/gi, '\n')
+    .replace(/&amp;/g, '&')
+    .replace(/&quot;/g, '"')
+    .replace(/&#39;/g, "'")
+    .replace(/&lt;/g, '<')
+    .replace(/&gt;/g, '>')
+    .replace(/\r/g, '')
+    .trim();
+}
+
+function pad2(value) {
+  return String(value).padStart(2, '0');
+}
+
+function isValidDate(year, month, day) {
+  if (month < 1 || month > 12 || day < 1 || day > 31) return false;
+  const date = new Date(Date.UTC(year, month - 1, day));
+  return (
+    date.getUTCFullYear() === year &&
+    date.getUTCMonth() === month - 1 &&
+    date.getUTCDate() === day
+  );
+}
+
+function addDays(dateString, days) {
+  const date = new Date(`${dateString}T12:00:00Z`);
+  date.setUTCDate(date.getUTCDate() + days);
+  return date.toISOString().slice(0, 10);
+}
+
+function diffDays(a, b) {
+  const first = Date.parse(`${a}T00:00:00Z`);
+  const second = Date.parse(`${b}T00:00:00Z`);
+  return Math.round((second - first) / 86_400_000);
+}
+
+function weekdayIndex(dateString) {
+  return new Date(`${dateString}T12:00:00${MACEIO_OFFSET}`).getUTCDay();
+}
+
+function nextWeekday(postDate, targetIndex, includeSameDay = true) {
+  const current = weekdayIndex(postDate);
+  let delta = (targetIndex - current + 7) % 7;
+  if (delta === 0 && !includeSameDay) delta = 7;
+  return addDays(postDate, delta);
+}
+
+function localDateFromTimestamp(timestamp) {
+  const date = timestamp ? new Date(timestamp) : new Date();
+
+  if (Number.isNaN(date.getTime())) {
+    const now = new Date();
+    const iso = now.toISOString();
+    return { date: iso.slice(0, 10), time: iso.slice(11, 16) };
+  }
+
+  const parts = new Intl.DateTimeFormat('en-CA', {
+    timeZone: MACEIO_TZ,
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+    hour: '2-digit',
+    minute: '2-digit',
+    hour12: false,
+  }).formatToParts(date);
+
+  const get = (type) => parts.find((part) => part.type === type)?.value || '00';
+  const hour = get('hour') === '24' ? '00' : get('hour');
+
+  return {
+    date: `${get('year')}-${get('month')}-${get('day')}`,
+    time: `${hour}:${get('minute')}`,
+  };
+}
+
+function resolveYear(month, day, postDate) {
+  const postYear = Number(postDate.slice(0, 4));
+  let year = postYear;
+
+  if (!isValidDate(year, month, day)) return null;
+
+  let candidate = `${year}-${pad2(month)}-${pad2(day)}`;
+
+  // Datas muito no passado provavelmente são do próximo ano.
+  if (diffDays(candidate, postDate) > 30) {
+    year += 1;
+    if (!isValidDate(year, month, day)) return null;
+    candidate = `${year}-${pad2(month)}-${pad2(day)}`;
+  }
+
+  return candidate;
+}
+
+function resolveDayOnly(day, postDate) {
+  const postYear = Number(postDate.slice(0, 4));
+  const postMonth = Number(postDate.slice(5, 7));
+  const postDay = Number(postDate.slice(8, 10));
+
+  let year = postYear;
+  let month = postMonth;
+
+  if (day < postDay) {
+    month += 1;
+    if (month > 12) {
+      month = 1;
+      year += 1;
+    }
+  }
+
+  if (!isValidDate(year, month, day)) return null;
+  return `${year}-${pad2(month)}-${pad2(day)}`;
+}
+
+/**
+ * Extrai a data do evento a partir do texto normalizado.
+ * Retorna { date, source } ou null.
+ */
+export function extractDate(normalizedText, postDate) {
+  const text = normalizedText;
+
+  // 1) Datas explícitas DD/MM ou DD/MM/YYYY
+  const slashMatches = [...text.matchAll(/\b(\d{1,2})\/(\d{1,2})(?:\/(\d{2,4}))?\b/g)];
+  for (const match of slashMatches) {
+    const day = Number(match[1]);
+    const month = Number(match[2]);
+    const explicitYear = match[3] ? Number(match[3].length === 2 ? `20${match[3]}` : match[3]) : null;
+
+    if (explicitYear && isValidDate(explicitYear, month, day)) {
+      return { date: `${explicitYear}-${pad2(month)}-${pad2(day)}`, source: 'explicit' };
+    }
+
+    const resolved = resolveYear(month, day, postDate);
+    if (resolved) return { date: resolved, source: 'explicit' };
+  }
+
+  // 2) DD de <mês>
+  const monthNameMatches = [
+    ...text.matchAll(
+      /\b(\d{1,2})\s+de\s+(janeiro|fevereiro|marco|abril|maio|junho|julho|agosto|setembro|outubro|novembro|dezembro)\b/g,
+    ),
+  ];
+  for (const match of monthNameMatches) {
+    const day = Number(match[1]);
+    const month = MONTHS[match[2]];
+    const resolved = resolveYear(month, day, postDate);
+    if (resolved) return { date: resolved, source: 'explicit' };
+  }
+
+  // 3) DD <abreviação de mês>
+  const monthAbbrMatches = [
+    ...text.matchAll(/\b(\d{1,2})\s+(jan|fev|mar|abr|mai|jun|jul|ago|set|out|nov|dez)\b/g),
+  ];
+  for (const match of monthAbbrMatches) {
+    const day = Number(match[1]);
+    const month = MONTH_ABBR[match[2]];
+    const resolved = resolveYear(month, day, postDate);
+    if (resolved) return { date: resolved, source: 'explicit' };
+  }
+
+  // 4) "dia 28" -> próxima ocorrência do dia 28
+  const dayOnlyMatches = [...text.matchAll(/\bdia\s+(\d{1,2})\b/g)];
+  for (const match of dayOnlyMatches) {
+    const day = Number(match[1]);
+    if (day >= 1 && day <= 31) {
+      const resolved = resolveDayOnly(day, postDate);
+      if (resolved) return { date: resolved, source: 'day-only' };
+    }
+  }
+
+  // 5) Datas relativas
+  if (/\bdepois de amanha\b/.test(text)) {
+    return { date: addDays(postDate, 2), source: 'relative' };
+  }
+  if (/\bamanha\b/.test(text)) {
+    return { date: addDays(postDate, 1), source: 'relative' };
+  }
+  if (/\bhoje\b/.test(text)) {
+    return { date: postDate, source: 'relative' };
+  }
+
+  // 6) Fim de semana -> próximo sábado
+  if (/\bfim de semana\b/.test(text)) {
+    return { date: nextWeekday(postDate, 6), source: 'weekday' };
+  }
+
+  // 7) Dias da semana
+  for (const [name, index] of WEEKDAYS) {
+    if (new RegExp(`\\b${name}(?:-feira)?\\b`).test(text)) {
+      return { date: nextWeekday(postDate, index), source: 'weekday' };
+    }
+  }
+
+  return null;
+}
+
+/**
+ * Extrai horário no formato HH:MM. Retorna null se não encontrar.
+ */
+export function extractTime(normalizedText) {
+  if (/\bmeia[- ]noite\b/.test(normalizedText)) return '00:00';
+  if (/\bmeio[- ]dia\b/.test(normalizedText)) return '12:00';
+
+  const matches = [
+    ...normalizedText.matchAll(
+      /\b(?:as|a partir das|apartir das)?\s*(\d{1,2})\s*(?:h|:|horas?)\s*(\d{2})?\b/g,
+    ),
+  ];
+
+  for (const match of matches) {
+    const hour = Number(match[1]);
+    const minute = match[2] ? Number(match[2]) : 0;
+
+    if (hour >= 0 && hour <= 23 && minute >= 0 && minute <= 59) {
+      return `${pad2(hour)}:${pad2(minute)}`;
+    }
+  }
+
+  return null;
+}
+
+function isNoiseSegment(segment) {
+  if (!segment) return true;
+  if (TITLE_SKIP_RE.test(segment)) return true;
+  if (PURE_GREETING_RE.test(segment)) return true;
+  if (DATE_OR_TIME_RE.test(segment) && segment.split(/\s+/).length <= 4) return true;
+  return false;
+}
+
+/**
+ * Extrai um título curto da legenda. Retorna null se não houver candidato.
+ */
+export function extractTitle(caption) {
+  const lines = cleanText(caption)
+    .split(/\n+/)
+    .map((line) => line.trim())
+    .filter(Boolean);
+
+  for (const line of lines) {
+    let candidate = line
+      .replace(EMOJI_RE, ' ')
+      .replace(/https?:\/\/\S+/gi, ' ')
+      .replace(/#[\p{L}\p{N}_]+/gu, ' ')
+      .replace(/@[\w.]+/g, ' ')
+      .replace(/\s+/g, ' ')
+      .trim();
+
+    candidate = candidate.split('|')[0].trim();
+
+    if (!candidate || candidate.length < 3) continue;
+
+    // "Sexta, 28/11, às 20h30, show com Banda X" ou
+    // "Entrada franca, dia 05/12, exposição no Centro Cultural" -> pega o
+    // trecho mais útil em vez de descartar a linha inteira.
+    if (candidate.includes(',')) {
+      const segments = candidate
+        .split(',')
+        .map((part) => part.trim())
+        .filter(Boolean);
+      const firstIsNoise = segments.length > 0 && isNoiseSegment(segments[0]);
+
+      if (firstIsNoise || DATE_OR_TIME_RE.test(candidate)) {
+        const meaningful = segments.filter((part) => !isNoiseSegment(part));
+
+        if (meaningful.length > 0) {
+          candidate = meaningful.sort((a, b) => b.length - a.length)[0];
+        }
+      }
+    }
+
+    if (!candidate || candidate.length < 3) continue;
+    if (TITLE_SKIP_RE.test(candidate)) continue;
+    if (PURE_GREETING_RE.test(candidate)) continue;
+    if (DATE_OR_TIME_RE.test(candidate) && candidate.length < 35) continue;
+
+    // Corta a primeira frase quando a legenda vem toda em uma linha.
+    if (candidate.length > 40) {
+      candidate = candidate.split(/[!?.]\s+/)[0].trim();
+    }
+
+    if (!candidate || candidate.length < 3) continue;
+
+    if (candidate.length > 90) {
+      const truncated = candidate.slice(0, 90);
+      const lastSpace = truncated.lastIndexOf(' ');
+      candidate = (lastSpace > 40 ? truncated.slice(0, lastSpace) : truncated).trim();
+    }
+
+    return candidate.replace(/[\s,;:.-]+$/, '').trim();
+  }
+
+  return null;
+}
+
+function formatBRL(value) {
+  return new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(value);
+}
+
+/**
+ * Extrai preço. Retorna { price, priceNote }.
+ */
+export function extractPrice(normalizedText) {
+  const prices = [];
+
+  for (const match of normalizedText.matchAll(/r\$\s*(\d{1,3}(?:[.,]\d{2})?)/g)) {
+    const value = Number(match[1].replace(',', '.'));
+    if (Number.isFinite(value) && value > 0) prices.push(value);
+  }
+
+  for (const match of normalizedText.matchAll(/\b(\d{1,3}(?:[.,]\d{2})?)\s*reais\b/g)) {
+    const value = Number(match[1].replace(',', '.'));
+    if (Number.isFinite(value) && value > 0) prices.push(value);
+  }
+
+  const unique = [...new Set(prices)].sort((a, b) => a - b);
+
+  if (unique.length > 0) {
+    const min = unique[0];
+    return {
+      price: min,
+      priceNote: unique.length > 1 ? `A partir de ${formatBRL(min)}` : null,
+    };
+  }
+
+  if (/\b(gratuito|gratis|entrada franca|free)\b/.test(normalizedText)) {
+    return { price: null, priceNote: null };
+  }
+
+  return { price: null, priceNote: 'Consulte' };
+}
+
+/**
+ * Detecta a categoria a partir de palavras-chave. Mantém a categoria do
+ * perfil quando não há um sinal forte de outra categoria.
+ */
+export function detectCategory(normalizedText, defaultCategory = 'SHOW') {
+  if (/\bstand[- ]?up\b|\bcomedia\b/.test(normalizedText)) return 'STANDUP';
+  if (/\bteatro\b|\bpeca\b|\bespetaculo\b/.test(normalizedText)) return 'TEATRO';
+  if (/\bfestival\b/.test(normalizedText)) return 'FESTIVAL';
+  if (/\bexposicao\b|\bmostra\b/.test(normalizedText)) return 'EXPOSICAO';
+  if (/\bcinema\b|\bfilme\b|\bsessao\b/.test(normalizedText)) return 'CINEMA';
+  if (/\bdanca\b|\bbale\b/.test(normalizedText)) return 'DANCA';
+  return defaultCategory || 'SHOW';
+}
+
+function extractTicketUrl(caption) {
+  const urls = caption.match(/https?:\/\/[^\s)]+/gi) || [];
+  return urls.find((url) => !/instagram\.com/i.test(url)) || null;
+}
+
+function buildDescription(caption) {
+  return cleanText(caption)
+    .replace(/https?:\/\/\S+/gi, '')
+    .replace(/#[\p{L}\p{N}_]+/gu, '')
+    .replace(/[ \t]+/g, ' ')
+    .replace(/\n{3,}/g, '\n\n')
+    .trim()
+    .slice(0, 900);
+}
+
+function extractLocation(caption, normalizedText, profile, item) {
+  if (item?.locationName && String(item.locationName).trim()) {
+    return String(item.locationName).trim();
+  }
+
+  const known = [profile?.defaultLocation].filter(Boolean);
+  for (const venue of known) {
+    if (normalizedText.includes(stripAccents(venue.toLowerCase()))) {
+      return venue;
+    }
+  }
+
+  return profile?.defaultLocation || '';
+}
+
+/**
+ * Parseia um item do Apify e retorna eventos prontos ou a indicação de que
+ * o Gemini deve ser usado.
+ */
+export function parseCaption(item, profile = {}) {
+  const caption = cleanText(item?.caption || '');
+  const normalizedText = stripAccents(caption.toLowerCase());
+  const matchText = collapseRepeatedLetters(normalizedText);
+  const post = localDateFromTimestamp(item?.timestamp);
+
+  const hasEventSignal = EVENT_SIGNAL_RE.test(matchText);
+  const dateInfo = extractDate(matchText, post.date);
+  const time = extractTime(matchText);
+  const title = extractTitle(caption);
+
+  if (!hasEventSignal && !dateInfo && !title) {
+    return {
+      events: [],
+      needsGemini: false,
+      reason: 'no-event-signal',
+      post,
+    };
+  }
+
+  if (!dateInfo || !title) {
+    return {
+      events: [],
+      needsGemini: true,
+      reason: !dateInfo ? 'missing-date' : 'missing-title',
+      post,
+      partial: {
+        title,
+        date: dateInfo?.date || null,
+        time,
+        category: detectCategory(matchText, profile.category),
+      },
+    };
+  }
+
+  let date = dateInfo.date;
+  let timeForEvent = time;
+
+  // Se a data veio de um dia da semana e o horário já passou no mesmo dia,
+  // assume a próxima semana.
+  if (dateInfo.source === 'weekday' && time && date === post.date && time < post.time) {
+    date = addDays(date, 7);
+  }
+
+  const priceInfo = extractPrice(matchText);
+  const location = extractLocation(caption, matchText, profile, item);
+  const address = profile?.defaultAddress || '';
+  const category = detectCategory(matchText, profile.category);
+
+  const event = {
+    title,
+    category,
+    date: timeForEvent ? `${date}T${timeForEvent}:00` : date,
+    time: timeForEvent,
+    description: buildDescription(caption) || caption,
+    location,
+    address,
+    price: priceInfo.price,
+    priceNote: priceInfo.priceNote,
+    ticketUrl: extractTicketUrl(caption),
+  };
+
+  return {
+    events: [event],
+    needsGemini: false,
+    reason: null,
+    post,
+    confidence: timeForEvent && location ? 'high' : 'medium',
+  };
+}

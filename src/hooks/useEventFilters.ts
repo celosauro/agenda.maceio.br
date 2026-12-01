@@ -3,7 +3,7 @@ import { useMemo, useCallback } from 'react';
 import { EventCategory } from '../types/event';
 import type { Event, DateFilter } from '../types/event';
 import { isToday, isTomorrow, isThisWeekend, isThisWeek, isNextWeek, isPastEvent, parseLocalDate } from '../utils/date';
-import eventsData from '../data/events.json';
+import { allEvents } from '../data/allEvents';
 
 interface UseEventFiltersReturn {
   events: Event[];
@@ -37,10 +37,8 @@ export function useEventFilters(): UseEventFiltersReturn {
     ? (dateFilterParam as DateFilter)
     : 'today';
 
-  // Carregar e tipar eventos
-  const events = useMemo(() => {
-    return eventsData as Event[];
-  }, []);
+  // Eventos unificados (Google Sheets + Instagram)
+  const events = useMemo(() => allEvents, []);
 
   // Eventos futuros (base para contagem total)
   const upcomingEvents = useMemo(() => {

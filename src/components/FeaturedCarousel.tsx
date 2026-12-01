@@ -3,7 +3,13 @@ import { Link } from 'react-router-dom';
 import { CalendarDays, MapPin, ChevronLeft, ChevronRight } from 'lucide-react';
 import type { Event } from '../types/event';
 import { CategoryBadge } from './CategoryBadge';
-import { formatShortDate, formatTime, getISODate, formatPrice, generateEventSlug } from '../utils/date';
+import {
+  formatShortDate,
+  formatEventTime,
+  getISODate,
+  formatEventPrice,
+  generateEventSlug,
+} from '../utils/date';
 
 interface FeaturedCarouselProps {
   events: Event[];
@@ -94,7 +100,7 @@ export function FeaturedCarousel({ events, autoPlayInterval = 5000 }: FeaturedCa
                 <div className="flex items-center gap-2">
                   <CalendarDays className="w-5 h-5" />
                   <time dateTime={getISODate(currentEvent.date)} className="font-medium">
-                    {formatShortDate(currentEvent.date)} • {formatTime(currentEvent.date)}
+                    {formatShortDate(currentEvent.date)} • {formatEventTime(currentEvent)}
                   </time>
                 </div>
                 <div className="flex items-center gap-2">
@@ -103,8 +109,8 @@ export function FeaturedCarousel({ events, autoPlayInterval = 5000 }: FeaturedCa
                 </div>
               </div>
               <div className="mt-4 flex items-center justify-between">
-                <span className={`text-lg font-bold ${currentEvent.price === null ? 'text-emerald-400' : 'text-white'}`}>
-                  {formatPrice(currentEvent.price)}
+                <span className={`text-lg font-bold ${currentEvent.price === null && !currentEvent.priceNote ? 'text-emerald-400' : 'text-white'}`}>
+                  {formatEventPrice(currentEvent)}
                 </span>
                 <span className="px-4 py-2 bg-white/20 backdrop-blur-sm text-white text-sm font-medium rounded-lg group-hover:bg-sky-500 transition-colors">
                   Ver detalhes

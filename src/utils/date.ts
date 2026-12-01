@@ -72,6 +72,21 @@ export function formatTime(dateString: string): string {
 }
 
 /**
+ * Formata o horário de um evento usando o campo `time` ou a hora embutida
+ * em `date`. Retorna "A confirmar" quando não há horário.
+ */
+export function formatEventTime(event: { date: string; time?: string | null }): string {
+  if (event.time && /^\d{2}:\d{2}/.test(event.time)) {
+    return event.time.slice(0, 5);
+  }
+
+  const timeFromDate = event.date.match(/T(\d{2}:\d{2})/);
+  if (timeFromDate) return timeFromDate[1];
+
+  return 'A confirmar';
+}
+
+/**
  * Formata data e hora completos para página de detalhes
  */
 export function formatFullDateTime(dateString: string): string {
@@ -215,6 +230,15 @@ export function formatPrice(price: number | null): string {
     style: 'currency',
     currency: 'BRL',
   }).format(price);
+}
+
+/**
+ * Formata o preço usando `priceNote` quando presente ("Consulte",
+ * "A partir de R$ 30", etc.).
+ */
+export function formatEventPrice(event: { price: number | null; priceNote?: string | null }): string {
+  if (event.priceNote) return event.priceNote;
+  return formatPrice(event.price);
 }
 
 /**

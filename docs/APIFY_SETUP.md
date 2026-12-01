@@ -1,0 +1,558 @@
+# Configuração: Apify + Gemini
+
+Guia passo a passo para configurar o pipeline de eventos do Instagram.
+
+Arquitetura: **Apify** coleta os posts → **parser heurístico** extrai data, horário, título, local e preço → **Gemini 3.5 Flash-Lite** entra apenas quando data e/ou título não são encontrados.
+
+---
+
+## Checklist rápido
+
+- [ ] Criar conta e token na Apify
+- [ ] Confirmar o actor `apify/instagram-scraper`
+- [ ] Criar chave de API do Gemini no Google AI Studio
+- [ ] Preencher o `.env` local
+- [ ] Configurar `scripts/instagram-profiles.json`
+- [ ] Adicionar `APIFY_TOKEN` e `GEMINI_API_KEY` nos secrets do GitHub
+- [ ] Rodar o pipeline localmente
+- [ ] Disparar o workflow manualmente
+- [ ] Confirmar o commit e o deploy
+
+---
+
+## 1. Token da Apify
+
+### 1.1 Criar conta
+
+- Cadastro: https://console.apify.com/sign-up
+- Login: https://console.apify.com
+
+### 1.2 Gerar o token
+
+1. Abra **Apify Console → Settings → Integrations**:
+   https://console.apify.com/account/integrations
+2. Em **API tokens**, clique em **Create new token**.
+3. Nome sugerido: `agenda-maceio-pipeline`.
+4. Copie o valor imediatamente. Formato:
+
+```text
+apify_api_xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
+```
+
+> O token dá acesso à conta. Não faça commit, não cole em issues e não exponha em logs.
+
+### 1.3 Confirmar o actor
+
+- Página do actor: https://apify.com/apify/instagram-scraper
+- ID usado no projeto: `shu8hvrXbJbY3Eb9W`
+
+O ID aparece em **Settings → Actor ID** ou na URL da aba **API** do actor.
+
+Payload enviado pelo pipeline:
+
+```json
+{
+  "directUrls": ["https://www.instagram.com/maikaimaceio"],
+  "resultsType": "posts",
+  "resultsLimit": 5,
+  "onlyPostsNewerThan": "1 days"
+}
+```
+
+Não envie `searchType`/`searchLimit`: eles não se aplicam a `directUrls`.
+
+### 1.4 Limite de gastos
+
+- Faturamento: https://console.apify.com/billing
+- Planos: https://apify.com/pricing
+- Preço do actor: aba **Pricing** em https://apify.com/apify/instagram-scraper
+
+Recomendação: defina um limite mensal de uso no console para evitar surpresas.
+
+### 1.5 Testar o token
+
+**Bash:**
+
+```bash
+export APIFY_TOKEN="apify_api_xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+curl -s -H "Authorization: Bearer $APIFY_TOKEN" https://api.apify.com/v2/users/me
+```
+
+**PowerShell:**
+
+```powershell
+$env:APIFY_TOKEN = "apify_api_xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+curl.exe -s -H "Authorization: Bearer $env:APIFY_TOKEN" https://api.apify.com/v2/users/me
+```
+
+Esperado: JSON com os dados da sua conta.
+
+### 1.6 Testar o actor
+
+```bash
+curl -s -X POST \
+  "https://api.apify.com/v2/acts/shu8hvrXbJbY3Eb9W/run-sync-get-dataset-items" \
+  -H "Authorization: Bearer $APIFY_TOKEN" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "directUrls": ["https://www.instagram.com/maikaimaceio"],
+    "resultsType": "posts",
+    "resultsLimit": 1,
+    "onlyPostsNewerThan": "1 days"
+  }'
+```
+
+Esperado: um array JSON com um post.
+
+> Use o header `Authorization: Bearer`. Evite `?token=...` na URL, que pode vazar em logs.
+
+---
+
+## 2. Chave do Gemini
+
+### 2.1 Criar a chave
+
+1. Abra **Google AI Studio → API keys**:
+   - https://aistudio.google.com/api-keys
+   - Alternativa: https://aistudio.google.com/app/apikey
+2. Clique em **Create API key**.
+3. Selecione ou crie um projeto no Google Cloud.
+4. Copie a chave. Formato:
+
+```text
+AIzaSyXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX
+```
+
+### 2.2 Modelo usado
+
+```text
+gemini-3.5-flash-lite
+```
+
+Motivos:
+
+- O Gemini 2.5 Flash está depreciado e, a partir de **1º de dezembro de 2026**, é roteado para o 3.5 Flash-Lite com os preços dele.
+- O 3.5 Flash-Lite é barato, multimodal e suporta JSON estruturado.
+
+Documentação:
+
+- Modelos: https://ai.google.dev/gemini-api/docs/models
+- Preços: https://ai.google.dev/gemini-api/docs/pricing
+- Limites: https://ai.google.dev/gemini-api/docs/rate-limits
+- Quickstart: https://ai.google.dev/gemini-api/docs/quickstart
+
+### 2.3 Free tier vs. pago
+
+- **Free tier:** disponível para o 3.5 Flash-Lite. O Google pode usar o conteúdo para melhorar seus produtos. Os limites aparecem no AI Studio.
+- **Pago:** ative o faturamento:
+  - https://ai.google.dev/gemini-api/docs/billing
+  - https://console.cloud.google.com/billing
+
+No volume atual (2 perfis, ~120 posts/mês), o custo esperado fica **abaixo de US$ 1/mês** e provavelmente **US$ 0 no free tier**.
+
+### 2.4 Testar a chave
+
+**Bash:**
+
+```bash
+curl -s -X POST \
+  "https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent" \
+  -H "x-goog-api-key: $GEMINI_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{"contents":[{"parts":[{"text":"Responda apenas OK"}]}]}'
+```
+
+**PowerShell:**
+
+```powershell
+$body = @{
+  contents = @(@{ parts = @(@{ text = "Responda apenas OK" }) })
+} | ConvertTo-Json -Depth 5
+
+Invoke-RestMethod `
+  -Method Post `
+  -Uri "https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent" `
+  -Headers @{
+    "x-goog-api-key" = $env:GEMINI_API_KEY
+    "Content-Type" = "application/json"
+  } `
+  -Body $body
+```
+
+Esperado: uma resposta contendo `OK`.
+
+### 2.5 Restringir a chave (opcional, recomendado)
+
+1. Abra **Google Cloud Console → APIs & Services → Credentials**:
+   https://console.cloud.google.com/apis/credentials
+2. Edite a chave.
+3. Restrinja à **Generative Language API**.
+4. Opcionalmente, restrinja por IP se ela só for usada no CI.
+
+---
+
+## 3. Variáveis de ambiente locais
+
+### 3.1 Criar o `.env`
+
+O `.env` já está no `.gitignore`. Use o `.env.example` como base:
+
+```bash
+cp .env.example .env
+```
+
+Conteúdo:
+
+```env
+# Apify (obrigatório)
+APIFY_TOKEN=apify_api_xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
+APIFY_ACTOR_ID=shu8hvrXbJbY3Eb9W
+APIFY_POSTS_NEWER_THAN=1 days
+
+# Gemini (opcional)
+GEMINI_API_KEY=AIzaSyXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX
+GEMINI_MODEL=gemini-3.5-flash-lite
+
+# Opcionais
+MAX_POSTS_PER_PROFILE=5
+SCRAPER_PROVIDER=apify
+```
+
+### 3.2 Referência
+
+| Variável | Obrigatória | Padrão | Usada por |
+|---|---|---|---|
+| `APIFY_TOKEN` | Sim | — | Apify |
+| `APIFY_ACTOR_ID` | Não | `shu8hvrXbJbY3Eb9W` | Apify |
+| `APIFY_POSTS_NEWER_THAN` | Não | `1 days` | Janela de coleta |
+| `GEMINI_API_KEY` | Só para o fallback | — | Gemini |
+| `GEMINI_MODEL` | Não | `gemini-3.5-flash-lite` | Gemini |
+| `MAX_POSTS_PER_PROFILE` | Não | `5` | Limite por perfil |
+| `SCRAPER_PROVIDER` | Não | `apify` | Reservado para provedores futuros |
+
+Sem `GEMINI_API_KEY`, o pipeline roda em **modo heurístico** e registra no cache os posts que precisariam de IA (`method: "pending-gemini"`).
+
+### 3.3 Como o `.env` é carregado
+
+O pipeline usa o loader em `scripts/lib/env.js`, que lê o `.env` sem sobrescrever variáveis já definidas. Também é possível usar o suporte nativo do Node 20.6+:
+
+```bash
+node --env-file=.env scripts/instagram-pipeline.js
+```
+
+---
+
+## 4. Perfis monitorados
+
+A lista de entrada fica em `scripts/profiles-to-fetch.md`:
+
+```text
+https://www.instagram.com/fmacmaceio/
+https://www.instagram.com/escritoriobotequimmcz/
+```
+
+A cada execução, `npm run sync:instagram`:
+
+1. Lê a lista.
+2. Busca detalhes na Apify **apenas para perfis novos** (ou todos com `--refresh-profiles`).
+3. Adiciona os novos em `scripts/instagram-profiles.json` com `enabled: true`.
+4. Preserva categoria, local, endereço, `maxPosts` e `enabled` dos perfis já existentes.
+5. Executa o pipeline de posts e atualiza eventos, cache e imagens.
+
+### 4.1 Regras
+
+- **Política aditiva**: remover uma URL da lista não remove o perfil. Use `--prune` para apenas desativá-lo.
+- Novos perfis recebem categoria/local/endereço inferidos por heurística. Quando a categoria não é reconhecida, o perfil recebe `needsReview: true`.
+- `enabled: false` ignora o perfil.
+- `maxPosts` controla quantos posts recentes são pedidos.
+- `defaultLocation` e `defaultAddress` são usados quando a legenda/flyer não informa.
+- `scrapeStories` permanece `false` na v0.
+- Limites de segurança: **50 perfis no total** e **10 novos por execução**.
+- Metadados ficam em `scripts/profile-metadata.json`, sem URLs de CDN que expiram.
+
+Exemplo de item em `scripts/instagram-profiles.json`:
+
+```json
+{
+  "username": "maikaimaceio",
+  "category": "BARZINHO",
+  "name": "Maikai Maceió",
+  "defaultLocation": "Maikai",
+  "defaultAddress": "Av. Eng. Paulo Brandão Nogueira - Jatiúca, Maceió - AL",
+  "enabled": true,
+  "scrapeStories": false,
+  "maxPosts": 5
+}
+```
+
+### 4.2 Comandos
+
+```bash
+npm run sync:instagram
+npm run sync:instagram -- --dry-run
+npm run sync:instagram -- --refresh-profiles
+npm run sync:instagram -- --prune
+npm run sync:instagram -- --skip-posts
+```
+
+---
+
+## 5. Secrets no GitHub Actions
+
+### 5.1 Abrir a página de secrets
+
+```text
+https://github.com/<OWNER>/<REPO>/settings/secrets/actions
+```
+
+Neste projeto:
+
+```text
+https://github.com/celosauro/agenda.maceio.br/settings/secrets/actions
+```
+
+### 5.2 Adicionar os secrets
+
+Clique em **New repository secret**:
+
+| Nome | Valor |
+|---|---|
+| `APIFY_TOKEN` | `apify_api_...` |
+| `GEMINI_API_KEY` | `AIza...` |
+
+Valores não secretos podem ir em **Variables**:
+
+```text
+https://github.com/<OWNER>/<REPO>/settings/variables/actions
+```
+
+| Variável | Valor |
+|---|---|
+| `APIFY_ACTOR_ID` | `shu8hvrXbJbY3Eb9W` |
+| `APIFY_POSTS_NEWER_THAN` | `1 days` |
+| `GEMINI_MODEL` | `gemini-3.5-flash-lite` |
+
+### 5.3 Via GitHub CLI
+
+```bash
+gh secret set APIFY_TOKEN
+gh secret set GEMINI_API_KEY
+```
+
+Ou sem prompt:
+
+```bash
+gh secret set APIFY_TOKEN --body "apify_api_..."
+gh secret set GEMINI_API_KEY --body "AIza..."
+```
+
+Docs:
+
+- https://cli.github.com/manual/gh_secret_set
+- https://docs.github.com/en/actions/security-for-github-actions/security-guides/using-secrets-in-github-actions
+
+### 5.4 Como o workflow consome
+
+`.github/workflows/fetch-instagram.yml` define:
+
+```yaml
+env:
+  APIFY_TOKEN: ${{ secrets.APIFY_TOKEN }}
+  GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+  APIFY_ACTOR_ID: ${{ vars.APIFY_ACTOR_ID || 'shu8hvrXbJbY3Eb9W' }}
+  APIFY_POSTS_NEWER_THAN: ${{ vars.APIFY_POSTS_NEWER_THAN || '1 days' }}
+  GEMINI_MODEL: ${{ vars.GEMINI_MODEL || 'gemini-3.5-flash-lite' }}
+```
+
+Os secrets do Google Sheets continuam separados:
+
+- `GOOGLE_SPREADSHEET_ID`
+- `GOOGLE_SHEET_NAME`
+- `GOOGLE_CREDENTIALS`
+
+---
+
+## 6. Verificação local
+
+### 6.1 Instalar dependências
+
+```bash
+npm install
+```
+
+### 6.2 Testes (sem rede)
+
+```bash
+npm test
+```
+
+Roda os testes do parser de legendas e da sincronização de perfis.
+
+### 6.3 Testar só a Apify
+
+```bash
+npm run spike:scraper
+```
+
+Saídas:
+
+```text
+scripts/.spike-output/result.json
+scripts/.spike-output/images/
+```
+
+### 6.4 Dry-run da sincronização
+
+```bash
+npm run sync:instagram -- --dry-run --skip-posts
+```
+
+Mostra os perfis que seriam adicionados/desativados sem gravar nada. Para testar também o pipeline de posts:
+
+```bash
+npm run sync:instagram -- --dry-run
+```
+
+Para testar apenas o pipeline existente:
+
+```bash
+npm run fetch:instagram -- --limit 1 --profile maikaimaceio --dry-run
+```
+
+### 6.5 Execução real
+
+```bash
+npm run sync:instagram
+```
+
+Saídas:
+
+```text
+scripts/instagram-profiles.json
+scripts/profile-metadata.json
+src/data/instagram-events.json
+src/data/instagram-cache.json
+public/images/instagram/
+```
+
+### 6.6 Rodar o site
+
+```bash
+npm run dev
+```
+
+Abra http://localhost:5173 e confira os eventos do Instagram nos filtros e na página de detalhes.
+
+---
+
+## 7. Workflow e deploy
+
+### 7.1 Agendamento
+
+`.github/workflows/fetch-instagram.yml` roda:
+
+- a cada 6 horas (`cron: '0 */6 * * *'`);
+- manualmente (`workflow_dispatch`).
+
+O job executa `npm test` e depois `npm run sync:instagram`. Quando há mudanças, faz commit de `instagram-profiles.json`, `profile-metadata.json`, `instagram-events.json`, `instagram-cache.json` e `public/images/instagram/`.
+
+### 7.2 Disparo manual
+
+1. Abra **Actions**:
+   `https://github.com/<OWNER>/<REPO>/actions`
+2. Selecione **Fetch Instagram Events**.
+3. Clique em **Run workflow**.
+4. Opcionalmente marque **refresh_profiles** para rebuscar todos os detalhes ou **dry_run** para não gravar alterações.
+
+### 7.3 Deploy
+
+`deploy.yml` dispara em:
+
+- push para `main`;
+- conclusão de **Sync Events from Google Sheets**;
+- conclusão de **Fetch Instagram Events**;
+- execução manual.
+
+Sem o gatilho de `workflow_run` do Instagram, commits do bot podem não gerar deploy.
+
+---
+
+## 8. Custos e limites
+
+### Apify
+
+- Limite mensal: https://console.apify.com/billing
+- Preço por resultado: https://apify.com/apify/instagram-scraper
+
+### Gemini
+
+- Limites do free tier: https://ai.google.dev/gemini-api/docs/rate-limits
+- Alerta de orçamento: https://console.cloud.google.com/billing
+- Custo esperado: ~US$ 0,10/mês com o parser híbrido; ~US$ 0,24/mês no pior caso (todos os posts na IA).
+
+---
+
+## 9. Segurança
+
+- [ ] `.env` está no `.gitignore`.
+- [ ] Nunca commitar `APIFY_TOKEN` ou `GEMINI_API_KEY`.
+- [ ] Usar `Authorization: Bearer` na Apify.
+- [ ] Usar `x-goog-api-key` no Gemini.
+- [ ] Rotacionar chaves imediatamente se expostas.
+- [ ] Restringir a chave do Gemini à Generative Language API.
+- [ ] Definir limites de gasto na Apify e no Google Cloud.
+
+---
+
+## 10. Problemas comuns
+
+| Sintoma | Causa provável | Correção |
+|---|---|---|
+| Apify `401` | Token inválido/revogado | Gerar novo em https://console.apify.com/account/integrations |
+| Apify `402`/`403` | Faturamento ou limite | Verificar https://console.apify.com/billing |
+| Actor estoura o tempo | Limite de 300s do endpoint síncrono | Reduzir perfis/posts ou usar execução assíncrona (o cliente já faz fallback) |
+| Gemini `403` | Chave inválida ou API desativada | Recriar a chave e ativar a Generative Language API |
+| Gemini `429` | Rate limit | Reduzir chamadas, ativar faturamento ou rodar sem IA |
+| Gemini `404` | Modelo errado | Usar `gemini-3.5-flash-lite` |
+| Nenhum evento gerado | Legenda sem data/título e sem Gemini | Configurar `GEMINI_API_KEY` e conferir os logs |
+| Imagens quebradas | Imagens não commitadas | Garantir `public/images/instagram/` no commit |
+| Deploy não roda | Falta o gatilho `workflow_run` | Incluir **Fetch Instagram Events** em `deploy.yml` |
+| Eventos com `00:00` | `date` sem horário | O `allEvents.ts` normaliza `date` + `time`; conferir o campo `time` |
+
+---
+
+## 11. Links úteis
+
+### Apify
+
+- Cadastro: https://console.apify.com/sign-up
+- Console: https://console.apify.com
+- Tokens: https://console.apify.com/account/integrations
+- Faturamento: https://console.apify.com/billing
+- Planos: https://apify.com/pricing
+- Instagram Scraper: https://apify.com/apify/instagram-scraper
+- API v2: https://docs.apify.com/api/v2
+
+### Gemini / Google
+
+- API keys: https://aistudio.google.com/api-keys
+- AI Studio: https://aistudio.google.com
+- Quickstart: https://ai.google.dev/gemini-api/docs/quickstart
+- Modelos: https://ai.google.dev/gemini-api/docs/models
+- Preços: https://ai.google.dev/gemini-api/docs/pricing
+- Limites: https://ai.google.dev/gemini-api/docs/rate-limits
+- Faturamento: https://ai.google.dev/gemini-api/docs/billing
+- Credenciais: https://console.cloud.google.com/apis/credentials
+- Billing: https://console.cloud.google.com/billing
+
+### GitHub
+
+- Secrets do repositório: `https://github.com/<OWNER>/<REPO>/settings/secrets/actions`
+- Variables do repositório: `https://github.com/<OWNER>/<REPO>/settings/variables/actions`
+- Actions: `https://github.com/<OWNER>/<REPO>/actions`
+- Docs de secrets: https://docs.github.com/en/actions/security-for-github-actions/security-guides/using-secrets-in-github-actions
+- `gh secret set`: https://cli.github.com/manual/gh_secret_set
+
+### Node.js
+
+- Download: https://nodejs.org/en/download

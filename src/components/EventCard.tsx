@@ -2,7 +2,13 @@ import { Link } from 'react-router-dom';
 import { CalendarDays, MapPin, Share2 } from 'lucide-react';
 import type { Event } from '../types/event';
 import { CategoryBadge } from './CategoryBadge';
-import { formatShortDate, formatTime, getISODate, formatPrice, generateEventSlug } from '../utils/date';
+import {
+  formatShortDate,
+  formatEventTime,
+  getISODate,
+  formatEventPrice,
+  generateEventSlug,
+} from '../utils/date';
 
 interface EventCardProps {
   event: Event;
@@ -53,7 +59,7 @@ export function EventCard({ event, variant = 'default' }: EventCardProps) {
               <div className="flex items-center gap-2 text-gray-600 mb-2">
                 <CalendarDays className="w-4 h-4 text-sky-500" />
                 <time dateTime={getISODate(event.date)} className="text-sm font-medium">
-                  {formatShortDate(event.date)} às {formatTime(event.date)}
+                  {formatShortDate(event.date)} às {formatEventTime(event)}
                 </time>
               </div>
 
@@ -66,8 +72,8 @@ export function EventCard({ event, variant = 'default' }: EventCardProps) {
             <div className="flex items-center justify-between pt-3 border-t border-gray-100">
               <div className="flex items-center gap-3">
                 <CategoryBadge category={event.category} size="sm" />
-                <span className={`text-sm font-bold ${event.price === null ? 'text-emerald-600' : 'text-gray-800'}`}>
-                  {formatPrice(event.price)}
+                <span className={`text-sm font-bold ${event.price === null && !event.priceNote ? 'text-emerald-600' : 'text-gray-800'}`}>
+                  {formatEventPrice(event)}
                 </span>
               </div>
               <div className="flex items-center gap-2">
@@ -129,7 +135,7 @@ export function EventCard({ event, variant = 'default' }: EventCardProps) {
                 <div className="flex items-center gap-2">
                   <CalendarDays className="w-5 h-5" />
                   <time dateTime={getISODate(event.date)} className="font-medium">
-                    {formatShortDate(event.date)} • {formatTime(event.date)}
+                    {formatShortDate(event.date)} • {formatEventTime(event)}
                   </time>
                 </div>
                 <div className="flex items-center gap-2">
@@ -138,8 +144,8 @@ export function EventCard({ event, variant = 'default' }: EventCardProps) {
                 </div>
               </div>
               <div className="mt-4 flex items-center justify-between">
-                <span className={`text-lg font-bold ${event.price === null ? 'text-emerald-400' : 'text-white'}`}>
-                  {formatPrice(event.price)}
+                <span className={`text-lg font-bold ${event.price === null && !event.priceNote ? 'text-emerald-400' : 'text-white'}`}>
+                  {formatEventPrice(event)}
                 </span>
                 <span className="px-4 py-2 bg-white/20 backdrop-blur-sm rounded-full text-sm font-medium hover:bg-white/30 transition-colors">
                   Ver evento →
@@ -176,11 +182,11 @@ export function EventCard({ event, variant = 'default' }: EventCardProps) {
           {/* Preço no canto */}
           <div className="absolute bottom-3 right-3">
             <span className={`px-3 py-1 rounded-full text-sm font-bold shadow-lg ${
-              event.price === null 
+              event.price === null && !event.priceNote
                 ? 'bg-emerald-500 text-white' 
                 : 'bg-white text-gray-900'
             }`}>
-              {formatPrice(event.price)}
+              {formatEventPrice(event)}
             </span>
           </div>
         </div>
@@ -195,7 +201,7 @@ export function EventCard({ event, variant = 'default' }: EventCardProps) {
             <div className="flex items-center gap-2 text-gray-600">
               <CalendarDays className="w-4 h-4 text-sky-500 flex-shrink-0" />
               <time dateTime={getISODate(event.date)} className="text-sm">
-                {formatShortDate(event.date)} • {formatTime(event.date)}
+                {formatShortDate(event.date)} • {formatEventTime(event)}
               </time>
             </div>
 

@@ -1,0 +1,94 @@
+name: Fetch Instagram Events
+
+permissions:
+  contents: write
+
+on:
+  # Executar manualmente
+  workflow_dispatch:
+    inputs:
+      refresh_profiles:
+        description: 'Rebuscar detalhes de todos os perfis'
+        type: boolean
+        default: false
+      dry_run:
+        description: 'Executar sem gravar alterações'
+        type: boolean
+        default: false
+
+  # Executar a cada 6 horas
+  schedule:
+    - cron: '0 */6 * * *'
+
+concurrency:
+  group: fetch-instagram
+  cancel-in-progress: false
+
+jobs:
+  fetch-instagram:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          token: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: 'npm'
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Run tests
+        run: npm test
+
+      - name: Sync profiles and fetch posts
+        env:
+          APIFY_TOKEN: ${{ secrets.APIFY_TOKEN }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          APIFY_ACTOR_ID: ${{ vars.APIFY_ACTOR_ID || 'shu8hvrXbJbY3Eb9W' }}
+          APIFY_POSTS_NEWER_THAN: ${{ vars.APIFY_POSTS_NEWER_THAN || '1 days' }}
+          GEMINI_MODEL: ${{ vars.GEMINI_MODEL || 'gemini-3.5-flash-lite' }}
+        run: |
+          ARGS=""
+          if [ "${{ github.event.inputs.refresh_profiles }}" = "true" ]; then
+            ARGS="$ARGS --refresh-profiles"
+          fi
+          if [ "${{ github.event.inputs.dry_run }}" = "true" ]; then
+            ARGS="$ARGS --dry-run"
+          fi
+
+          if [ -n "$ARGS" ]; then
+            npm run sync:instagram -- $ARGS
+          else
+            npm run sync:instagram
+          fi
+
+      - name: Check for changes
+        id: changes
+        run: |
+          git add \
+            src/data/instagram-events.json \
+            src/data/instagram-cache.json \
+            scripts/instagram-profiles.json \
+            scripts/profile-metadata.json \
+            public/images/instagram
+
+          if git diff --staged --quiet; then
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "changed=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Commit and push changes
+        if: steps.changes.outputs.changed == 'true'
+        run: |
+          git config --local user.email "github-actions[bot]@users.noreply.github.com"
+          git config --local user.name "github-actions[bot]"
+          git commit -m "📸 Atualizar perfis e eventos do Instagram [skip ci]"
+          git pull --rebase origin main
+          git push
