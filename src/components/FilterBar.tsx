@@ -15,11 +15,14 @@ interface DateFilterBarProps {
 
 const DATE_FILTERS: { value: DateFilter; label: string }[] = [
   { value: 'next-days', label: 'Próximos dias' },
+  { value: 'today', label: 'Hoje' },
   { value: 'tomorrow', label: 'Amanhã' },
   { value: 'weekend', label: 'Este fim de semana' },
   { value: 'next-week', label: 'Semana que vem' },
   { value: 'all', label: 'Qualquer data' },
 ];
+
+export { DATE_FILTERS };
 
 export function CategoryFilter({
   selectedCategories,
@@ -82,7 +85,7 @@ export function CategoryFilter({
               
               {/* Label */}
               <span className={`
-                text-[10px] sm:text-xs font-medium text-center leading-tight
+                text-[11px] sm:text-xs font-medium text-center leading-tight
                 ${isSelected ? 'text-gray-800' : 'text-gray-600'}
               `}>
                 {config.label}
@@ -112,7 +115,7 @@ export function DateFilterBar({
         {hasActiveFilters && (
           <button
             onClick={onClearFilters}
-            className="text-xs text-sky-600 hover:text-sky-700 font-medium flex items-center gap-1 focus:outline-none focus:underline px-2 py-1 rounded-lg hover:bg-sky-50 transition-colors"
+            className="inline-flex min-h-11 items-center gap-1 rounded-lg px-3 text-sm text-sky-600 font-medium hover:text-sky-700 hover:bg-sky-50 focus:outline-none focus:underline transition-colors"
           >
             <svg
               className="w-3.5 h-3.5"
@@ -150,7 +153,7 @@ export function DateFilterBar({
               aria-checked={isSelected}
               onClick={() => onDateFilterChange(filter.value)}
               className={`
-                px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium transition-all duration-200
+                flex min-h-11 items-center px-4 rounded-xl text-sm font-medium transition-all duration-200
                 focus:outline-none focus:ring-2 focus:ring-sky-400 focus:ring-offset-1
                 ${isSelected 
                   ? 'bg-sky-500 text-white shadow-md' 

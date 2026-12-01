@@ -130,40 +130,35 @@ export function isTomorrow(dateString: string): boolean {
 }
 
 /**
- * Verifica se a data é neste fim de semana (próximo sábado ou domingo)
+ * Verifica se a data está neste fim de semana.
+ * Janela: sexta 00:00 → domingo 23:59:59 do próximo fim de semana
+ * (a "sextou" faz parte do fim de semana).
+ * Aceita `now` opcional para testes.
  */
-export function isThisWeekend(dateString: string): boolean {
+export function isThisWeekend(dateString: string, now: Date = new Date()): boolean {
   const date = parseLocalDate(dateString);
-  const today = new Date();
-  
-  // Encontrar o próximo sábado
-  const daysUntilSaturday = (6 - today.getDay() + 7) % 7 || 7;
-  const saturday = new Date(today);
-  saturday.setDate(today.getDate() + daysUntilSaturday);
-  saturday.setHours(0, 0, 0, 0);
-  
-  // Domingo é o dia seguinte
-  const sunday = new Date(saturday);
-  sunday.setDate(saturday.getDate() + 1);
-  sunday.setHours(23, 59, 59, 999);
-  
-  // Se hoje for sábado ou domingo, considerar este fim de semana
-  if (today.getDay() === 0 || today.getDay() === 6) {
-    const startOfWeekend = new Date(today);
-    if (today.getDay() === 0) {
-      // Domingo - início foi ontem (sábado)
-      startOfWeekend.setDate(today.getDate() - 1);
-    }
-    startOfWeekend.setHours(0, 0, 0, 0);
-    
-    const endOfWeekend = new Date(startOfWeekend);
-    endOfWeekend.setDate(startOfWeekend.getDate() + 1);
-    endOfWeekend.setHours(23, 59, 59, 999);
-    
-    return date >= startOfWeekend && date <= endOfWeekend;
+
+  // Sexta 00:00 da semana corrente:
+  // - terça a quinta: a próxima sexta;
+  // - sexta, sábado ou domingo: a sexta desta semana (eventos anteriores
+  //   a hoje já foram eliminados por isPastEvent em upcomingEvents).
+  const startOfWeekend = new Date(now);
+  const day = now.getDay();
+  if (day === 6) {
+    startOfWeekend.setDate(now.getDate() - 1); // sábado
+  } else if (day === 0) {
+    startOfWeekend.setDate(now.getDate() - 2); // domingo
+  } else {
+    startOfWeekend.setDate(now.getDate() + ((5 - day + 7) % 7)); // próxima sexta
   }
-  
-  return date >= saturday && date <= sunday;
+  startOfWeekend.setHours(0, 0, 0, 0);
+
+  // Domingo 23:59:59.999
+  const endOfWeekend = new Date(startOfWeekend);
+  endOfWeekend.setDate(startOfWeekend.getDate() + 2);
+  endOfWeekend.setHours(23, 59, 59, 999);
+
+  return date >= startOfWeekend && date <= endOfWeekend;
 }
 
 /**

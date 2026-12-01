@@ -2,7 +2,7 @@
 <html lang="pt-BR" data-palette="coral-sunset">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
 
     <!-- Meta Tags Básicas -->
     <title>Agenda Maceió - Eventos, Shows e Cultura</title>
@@ -17,13 +17,18 @@
     <meta name="geo.placename" content="Maceió" />
 
     <!-- Theme Color -->
-    <meta name="theme-color" content="#E11D48" />
+    <meta name="theme-color" media="(prefers-color-scheme: light)" content="#E11D48" />
+    <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#12060a" />
     <meta name="msapplication-TileColor" content="#E11D48" />
 
     <!-- Favicons -->
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png" />
     <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
+
+    <!-- Web App (iOS standalone) -->
+    <meta name="apple-mobile-web-app-title" content="Agenda Maceió" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
 
     <!-- Open Graph / Facebook -->
     <meta property="og:type" content="website" />

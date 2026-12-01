@@ -1,5 +1,5 @@
-import { useEffect, useRef } from 'react';
-import type { ReactNode, RefObject } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import type { PointerEvent as ReactPointerEvent, ReactNode, RefObject } from 'react';
 import { createPortal } from 'react-dom';
 import { X } from 'lucide-react';
 
@@ -67,6 +67,34 @@ export function MobileFiltersSheet({
   const panelRef = useRef<HTMLDivElement>(null);
   const restoreFocusRef = useRef<HTMLElement | null>(null);
 
+  // Drag-to-dismiss pela alça (padrão nativo de bottom sheet em touch)
+  const [drag, setDrag] = useState<{ y: number; active: boolean }>({ y: 0, active: false });
+  const dragStartRef = useRef<number | null>(null);
+
+  // Sem efeito de reset: o drag sempre termina em 0 (pointerup/cancel)
+  // e o conteúdo do sheet é desmontado quando fechado.
+
+  const handlePointerDown = (event: ReactPointerEvent<HTMLButtonElement>) => {
+    dragStartRef.current = event.clientY;
+    event.currentTarget.setPointerCapture(event.pointerId);
+    setDrag({ y: 0, active: true });
+  };
+
+  const handlePointerMove = (event: ReactPointerEvent<HTMLButtonElement>) => {
+    if (dragStartRef.current === null) return;
+    const delta = Math.max(0, event.clientY - dragStartRef.current);
+    setDrag({ y: delta, active: true });
+  };
+
+  const handlePointerUp = () => {
+    if (dragStartRef.current === null) return;
+    dragStartRef.current = null;
+    setDrag((current) => {
+      if (current.y > 96) onClose();
+      return { y: 0, active: false };
+    });
+  };
+
   useEffect(() => {
     if (!open) return;
 
@@ -126,11 +154,26 @@ export function MobileFiltersSheet({
         aria-modal="true"
         aria-labelledby="mobile-filters-title"
         tabIndex={-1}
+        style={{
+          transform: drag.y ? `translateY(${drag.y}px)` : undefined,
+          transition: drag.active ? 'none' : 'transform 0.22s ease-out',
+        }}
         className="sheet-panel absolute inset-x-0 bottom-0 flex max-h-[85vh] flex-col rounded-t-2xl bg-white shadow-2xl focus:outline-none supports-[height:100dvh]:max-h-[85dvh]"
       >
-        <div className="mx-auto mt-2 h-1.5 w-10 flex-none rounded-full bg-gray-200" aria-hidden="true" />
+        <button
+          type="button"
+          aria-label="Arrastar para fechar"
+          onClick={onClose}
+          onPointerDown={handlePointerDown}
+          onPointerMove={handlePointerMove}
+          onPointerUp={handlePointerUp}
+          onPointerCancel={handlePointerUp}
+          className="mx-auto mt-1 flex h-11 w-24 flex-none cursor-grab touch-none items-center justify-center rounded-full focus:outline-none focus-visible:ring-2 focus-visible:ring-sky-400"
+        >
+          <span className="h-1.5 w-10 rounded-full bg-gray-300" aria-hidden="true" />
+        </button>
 
-        <div className="flex flex-none items-center justify-between border-b border-gray-100 px-4 py-3">
+        <div className="flex flex-none items-center justify-between border-b border-gray-100 px-4 py-2">
           <h2 id="mobile-filters-title" className="text-base font-semibold text-gray-800">
             Filtros
           </h2>
@@ -138,7 +181,7 @@ export function MobileFiltersSheet({
             type="button"
             onClick={onClose}
             aria-label="Fechar filtros"
-            className="rounded-full p-2 text-gray-500 transition-colors hover:bg-gray-100 hover:text-gray-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-sky-400"
+            className="-mr-2 rounded-full p-3 text-gray-500 transition-colors hover:bg-gray-100 hover:text-gray-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-sky-400"
           >
             <X className="h-5 w-5" aria-hidden="true" />
           </button>

@@ -1,0 +1,92 @@
+import { expect, test } from '@playwright/test';
+
+/**
+ * Guardrails mobile-first (uma suíte por obrigação do plano).
+ * Rodam em 320/390/393/768 — o layout mobile vale até 1023px.
+ */
+
+test('sem overflow horizontal na home e no detalhe', async ({ page }) => {
+  await page.goto('/');
+  const sw = () => page.evaluate(() => document.documentElement.scrollWidth);
+  const cw = () => page.evaluate(() => document.documentElement.clientWidth);
+  expect(await sw()).toBeLessThanOrEqual(await cw());
+
+  await page.locator('article a[href^="/evento/"]:visible').first().click();
+  await page.waitForURL(/\/evento\//);
+  expect(await sw()).toBeLessThanOrEqual(await cw());
+});
+
+test('nenhum alvo de toque < 44x44 (skip links fora — expandem no foco)', async ({ page }) => {
+  await page.goto('/');
+  const small = await page.evaluate(() => {
+    const selector = 'a[href], button, input, select, textarea, [role="radio"], [role="tab"]';
+    return Array.from(document.querySelectorAll(selector) as NodeListOf<HTMLElement>)
+      .filter((el) => {
+        const r = el.getBoundingClientRect();
+        return r.width > 0 && r.height > 0;
+      })
+      .filter((el) => {
+        const r = el.getBoundingClientRect();
+        return r.width < 44 || r.height < 44;
+      })
+      .map((el) => (el.getAttribute('aria-label') || el.textContent || '').trim().slice(0, 40));
+  });
+  expect(small).toEqual([]);
+});
+
+test('dobra mobile mostra título da página e do 1º evento', async ({ page }) => {
+  await page.goto('/');
+  const h1 = page.getByRole('heading', { level: 1, name: /Eventos em Maceió/ });
+  await expect(h1).toBeVisible();
+
+  const firstTitle = page.locator('article h3:visible').first();
+  await expect(firstTitle).toBeInViewport({ ratio: 0.5 });
+});
+
+test('sheet de filtros: abre, aplica e devolve o foco ao gatilho', async ({ page }) => {
+  await page.goto('/');
+  const trigger = page.getByRole('button', { name: /Filtros/ });
+  await trigger.click();
+
+  const dialog = page.getByRole('dialog', { name: 'Filtros' });
+  await expect(dialog).toBeVisible();
+
+  await dialog.getByRole('radio', { name: 'Hoje' }).click();
+  await dialog.getByRole('button', { name: /Ver \d+ evento/ }).click();
+
+  await expect(dialog).toBeHidden();
+  // Foco devolvido ao gatilho (teclado/leitor de tela)
+  await expect(trigger).toBeFocused();
+  // URL reflete o filtro
+  await expect(page).toHaveURL(/date=today/);
+});
+
+test('página de detalhes: CTA "Como chegar" e "Calendário" presentes', async ({ page }) => {
+  await page.goto('/');
+  await page.locator('article a[href^="/evento/"]:visible').first().click();
+  await page.waitForURL(/\/evento\//);
+
+  await expect(page.getByRole('link', { name: /Como chegar/ }).first()).toBeVisible();
+  await expect(page.getByRole('link', { name: /Calendário/ }).first()).toBeVisible();
+  await expect(page.getByRole('link', { name: /Como chegar/ }).first()).toHaveAttribute(
+    'href',
+    /google\.com\/maps\/dir/,
+  );
+});
+
+test('rota inexistente renderiza 404 (não página em branco)', async ({ page }) => {
+  await page.goto('/rota-que-nao-existe');
+  await expect(page.getByRole('heading', { name: /não encontrada/i })).toBeVisible();
+  await expect(page.getByRole('link', { name: /Voltar para a agenda/i })).toBeVisible();
+});
+
+test('estado vazio oferece recuperação ("Ver todos os eventos")', async ({ page }) => {
+  await page.goto('/');
+  await page.goto('/?search=zzz-nenhum-evento-zzz');
+  const empty = page.getByRole('heading', { name: /Nenhum evento encontrado/ });
+  await expect(empty).toBeVisible();
+  const recover = page.getByRole('button', { name: /Ver todos os eventos/ });
+  await expect(recover).toBeVisible();
+  await recover.click();
+  await expect(page).toHaveURL(/^[^?]*\/$/);
+});

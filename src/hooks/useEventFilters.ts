@@ -2,7 +2,7 @@ import { useSearchParams } from 'react-router-dom';
 import { useMemo, useCallback } from 'react';
 import { EventCategory } from '../types/event';
 import type { Event, DateFilter } from '../types/event';
-import { isWithinNextDays, isTomorrow, isThisWeekend, isNextWeek, isPastEvent, parseLocalDate } from '../utils/date';
+import { isWithinNextDays, isTomorrow, isThisWeekend, isNextWeek, isPastEvent, isToday, parseLocalDate } from '../utils/date';
 import { allEvents } from '../data/allEvents';
 
 interface UseEventFiltersReturn {
@@ -28,16 +28,18 @@ export function useEventFilters(): UseEventFiltersReturn {
   // Ler filtros da URL
   const search = searchParams.get('search') || '';
   const categoryParam = searchParams.get('categories');
-  const categories: EventCategory[] = categoryParam
-    ? categoryParam.split(',').filter((c): c is EventCategory => 
-        Object.values(EventCategory).includes(c as EventCategory)
-      )
-    : [];
+  const categories: EventCategory[] = useMemo(
+    () =>
+      categoryParam
+        ? categoryParam.split(',').filter((c): c is EventCategory =>
+            Object.values(EventCategory).includes(c as EventCategory)
+          )
+        : [],
+    [categoryParam],
+  );
   const dateFilterParam = searchParams.get('date');
-  // Compatibilidade com links antigos (?date=today)
-  const normalizedDateFilterParam = dateFilterParam === 'today' ? 'next-days' : dateFilterParam;
-  const dateFilter: DateFilter = ['next-days', 'tomorrow', 'weekend', 'next-week', 'all'].includes(normalizedDateFilterParam || '')
-    ? (normalizedDateFilterParam as DateFilter)
+  const dateFilter: DateFilter = ['today', 'next-days', 'tomorrow', 'weekend', 'next-week', 'all'].includes(dateFilterParam || '')
+    ? (dateFilterParam as DateFilter)
     : 'next-days';
 
   // Eventos unificados (Google Sheets + Instagram)
@@ -71,6 +73,8 @@ export function useEventFilters(): UseEventFiltersReturn {
     if (dateFilter !== 'all') {
       result = result.filter((event) => {
         switch (dateFilter) {
+          case 'today':
+            return isToday(event.date);
           case 'next-days':
             return isWithinNextDays(event.date);
           case 'tomorrow':
@@ -138,8 +142,10 @@ export function useEventFilters(): UseEventFiltersReturn {
     setSearchParams(new URLSearchParams(), { replace: true });
   }, [setSearchParams]);
 
-  // Considerar filtro ativo quando há busca, categorias, ou qualquer filtro de data diferente de "all"
-  const hasActiveFilters = search !== '' || categories.length > 0 || dateFilter !== 'all';
+  // O default "Próximos dias" não conta como filtro ativo na UI:
+  // evita a mensagem "filtrado" sem que o usuário tenha filtrado algo.
+  const hasActiveFilters =
+    search !== '' || categories.length > 0 || (dateFilter !== 'all' && dateFilter !== 'next-days');
 
   // Contagem exibida no gatilho mobile: ignora o filtro padrão "Próximos dias"
   const activeFilterCount =

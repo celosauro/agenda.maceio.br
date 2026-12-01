@@ -2,6 +2,8 @@ import { Link } from 'react-router-dom';
 import { CalendarDays, MapPin, Share2 } from 'lucide-react';
 import type { Event } from '../types/event';
 import { CategoryBadge } from './CategoryBadge';
+import { EventImage } from './EventImage';
+import { shareEvent } from '../utils/share';
 import {
   formatShortDate,
   formatEventTime,
@@ -12,16 +14,69 @@ import {
 
 interface EventCardProps {
   event: Event;
-  variant?: 'default' | 'wide' | 'featured';
+  variant?: 'compact' | 'default' | 'wide';
+  /** Marca como candidato a LCP (primeiro item visível). */
+  priority?: boolean;
 }
 
-const PLACEHOLDER_IMAGE = 'https://placehold.co/600x800/f0f9ff/0ea5e9?text=Evento';
+function shareUrlFor(eventUrl: string): string {
+  return `${window.location.origin}${eventUrl}`;
+}
 
-export function EventCard({ event, variant = 'default' }: EventCardProps) {
-  const imageUrl = event.thumbnail || PLACEHOLDER_IMAGE;
-
+export function EventCard({ event, variant = 'default', priority = false }: EventCardProps) {
   const eventSlug = generateEventSlug(event.date, event.title);
   const eventUrl = `/evento/${eventSlug}`;
+
+  // Card compacto (mobile < sm): horizontal, denso, um toque para abrir.
+  // O compartilhar fica na página de detalhes para não virar alvo pequeno demais.
+  if (variant === 'compact') {
+    return (
+      <article className="group bg-white rounded-2xl shadow-sm hover:shadow-md transition-all duration-300 border border-gray-100 hover:border-sky-200">
+        <Link to={eventUrl} className="flex gap-3 p-3 focus:outline-none focus-visible:ring-2 focus-visible:ring-sky-400 focus-visible:ring-offset-2 rounded-2xl">
+          <div className="relative w-24 flex-none overflow-hidden rounded-xl bg-gradient-to-br from-sky-100 to-sky-50">
+            <EventImage
+              src={event.thumbnail}
+              className="h-full w-full object-cover group-hover:scale-105 transition-transform duration-500"
+              priority={priority}
+              aspectRatio="3 / 4"
+            />
+          </div>
+
+          <div className="flex min-w-0 flex-1 flex-col gap-1">
+            <div className="flex items-start justify-between gap-2">
+              <h3 className="text-base font-bold text-gray-900 group-hover:text-sky-600 transition-colors line-clamp-2">
+                {event.title}
+              </h3>
+              <div className="flex-none">
+                <CategoryBadge category={event.category} size="sm" />
+              </div>
+            </div>
+
+            <div className="flex items-center gap-2 text-gray-600">
+              <CalendarDays className="h-4 w-4 flex-none text-sky-600" aria-hidden="true" />
+              <time dateTime={getISODate(event.date)} className="text-sm font-medium">
+                {formatShortDate(event.date)} • {formatEventTime(event)}
+              </time>
+            </div>
+
+            <div className="flex items-center gap-2 text-gray-500">
+              <MapPin className="h-4 w-4 flex-none text-sky-600" aria-hidden="true" />
+              <span className="truncate text-sm">{event.location}</span>
+            </div>
+
+            <div className="mt-auto flex items-center justify-between pt-1">
+              <span className={`text-sm font-bold ${event.price === null && !event.priceNote ? 'text-emerald-600' : 'text-gray-800'}`}>
+                {formatEventPrice(event)}
+              </span>
+              <span className="text-sm font-semibold text-sky-600">
+                Ver detalhes →
+              </span>
+            </div>
+          </div>
+        </Link>
+      </article>
+    );
+  }
 
   // Card horizontal (wide) - estilo Open Event
   if (variant === 'wide') {
@@ -31,16 +86,10 @@ export function EventCard({ event, variant = 'default' }: EventCardProps) {
           {/* Imagem lateral */}
           <div className="relative sm:w-48 aspect-[3/4] sm:aspect-auto overflow-hidden bg-gradient-to-br from-sky-100 to-sky-50 flex-shrink-0">
             <Link to={eventUrl} className="block w-full h-full">
-              <img
-                src={imageUrl}
-                alt=""
-                aria-hidden="true"
+              <EventImage
+                src={event.thumbnail}
                 className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
-                loading="lazy"
-                onError={(e) => {
-                  const target = e.target as HTMLImageElement;
-                  target.src = PLACEHOLDER_IMAGE;
-                }}
+                priority={priority}
               />
             </Link>
           </div>
@@ -75,19 +124,20 @@ export function EventCard({ event, variant = 'default' }: EventCardProps) {
                 </span>
               </div>
               <div className="flex items-center gap-2">
-                <button 
+                <button
+                  type="button"
                   onClick={(e) => {
                     e.preventDefault();
-                    navigator.share?.({ title: event.title, url: eventUrl });
+                    void shareEvent({ title: event.title, url: shareUrlFor(eventUrl) });
                   }}
-                  className="p-2 text-gray-400 hover:text-sky-500 hover:bg-sky-50 rounded-full transition-colors cursor-pointer"
+                  className="tap-zone rounded-full text-gray-400 hover:text-sky-500 hover:bg-sky-50 transition-colors cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-sky-400"
                   aria-label="Compartilhar evento"
                 >
-                  <Share2 className="w-5 h-5" />
+                  <Share2 className="w-5 h-5" aria-hidden="true" />
                 </button>
                 <Link
                   to={eventUrl}
-                  className="px-4 py-2 bg-sky-500 hover:bg-sky-600 text-white text-sm font-medium rounded-lg transition-colors"
+                  className="flex min-h-11 items-center px-4 bg-sky-500 hover:bg-sky-600 text-white text-sm font-medium rounded-xl transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-sky-400 focus-visible:ring-offset-2"
                 >
                   Ver detalhes
                 </Link>
@@ -99,79 +149,16 @@ export function EventCard({ event, variant = 'default' }: EventCardProps) {
     );
   }
 
-  // Card em destaque (featured) - maior, para hero section
-  if (variant === 'featured') {
-    return (
-      <article className="group relative bg-white rounded-3xl shadow-lg hover:shadow-2xl transition-all duration-300 overflow-hidden">
-        <Link to={eventUrl} className="block">
-          <div className="relative aspect-[3/4] overflow-hidden bg-gradient-to-br from-sky-100 to-sky-50">
-            <img
-              src={imageUrl}
-              alt=""
-              aria-hidden="true"
-              className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700"
-              loading="lazy"
-              onError={(e) => {
-                const target = e.target as HTMLImageElement;
-                target.src = PLACEHOLDER_IMAGE;
-              }}
-            />
-            {/* Gradiente overlay */}
-            <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/30 to-transparent" />
-            
-            {/* Badge no canto */}
-            <div className="absolute top-4 left-4">
-              <CategoryBadge category={event.category} />
-            </div>
-
-            {/* Conteúdo sobre a imagem */}
-            <div className="absolute bottom-0 left-0 right-0 p-6 text-white">
-              <h3 className="text-2xl sm:text-3xl font-bold mb-2 line-clamp-2 drop-shadow-lg">
-                {event.title}
-              </h3>
-              <div className="flex flex-wrap items-center gap-4 text-white/90">
-                <div className="flex items-center gap-2">
-                  <CalendarDays className="w-5 h-5" />
-                  <time dateTime={getISODate(event.date)} className="font-medium">
-                    {formatShortDate(event.date)} • {formatEventTime(event)}
-                  </time>
-                </div>
-                <div className="flex items-center gap-2">
-                  <MapPin className="w-5 h-5" />
-                  <span className="font-medium">{event.location}</span>
-                </div>
-              </div>
-              <div className="mt-4 flex items-center justify-between">
-                <span className={`text-lg font-bold ${event.price === null && !event.priceNote ? 'text-emerald-400' : 'text-white'}`}>
-                  {formatEventPrice(event)}
-                </span>
-                <span className="px-4 py-2 bg-white/20 backdrop-blur-sm rounded-full text-sm font-medium hover:bg-white/30 transition-colors">
-                  Ver evento →
-                </span>
-              </div>
-            </div>
-          </div>
-        </Link>
-      </article>
-    );
-  }
-
   // Card padrão (vertical) - grid de 3 colunas
   return (
     <article className="group bg-white rounded-2xl shadow-sm hover:shadow-lg transition-all duration-300 overflow-hidden border border-gray-100 hover:border-sky-200 flex flex-col h-full">
       <Link to={eventUrl} className="block flex-1 flex flex-col">
         {/* Imagem */}
         <div className="relative aspect-[3/4] overflow-hidden bg-gradient-to-br from-sky-100 to-sky-50">
-          <img
-            src={imageUrl}
-            alt=""
-            aria-hidden="true"
+          <EventImage
+            src={event.thumbnail}
             className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500"
-            loading="lazy"
-            onError={(e) => {
-              const target = e.target as HTMLImageElement;
-              target.src = PLACEHOLDER_IMAGE;
-            }}
+            priority={priority}
           />
           {/* Badge sobreposto */}
           <div className="absolute top-3 left-3">
@@ -213,19 +200,20 @@ export function EventCard({ event, variant = 'default' }: EventCardProps) {
 
       {/* Footer com ações */}
       <div className="px-4 py-3 border-t border-gray-100 flex items-center justify-between bg-gray-50/50">
-        <button 
+        <button
+          type="button"
           onClick={(e) => {
             e.preventDefault();
-            navigator.share?.({ title: event.title, url: eventUrl });
+            void shareEvent({ title: event.title, url: shareUrlFor(eventUrl) });
           }}
-          className="p-2 text-gray-400 hover:text-sky-500 hover:bg-white rounded-full transition-colors cursor-pointer"
+          className="tap-zone -my-3 -ml-4 rounded-full text-gray-400 hover:text-sky-500 hover:bg-white transition-colors cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-sky-400"
           aria-label="Compartilhar evento"
         >
-          <Share2 className="w-5 h-5" />
+          <Share2 className="w-5 h-5" aria-hidden="true" />
         </button>
         <Link
           to={eventUrl}
-          className="text-sky-500 hover:text-sky-600 text-sm font-semibold transition-colors"
+          className="flex min-h-11 items-center px-2 text-sky-600 hover:text-sky-700 text-sm font-semibold transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-sky-400 focus-visible:ring-offset-2 rounded-lg"
         >
           Ver detalhes →
         </Link>

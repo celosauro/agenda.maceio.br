@@ -28,6 +28,20 @@ const SPREADSHEET_ID = process.env.GOOGLE_SPREADSHEET_ID;
 const SHEET_NAME = process.env.GOOGLE_SHEET_NAME || 'Eventos';
 const CREDENTIALS = process.env.GOOGLE_CREDENTIALS;
 
+/**
+ * Garante que a coluna "thumbnail" contém uma URL de imagem.
+ * A planilha às vezes recebe o link do POST (não da imagem), o que
+ * quebra o <img> no app e força o placeholder. Nesses casos, descarta
+ * o valor (a UI usa um placeholder local).
+ */
+function sanitizeThumbnail(value) {
+  const url = (value || '').trim();
+  if (!url) return '';
+  if (/\.(jpe?g|png|webp|avif|gif)(\?|#|$)/i.test(url)) return url;
+  console.warn(`⚠️ thumbnail ignorado (não é URL de imagem): ${url}`);
+  return '';
+}
+
 if (!SPREADSHEET_ID) {
   console.error('❌ GOOGLE_SPREADSHEET_ID não definido');
   process.exit(1);
@@ -73,12 +87,13 @@ async function fetchEventsFromSheet() {
       .filter(row => row[0] && row[1] && row[4]) // id, title e date são obrigatórios
       .map((row, index) => {
         const price = row[9] ? parseFloat(row[9]) : null;
-        
+        const thumbnail = sanitizeThumbnail(row[3]);
+
         return {
           id: row[0] || `event-${index + 1}`,
           title: row[1] || '',
           category: (row[2] || 'SHOW').toUpperCase(),
-          thumbnail: row[3] || '',
+          thumbnail,
           date: row[4] || '',
           time: row[5] || null,
           description: row[6] || '',

@@ -54,13 +54,14 @@ export function Header({ searchValue, onSearchChange }: HeaderProps) {
   return (
     <header className="bg-white border-b border-gray-100 sticky top-0 z-40 shadow-sm">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="flex items-center justify-between h-20 gap-6">
+        <div className="flex items-center justify-between h-16 sm:h-20 gap-4 sm:gap-6">
           {/* Logo */}
           <Link 
             to="/" 
-            className="flex items-center flex-shrink-0 focus:outline-none focus:ring-2 focus:ring-sky-400 focus:ring-offset-2 rounded-lg"
+            aria-label="Agenda Maceió — página inicial"
+          className="tap-zone rounded-lg focus:outline-none focus:ring-2 focus:ring-sky-400 focus:ring-offset-2"
           >
-            <Logo className="w-12 h-12" />
+            <Logo className="w-10 h-10 sm:w-12 sm:h-12" />
           </Link>
 
           {/* Campo de busca - mais evidente */}
@@ -79,8 +80,8 @@ export function Header({ searchValue, onSearchChange }: HeaderProps) {
                 name="search"
                 value={inputValue}
                 onChange={handleInputChange}
-                placeholder="O que você quer fazer em Maceió?"
-                className="block w-full pl-5 pr-14 py-3.5 border-2 border-gray-200 rounded-full bg-white text-gray-800 placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-sky-400 focus:border-sky-400 transition-all hover:border-sky-300 shadow-sm text-base"
+                placeholder="Buscar em Maceió"
+                className="block w-full pl-5 pr-14 py-3 sm:py-3.5 border-2 border-gray-200 rounded-full bg-white text-gray-800 placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-sky-400 focus:border-sky-400 transition-all hover:border-sky-300 shadow-sm text-base"
                 autoComplete="off"
               />
               {inputValue ? (
@@ -90,7 +91,7 @@ export function Header({ searchValue, onSearchChange }: HeaderProps) {
                     setInputValue('');
                     onSearchChange('');
                   }}
-                  className="absolute inset-y-0 right-14 flex items-center"
+                  className="tap-zone absolute inset-y-0 right-14 rounded-full"
                   aria-label="Limpar busca"
                 >
                   <X className="h-5 w-5 text-gray-400 hover:text-gray-600" />
@@ -98,7 +99,7 @@ export function Header({ searchValue, onSearchChange }: HeaderProps) {
               ) : null}
               <button
                 type="submit"
-                className="absolute inset-y-0 right-0 flex items-center justify-center w-12 h-full"
+                className="tap-zone absolute inset-y-0 right-0 rounded-r-full"
                 aria-label="Buscar"
               >
                 <div className="w-10 h-10 bg-sky-500 hover:bg-sky-600 rounded-full flex items-center justify-center transition-colors shadow-md">
