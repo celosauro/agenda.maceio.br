@@ -14,9 +14,8 @@ interface DateFilterBarProps {
 }
 
 const DATE_FILTERS: { value: DateFilter; label: string }[] = [
-  { value: 'today', label: 'Hoje' },
+  { value: 'next-days', label: 'Próximos dias' },
   { value: 'tomorrow', label: 'Amanhã' },
-  { value: 'this-week', label: 'Esta semana' },
   { value: 'weekend', label: 'Este fim de semana' },
   { value: 'next-week', label: 'Semana que vem' },
   { value: 'all', label: 'Qualquer data' },

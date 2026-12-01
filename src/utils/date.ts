@@ -167,20 +167,19 @@ export function isThisWeekend(dateString: string): boolean {
 }
 
 /**
- * Verifica se a data está nesta semana (a partir de hoje até domingo)
+ * Verifica se a data está nos próximos dias (a partir de hoje).
+ * Por padrão considera 7 dias corridos: hoje até o fim do 6º dia seguinte.
  */
-export function isThisWeek(dateString: string): boolean {
+export function isWithinNextDays(dateString: string, days = 7): boolean {
   const date = parseLocalDate(dateString);
-  const today = new Date();
-  today.setHours(0, 0, 0, 0);
-  
-  // Encontrar o próximo domingo
-  const daysUntilSunday = (7 - today.getDay()) % 7;
-  const endOfWeek = new Date(today);
-  endOfWeek.setDate(today.getDate() + daysUntilSunday);
-  endOfWeek.setHours(23, 59, 59, 999);
-  
-  return date >= today && date <= endOfWeek;
+  const start = new Date();
+  start.setHours(0, 0, 0, 0);
+
+  const end = new Date(start);
+  end.setDate(start.getDate() + days - 1);
+  end.setHours(23, 59, 59, 999);
+
+  return date >= start && date <= end;
 }
 
 /**

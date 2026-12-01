@@ -2,7 +2,7 @@ import { useSearchParams } from 'react-router-dom';
 import { useMemo, useCallback } from 'react';
 import { EventCategory } from '../types/event';
 import type { Event, DateFilter } from '../types/event';
-import { isToday, isTomorrow, isThisWeekend, isThisWeek, isNextWeek, isPastEvent, parseLocalDate } from '../utils/date';
+import { isWithinNextDays, isTomorrow, isThisWeekend, isNextWeek, isPastEvent, parseLocalDate } from '../utils/date';
 import { allEvents } from '../data/allEvents';
 
 interface UseEventFiltersReturn {
@@ -33,9 +33,11 @@ export function useEventFilters(): UseEventFiltersReturn {
       )
     : [];
   const dateFilterParam = searchParams.get('date');
-  const dateFilter: DateFilter = ['today', 'tomorrow', 'weekend', 'this-week', 'next-week', 'all'].includes(dateFilterParam || '')
-    ? (dateFilterParam as DateFilter)
-    : 'today';
+  // Compatibilidade com links antigos (?date=today)
+  const normalizedDateFilterParam = dateFilterParam === 'today' ? 'next-days' : dateFilterParam;
+  const dateFilter: DateFilter = ['next-days', 'tomorrow', 'weekend', 'next-week', 'all'].includes(normalizedDateFilterParam || '')
+    ? (normalizedDateFilterParam as DateFilter)
+    : 'next-days';
 
   // Eventos unificados (Google Sheets + Instagram)
   const events = useMemo(() => allEvents, []);
@@ -68,14 +70,12 @@ export function useEventFilters(): UseEventFiltersReturn {
     if (dateFilter !== 'all') {
       result = result.filter((event) => {
         switch (dateFilter) {
-          case 'today':
-            return isToday(event.date);
+          case 'next-days':
+            return isWithinNextDays(event.date);
           case 'tomorrow':
             return isTomorrow(event.date);
           case 'weekend':
             return isThisWeekend(event.date);
-          case 'this-week':
-            return isThisWeek(event.date);
           case 'next-week':
             return isNextWeek(event.date);
           default:
@@ -130,7 +130,7 @@ export function useEventFilters(): UseEventFiltersReturn {
   }, [updateParams, categories]);
 
   const setDateFilter = useCallback((value: DateFilter) => {
-    updateParams({ date: value === 'today' ? null : value });
+    updateParams({ date: value === 'next-days' ? null : value });
   }, [updateParams]);
 
   const clearFilters = useCallback(() => {
