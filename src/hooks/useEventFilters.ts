@@ -19,6 +19,7 @@ interface UseEventFiltersReturn {
   setDateFilter: (value: DateFilter) => void;
   clearFilters: () => void;
   hasActiveFilters: boolean;
+  activeFilterCount: number;
 }
 
 export function useEventFilters(): UseEventFiltersReturn {
@@ -140,6 +141,12 @@ export function useEventFilters(): UseEventFiltersReturn {
   // Considerar filtro ativo quando há busca, categorias, ou qualquer filtro de data diferente de "all"
   const hasActiveFilters = search !== '' || categories.length > 0 || dateFilter !== 'all';
 
+  // Contagem exibida no gatilho mobile: ignora o filtro padrão "Próximos dias"
+  const activeFilterCount =
+    categories.length +
+    (dateFilter !== 'next-days' ? 1 : 0) +
+    (search.trim() ? 1 : 0);
+
   return {
     events,
     upcomingEvents,
@@ -154,5 +161,6 @@ export function useEventFilters(): UseEventFiltersReturn {
     setDateFilter,
     clearFilters,
     hasActiveFilters,
+    activeFilterCount,
   };
 }

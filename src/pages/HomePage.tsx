@@ -1,4 +1,14 @@
-import { Header, CategoryFilter, DateFilterBar, EventList, FeaturedCarousel } from '../components';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import type { MouseEvent } from 'react';
+import { SlidersHorizontal } from 'lucide-react';
+import {
+  Header,
+  CategoryFilter,
+  DateFilterBar,
+  MobileFiltersSheet,
+  EventList,
+  FeaturedCarousel,
+} from '../components';
 import { useEventFilters } from '../hooks/useEventFilters';
 
 export function HomePage() {
@@ -6,6 +16,7 @@ export function HomePage() {
     upcomingEvents,
     filteredEvents,
     totalCount,
+    filteredCount,
     search,
     categories,
     dateFilter,
@@ -14,7 +25,31 @@ export function HomePage() {
     setDateFilter,
     clearFilters,
     hasActiveFilters,
+    activeFilterCount,
   } = useEventFilters();
+
+  const [filtersOpen, setFiltersOpen] = useState(false);
+  const mobileTriggerRef = useRef<HTMLButtonElement>(null);
+  const closeFilters = useCallback(() => setFiltersOpen(false), []);
+
+  // Fecha a folha ao entrar no breakpoint de desktop, evitando scroll lock preso.
+  useEffect(() => {
+    const mediaQuery = window.matchMedia('(min-width: 1024px)');
+    const handleChange = () => {
+      if (mediaQuery.matches) setFiltersOpen(false);
+    };
+
+    handleChange();
+    mediaQuery.addEventListener('change', handleChange);
+
+    return () => mediaQuery.removeEventListener('change', handleChange);
+  }, []);
+
+  const handleSkipToFilters = (event: MouseEvent<HTMLAnchorElement>) => {
+    if (window.matchMedia('(min-width: 1024px)').matches) return;
+    event.preventDefault();
+    setFiltersOpen(true);
+  };
 
   // Eventos em destaque são apenas os que possuem destaque = 'sim'
   // Só ocultar o carrossel quando há busca ou filtros de categoria ativos
@@ -29,7 +64,7 @@ export function HomePage() {
       <a href="#main-content" className="skip-link">
         Ir para o conteúdo principal
       </a>
-      <a href="#event-filters" className="skip-link">
+      <a href="#event-filters" className="skip-link" onClick={handleSkipToFilters}>
         Ir para os filtros
       </a>
 
@@ -48,9 +83,12 @@ export function HomePage() {
           </div>
         )}
 
-        <main id="main-content" className="flex-1 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 w-full">
-          {/* Filtros em card único */}
-          <div id="event-filters" className="mb-8 p-6 bg-white rounded-2xl shadow-sm border border-gray-100">
+        <main id="main-content" className="flex-1 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-8 pb-28 lg:pb-8 w-full">
+          {/* Filtros em card único (desktop) */}
+          <div
+            id="event-filters"
+            className="mb-8 hidden bg-white p-6 rounded-2xl shadow-sm border border-gray-100 lg:block"
+          >
             <div className="space-y-6">
               {/* Filtro de Categorias */}
               <CategoryFilter
@@ -71,6 +109,32 @@ export function HomePage() {
             </div>
           </div>
 
+          {/* Filtros em bottom sheet (mobile) */}
+          <MobileFiltersSheet
+            open={filtersOpen}
+            onClose={closeFilters}
+            onClear={clearFilters}
+            resultCount={filteredCount}
+            activeFilterCount={activeFilterCount}
+            returnFocusTo={mobileTriggerRef}
+          >
+            <div className="space-y-6">
+              <CategoryFilter
+                selectedCategories={categories}
+                onCategoryToggle={toggleCategory}
+              />
+
+              <div className="border-t border-gray-100" />
+
+              <DateFilterBar
+                selectedDateFilter={dateFilter}
+                onDateFilterChange={setDateFilter}
+                onClearFilters={clearFilters}
+                hasActiveFilters={false}
+              />
+            </div>
+          </MobileFiltersSheet>
+
           {/* Lista de eventos */}
           <EventList
             events={filteredEvents}
@@ -80,9 +144,29 @@ export function HomePage() {
           />
         </main>
 
+        {/* Gatilho fixo dos filtros no mobile */}
+        <div className="fixed inset-x-0 bottom-0 z-30 border-t border-gray-100 bg-white/95 px-4 pt-3 pb-[calc(0.75rem+env(safe-area-inset-bottom,0px))] shadow-[0_-8px_30px_-12px_rgba(15,23,42,0.25)] backdrop-blur lg:hidden">
+          <button
+            type="button"
+            ref={mobileTriggerRef}
+            onClick={() => setFiltersOpen(true)}
+            aria-haspopup="dialog"
+            aria-expanded={filtersOpen}
+            className="flex min-h-12 w-full items-center justify-center gap-2 rounded-full bg-sky-500 px-5 py-3 font-semibold text-white shadow-md transition-colors hover:bg-sky-600 focus:outline-none focus-visible:ring-2 focus-visible:ring-sky-400 focus-visible:ring-offset-2"
+          >
+            <SlidersHorizontal className="h-5 w-5" aria-hidden="true" />
+            Filtros
+            {activeFilterCount > 0 && (
+              <span className="ml-1 rounded-full bg-white/25 px-2 py-0.5 text-xs font-bold">
+                {activeFilterCount}
+              </span>
+            )}
+          </button>
+        </div>
+
         {/* Footer melhorado */}
         <footer className="bg-gray-900 text-white mt-auto">
-          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-12 pb-28 lg:pb-12">
             <div className="grid grid-cols-1 md:grid-cols-3 gap-8 mb-8">
               {/* Logo e descrição */}
               <div>

@@ -102,10 +102,7 @@ export function DateFilterBar({
   hasActiveFilters,
 }: DateFilterBarProps) {
   return (
-    <fieldset 
-      id="event-filters" 
-      className="flex flex-col gap-3"
-    >
+    <fieldset className="flex flex-col gap-3">
       <div className="flex items-center justify-between">
         <legend className="text-sm font-semibold text-gray-700">
           Quando
