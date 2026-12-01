@@ -15,12 +15,10 @@ interface EventCardProps {
   variant?: 'default' | 'wide' | 'featured';
 }
 
-const PLACEHOLDER_IMAGE = 'https://placehold.co/400x200/f0f9ff/0ea5e9?text=Evento';
+const PLACEHOLDER_IMAGE = 'https://placehold.co/600x800/f0f9ff/0ea5e9?text=Evento';
 
 export function EventCard({ event, variant = 'default' }: EventCardProps) {
-  const imageUrl = event.thumbnail 
-    ? event.thumbnail.replace(/w=\d+&h=\d+/, variant === 'featured' ? 'w=800&h=400' : 'w=400&h=200')
-    : PLACEHOLDER_IMAGE;
+  const imageUrl = event.thumbnail || PLACEHOLDER_IMAGE;
 
   const eventSlug = generateEventSlug(event.date, event.title);
   const eventUrl = `/evento/${eventSlug}`;
@@ -31,8 +29,8 @@ export function EventCard({ event, variant = 'default' }: EventCardProps) {
       <article className="group bg-white rounded-2xl shadow-sm hover:shadow-xl transition-all duration-300 overflow-hidden border border-gray-100 hover:border-sky-200">
         <div className="flex flex-col sm:flex-row">
           {/* Imagem lateral */}
-          <div className="relative sm:w-48 h-48 sm:h-auto overflow-hidden bg-gradient-to-br from-sky-100 to-sky-50 flex-shrink-0">
-            <Link to={eventUrl}>
+          <div className="relative sm:w-48 aspect-[3/4] sm:aspect-auto overflow-hidden bg-gradient-to-br from-sky-100 to-sky-50 flex-shrink-0">
+            <Link to={eventUrl} className="block w-full h-full">
               <img
                 src={imageUrl}
                 alt=""
@@ -106,7 +104,7 @@ export function EventCard({ event, variant = 'default' }: EventCardProps) {
     return (
       <article className="group relative bg-white rounded-3xl shadow-lg hover:shadow-2xl transition-all duration-300 overflow-hidden">
         <Link to={eventUrl} className="block">
-          <div className="relative h-64 sm:h-80 overflow-hidden">
+          <div className="relative aspect-[3/4] overflow-hidden bg-gradient-to-br from-sky-100 to-sky-50">
             <img
               src={imageUrl}
               alt=""
@@ -163,7 +161,7 @@ export function EventCard({ event, variant = 'default' }: EventCardProps) {
     <article className="group bg-white rounded-2xl shadow-sm hover:shadow-lg transition-all duration-300 overflow-hidden border border-gray-100 hover:border-sky-200 flex flex-col h-full">
       <Link to={eventUrl} className="block flex-1 flex flex-col">
         {/* Imagem */}
-        <div className="relative h-44 overflow-hidden bg-gradient-to-br from-sky-100 to-sky-50">
+        <div className="relative aspect-[3/4] overflow-hidden bg-gradient-to-br from-sky-100 to-sky-50">
           <img
             src={imageUrl}
             alt=""
@@ -193,7 +191,7 @@ export function EventCard({ event, variant = 'default' }: EventCardProps) {
 
         {/* Conteúdo */}
         <div className="p-4 flex-1 flex flex-col">
-          <h3 className="text-base font-bold text-gray-900 group-hover:text-sky-600 transition-colors line-clamp-2 mb-3">
+          <h3 className="text-base font-bold text-gray-900 group-hover:text-sky-600 transition-colors line-clamp-2 min-h-[2.6em] mb-3">
             {event.title}
           </h3>
 

@@ -16,7 +16,7 @@ interface FeaturedCarouselProps {
   autoPlayInterval?: number;
 }
 
-const PLACEHOLDER_IMAGE = 'https://placehold.co/800x400/f0f9ff/0ea5e9?text=Evento';
+const PLACEHOLDER_IMAGE = 'https://placehold.co/600x800/f0f9ff/0ea5e9?text=Evento';
 
 export function FeaturedCarousel({ events, autoPlayInterval = 5000 }: FeaturedCarouselProps) {
   const [currentIndex, setCurrentIndex] = useState(0);
@@ -52,9 +52,7 @@ export function FeaturedCarousel({ events, autoPlayInterval = 5000 }: FeaturedCa
   if (events.length === 0) return null;
 
   const currentEvent = events[currentIndex];
-  const imageUrl = currentEvent.thumbnail
-    ? currentEvent.thumbnail.replace(/w=\d+&h=\d+/, 'w=800&h=400')
-    : PLACEHOLDER_IMAGE;
+  const imageUrl = currentEvent.thumbnail || PLACEHOLDER_IMAGE;
   const eventSlug = generateEventSlug(currentEvent.date, currentEvent.title);
   const eventUrl = `/evento/${eventSlug}`;
 
@@ -68,51 +66,53 @@ export function FeaturedCarousel({ events, autoPlayInterval = 5000 }: FeaturedCa
       aria-label="Eventos em destaque"
     >
       {/* Slide atual */}
-      <div className="relative overflow-hidden rounded-2xl">
+      <div className="relative overflow-hidden rounded-2xl border border-gray-100">
         <Link to={eventUrl} className="block group">
-          <div className="relative h-64 sm:h-80 lg:h-96 overflow-hidden">
-            <img
-              src={imageUrl}
-              alt=""
-              aria-hidden="true"
-              className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
-              loading="lazy"
-              onError={(e) => {
-                const target = e.target as HTMLImageElement;
-                target.src = PLACEHOLDER_IMAGE;
-              }}
-            />
-            
-            {/* Gradiente overlay */}
-            <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/30 to-transparent" />
+          <div className="flex flex-col md:flex-row">
+            {/* Imagem — moldura 3:4 preenchida */}
+            <div className="relative md:w-[42%] aspect-[3/4] overflow-hidden bg-gradient-to-br from-sky-100 to-sky-50 flex-shrink-0">
+              <img
+                src={imageUrl}
+                alt=""
+                aria-hidden="true"
+                className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
+                loading="lazy"
+                onError={(e) => {
+                  const target = e.target as HTMLImageElement;
+                  target.src = PLACEHOLDER_IMAGE;
+                }}
+              />
 
-            {/* Badge de categoria */}
-            <div className="absolute top-4 left-4">
-              <CategoryBadge category={currentEvent.category} />
+              {/* Badge de categoria */}
+              <div className="absolute top-4 left-4">
+                <CategoryBadge category={currentEvent.category} />
+              </div>
             </div>
 
-            {/* Conteúdo sobre a imagem */}
-            <div className="absolute bottom-0 left-0 right-0 p-6 text-white">
-              <h3 className="text-2xl sm:text-3xl font-bold mb-2 line-clamp-2 drop-shadow-lg">
+            {/* Conteúdo lateral */}
+            <div className="flex-1 md:w-[58%] flex flex-col justify-center p-6 sm:p-8 bg-white">
+              <h3 className="text-2xl sm:text-3xl font-bold text-gray-900 mb-4 line-clamp-2">
                 {currentEvent.title}
               </h3>
-              <div className="flex flex-wrap items-center gap-4 text-white/90">
+
+              <div className="flex flex-col gap-2 text-gray-600">
                 <div className="flex items-center gap-2">
-                  <CalendarDays className="w-5 h-5" />
+                  <CalendarDays className="w-5 h-5 text-sky-600 flex-shrink-0" />
                   <time dateTime={getISODate(currentEvent.date)} className="font-medium">
                     {formatShortDate(currentEvent.date)} • {formatEventTime(currentEvent)}
                   </time>
                 </div>
                 <div className="flex items-center gap-2">
-                  <MapPin className="w-5 h-5" />
-                  <span className="font-medium truncate max-w-[200px]">{currentEvent.location}</span>
+                  <MapPin className="w-5 h-5 text-sky-600 flex-shrink-0" />
+                  <span className="font-medium truncate">{currentEvent.location}</span>
                 </div>
               </div>
-              <div className="mt-4 flex items-center justify-between">
-                <span className={`text-lg font-bold ${currentEvent.price === null && !currentEvent.priceNote ? 'text-emerald-400' : 'text-white'}`}>
+
+              <div className="mt-6 flex items-center justify-between gap-4 border-t border-gray-100 pt-4">
+                <span className={`text-lg font-bold ${currentEvent.price === null && !currentEvent.priceNote ? 'text-emerald-600' : 'text-gray-900'}`}>
                   {formatEventPrice(currentEvent)}
                 </span>
-                <span className="px-4 py-2 bg-white/20 backdrop-blur-sm text-white text-sm font-medium rounded-lg group-hover:bg-sky-500 transition-colors">
+                <span className="px-4 py-2 bg-sky-500 text-white text-sm font-medium rounded-lg group-hover:bg-sky-600 transition-colors">
                   Ver detalhes
                 </span>
               </div>
