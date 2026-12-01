@@ -74,5 +74,13 @@
     "eventIds": [
       "ig-dicordeiro_-4041285791954355652-0"
     ]
+  },
+  "4042567380505481972": {
+    "processedAt": "2026-12-01T13:28:39.219Z",
+    "method": "heuristic",
+    "reason": null,
+    "eventIds": [
+      "ig-botecodabola77-4042567380505481972-0"
+    ]
   }
 }
