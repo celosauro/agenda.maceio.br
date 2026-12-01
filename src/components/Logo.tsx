@@ -1,14 +1,34 @@
+import { useEffect, useState } from 'react';
+
 interface LogoProps {
   className?: string;
 }
 
+function getCurrentDay(): string {
+  return String(new Date().getDate()).padStart(2, '0');
+}
+
 export function Logo({ className = '' }: LogoProps) {
+  const [day, setDay] = useState(getCurrentDay);
+
+  // Atualiza o dia quando a página fica aberta durante a virada da meia-noite
+  useEffect(() => {
+    const now = new Date();
+    const nextMidnight = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1);
+    const timer = setTimeout(
+      () => setDay(getCurrentDay()),
+      nextMidnight.getTime() - now.getTime() + 1000,
+    );
+
+    return () => clearTimeout(timer);
+  }, [day]);
+
   return (
     <svg
       viewBox="0 0 48 48"
       fill="none"
       role="img"
-      aria-label="Agenda Maceió"
+      aria-label={`Agenda Maceió — hoje é dia ${day}`}
       className={`text-sky-500 ${className}`}
     >
       {/* Corpo do calendário */}
@@ -41,7 +61,7 @@ export function Logo({ className = '' }: LogoProps) {
         fontWeight="bold"
         fill="currentColor"
       >
-        04
+        {day}
       </text>
     </svg>
   );
