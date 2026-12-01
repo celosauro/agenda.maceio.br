@@ -43,6 +43,7 @@ function parseArgs(argv) {
     dryRun: false,
     force: false,
     profile: null,
+    post: null,
     help: false,
   };
 
@@ -56,6 +57,8 @@ function parseArgs(argv) {
     else if (arg.startsWith('--limit=')) args.limit = Number(arg.split('=')[1]);
     else if (arg === '--profile') args.profile = argv[++i];
     else if (arg.startsWith('--profile=')) args.profile = arg.split('=')[1];
+    else if (arg === '--post') args.post = argv[++i];
+    else if (arg.startsWith('--post=')) args.post = arg.split('=')[1];
   }
 
   if (args.limit !== null && (!Number.isFinite(args.limit) || args.limit < 1)) {
@@ -71,6 +74,7 @@ function printHelp() {
 Opções:
   --limit N          Máximo de posts por perfil (sobrepõe maxPosts)
   --profile USER     Processa apenas um perfil
+  --post URL         Processa um post/reel avulso (backfill)
   --dry-run          Não grava JSON, cache nem imagens
   --force            Ignora o cache e reprocessa todos os posts
   -h, --help         Mostra esta ajuda`);
@@ -86,6 +90,11 @@ function loadProfiles() {
 }
 
 function usernameFromInputUrl(inputUrl = '') {
+  // URLs de perfil: instagram.com/usuario/
+  // URLs de post: instagram.com/usuario/p/CODIGO/ ou instagram.com/p/CODIGO/
+  const match = String(inputUrl).match(/instagram\.com\/([^/]+)\/(?:p|reel|reels)\//i);
+  if (match) return match[1];
+
   return inputUrl.replace(/\/$/, '').split('/').pop() || '';
 }
 
@@ -177,7 +186,25 @@ function groupItemsByProfile(items, profiles, args) {
     if (!item?.id || !item?.shortCode) continue;
 
     const username = usernameFromInputUrl(item.inputUrl) || item.ownerUsername;
-    const bucket = grouped[username] || grouped[item.ownerUsername];
+    let bucket = grouped[username] || grouped[item.ownerUsername];
+
+    // Backfill de post avulso de um perfil que ainda não está na config.
+    if (!bucket && args.post && item.ownerUsername) {
+      bucket = {
+        profile: {
+          username: item.ownerUsername,
+          category: 'SHOW',
+          name: item.ownerFullName || item.ownerUsername,
+          defaultLocation: item.ownerFullName || item.ownerUsername,
+          defaultAddress: 'Maceió - AL',
+          enabled: true,
+          maxPosts: 1,
+        },
+        posts: [],
+        maxPosts: 1,
+      };
+      grouped[item.ownerUsername] = bucket;
+    }
 
     if (!bucket) continue;
     if (bucket.posts.length >= bucket.maxPosts) continue;
@@ -284,6 +311,7 @@ export async function runPipeline(options = {}) {
     dryRun: Boolean(options.dryRun),
     force: Boolean(options.force),
     profile: options.profile ?? null,
+    post: options.post ?? null,
     help: false,
   };
 
@@ -293,7 +321,7 @@ export async function runPipeline(options = {}) {
 
   const apifyToken = process.env.APIFY_TOKEN;
   const actorId = process.env.APIFY_ACTOR_ID || DEFAULT_ACTOR_ID;
-  const postsNewerThan = process.env.APIFY_POSTS_NEWER_THAN || '1 days';
+  const postsNewerThan = process.env.APIFY_POSTS_NEWER_THAN || '2 days';
   const geminiKey = process.env.GEMINI_API_KEY;
   const geminiModel = process.env.GEMINI_MODEL || 'gemini-3.5-flash-lite';
 
@@ -308,23 +336,37 @@ export async function runPipeline(options = {}) {
     profiles = profiles.filter((profile) => profile.username === args.profile);
   }
 
-  if (profiles.length === 0) {
+  if (!args.post && profiles.length === 0) {
     console.log('⚠️ Nenhum perfil ativo para processar.');
     return { profiles: 0, activeEvents: 0, dryRun: args.dryRun };
   }
 
-  console.log(`🚀 Instagram pipeline (apify) — ${profiles.length} perfil(is)`);
+  console.log(
+    args.post
+      ? '🚀 Instagram pipeline (apify) — post avulso'
+      : `🚀 Instagram pipeline (apify) — ${profiles.length} perfil(is)`,
+  );
   console.log(`   Modo: ${args.dryRun ? 'dry-run' : 'gravação'}${args.force ? ' | force' : ''}`);
   console.log(`   Gemini: ${geminiKey ? geminiModel : 'desativado (sem GEMINI_API_KEY)'}`);
 
-  const input = {
-    directUrls: profiles.map((profile) => `https://www.instagram.com/${profile.username}`),
-    resultsType: 'posts',
-    resultsLimit: Math.max(...profiles.map((profile) => args.limit ?? profile.maxPosts ?? 5)),
-    onlyPostsNewerThan: postsNewerThan,
-  };
+  const input = args.post
+    ? {
+        directUrls: [args.post],
+        resultsType: 'posts',
+        resultsLimit: 1,
+      }
+    : {
+        directUrls: profiles.map((profile) => `https://www.instagram.com/${profile.username}`),
+        resultsType: 'posts',
+        resultsLimit: Math.max(...profiles.map((profile) => args.limit ?? profile.maxPosts ?? 5)),
+        onlyPostsNewerThan: postsNewerThan,
+      };
 
-  console.log(`\n☁️ Apify: ${input.directUrls.length} perfil(is), últimos ${postsNewerThan}...`);
+  console.log(
+    args.post
+      ? `\n☁️ Apify: post ${args.post}...`
+      : `\n☁️ Apify: ${input.directUrls.length} perfil(is), últimos ${postsNewerThan}...`,
+  );
   const items = await runActor({ token: apifyToken, actorId, input });
   console.log(`   ↳ ${items.length} itens recebidos`);
 

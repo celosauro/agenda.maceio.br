@@ -13,9 +13,10 @@
     "fetch:profiles": "node scripts/fetch-profile-details.js",
     "sync:instagram": "node scripts/sync-instagram.js",
     "spike:scraper": "node scripts/spike-scraper.js",
-    "test": "node --test scripts/test-caption-parser.mjs scripts/test-profile-sync.mjs",
+    "test": "node --test scripts/test-caption-parser.mjs scripts/test-profile-sync.mjs scripts/test-dedupe.mjs",
     "test:parser": "node --test scripts/test-caption-parser.mjs",
-    "test:profiles": "node --test scripts/test-profile-sync.mjs"
+    "test:profiles": "node --test scripts/test-profile-sync.mjs",
+    "test:dedupe": "node --test scripts/test-dedupe.mjs"
   },
   "dependencies": {
     "@google/genai": "^3.6.1",

@@ -55,7 +55,7 @@ Payload enviado pelo pipeline:
   "directUrls": ["https://www.instagram.com/maikaimaceio"],
   "resultsType": "posts",
   "resultsLimit": 5,
-  "onlyPostsNewerThan": "1 days"
+  "onlyPostsNewerThan": "2 days"
 }
 ```
 
@@ -98,7 +98,7 @@ curl -s -X POST \
     "directUrls": ["https://www.instagram.com/maikaimaceio"],
     "resultsType": "posts",
     "resultsLimit": 1,
-    "onlyPostsNewerThan": "1 days"
+    "onlyPostsNewerThan": "2 days"
   }'
 ```
 
@@ -207,7 +207,7 @@ Conteúdo:
 # Apify (obrigatório)
 APIFY_TOKEN=apify_api_xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
 APIFY_ACTOR_ID=shu8hvrXbJbY3Eb9W
-APIFY_POSTS_NEWER_THAN=1 days
+APIFY_POSTS_NEWER_THAN=2 days
 
 # Gemini (opcional)
 GEMINI_API_KEY=AIzaSyXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX
@@ -224,7 +224,7 @@ SCRAPER_PROVIDER=apify
 |---|---|---|---|
 | `APIFY_TOKEN` | Sim | — | Apify |
 | `APIFY_ACTOR_ID` | Não | `shu8hvrXbJbY3Eb9W` | Apify |
-| `APIFY_POSTS_NEWER_THAN` | Não | `1 days` | Janela de coleta |
+| `APIFY_POSTS_NEWER_THAN` | Não | `2 days` | Janela de coleta |
 | `GEMINI_API_KEY` | Só para o fallback | — | Gemini |
 | `GEMINI_MODEL` | Não | `gemini-3.5-flash-lite` | Gemini |
 | `MAX_POSTS_PER_PROFILE` | Não | `5` | Limite por perfil |
@@ -295,6 +295,43 @@ npm run sync:instagram -- --prune
 npm run sync:instagram -- --skip-posts
 ```
 
+### 4.3 Deduplicação entre posts
+
+O mesmo evento pode aparecer em mais de um post (flyer, carrossel, vídeo de lembrete). O pipeline agrupa por data e compara:
+
+- local compatível;
+- similaridade de título (ignorando stopwords, emojis e @menções);
+- @menções em comum;
+- sobreposição de palavras distintivas na descrição.
+
+Regra: mesmo dia + local compatível + pelo menos um sinal forte:
+
+- título parecido;
+- 2+ @menções em comum;
+- 1 @menção + título parcialmente parecido;
+- descrição com forte sobreposição de termos distintivos.
+
+Quando dois posts são o mesmo evento, vence:
+
+1. `Image`
+2. `Sidecar`
+3. `Video`
+4. Em empate, o evento mais completo (horário, descrição, preço, endereço, thumbnail).
+
+O resultado combina os campos das duas versões: mantém a identidade (id, thumbnail, URL) da versão preferida, mas aproveita horário, descrição e título mais informativos da outra.
+
+Vídeos continuam no pipeline como **fallback**: se não houver imagem para o evento, o vídeo é usado.
+
+### 4.4 Backfill de um post específico
+
+Posts antigos (fora da janela de 2 dias) não entram na coleta normal. Para processar um post/reel avulso:
+
+```bash
+npm run fetch:instagram -- --post https://www.instagram.com/p/CODIGO/
+```
+
+O evento gerado passa pelo mesmo dedupe. Se for o mesmo evento de um post já existente, a versão de imagem substitui a de vídeo na exibição.
+
 ---
 
 ## 5. Secrets no GitHub Actions
@@ -329,7 +366,7 @@ https://github.com/<OWNER>/<REPO>/settings/variables/actions
 | Variável | Valor |
 |---|---|
 | `APIFY_ACTOR_ID` | `shu8hvrXbJbY3Eb9W` |
-| `APIFY_POSTS_NEWER_THAN` | `1 days` |
+| `APIFY_POSTS_NEWER_THAN` | `2 days` |
 | `GEMINI_MODEL` | `gemini-3.5-flash-lite` |
 
 ### 5.3 Via GitHub CLI
@@ -360,7 +397,7 @@ env:
   APIFY_TOKEN: ${{ secrets.APIFY_TOKEN }}
   GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
   APIFY_ACTOR_ID: ${{ vars.APIFY_ACTOR_ID || 'shu8hvrXbJbY3Eb9W' }}
-  APIFY_POSTS_NEWER_THAN: ${{ vars.APIFY_POSTS_NEWER_THAN || '1 days' }}
+  APIFY_POSTS_NEWER_THAN: ${{ vars.APIFY_POSTS_NEWER_THAN || '2 days' }}
   GEMINI_MODEL: ${{ vars.GEMINI_MODEL || 'gemini-3.5-flash-lite' }}
 ```
 

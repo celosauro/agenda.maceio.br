@@ -88,7 +88,7 @@ async function scrapeWithApify(profiles) {
   if (!token) throw new Error('APIFY_TOKEN não definido.');
 
   const actorId = process.env.APIFY_ACTOR_ID || 'shu8hvrXbJbY3Eb9W'; // apify/instagram-scraper
-  const postsNewerThan = process.env.APIFY_POSTS_NEWER_THAN || '7 days';
+  const postsNewerThan = process.env.APIFY_POSTS_NEWER_THAN || '2 days';
   const maxPerProfile = Math.max(...profiles.map((p) => p.maxPosts || 5));
 
   // Uma única chamada com todos os perfis

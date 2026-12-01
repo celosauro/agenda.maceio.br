@@ -44,5 +44,35 @@
     "eventIds": [
       "ig-botecodocervejeiro_-4042052932207197608-0"
     ]
+  },
+  "4011643446550219837": {
+    "processedAt": "2026-12-01T13:17:47.051Z",
+    "method": "heuristic",
+    "reason": null,
+    "eventIds": [
+      "ig-maikaimaceio-4011643446550219837-0"
+    ]
+  },
+  "4041146241256976807": {
+    "processedAt": "2026-12-01T13:18:37.939Z",
+    "method": "heuristic",
+    "reason": null,
+    "eventIds": [
+      "ig-botecolugarnenhum-4041146241256976807-0"
+    ]
+  },
+  "4041276154936550890": {
+    "processedAt": "2026-12-01T13:18:41.914Z",
+    "method": "skipped",
+    "reason": "not-a-cultural-event",
+    "eventIds": []
+  },
+  "4041285791954355652": {
+    "processedAt": "2026-12-01T13:18:43.177Z",
+    "method": "heuristic",
+    "reason": null,
+    "eventIds": [
+      "ig-dicordeiro_-4041285791954355652-0"
+    ]
   }
 }

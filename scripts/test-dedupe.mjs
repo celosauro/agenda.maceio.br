@@ -1,0 +1,214 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+
+import { dedupeEvents } from './lib/normalize.js';
+
+function makeEvent(overrides = {}) {
+  return {
+    id: 'ig-maikaimaceio-1-0',
+    title: 'Evento',
+    category: 'BARZINHO',
+    thumbnail: '/images/instagram/flyer.jpg',
+    date: '2026-12-04',
+    time: null,
+    description: 'Descrição do evento.',
+    location: 'MAIKAI',
+    address: 'Maceió - AL',
+    price: null,
+    priceNote: null,
+    ticketUrl: null,
+    source: 'instagram',
+    sourceType: 'post',
+    sourceUsername: 'maikaimaceio',
+    sourceUrl: null,
+    mediaType: 'Image',
+    extraction: 'heuristic',
+    ...overrides,
+  };
+}
+
+const videoEvent = makeEvent({
+  id: 'ig-maikaimaceio-4042075578674826320-0',
+  title: 'Varandinha do Maikai com e Hipnotiza com Fogo & Gasolina e a melhor vibe da nossa',
+  date: '2026-12-04',
+  time: null,
+  description:
+    'É nessa sexta, Varandinha do Maikai com @diggoficial @cantoralanaraujo e @djalexx_ 🌟 Hipnotiza com Fogo & Gasolina e a melhor vibe da nossa Varandinha abrindo o verão!',
+  sourceUrl: 'https://www.instagram.com/p/DgYVlKuMcxQ/',
+  mediaType: 'Video',
+});
+
+const imageEvent = makeEvent({
+  id: 'ig-maikaimaceio-4011643446550219837-0',
+  title: 'Tão sentindo? É o clima de Varandinha no ar!',
+  date: '2026-12-04',
+  time: '22:00',
+  description:
+    'Tão sentindo? É o clima de Varandinha no ar! Dia 4 de dezembro, @diggoficial chega direto da Bahia pra sua primeira vez no Maikai! @cantoralanaraujo abre a noite e @djalexx_ completa o som! Sexta, 04 de dezembro, às 22h.',
+  sourceUrl: 'https://www.instagram.com/p/DesOHXFJkw9/',
+  mediaType: 'Image',
+});
+
+test('junta vídeo e imagem do mesmo evento e prefere a imagem', () => {
+  const result = dedupeEvents([videoEvent, imageEvent]);
+
+  assert.equal(result.length, 1);
+  assert.equal(result[0].id, imageEvent.id);
+  assert.equal(result[0].mediaType, 'Image');
+  assert.equal(result[0].time, '22:00');
+});
+
+test('mantém o vídeo quando ele é a única fonte', () => {
+  const result = dedupeEvents([videoEvent]);
+
+  assert.equal(result.length, 1);
+  assert.equal(result[0].id, videoEvent.id);
+  assert.equal(result[0].mediaType, 'Video');
+});
+
+test('junta quando há duas menções em comum mesmo com títulos diferentes', () => {
+  const a = makeEvent({
+    id: 'a',
+    title: 'Noite de Pagode',
+    description: 'Com @diggoficial e @cantoralanaraujo no Maikai.',
+  });
+  const b = makeEvent({
+    id: 'b',
+    title: 'Varandinha especial',
+    description: 'Atrações: @diggoficial, @cantoralanaraujo e @djalexx_.',
+  });
+
+  const result = dedupeEvents([a, b]);
+  assert.equal(result.length, 1);
+});
+
+test('junta com uma menção em comum e título parcialmente parecido', () => {
+  const a = makeEvent({
+    id: 'a',
+    title: 'Varandinha do Maikai',
+    description: 'Com @diggoficial.',
+  });
+  const b = makeEvent({
+    id: 'b',
+    title: 'Festa de Verão no Maikai',
+    description: 'Participação de @diggoficial.',
+  });
+
+  const result = dedupeEvents([a, b]);
+  assert.equal(result.length, 1);
+});
+
+test('junta posts do mesmo evento com títulos diferentes e descrição parecida', () => {
+  const a = makeEvent({
+    id: 'a',
+    title: 'Claudia Leitte, Timbalada, Bell Marques e Ivete Sangalo',
+    date: '2026-12-26',
+    location: 'Sítio Guaruçá',
+    description:
+      'ESCANDURRAS! Dia 26 de dezembro, eu trago o dono da caneta pra uma participação especial no meu Pré-Réveillon de Abertura de Verão, no Sítio Guaruçá. Por terra, pela lagoa, todos os caminhos levam ao Lugar Nenhum.',
+  });
+  const b = makeEvent({
+    id: 'b',
+    title: 'Ô, meu nego, minha nega, vamos pra beira do cais?',
+    date: '2026-12-26',
+    location: 'Sítio Guaruçá',
+    description:
+      'Dia 26 de dezembro, a partir das 15h, eu te espero no Sítio Guaruçá pra minha Abertura de Verão com Escandurras. Por terra, pela lagoa, todos os caminhos levam ao Lugar Nenhum.',
+  });
+
+  const result = dedupeEvents([a, b]);
+  assert.equal(result.length, 1);
+});
+
+test('não junta eventos diferentes no mesmo local e data', () => {
+  const a = makeEvent({
+    id: 'a',
+    title: 'Pagode do Diggo',
+    description: 'Com @diggoficial.',
+  });
+  const b = makeEvent({
+    id: 'b',
+    title: 'Noite de Rock',
+    description: 'Com @bandamagnificos.',
+  });
+
+  const result = dedupeEvents([a, b]);
+  assert.equal(result.length, 2);
+});
+
+test('não junta eventos em datas diferentes', () => {
+  const a = makeEvent({ id: 'a', date: '2026-12-04', title: 'Varandinha do Maikai' });
+  const b = makeEvent({ id: 'b', date: '2026-12-05', title: 'Varandinha do Maikai' });
+
+  const result = dedupeEvents([a, b]);
+  assert.equal(result.length, 2);
+});
+
+test('não junta eventos em locais diferentes', () => {
+  const a = makeEvent({ id: 'a', title: 'Show X', location: 'Boteco do Cervejeiro' });
+  const b = makeEvent({ id: 'b', title: 'Show X', location: 'Hype House' });
+
+  const result = dedupeEvents([a, b]);
+  assert.equal(result.length, 2);
+});
+
+test('não colapsa dois eventos distintos do mesmo post', () => {
+  const sourceUrl = 'https://www.instagram.com/p/mesmo-post/';
+  const a = makeEvent({ id: 'ig-x-1-0', sourceUrl, title: 'Evento da sexta' });
+  const b = makeEvent({ id: 'ig-x-1-1', sourceUrl, title: 'Evento do sábado' });
+
+  const result = dedupeEvents([a, b]);
+  assert.equal(result.length, 2);
+});
+
+test('mantém a versão mais completa quando o tipo é igual', () => {
+  const a = makeEvent({ id: 'a', description: '', time: null });
+  const b = makeEvent({
+    id: 'b',
+    description: 'Descrição bem mais completa do evento.',
+    time: '22:00',
+    price: 30,
+  });
+
+  const result = dedupeEvents([a, b]);
+  assert.equal(result.length, 1);
+  assert.equal(result[0].id, 'b');
+});
+
+test('imagem nova vence evento antigo sem mediaType', () => {
+  const legacy = makeEvent({
+    id: 'legacy',
+    title: 'Varandinha do Maikai',
+    mediaType: null,
+    description: 'Com @diggoficial e @cantoralanaraujo.',
+  });
+  const image = makeEvent({
+    id: 'image',
+    title: 'Varandinha no Maikai',
+    mediaType: 'Image',
+    description: 'Com @diggoficial e @cantoralanaraujo.',
+  });
+
+  const result = dedupeEvents([legacy, image]);
+  assert.equal(result.length, 1);
+  assert.equal(result[0].id, 'image');
+});
+
+test('evento antigo sem mediaType vence vídeo novo', () => {
+  const legacy = makeEvent({
+    id: 'legacy',
+    title: 'Varandinha do Maikai',
+    mediaType: null,
+    description: 'Com @diggoficial e @cantoralanaraujo.',
+  });
+  const video = makeEvent({
+    id: 'video',
+    title: 'Varandinha no Maikai',
+    mediaType: 'Video',
+    description: 'Com @diggoficial e @cantoralanaraujo.',
+  });
+
+  const result = dedupeEvents([legacy, video]);
+  assert.equal(result.length, 1);
+  assert.equal(result[0].id, 'legacy');
+});

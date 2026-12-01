@@ -103,6 +103,7 @@ export interface Event {
   sourceType?: 'post' | 'story';
   sourceUsername?: string;
   sourceUrl?: string;
+  mediaType?: 'Image' | 'Sidecar' | 'Video' | string;
   extraction?: 'heuristic' | 'gemini';
 }
 

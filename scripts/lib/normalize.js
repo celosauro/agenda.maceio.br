@@ -87,13 +87,147 @@ export function normalizeEvent(raw, { item, profile, extraction, index = 0 }) {
     sourceType: 'post',
     sourceUsername: username,
     sourceUrl: item?.url || item?.permalink || null,
+    mediaType: item?.type || null,
     extraction: extraction || 'heuristic',
   };
 }
 
-export function eventDedupeKey(event) {
-  const date = String(event.date || '').slice(0, 10);
-  return `${date}|${normalizeKey(event.title)}|${normalizeKey(event.location)}`;
+const DEDUPE_STOPWORDS = new Set([
+  'a', 'o', 'as', 'os', 'de', 'da', 'do', 'das', 'dos', 'e', 'em', 'no', 'na',
+  'nos', 'nas', 'para', 'pra', 'por', 'com', 'um', 'uma', 'uns', 'umas', 'que',
+  'se', 'ao', 'aos', 'sua', 'seu', 'suas', 'seus', 'mais', 'como', 'dia', 'dias',
+  'hoje', 'amanha', 'sexta', 'sabado', 'domingo', 'segunda', 'terca', 'quarta',
+  'quinta', 'h', 'horas', 'hora', 'ingresso', 'ingressos', 'link', 'bio',
+  'bilheteria', 'garanta', 'compre', 'entrada', 'free', 'gratis', 'gratuito',
+  'evento', 'show', 'festa', 'noite', 'vai', 'vem', 'ser', 'esta', 'estao',
+  'tem', 'ter', 'nossa', 'nosso', 'voce', 'voces', 'todos', 'todas', 'muito',
+  'melhor', 'vibe',
+]);
+
+const GENERIC_VENUES = new Set(['maceio', 'maceio al', 'alagoas', 'al']);
+
+// Palavras que aparecem em quase todo post de evento e não ajudam a
+// identificar o evento em si.
+const DEDUPE_GENERIC_TOKENS = new Set([
+  ...DEDUPE_STOPWORDS,
+  'venda', 'vendas', 'compre', 'adquira', 'unique', 'sympla', 'eventim',
+  'ticket', 'tickets', 'boteco', 'restaurante', 'espaco', 'shopping',
+  'maceio', 'alagoas', 'ponta', 'verde', 'jatiuca', 'jaragua', 'farol',
+  'pajucara', 'cruz', 'almas', 'viva', 'folia', 'brasil', 'barbosa',
+  'stella', 'maris', 'turma', 'massa', 'convidados', 'atracoes',
+  'programacao', 'abertura', 'verao', 'reveillon', 'festival', 'evento',
+  'show', 'festa', 'noite', 'dia', 'dias', 'ingressos', 'ingresso',
+  'bilheteria', 'link', 'bio', 'espero', 'esperamos', 'partiu', 'marca',
+  'amigos', 'familia', 'vamos',
+]);
+
+function tokenize(text, minLength) {
+  return normalizeKey(text)
+    .split(' ')
+    .map((token) => token.replace(/^[@._]+/, '').replace(/[._]+$/, ''))
+    .filter((token) => token.length >= minLength);
+}
+
+function distinctiveTokens(event, minLength = 4) {
+  return new Set(
+    tokenize(`${event.title || ''} ${event.description || ''}`, minLength).filter(
+      (token) => !DEDUPE_GENERIC_TOKENS.has(token),
+    ),
+  );
+}
+
+function descriptionSimilarity(a, b) {
+  const ta = distinctiveTokens(a);
+  const tb = distinctiveTokens(b);
+
+  if (ta.size === 0 || tb.size === 0) return { similarity: 0, shared: 0 };
+
+  let shared = 0;
+  for (const token of ta) if (tb.has(token)) shared += 1;
+
+  return { similarity: shared / (ta.size + tb.size - shared), shared };
+}
+
+function tokens(text) {
+  return new Set(
+    tokenize(text, 3).filter((token) => !DEDUPE_STOPWORDS.has(token)),
+  );
+}
+
+function jaccard(a, b) {
+  if (a.size === 0 || b.size === 0) return 0;
+
+  let intersection = 0;
+  for (const token of a) if (b.has(token)) intersection += 1;
+
+  return intersection / (a.size + b.size - intersection);
+}
+
+function containment(a, b) {
+  if (a.size === 0 || b.size === 0) return 0;
+
+  let intersection = 0;
+  for (const token of a) if (b.has(token)) intersection += 1;
+
+  return intersection / Math.min(a.size, b.size);
+}
+
+function titleSimilarity(a, b) {
+  const ta = tokens(a.title);
+  const tb = tokens(b.title);
+
+  // Títulos só com palavras genéricas: exige igualdade exata.
+  if (ta.size === 0 || tb.size === 0) {
+    return normalizeKey(a.title) === normalizeKey(b.title) ? 1 : 0;
+  }
+
+  // Evita juntar títulos curtos/genéricos só porque um está contido no outro.
+  if (Math.min(ta.size, tb.size) < 2) return jaccard(ta, tb);
+
+  return Math.max(jaccard(ta, tb), containment(ta, tb));
+}
+
+function extractMentions(text) {
+  return new Set(
+    (String(text || '').match(/@[a-z0-9._]+/gi) || []).map((mention) =>
+      mention.slice(1).toLowerCase(),
+    ),
+  );
+}
+
+function sharedMentionCount(a, b) {
+  const ma = extractMentions(`${a.title} ${a.description}`);
+  const mb = extractMentions(`${b.title} ${b.description}`);
+
+  let count = 0;
+  for (const mention of ma) if (mb.has(mention)) count += 1;
+
+  return count;
+}
+
+function venueCompatible(a, b) {
+  const ka = normalizeKey(a.location);
+  const kb = normalizeKey(b.location);
+
+  if (!ka || !kb) return true;
+  if (GENERIC_VENUES.has(ka) || GENERIC_VENUES.has(kb)) return true;
+
+  return ka === kb || ka.includes(kb) || kb.includes(ka);
+}
+
+function eventMediaType(event) {
+  if (event.mediaType) return event.mediaType;
+  if (/\/reel\//i.test(event.sourceUrl || '')) return 'Video';
+  return null;
+}
+
+function mediaRank(event) {
+  const type = eventMediaType(event);
+  if (type === 'Image') return 2;
+  if (type === 'Video') return 0;
+  // Desconhecido fica entre imagem e vídeo: não perde para vídeo, mas perde
+  // para uma imagem confirmada.
+  return 1;
 }
 
 function completeness(event) {
@@ -107,22 +241,111 @@ function completeness(event) {
   );
 }
 
+function preferEvent(candidate, current) {
+  const candidateRank = mediaRank(candidate);
+  const currentRank = mediaRank(current);
+
+  if (candidateRank !== currentRank) return candidateRank > currentRank;
+
+  return completeness(candidate) > completeness(current);
+}
+
+function titleScore(event) {
+  const titleTokens = tokens(event.title);
+  const locationTokens = tokens(event.location);
+
+  let score = titleTokens.size;
+  for (const token of locationTokens) if (titleTokens.has(token)) score += 2;
+
+  return score;
+}
+
+function chooseTitle(preferred, other) {
+  return titleScore(other) > titleScore(preferred) ? other.title : preferred.title;
+}
+
 /**
- * Deduplica mantendo a versão mais completa de cada evento.
+ * Combina o melhor de cada versão do mesmo evento, mantendo a identidade
+ * (id, mídia, thumbnail e URL) da versão preferida.
+ */
+function mergeEvents(preferred, other) {
+  return {
+    ...preferred,
+    title: chooseTitle(preferred, other),
+    description:
+      (other.description || '').length > (preferred.description || '').length
+        ? other.description
+        : preferred.description,
+    time: preferred.time || other.time || null,
+    ticketUrl: preferred.ticketUrl || other.ticketUrl || null,
+    location: preferred.location || other.location || '',
+    address: preferred.address || other.address || '',
+    thumbnail: preferred.thumbnail || other.thumbnail || '',
+  };
+}
+
+/**
+ * Mesmo evento quando:
+ * - a data bate;
+ * - o local é compatível;
+ * - não são dois eventos distintos do mesmo post;
+ * - e há sinal forte de conteúdo (título parecido ou menções em comum).
+ */
+function isSameEvent(a, b) {
+  if (String(a.date || '').slice(0, 10) !== String(b.date || '').slice(0, 10)) return false;
+
+  // Um post com vários eventos usa ids diferentes; não colapsar esses casos.
+  if (a.sourceUrl && a.sourceUrl === b.sourceUrl && a.id !== b.id) return false;
+
+  if (!venueCompatible(a, b)) return false;
+
+  const titleSim = titleSimilarity(a, b);
+  const sharedMentions = sharedMentionCount(a, b);
+  const { similarity: descriptionSim, shared: sharedTokens } = descriptionSimilarity(a, b);
+
+  return (
+    titleSim >= 0.55 ||
+    sharedMentions >= 2 ||
+    (sharedMentions >= 1 && titleSim >= 0.25) ||
+    (descriptionSim >= 0.35 && sharedTokens >= 4) ||
+    (sharedTokens >= 6 && descriptionSim >= 0.2)
+  );
+}
+
+/**
+ * Deduplica por identidade do evento, mantendo a versão preferida:
+ * imagem > carrossel > vídeo e, em empate, a mais completa.
  */
 export function dedupeEvents(events) {
-  const byKey = new Map();
+  const byDay = new Map();
 
   for (const event of events) {
-    const key = eventDedupeKey(event);
-    const existing = byKey.get(key);
-
-    if (!existing || completeness(event) > completeness(existing)) {
-      byKey.set(key, event);
-    }
+    const day = String(event.date || '').slice(0, 10);
+    if (!byDay.has(day)) byDay.set(day, []);
+    byDay.get(day).push(event);
   }
 
-  return [...byKey.values()];
+  const result = [];
+
+  for (const dayEvents of byDay.values()) {
+    const clusters = [];
+
+    for (const event of dayEvents) {
+      const cluster = clusters.find((item) => isSameEvent(item.event, event));
+
+      if (!cluster) {
+        clusters.push({ event });
+      } else if (preferEvent(event, cluster.event)) {
+        cluster.event = mergeEvents(event, cluster.event);
+      } else {
+        cluster.event = mergeEvents(cluster.event, event);
+      }
+    }
+
+    result.push(...clusters.map((cluster) => cluster.event));
+  }
+
+  return result;
 }
 
 /**
