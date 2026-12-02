@@ -19,7 +19,6 @@ export function HomePage() {
   const {
     filteredEvents,
     upcomingEvents,
-    totalCount,
     filteredCount,
     search,
     categories,
@@ -126,12 +125,6 @@ export function HomePage() {
     return flagged.length > 0 ? flagged : upcomingEvents.slice(0, 6);
   }, [upcomingEvents]);
 
-  // Contagem única do hero: só mostra "de total" quando um filtro reduz a lista.
-  const eventCountLabel =
-    hasActiveFilters && filteredCount !== totalCount
-      ? `${filteredCount} de ${totalCount} eventos`
-      : `${filteredCount} ${filteredCount === 1 ? 'evento' : 'eventos'}`;
-
   return (
     <>
       {/* Skip Links para acessibilidade */}
@@ -145,15 +138,10 @@ export function HomePage() {
       <div className="min-h-screen bg-gray-50 flex flex-col">
         <Header searchValue={search} onSearchChange={setSearch} />
 
-        {/* Hero leve: título e contagem visíveis na dobra do mobile */}
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-4 w-full">
-          <h1 className="text-xl font-bold text-gray-900">Eventos em Maceió</h1>
-          <p className="mt-1 text-sm text-gray-500" role="status">
-            {eventCountLabel}
-          </p>
-        </div>
-
         <main id="main-content" className="flex-1 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-3 pb-28 lg:pb-8 w-full">
+          {/* Título mantido apenas para leitores de tela (sem bloco visual no topo) */}
+          <h1 className="sr-only">Eventos em Maceió</h1>
+
           {/* Carrossel de destaques no formato Sympla */}
           {featuredEvents.length > 0 && <FeaturedCarousel events={featuredEvents} />}
 
