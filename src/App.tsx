@@ -1,5 +1,5 @@
-import { lazy, Suspense, useEffect } from 'react';
-import { BrowserRouter, Routes, Route } from 'react-router-dom';
+import { lazy, Suspense, useEffect, useLayoutEffect } from 'react';
+import { BrowserRouter, Routes, Route, useLocation } from 'react-router-dom';
 import { ToastHost } from './components';
 import { NotFoundPage } from './pages/NotFoundPage';
 
@@ -10,6 +10,22 @@ const HomePage = lazy(() =>
 const EventDetailsPage = lazy(() =>
   import('./pages/EventDetailsPage').then((m) => ({ default: m.EventDetailsPage })),
 );
+
+/**
+ * Reseta o scroll ao trocar de rota, antes mesmo do chunk lazy carregar.
+ * A home é exceção: lá o HomePage restaura o card de origem (ou vai ao topo).
+ * 'instant' porque o CSS global usa scroll-behavior: smooth.
+ */
+function ScrollToTopOnNavigate() {
+  const { pathname } = useLocation();
+
+  useLayoutEffect(() => {
+    if (pathname === '/') return;
+    window.scrollTo({ top: 0, left: 0, behavior: 'instant' as ScrollBehavior });
+  }, [pathname]);
+
+  return null;
+}
 
 function App() {
   // O scroll no POP é restaurado manualmente (ver HomePage): sem isso, a
@@ -22,6 +38,7 @@ function App() {
 
   return (
     <BrowserRouter>
+      <ScrollToTopOnNavigate />
       <Suspense fallback={
         <div className="min-h-[100dvh] flex items-center justify-center bg-gray-50" role="status" aria-live="polite">
           <span className="sr-only">Carregando…</span>

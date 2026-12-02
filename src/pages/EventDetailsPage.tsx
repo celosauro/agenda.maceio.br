@@ -1,5 +1,5 @@
 import { useParams, Link, useNavigate } from 'react-router-dom';
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useLayoutEffect, useMemo, useRef, useState } from 'react';
 import {
   CalendarDays,
   MapPin,
@@ -36,14 +36,15 @@ export function EventDetailsPage() {
   // Garante que a moldura acompanhe a imagem e nada seja cortado.
   const [imageAspect, setImageAspect] = useState('3 / 4');
 
-  // Ao chegar na página, o foco fica no topo do detalhe (container raiz):
-  // o usuário de teclado/leitor de tela começa pelo header "Voltar" e vê o
-  // flyer na íntegra — sem pular para o título abaixo da imagem.
+  // Ao chegar na página, o foco fica no topo do detalhe (container raiz) e o
+  // scroll é resetado: sem isso o SPA herdaria a posição da lista e abriria
+  // o detalhe no meio/fim da página. useLayoutEffect evita o "flash".
   const containerRef = useRef<HTMLDivElement>(null);
 
-  useEffect(() => {
+  useLayoutEffect(() => {
+    window.scrollTo({ top: 0, left: 0, behavior: 'instant' as ScrollBehavior });
     containerRef.current?.focus({ preventScroll: true });
-  }, []);
+  }, [slug]);
 
   // Back resiliente: em deep-links (compartilhado/aberto direto) volta para a agenda.
   const canGoBack =

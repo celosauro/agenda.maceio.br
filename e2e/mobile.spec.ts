@@ -131,29 +131,44 @@ test('estado vazio oferece recuperação ("Ver todos os eventos")', async ({ pag
   await expect(page).toHaveURL(/^[^?]*\/$/);
 });
 
-test('volta dos detalhes: foco retorna ao card de origem (e topo focado na ida)', async ({ page }) => {
+test('detalhes abre no topo e a volta retorna ao card de origem (header e rodapé)', async ({ page }) => {
   await page.goto('/');
   const firstLink = page.locator('article a[href^="/evento/"]:visible').first();
   const href = await firstLink.getAttribute('href');
   const slug = href?.split('/').pop();
   expect(slug, 'card deve apontar para /evento/<slug>').toBeTruthy();
 
+  // Rola a lista antes de clicar: o detalhe não pode herdar essa posição.
+  await page.evaluate(() => window.scrollTo(0, 200));
+
   await firstLink.click();
   await page.waitForURL(/\/evento\//);
 
-  // Na ida, o foco fica no topo da página de detalhes (container raiz)
+  // Na ida: detalhe abre no topo, com o foco no container raiz
+  await expect(page.locator('#detalhe-evento')).toBeVisible();
+  expect(await page.evaluate(() => window.scrollY)).toBe(0);
   await expect(page.locator('#detalhe-evento')).toBeFocused();
 
   await page.getByRole('button', { name: /Voltar/ }).click();
   await page.waitForURL(/\/$/);
 
-  // Na volta, o foco retorna ao card de origem com o topo visível
+  // Na volta: foco no card de origem com o topo visível
   // abaixo do stack sticky (header h-16 + strip ~60px no mobile)
   const originCard = page.locator(`#evento-${slug}`);
   await expect(originCard).toBeFocused();
   const top = await originCard.evaluate((el) => el.getBoundingClientRect().top);
   expect(top).toBeGreaterThanOrEqual(0);
   expect(top).toBeLessThanOrEqual(160);
+
+  // Segundo caminho de volta: link do rodapé (navegação push) também restaura
+  await originCard.locator('a[href^="/evento/"]').first().click();
+  await page.waitForURL(/\/evento\//);
+  await expect(page.locator('#detalhe-evento')).toBeVisible();
+  expect(await page.evaluate(() => window.scrollY)).toBe(0);
+
+  await page.getByRole('link', { name: /Voltar para a agenda/ }).click();
+  await page.waitForURL(/\/$/);
+  await expect(page.locator(`#evento-${slug}`)).toBeFocused();
 });
 
 test('volta dos detalhes: card paginado (além da 1ª página) é restaurado', async ({ page }) => {

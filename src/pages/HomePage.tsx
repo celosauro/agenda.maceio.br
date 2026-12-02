@@ -1,6 +1,6 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import type { MouseEvent } from 'react';
-import { Link, useNavigationType } from 'react-router-dom';
+import { Link } from 'react-router-dom';
 import { SlidersHorizontal } from 'lucide-react';
 import {
   Header,
@@ -37,19 +37,15 @@ export function HomePage() {
   const mobileTriggerRef = useRef<HTMLButtonElement>(null);
   const closeFilters = useCallback(() => setFiltersOpen(false), []);
 
-  // Restauração pós-detalhes: em POP (voltar/avançar), recupera o card ativado.
-  // O load inicial também é POP; como o registro só existe se o usuário clicou
-  // em um card nesta aba, ele é inofensivo — exceto em reload (F5), onde o
-  // browser já restaura o scroll e o foco deve seguir o fluxo normal.
-  const navigationType = useNavigationType();
-
+  // Restauração ao retornar dos detalhes: qualquer caminho (botão Voltar,
+  // browser back, link do rodapé/logo) continua a partir do card detalhado.
+  // O registro só existe se o usuário clicou em um card nesta aba; em reload
+  // (F5) ele é ignorado — o scroll deve seguir o fluxo normal do browser.
   const lastVisited = useMemo(() => {
-    if (navigationType !== 'POP') return null;
     const [nav] = performance.getEntriesByType('navigation') as PerformanceNavigationTiming[];
     if (nav?.type === 'reload') return null;
     return readLastVisited();
     // Lê uma única vez na montagem: o registro é limpo depois de restaurado.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   // Índice do card de origem na lista filtrada (-1 quando não há registro ou sumiu).
@@ -60,18 +56,29 @@ export function HomePage() {
     );
   }, [lastVisited, filteredEvents]);
 
-  useEffect(() => {
-    if (restoreIndex === -1 && !lastVisited) return;
+  // Congela a expansão inicial da paginação: mudanças posteriores de filtro
+  // não devem reabrir a lista já expandida.
+  const [initialVisibleCount] = useState<number | undefined>(() =>
+    restoreIndex >= PAGE_SIZE ? restoreIndex + 1 : undefined,
+  );
+
+  useLayoutEffect(() => {
+    // Sem card de origem: nunca herdar o scroll de outra rota.
+    if (!lastVisited) {
+      window.scrollTo({ top: 0, left: 0, behavior: 'instant' as ScrollBehavior });
+      return;
+    }
+
     clearLastVisited();
 
     // Slug sumiu da lista (evento passou/filtros mudaram): fallback para o scroll salvo.
     if (restoreIndex === -1) {
-      window.scrollTo({ top: lastVisited!.scrollY, behavior: 'instant' as ScrollBehavior });
+      window.scrollTo({ top: lastVisited.scrollY, behavior: 'instant' as ScrollBehavior });
       return;
     }
 
     // Foco no card de origem cobre foco e scroll de uma vez (WCAG 2.4.3).
-    const card = document.getElementById(`evento-${lastVisited!.slug}`);
+    const card = document.getElementById(`evento-${lastVisited.slug}`);
     if (!card) return;
 
     // Topo do card fica visível abaixo do stack sticky da home
@@ -87,10 +94,14 @@ export function HomePage() {
     }, 0);
 
     card.style.scrollMarginTop = `${stickyOffset}px`;
-    card.scrollIntoView({ block: 'start' });
     card.focus({ preventScroll: true });
+
+    // behavior:'instant': o CSS global usa scroll-behavior:smooth, que deixaria
+    // a posição em transição quando a asserção/teste medir o topo do card.
+    card.scrollIntoView({ block: 'start', behavior: 'instant' as ScrollBehavior });
+    // Roda uma única vez na montagem, com os valores do primeiro render.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [restoreIndex]);
+  }, []);
 
   // Fecha a folha ao entrar no breakpoint de desktop, evitando scroll lock preso.
   useEffect(() => {
@@ -199,9 +210,7 @@ export function HomePage() {
             totalCount={totalCount}
             isFiltered={hasActiveFilters}
             onClearFilters={clearFilters}
-            initialVisibleCount={
-              restoreIndex >= PAGE_SIZE ? restoreIndex + 1 : undefined
-            }
+            initialVisibleCount={initialVisibleCount}
           />
         </main>
 
