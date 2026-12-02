@@ -1,4 +1,4 @@
-import { lazy, Suspense } from 'react';
+import { lazy, Suspense, useEffect } from 'react';
 import { BrowserRouter, Routes, Route } from 'react-router-dom';
 import { ToastHost } from './components';
 import { NotFoundPage } from './pages/NotFoundPage';
@@ -12,6 +12,14 @@ const EventDetailsPage = lazy(() =>
 );
 
 function App() {
+  // O scroll no POP é restaurado manualmente (ver HomePage): sem isso, a
+  // restauração nativa do browser sobrescreve o foco/posição do card.
+  useEffect(() => {
+    if ('scrollRestoration' in window.history) {
+      window.history.scrollRestoration = 'manual';
+    }
+  }, []);
+
   return (
     <BrowserRouter>
       <Suspense fallback={

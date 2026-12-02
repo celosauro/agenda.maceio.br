@@ -1,6 +1,6 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { MouseEvent } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useNavigationType } from 'react-router-dom';
 import { SlidersHorizontal } from 'lucide-react';
 import {
   Header,
@@ -9,9 +9,12 @@ import {
   MobileFiltersSheet,
   EventList,
   QuickDateStrip,
+  PAGE_SIZE,
   DATE_FILTERS,
 } from '../components';
 import { useEventFilters } from '../hooks/useEventFilters';
+import { generateEventSlug } from '../utils/date';
+import { readLastVisited, clearLastVisited } from '../utils/lastVisited';
 import type { DateFilter } from '../types/event';
 
 export function HomePage() {
@@ -33,6 +36,61 @@ export function HomePage() {
   const [filtersOpen, setFiltersOpen] = useState(false);
   const mobileTriggerRef = useRef<HTMLButtonElement>(null);
   const closeFilters = useCallback(() => setFiltersOpen(false), []);
+
+  // Restauração pós-detalhes: em POP (voltar/avançar), recupera o card ativado.
+  // O load inicial também é POP; como o registro só existe se o usuário clicou
+  // em um card nesta aba, ele é inofensivo — exceto em reload (F5), onde o
+  // browser já restaura o scroll e o foco deve seguir o fluxo normal.
+  const navigationType = useNavigationType();
+
+  const lastVisited = useMemo(() => {
+    if (navigationType !== 'POP') return null;
+    const [nav] = performance.getEntriesByType('navigation') as PerformanceNavigationTiming[];
+    if (nav?.type === 'reload') return null;
+    return readLastVisited();
+    // Lê uma única vez na montagem: o registro é limpo depois de restaurado.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  // Índice do card de origem na lista filtrada (-1 quando não há registro ou sumiu).
+  const restoreIndex = useMemo(() => {
+    if (!lastVisited) return -1;
+    return filteredEvents.findIndex(
+      (event) => generateEventSlug(event.date, event.title) === lastVisited.slug,
+    );
+  }, [lastVisited, filteredEvents]);
+
+  useEffect(() => {
+    if (restoreIndex === -1 && !lastVisited) return;
+    clearLastVisited();
+
+    // Slug sumiu da lista (evento passou/filtros mudaram): fallback para o scroll salvo.
+    if (restoreIndex === -1) {
+      window.scrollTo({ top: lastVisited!.scrollY, behavior: 'instant' as ScrollBehavior });
+      return;
+    }
+
+    // Foco no card de origem cobre foco e scroll de uma vez (WCAG 2.4.3).
+    const card = document.getElementById(`evento-${lastVisited!.slug}`);
+    if (!card) return;
+
+    // Topo do card fica visível abaixo do stack sticky da home
+    // (header + strip de datas no mobile, que some em display:none no lg+).
+    const stickyOffset = Array.from(
+      document.querySelectorAll<HTMLElement>(
+        'header, nav[aria-label="Filtro rápido por data"]',
+      ),
+    ).reduce((total, el) => {
+      const isStickyAndVisible =
+        getComputedStyle(el).position === 'sticky' && el.offsetWidth > 0;
+      return isStickyAndVisible ? total + el.offsetHeight : total;
+    }, 0);
+
+    card.style.scrollMarginTop = `${stickyOffset}px`;
+    card.scrollIntoView({ block: 'start' });
+    card.focus({ preventScroll: true });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [restoreIndex]);
 
   // Fecha a folha ao entrar no breakpoint de desktop, evitando scroll lock preso.
   useEffect(() => {
@@ -132,13 +190,18 @@ export function HomePage() {
             </div>
           </MobileFiltersSheet>
 
-          {/* Lista de eventos — key reinicia a paginação quando filtros mudam */}
+          {/* Lista de eventos — key reinicia a paginação quando filtros mudam.
+              Na volta dos detalhes, a paginação já nasce expandida até o card
+              de origem, para ele existir no DOM e receber o foco. */}
           <EventList
             key={`${search}|${categories.join(',')}|${dateFilter}`}
             events={filteredEvents}
             totalCount={totalCount}
             isFiltered={hasActiveFilters}
             onClearFilters={clearFilters}
+            initialVisibleCount={
+              restoreIndex >= PAGE_SIZE ? restoreIndex + 1 : undefined
+            }
           />
         </main>
 

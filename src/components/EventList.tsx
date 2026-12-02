@@ -4,6 +4,8 @@ import { EventCard } from './EventCard';
 
 const PAGE_SIZE = 12;
 
+export { PAGE_SIZE };
+
 interface EventListProps {
   events: Event[];
   totalCount: number;
@@ -11,11 +13,16 @@ interface EventListProps {
   hasFeaturedEvent?: boolean;
   /** Ação de recuperação no estado vazio (ex: "Ver todos os eventos"). */
   onClearFilters?: () => void;
+  /**
+   * Paginação inicial expandida: usado na volta dos detalhes para garantir
+   * que o card de origem (além da primeira página) exista no DOM.
+   */
+  initialVisibleCount?: number;
 }
 
-export function EventList({ events, totalCount, isFiltered, hasFeaturedEvent = false, onClearFilters }: EventListProps) {
+export function EventList({ events, totalCount, isFiltered, hasFeaturedEvent = false, onClearFilters, initialVisibleCount }: EventListProps) {
   // A paginação reinicia quando o pai troca a `key` (mudança de filtros/busca).
-  const [visibleCount, setVisibleCount] = useState(PAGE_SIZE);
+  const [visibleCount, setVisibleCount] = useState(initialVisibleCount ?? PAGE_SIZE);
 
   if (events.length === 0 && !hasFeaturedEvent) {
     return (

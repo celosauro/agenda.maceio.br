@@ -130,3 +130,53 @@ test('estado vazio oferece recuperação ("Ver todos os eventos")', async ({ pag
   await recover.click();
   await expect(page).toHaveURL(/^[^?]*\/$/);
 });
+
+test('volta dos detalhes: foco retorna ao card de origem (e topo focado na ida)', async ({ page }) => {
+  await page.goto('/');
+  const firstLink = page.locator('article a[href^="/evento/"]:visible').first();
+  const href = await firstLink.getAttribute('href');
+  const slug = href?.split('/').pop();
+  expect(slug, 'card deve apontar para /evento/<slug>').toBeTruthy();
+
+  await firstLink.click();
+  await page.waitForURL(/\/evento\//);
+
+  // Na ida, o foco fica no topo da página de detalhes (container raiz)
+  await expect(page.locator('#detalhe-evento')).toBeFocused();
+
+  await page.getByRole('button', { name: /Voltar/ }).click();
+  await page.waitForURL(/\/$/);
+
+  // Na volta, o foco retorna ao card de origem com o topo visível
+  // abaixo do stack sticky (header h-16 + strip ~60px no mobile)
+  const originCard = page.locator(`#evento-${slug}`);
+  await expect(originCard).toBeFocused();
+  const top = await originCard.evaluate((el) => el.getBoundingClientRect().top);
+  expect(top).toBeGreaterThanOrEqual(0);
+  expect(top).toBeLessThanOrEqual(160);
+});
+
+test('volta dos detalhes: card paginado (além da 1ª página) é restaurado', async ({ page }) => {
+  await page.goto('/');
+  const loadMore = page.getByRole('button', { name: /Carregar mais/ });
+  const hasLoadMore = await loadMore.isVisible().catch(() => false);
+  test.skip(!hasLoadMore, 'A lista atual tem ≤12 eventos — roda quando existir paginação');
+
+  await loadMore.click();
+
+  // 13º card (primeiro da segunda página)
+  const laterCard = page.locator('article[id^="evento-"]').nth(12);
+  const id = await laterCard.getAttribute('id');
+  const slug = id?.replace(/^evento-/, '');
+  expect(slug).toBeTruthy();
+
+  await laterCard.getByRole('link', { name: /Ver detalhes/ }).click();
+  await page.waitForURL(/\/evento\//);
+
+  await page.getByRole('button', { name: /Voltar/ }).click();
+  await page.waitForURL(/\/$/);
+
+  const originCard = page.locator(`#evento-${slug}`);
+  await expect(originCard).toBeVisible();
+  await expect(originCard).toBeFocused();
+});

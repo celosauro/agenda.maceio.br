@@ -5,6 +5,7 @@ import type { Event } from '../types/event';
 import { CategoryBadge } from './CategoryBadge';
 import { EventImage } from './EventImage';
 import { shareEvent } from '../utils/share';
+import { saveLastVisited } from '../utils/lastVisited';
 import {
   formatShortDate,
   formatEventTime,
@@ -24,6 +25,14 @@ function shareUrlFor(eventUrl: string): string {
   return `${window.location.origin}${eventUrl}`;
 }
 
+/**
+ * Registra o card ativado (bubbling cobre imagem, título e "Ver detalhes")
+ * para que a home restaure foco/scroll quando o usuário voltar dos detalhes.
+ */
+function rememberCard(eventSlug: string): void {
+  saveLastVisited(eventSlug);
+}
+
 export function EventCard({ event, variant = 'default', priority = false }: EventCardProps) {
   const eventSlug = generateEventSlug(event.date, event.title);
   const eventUrl = `/evento/${eventSlug}`;
@@ -35,7 +44,12 @@ export function EventCard({ event, variant = 'default', priority = false }: Even
   // Card horizontal (wide) - estilo Open Event
   if (variant === 'wide') {
     return (
-      <article className="group bg-white rounded-2xl shadow-sm hover:shadow-xl transition-all duration-300 overflow-hidden border border-gray-100 hover:border-sky-200">
+      <article
+        id={`evento-${eventSlug}`}
+        tabIndex={-1}
+        onClick={() => rememberCard(eventSlug)}
+        className="group bg-white rounded-2xl shadow-sm hover:shadow-xl transition-all duration-300 overflow-hidden border border-gray-100 hover:border-sky-200 focus:outline-none"
+      >
         <div className="flex flex-col sm:flex-row">
           {/* Imagem lateral */}
           <div className="relative sm:w-48 aspect-[3/4] sm:aspect-auto overflow-hidden bg-gradient-to-br from-sky-100 to-sky-50 flex-shrink-0">
@@ -105,7 +119,12 @@ export function EventCard({ event, variant = 'default', priority = false }: Even
 
   // Card padrão (vertical) - grid de 3 colunas
   return (
-    <article className="group bg-white rounded-2xl shadow-sm hover:shadow-lg transition-all duration-300 overflow-hidden border border-gray-100 hover:border-sky-200 flex flex-col h-full">
+    <article
+      id={`evento-${eventSlug}`}
+      tabIndex={-1}
+      onClick={() => rememberCard(eventSlug)}
+      className="group bg-white rounded-2xl shadow-sm hover:shadow-lg transition-all duration-300 overflow-hidden border border-gray-100 hover:border-sky-200 flex flex-col h-full focus:outline-none"
+    >
       <Link to={eventUrl} className="block flex-1 flex flex-col">
         {/* Imagem — moldura acompanha a proporção real do flyer (sem corte) */}
         <div

@@ -1,5 +1,5 @@
 import { useParams, Link, useNavigate } from 'react-router-dom';
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import {
   CalendarDays,
   MapPin,
@@ -35,6 +35,15 @@ export function EventDetailsPage() {
   // Proporção real do flyer, atualizada quando a imagem carrega.
   // Garante que a moldura acompanhe a imagem e nada seja cortado.
   const [imageAspect, setImageAspect] = useState('3 / 4');
+
+  // Ao chegar na página, o foco fica no topo do detalhe (container raiz):
+  // o usuário de teclado/leitor de tela começa pelo header "Voltar" e vê o
+  // flyer na íntegra — sem pular para o título abaixo da imagem.
+  const containerRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    containerRef.current?.focus({ preventScroll: true });
+  }, []);
 
   // Back resiliente: em deep-links (compartilhado/aberto direto) volta para a agenda.
   const canGoBack =
@@ -72,7 +81,12 @@ export function EventDetailsPage() {
   const hasTickets = Boolean(event.ticketUrl);
 
   return (
-    <div className="min-h-[100dvh] bg-gray-50">
+    <div
+      id="detalhe-evento"
+      ref={containerRef}
+      tabIndex={-1}
+      className="min-h-[100dvh] bg-gray-50 focus:outline-none"
+    >
       {/* Header com botão voltar */}
       <header className="bg-white border-b border-gray-100 sticky top-0 z-40 shadow-sm">
         <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
