@@ -3,6 +3,7 @@ import { ArrowLeft, ArrowUp } from 'lucide-react';
 import { BrandMark, Wordmark } from './Wordmark';
 import { CATEGORY_CONFIG, type EventCategory } from '../types/event';
 import { useReducedMotion } from '../hooks/useReducedMotion';
+import { useConsent } from '../context/consent';
 
 interface FooterProps {
   /** Mostra o atalho "Voltar para a agenda" no topo (páginas internas). */
@@ -43,8 +44,16 @@ const LINK_CLASS =
 const HEADING_CLASS =
   'mb-4 text-sm font-semibold uppercase tracking-wider text-gray-200';
 
+const LEGAL_LINKS = [
+  { label: 'Sobre', href: '/about.html' },
+  { label: 'Contato', href: '/contact.html' },
+  { label: 'Termos de uso', href: '/terms.html' },
+  { label: 'Política de privacidade', href: '/privacy-policy.html' },
+] as const;
+
 export function Footer({ backLink = false, mobileBar = 'lg' }: FooterProps) {
   const reducedMotion = useReducedMotion();
+  const { openPreferences } = useConsent();
   const currentYear = new Date().getFullYear();
 
   const handleBackToTop = () => {
@@ -126,17 +135,27 @@ export function Footer({ backLink = false, mobileBar = 'lg' }: FooterProps) {
           <p className="text-center sm:text-left">
             © {currentYear} Agenda Maceió. Todos os direitos reservados.
           </p>
-          <div className="flex flex-wrap items-center justify-center gap-x-6">
-            <a
-              href="/privacy-policy.html"
-              className="inline-flex min-h-11 items-center rounded-lg hover:text-sky-400 hover:underline underline-offset-4"
+          <div className="flex flex-wrap items-center justify-center gap-x-5 gap-y-1">
+            {LEGAL_LINKS.map((link) => (
+              <a
+                key={link.href}
+                href={link.href}
+                className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-lg px-2 hover:text-sky-400 hover:underline underline-offset-4"
+              >
+                {link.label}
+              </a>
+            ))}
+            <button
+              type="button"
+              onClick={openPreferences}
+              className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-lg px-2 hover:text-sky-400 hover:underline underline-offset-4"
             >
-              Política de privacidade
-            </a>
+              Preferências de cookies
+            </button>
             <button
               type="button"
               onClick={handleBackToTop}
-              className="inline-flex min-h-11 items-center gap-1.5 rounded-lg hover:text-sky-400 hover:underline underline-offset-4"
+              className="inline-flex min-h-11 min-w-11 items-center justify-center gap-1.5 rounded-lg px-2 hover:text-sky-400 hover:underline underline-offset-4"
             >
               Ir para o topo
               <ArrowUp className="h-4 w-4" aria-hidden="true" />

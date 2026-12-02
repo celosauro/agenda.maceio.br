@@ -79,6 +79,8 @@ Documentação para validação da otimização de SEO implementada em `agenda.m
 | `apple-touch-icon.png` | ✅ | ~7.4 KB | PNG 180×180 |
 | `404.html` | ✅ | ~2.4 KB | Página de erro com `noindex`, redirect, design branded |
 
+> **Atualização (AdSense):** o `npm run build` executa `scripts/generate-static-pages.mjs` e gera `dist/sitemap.xml` dinamicamente, incluindo as páginas de evento (`/evento/<slug>`), `about.html`, `contact.html`, `terms.html` e `privacy-policy.html`. O `public/sitemap.xml` é apenas um fallback; a versão de produção é a gerada no build. O script também cria `dist/evento/<slug>/index.html` com HTTP 200 e meta tags próprias.
+
 ### Componentes React
 
 | Item | Status | Arquivo | Descrição |
@@ -333,7 +335,7 @@ document.querySelectorAll('h1, h2, h3, h4, h5, h6').forEach(h => {
 
 | Ação | Frequência | Arquivo |
 |------|-----------|---------|
-| Atualizar `<lastmod>` no sitemap | A cada deploy | `public/sitemap.xml` |
+| Sitemap é gerado automaticamente no build | A cada deploy | `scripts/generate-static-pages.mjs` |
 | Revisar meta description | Mensal | `index.html` |
 | Verificar Lighthouse score | Mensal | Chrome DevTools |
 | Limpar cache OG do Facebook | Após atualizar imagem | Facebook Debugger |

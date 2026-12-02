@@ -5,6 +5,22 @@ import { expect, test } from '@playwright/test';
  * Rodam em 320/390/393/768 — o layout mobile vale até 1023px.
  */
 
+// O banner de consentimento é dispensado por padrão para os testes de layout;
+// a interação com ele tem um teste dedicado no fim do arquivo.
+test.beforeEach(async ({ page }) => {
+  await page.addInitScript(() => {
+    localStorage.setItem(
+      'agenda-consent-v1',
+      JSON.stringify({
+        version: 1,
+        analytics: false,
+        advertising: false,
+        timestamp: new Date().toISOString(),
+      }),
+    );
+  });
+});
+
 test('sem overflow horizontal na home e no detalhe', async ({ page }) => {
   await page.goto('/');
   const sw = () => page.evaluate(() => document.documentElement.scrollWidth);
@@ -337,4 +353,62 @@ test('rodapé compartilhado: aparece também no detalhe e no 404', async ({ page
 
   await page.goto('/rota-que-nao-existe');
   await expect(page.getByRole('contentinfo').getByRole('link', { name: 'Cinema', exact: true })).toBeVisible();
+});
+
+test('banner de cookies: recusar, revisar e salvar preferências', async ({ page }) => {
+  // Remove a decisão gravada pelo beforeEach para exercitar o primeiro acesso.
+  await page.addInitScript(() => localStorage.removeItem('agenda-consent-v1'));
+  await page.goto('/');
+
+  const banner = page.getByRole('region', { name: 'Aviso de cookies' });
+  await expect(banner).toBeVisible();
+
+  await banner.getByRole('button', { name: 'Recusar não essenciais' }).click();
+  await expect(banner).toBeHidden();
+
+  const saved = await page.evaluate(() =>
+    JSON.parse(localStorage.getItem('agenda-consent-v1') || '{}'),
+  );
+  expect(saved.advertising).toBe(false);
+  expect(saved.analytics).toBe(false);
+
+  await page
+    .getByRole('contentinfo')
+    .getByRole('button', { name: 'Preferências de cookies' })
+    .click();
+
+  const dialog = page.getByRole('dialog', { name: 'Preferências de cookies' });
+  await expect(dialog).toBeVisible();
+
+  const advertising = dialog.getByRole('switch', { name: 'Publicidade' });
+  await expect(advertising).toHaveAttribute('aria-checked', 'false');
+  await advertising.click();
+  await expect(advertising).toHaveAttribute('aria-checked', 'true');
+
+  await dialog.getByRole('button', { name: 'Salvar preferências' }).click();
+  await expect(dialog).toBeHidden();
+
+  const updated = await page.evaluate(() =>
+    JSON.parse(localStorage.getItem('agenda-consent-v1') || '{}'),
+  );
+  expect(updated.advertising).toBe(true);
+  expect(updated.analytics).toBe(false);
+});
+
+test('slot de anúncio mostra prévia em desenvolvimento e não carrega AdSense', async ({ page }) => {
+  await page.goto('/');
+
+  const preview = page.locator('[data-ad-preview="true"]').first();
+  await expect(preview).toBeVisible();
+  await expect(preview).toContainText('Espaço reservado para anúncio');
+  await expect(page.getByText('Prévia local', { exact: true }).first()).toBeVisible();
+
+  // Em dev, nenhum bloco real do AdSense deve ser montado nem o script baixado.
+  await expect(page.locator('ins.adsbygoogle')).toHaveCount(0);
+  const adRequests = await page.evaluate(() =>
+    performance
+      .getEntriesByType('resource')
+      .filter((entry) => entry.name.includes('pagead2.googlesyndication.com')).length,
+  );
+  expect(adRequests).toBe(0);
 });

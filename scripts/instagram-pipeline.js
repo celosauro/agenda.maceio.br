@@ -446,7 +446,7 @@ export async function runPipeline(options = {}) {
     }
   }
 
-  const merged = dedupeEvents(pruneEvents([...existingEvents, ...newEvents], 2)).sort((a, b) =>
+  const merged = dedupeEvents(pruneEvents([...existingEvents, ...newEvents], 365)).sort((a, b) =>
     String(a.date).localeCompare(String(b.date)),
   );
 

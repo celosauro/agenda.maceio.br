@@ -1,6 +1,15 @@
 import type { Event } from '../types/event';
 import sheetsEvents from './events.json';
 import instagramEvents from './instagram-events.json';
+import editorialNotes from './editorial-notes.json';
+import editorialTitles from './editorial-titles.json';
+import hiddenEventIds from './hidden-event-ids.json';
+
+// Atenção: scripts/generate-static-pages.mjs replica esta normalização/dedupe
+// para as páginas estáticas. Mantenha as regras em sincronia.
+const EDITORIAL_NOTES = editorialNotes as Record<string, string>;
+const EDITORIAL_TITLES = editorialTitles as Record<string, string>;
+const HIDDEN_EVENT_IDS = new Set(hiddenEventIds as string[]);
 
 function normalizeDate(date: string, time?: string | null): string {
   if (!date) return date;
@@ -24,6 +33,7 @@ function normalizeEvent(event: Event, source: Event['source']): Event {
     date: normalizeDate(event.date, event.time),
     time: event.time ?? timeFromDate,
     source: event.source ?? source,
+    editorial: EDITORIAL_NOTES[event.id] ?? event.editorial,
   };
 }
 
@@ -49,6 +59,8 @@ const merged: Event[] = [];
 const seen = new Set<string>();
 
 for (const event of [...sheets, ...instagram]) {
+  if (HIDDEN_EVENT_IDS.has(event.id)) continue;
+
   const key = dedupeKey(event);
   if (seen.has(key)) continue;
 
@@ -56,11 +68,18 @@ for (const event of [...sheets, ...instagram]) {
   merged.push(event);
 }
 
-merged.sort((a, b) => {
+// Títulos editados manualmente vencem o texto extraído do Instagram. Aplicamos
+// depois do dedupe para não alterar a chave usada no agrupamento.
+const withEditorialTitles = merged.map((event) => ({
+  ...event,
+  title: EDITORIAL_TITLES[event.id] ?? event.title,
+}));
+
+withEditorialTitles.sort((a, b) => {
   const dateA = new Date(a.date).getTime();
   const dateB = new Date(b.date).getTime();
   if (dateA !== dateB) return dateA - dateB;
   return a.title.localeCompare(b.title, 'pt-BR');
 });
 
-export const allEvents: Event[] = merged;
+export const allEvents: Event[] = withEditorialTitles;

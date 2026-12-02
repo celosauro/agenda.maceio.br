@@ -9,6 +9,7 @@ import {
   EventList,
   FeaturedCarousel,
   Footer,
+  AdSlot,
   PAGE_SIZE,
 } from '../components';
 import { useEventFilters } from '../hooks/useEventFilters';
@@ -216,6 +217,14 @@ export function HomePage() {
             onClearFilters={clearFilters}
             initialVisibleCount={initialVisibleCount}
           />
+
+          {/* Nunca monetizar a tela vazia: o bloco só existe com eventos. */}
+          {filteredEvents.length > 0 && (
+            <AdSlot
+              slot={import.meta.env.VITE_ADSENSE_SLOT_HOME as string | undefined}
+              className="mt-10"
+            />
+          )}
         </main>
 
         {/* Gatilho fixo dos filtros no mobile */}

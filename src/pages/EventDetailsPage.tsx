@@ -11,7 +11,7 @@ import {
   Navigation,
   CalendarPlus,
 } from 'lucide-react';
-import { CategoryBadge, Footer } from '../components';
+import { AdSlot, CategoryBadge, Footer } from '../components';
 import {
   formatFullDate,
   formatEventTime,
@@ -301,7 +301,19 @@ export function EventDetailsPage() {
             </div>
           </div>
 
-          {/* Descrição */}
+          {/* Curadoria própria: conteúdo original agregado ao evento */}
+          {event.editorial && (
+            <div className="border-t border-gray-100 px-5 sm:px-8 py-6">
+              <h2 className="text-lg font-semibold text-gray-800 mb-3">
+                Curadoria Agenda Maceió
+              </h2>
+              <p className="text-gray-600 leading-relaxed whitespace-pre-line">
+                {event.editorial}
+              </p>
+            </div>
+          )}
+
+          {/* Descrição original da fonte */}
           <div className="border-t border-gray-100 px-5 sm:px-8 py-6">
             <h2 className="text-lg font-semibold text-gray-800 mb-3">
               Sobre o evento
@@ -309,8 +321,40 @@ export function EventDetailsPage() {
             <p className="text-gray-600 leading-relaxed whitespace-pre-line">
               {event.description}
             </p>
+            {event.source === 'instagram' && (
+              <p className="mt-4 text-xs leading-relaxed text-gray-500">
+                Texto reproduzido da publicação original. Créditos e direitos pertencem ao
+                perfil{' '}
+                {event.sourceUrl ? (
+                  <a
+                    href={event.sourceUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="font-medium text-sky-700 underline underline-offset-2"
+                  >
+                    @{event.sourceUsername || 'Instagram'}
+                  </a>
+                ) : (
+                  <span className="font-medium">@{event.sourceUsername || 'Instagram'}</span>
+                )}
+                . Solicitações de correção ou remoção podem ser feitas em{' '}
+                <a
+                  href="/contact.html"
+                  className="font-medium text-sky-700 underline underline-offset-2"
+                >
+                  Contato
+                </a>
+                .
+              </p>
+            )}
           </div>
         </article>
+
+        {/* Bloco de anúncio fora dos CTAs e do rodapé fixo */}
+        <AdSlot
+          slot={import.meta.env.VITE_ADSENSE_SLOT_DETAIL as string | undefined}
+          className="mt-8"
+        />
       </main>
 
       {/* Barra de ação fixa (mobile): CTA principal + compartilhar sempre à mão */}

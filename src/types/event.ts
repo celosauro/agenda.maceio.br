@@ -92,6 +92,8 @@ export interface Event {
   date: string; // ISO 8601 format: "2026-02-15T19:00:00" ou "2026-02-15"
   time?: string | null;
   description: string;
+  /** Texto editorial próprio da curadoria (não copiado da fonte). */
+  editorial?: string;
   location: string;
   address: string;
   price: number | null; // null = gratuito

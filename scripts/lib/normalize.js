@@ -350,8 +350,12 @@ export function dedupeEvents(events) {
 
 /**
  * Remove eventos anteriores a `days` dias atrás.
+ *
+ * O padrão é 365 dias para manter um arquivo consultável: as páginas de
+ * eventos passados continuam acessíveis (e indexáveis) em vez de virar
+ * "evento não encontrado" poucos dias depois.
  */
-export function pruneEvents(events, days = 2) {
+export function pruneEvents(events, days = 365) {
   const cutoff = addDays(todayInMaceio(), -days);
   return events.filter((event) => String(event.date || '').slice(0, 10) >= cutoff);
 }

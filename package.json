@@ -5,7 +5,8 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "tsc -b && vite build",
+    "build": "tsc -b && vite build && node scripts/generate-static-pages.mjs",
+    "generate:static": "node scripts/generate-static-pages.mjs",
     "lint": "eslint .",
     "preview": "vite preview",
     "fetch-events": "node scripts/fetch-events.js",

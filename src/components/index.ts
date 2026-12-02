@@ -10,4 +10,6 @@ export { CategoryBadge } from './CategoryBadge';
 export { PaletteSwitcher } from './PaletteSwitcher';
 export { EventImage } from './EventImage';
 export { ToastHost } from './Toast';
+export { AdSlot } from './AdSlot';
+export { CookieConsent } from './CookieConsent';
 export { DATE_FILTERS } from './FilterBar';

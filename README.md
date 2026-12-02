@@ -67,7 +67,8 @@ O site estará disponível em `http://localhost:5173`
 | Comando | Descrição |
 |---------|-----------|
 | `npm run dev` | Inicia o servidor de desenvolvimento |
-| `npm run build` | Gera build de produção |
+| `npm run build` | Gera build de produção, páginas estáticas por evento e sitemap |
+| `npm run generate:static` | Regenera páginas de evento/sitemap após um build existente |
 | `npm run preview` | Preview do build de produção |
 | `npm run lint` | Executa o ESLint |
 
@@ -101,6 +102,51 @@ O site utiliza o domínio personalizado `agenda.maceio.br`. Para configurar:
    - Source: GitHub Actions
    - Custom domain: `agenda.maceio.br`
    - Enforce HTTPS: ✅
+
+---
+
+## 💰 Monetização e conformidade (AdSense)
+
+O projeto já inclui a infraestrutura de conformidade para o Google AdSense:
+
+- **Consentimento (LGPD/UE):** banner com aceitar, recusar e preferências; o script do AdSense só é carregado após autorização de publicidade. O estado fica em `localStorage` (`agenda-consent-v1`) e pode ser revogado pelo rodapé ou por `/?cookies=preferences`.
+- **Consent Mode:** os sinais do Google começam negados e são atualizados conforme a escolha do usuário.
+- **Blocos de anúncio:** `AdSlot` só renderiza com client, slot e consentimento. Blocos manuais ficam fora de CTAs, 404 e estados vazios. O script do AdSense só é carregado quando um bloco é exibido em página com conteúdo. Se ativar Auto Ads, exclua `/404` e estados vazios nas configurações do AdSense.
+- **Prévia local:** em `npm run dev`, os blocos mostram um placeholder com o layout real (largura, rótulo “Publicidade” e altura mínima) e **não carregam o script do AdSense**, evitando impressões inválidas em localhost. Em produção, o bloco real substitui o placeholder.
+- **Páginas estáticas por evento:** o build gera `dist/evento/<slug>/index.html` com HTTP 200, título, description, canonical, Open Graph e JSON-LD `Event` próprios.
+- **Sitemap dinâmico:** inclui home, eventos e páginas institucionais.
+- **`ads.txt`:** gerado automaticamente no build quando `VITE_ADSENSE_CLIENT` está configurado.
+
+### Configuração
+
+1. Copie `.env.example` para `.env.local` (ou configure as variáveis no GitHub Actions).
+2. Preencha:
+   ```env
+   VITE_ADSENSE_CLIENT=ca-pub-0000000000000000
+   VITE_ADSENSE_SLOT_HOME=0000000000
+   VITE_ADSENSE_SLOT_DETAIL=0000000000
+   SITE_URL=https://agenda.maceio.br
+   ```
+3. No AdSense, cadastre o site e conclua a verificação de propriedade. A meta `google-adsense-account` é injetada automaticamente no `<head>` quando `VITE_ADSENSE_CLIENT` está definido.
+4. Crie os blocos de anúncio no AdSense e use os IDs em `VITE_ADSENSE_SLOT_HOME` e `VITE_ADSENSE_SLOT_DETAIL`.
+5. Ative a mensagem de consentimento (CMP certificada) em **Privacidade e mensagens** no AdSense para tráfego do EEE/Reino Unido/Suíça.
+6. Rode `npm run build` e confirme:
+   - `dist/ads.txt` com a linha `google.com, pub-…, DIRECT, f08c47fec0942fa0`;
+   - `dist/sitemap.xml` com as URLs de evento;
+   - `dist/evento/<slug>/index.html` com meta tags próprias.
+
+> Sem `VITE_ADSENSE_CLIENT`, o site funciona normalmente, sem anúncios e sem `ads.txt`. O build apenas emite um aviso.
+
+> **Importante:** crie as caixas de e-mail `contato@agenda.maceio.br`, `privacidade@agenda.maceio.br` e `conteudo@agenda.maceio.br` (ou ajuste os endereços nas páginas `public/about.html`, `public/contact.html`, `public/terms.html` e `public/privacy-policy.html`). A LGPD e as políticas do AdSense exigem um canal real de contato e de direitos do titular.
+
+### Conteúdo e direitos autorais
+
+- A curadoria própria fica em `src/data/editorial-notes.json` (campo `editorial`).
+- Títulos revisados manualmente ficam em `src/data/editorial-titles.json` e vencem o texto extraído do Instagram.
+- Eventos duplicados ou fora do escopo podem ser ocultados em `src/data/hidden-event-ids.json` (o pipeline não os remove do JSON de origem, mas eles não entram na aplicação nem nas páginas estáticas).
+- Textos e imagens de origem pública são creditados e linkados; pedidos de correção/remoção devem ser feitos para `conteudo@agenda.maceio.br`.
+- Antes de publicar novos eventos do Instagram, revise títulos e descrições e garanta autorização de uso das imagens.
+- Eventos de bares e conteúdo relacionado a álcool podem receber menos anúncios devido às restrições do Google para publishers. Isso não é uma violação, mas limita a monetização dessas páginas.
 
 ---
 
