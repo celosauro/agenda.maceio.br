@@ -8,7 +8,6 @@ import {
   DateFilterBar,
   MobileFiltersSheet,
   EventList,
-  QuickDateStrip,
   PAGE_SIZE,
   DATE_FILTERS,
 } from '../components';
@@ -39,14 +38,11 @@ export function HomePage() {
 
   // Restauração ao retornar dos detalhes: qualquer caminho (botão Voltar,
   // browser back, link do rodapé/logo) continua a partir do card detalhado.
-  // O registro só existe se o usuário clicou em um card nesta aba; em reload
-  // (F5) ele é ignorado — o scroll deve seguir o fluxo normal do browser.
-  const lastVisited = useMemo(() => {
-    const [nav] = performance.getEntriesByType('navigation') as PerformanceNavigationTiming[];
-    if (nav?.type === 'reload') return null;
-    return readLastVisited();
-    // Lê uma única vez na montagem: o registro é limpo depois de restaurado.
-  }, []);
+  // O registro só existe se o usuário clicou em um card nesta aba; ele é lido
+  // uma única vez na montagem e limpo depois de restaurado. Um F5 no meio do
+  // caminho não pode desligar a restauração (o tipo de navegação do documento
+  // vira 'reload' para toda a sessão).
+  const lastVisited = useMemo(() => readLastVisited(), []);
 
   // Índice do card de origem na lista filtrada (-1 quando não há registro ou sumiu).
   const restoreIndex = useMemo(() => {
@@ -81,24 +77,25 @@ export function HomePage() {
     const card = document.getElementById(`evento-${lastVisited.slug}`);
     if (!card) return;
 
-    // Topo do card fica visível abaixo do stack sticky da home
-    // (header + strip de datas no mobile, que some em display:none no lg+).
-    const stickyOffset = Array.from(
-      document.querySelectorAll<HTMLElement>(
-        'header, nav[aria-label="Filtro rápido por data"]',
-      ),
-    ).reduce((total, el) => {
-      const isStickyAndVisible =
-        getComputedStyle(el).position === 'sticky' && el.offsetWidth > 0;
-      return isStickyAndVisible ? total + el.offsetHeight : total;
-    }, 0);
+    // Topo do card fica visível abaixo do header sticky.
+    const header = document.querySelector<HTMLElement>('header');
+    const stickyOffset =
+      header && getComputedStyle(header).position === 'sticky' ? header.offsetHeight : 0;
 
     card.style.scrollMarginTop = `${stickyOffset}px`;
     card.focus({ preventScroll: true });
 
-    // behavior:'instant': o CSS global usa scroll-behavior:smooth, que deixaria
-    // a posição em transição quando a asserção/teste medir o topo do card.
-    card.scrollIntoView({ block: 'start', behavior: 'instant' as ScrollBehavior });
+    // 'instant' porque o CSS global usa scroll-behavior:smooth. O override
+    // inline garante o salto imediato também onde behavior:'instant' não é
+    // honrado (iOS/Safari antigos).
+    const root = document.documentElement;
+    const previousBehavior = root.style.scrollBehavior;
+    try {
+      root.style.scrollBehavior = 'auto';
+      card.scrollIntoView({ block: 'start', behavior: 'instant' as ScrollBehavior });
+    } finally {
+      root.style.scrollBehavior = previousBehavior;
+    }
     // Roda uma única vez na montagem, com os valores do primeiro render.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
@@ -147,9 +144,6 @@ export function HomePage() {
         </div>
 
         <main id="main-content" className="flex-1 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-3 pb-28 lg:pb-8 w-full">
-          {/* Filtro rápido por data (mobile, sticky sob o header) */}
-          <QuickDateStrip selected={dateFilter} onChange={setDateFilter} />
-
           {/* Filtros em card único (desktop) */}
           <div
             id="event-filters"

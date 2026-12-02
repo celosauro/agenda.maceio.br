@@ -152,8 +152,7 @@ test('detalhes abre no topo e a volta retorna ao card de origem (header e rodap�
   await page.getByRole('button', { name: /Voltar/ }).click();
   await page.waitForURL(/\/$/);
 
-  // Na volta: foco no card de origem com o topo visível
-  // abaixo do stack sticky (header h-16 + strip ~60px no mobile)
+  // Na volta: foco no card de origem com o topo visível abaixo do header sticky
   const originCard = page.locator(`#evento-${slug}`);
   await expect(originCard).toBeFocused();
   const top = await originCard.evaluate((el) => el.getBoundingClientRect().top);
@@ -169,6 +168,31 @@ test('detalhes abre no topo e a volta retorna ao card de origem (header e rodap�
   await page.getByRole('link', { name: /Voltar para a agenda/ }).click();
   await page.waitForURL(/\/$/);
   await expect(page.locator(`#evento-${slug}`)).toBeFocused();
+});
+
+test('volta dos detalhes após reload (F5) restaura o card de origem', async ({ page }) => {
+  await page.goto('/');
+  const firstLink = page.locator('article a[href^="/evento/"]:visible').first();
+  const href = await firstLink.getAttribute('href');
+  const slug = href?.split('/').pop();
+  expect(slug, 'card deve apontar para /evento/<slug>').toBeTruthy();
+
+  await firstLink.click();
+  await page.waitForURL(/\/evento\//);
+
+  // F5 no detalhe: o tipo de navegação do documento vira 'reload' para toda a
+  // sessão, mas a volta ainda deve restaurar o card de origem.
+  await page.reload();
+  await expect(page.locator('#detalhe-evento')).toBeVisible();
+
+  await page.getByRole('button', { name: /Voltar/ }).click();
+  await page.waitForURL(/\/$/);
+
+  const originCard = page.locator(`#evento-${slug}`);
+  await expect(originCard).toBeFocused();
+  const top = await originCard.evaluate((el) => el.getBoundingClientRect().top);
+  expect(top).toBeGreaterThanOrEqual(0);
+  expect(top).toBeLessThanOrEqual(160);
 });
 
 test('volta dos detalhes: card paginado (além da 1ª página) é restaurado', async ({ page }) => {

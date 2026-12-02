@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom';
 import { useState } from 'react';
+import type { MouseEvent } from 'react';
 import { CalendarDays, MapPin, Share2 } from 'lucide-react';
 import type { Event } from '../types/event';
 import { CategoryBadge } from './CategoryBadge';
@@ -37,6 +38,19 @@ export function EventCard({ event, variant = 'default', priority = false }: Even
   const eventSlug = generateEventSlug(event.date, event.title);
   const eventUrl = `/evento/${eventSlug}`;
 
+  // Só registra navegação real por clique simples no link do evento: ignora
+  // Compartilhar (preventDefault), cliques com modificador (nova aba) e
+  // cliques fora de um link de detalhe. Sem isso, um F5 posterior poderia
+  // "saltar" para um card que o usuário nem abriu.
+  const handleCardClick = (click: MouseEvent<HTMLElement>) => {
+    if (click.defaultPrevented) return;
+    if (click.button !== 0 || click.metaKey || click.ctrlKey || click.shiftKey || click.altKey) {
+      return;
+    }
+    if (!(click.target as HTMLElement).closest('a[href^="/evento/"]')) return;
+    rememberCard(eventSlug);
+  };
+
   // Opção B: a moldura acompanha a proporção real do flyer (sem corte).
   // Estado inicial 16/10 mantém a dobra estável durante o carregamento.
   const [imageAspect, setImageAspect] = useState('16 / 10');
@@ -47,7 +61,7 @@ export function EventCard({ event, variant = 'default', priority = false }: Even
       <article
         id={`evento-${eventSlug}`}
         tabIndex={-1}
-        onClick={() => rememberCard(eventSlug)}
+        onClick={handleCardClick}
         className="group bg-white rounded-2xl shadow-sm hover:shadow-xl transition-all duration-300 overflow-hidden border border-gray-100 hover:border-sky-200 focus:outline-none"
       >
         <div className="flex flex-col sm:flex-row">

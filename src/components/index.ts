@@ -6,7 +6,6 @@ export { EventCard } from './EventCard';
 export { EventList, PAGE_SIZE } from './EventList';
 export { CategoryBadge } from './CategoryBadge';
 export { PaletteSwitcher } from './PaletteSwitcher';
-export { QuickDateStrip } from './QuickDateStrip';
 export { EventImage } from './EventImage';
 export { ToastHost } from './Toast';
 export { DATE_FILTERS } from './FilterBar';
