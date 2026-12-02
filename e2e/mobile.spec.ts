@@ -58,6 +58,74 @@ test('card mobile: imagem sem corte na proporção real e título alcançável',
   await expect(firstTitle).toBeInViewport({ ratio: 0.5 });
 });
 
+test('carrossel de destaques: slide centralizado, proporção preservada e navegação', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto('/');
+
+  const carousel = page.getByRole('region', { name: 'Eventos em destaque' });
+  await expect(carousel).toBeVisible();
+
+  // Sem label visível e posicionado antes do bloco de filtros.
+  await expect(page.getByRole('heading', { name: 'Em destaque' })).toHaveCount(0);
+  const beforeFilters = await page.evaluate(() => {
+    const region = document.querySelector('[aria-roledescription="carrossel"]');
+    const filters = document.querySelector('#event-filters');
+    if (!region || !filters) return null;
+    return Boolean(region.compareDocumentPosition(filters) & Node.DOCUMENT_POSITION_FOLLOWING);
+  });
+  expect(beforeFilters).toBe(true);
+
+  const initial = await carousel.evaluate((region) => {
+    const rail = region.querySelector('[tabindex="0"]') as HTMLElement;
+    const slide = rail.querySelector('[data-active="true"]') as HTMLElement;
+    const img = slide.querySelector('img') as HTMLImageElement;
+    const slideBox = slide.getBoundingClientRect();
+    const railBox = rail.getBoundingClientRect();
+    return {
+      centerDelta: Math.abs(slideBox.left + slideBox.width / 2 - (railBox.left + railBox.width / 2)),
+      fit: getComputedStyle(img).objectFit,
+      natural: [img.naturalWidth, img.naturalHeight] as const,
+      box: [slideBox.width, slideBox.height] as const,
+    };
+  });
+
+  expect(initial.centerDelta).toBeLessThanOrEqual(2);
+  expect(initial.fit).toBe('contain');
+  if (initial.natural[0] && initial.natural[1]) {
+    expect(Math.abs(initial.box[0] / initial.box[1] - initial.natural[0] / initial.natural[1])).toBeLessThan(0.02);
+  }
+
+  // Formato circular: existe um card antes do primeiro slide.
+  const hasPreviousCard = await carousel.evaluate((region) => {
+    const active = region.querySelector('[data-active="true"]');
+    return Boolean(active?.previousElementSibling?.querySelector('a[href^="/evento/"]'));
+  });
+  expect(hasPreviousCard).toBe(true);
+
+  // Setas/dots navegam e o slide ativo acompanha.
+  const prev = carousel.getByRole('button', { name: 'Destaque anterior' });
+  const next = carousel.getByRole('button', { name: 'Próximo destaque' });
+  const dots = carousel.locator('[aria-label="Selecionar destaque"] button');
+  const slideCount = await carousel.locator('[data-copy="1"]').count();
+  expect(slideCount).toBeGreaterThan(1);
+  await expect(dots).toHaveCount(slideCount);
+  await expect(carousel.locator('[aria-roledescription="slide"]')).toHaveCount(slideCount * 3);
+
+  // Voltar a partir do primeiro cai no último evento (loop).
+  await prev.click();
+  const lastDot = dots.nth(slideCount - 1);
+  await expect(lastDot).toHaveAttribute('aria-current', 'true');
+  const lastTitle = (await lastDot.getAttribute('aria-label'))!.replace(/^Ir para /, '');
+  await expect(carousel.locator('h3')).toHaveText(lastTitle);
+  await expect(carousel.locator('[data-active="true"]')).toHaveCount(1);
+
+  // Seguir a partir do último volta ao primeiro.
+  await next.click();
+  await expect(dots.nth(0)).toHaveAttribute('aria-current', 'true');
+  await next.click();
+  await expect(dots.nth(1)).toHaveAttribute('aria-current', 'true');
+});
+
 test('sheet de filtros: abre, aplica e devolve o foco ao gatilho', async ({ page }) => {
   await page.goto('/');
   const trigger = page.getByRole('button', { name: /Filtros/ });

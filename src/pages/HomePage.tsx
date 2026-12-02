@@ -8,6 +8,7 @@ import {
   DateFilterBar,
   MobileFiltersSheet,
   EventList,
+  FeaturedCarousel,
   PAGE_SIZE,
 } from '../components';
 import { useEventFilters } from '../hooks/useEventFilters';
@@ -17,6 +18,7 @@ import { readLastVisited, clearLastVisited } from '../utils/lastVisited';
 export function HomePage() {
   const {
     filteredEvents,
+    upcomingEvents,
     totalCount,
     filteredCount,
     search,
@@ -117,6 +119,13 @@ export function HomePage() {
     setFiltersOpen(true);
   };
 
+  // Destaques curados (destaque = "sim"). Enquanto nenhum evento estiver
+  // marcado, usa os próximos eventos para o carrossel não ficar vazio.
+  const featuredEvents = useMemo(() => {
+    const flagged = upcomingEvents.filter((event) => event.destaque === 'sim');
+    return flagged.length > 0 ? flagged : upcomingEvents.slice(0, 6);
+  }, [upcomingEvents]);
+
   // Contagem única do hero: só mostra "de total" quando um filtro reduz a lista.
   const eventCountLabel =
     hasActiveFilters && filteredCount !== totalCount
@@ -145,6 +154,9 @@ export function HomePage() {
         </div>
 
         <main id="main-content" className="flex-1 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-3 pb-28 lg:pb-8 w-full">
+          {/* Carrossel de destaques no formato Sympla */}
+          {featuredEvents.length > 0 && <FeaturedCarousel events={featuredEvents} />}
+
           {/* Filtros em card único (desktop) */}
           <div
             id="event-filters"

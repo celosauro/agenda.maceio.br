@@ -3,6 +3,7 @@ export { Logo } from './Logo';
 export { FilterBar, CategoryFilter, DateFilterBar } from './FilterBar';
 export { MobileFiltersSheet } from './MobileFiltersSheet';
 export { EventCard } from './EventCard';
+export { FeaturedCarousel } from './FeaturedCarousel';
 export { EventList, PAGE_SIZE } from './EventList';
 export { CategoryBadge } from './CategoryBadge';
 export { PaletteSwitcher } from './PaletteSwitcher';
