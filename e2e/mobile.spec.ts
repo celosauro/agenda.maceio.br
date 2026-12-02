@@ -34,12 +34,27 @@ test('nenhum alvo de toque < 44x44 (skip links fora — expandem no foco)', asyn
   expect(small).toEqual([]);
 });
 
-test('dobra mobile mostra título da página e do 1º evento', async ({ page }) => {
+test('card mobile: imagem sem corte na proporção real e título alcançável', async ({ page }) => {
   await page.goto('/');
-  const h1 = page.getByRole('heading', { level: 1, name: /Eventos em Maceió/ });
-  await expect(h1).toBeVisible();
+  // Opção B: moldura segue a proporção natural (object-contain, sem corte)
+  const img = page.locator('article img:visible').first();
+  const info = await img.evaluate((el: HTMLImageElement) => {
+    const box = el.parentElement as HTMLElement;
+    return {
+      fit: getComputedStyle(el).objectFit,
+      ratio: box.style.aspectRatio,
+      w: el.naturalWidth,
+      h: el.naturalHeight,
+    };
+  });
+  expect(info.fit).toBe('contain');
+  if (info.w && info.h) {
+    expect(info.ratio).toBe(`${info.w} / ${info.h}`);
+  }
 
+  // O título fica abaixo da dobra com flyers 3:4 — mas é alcançável com scroll
   const firstTitle = page.locator('article h3:visible').first();
+  await firstTitle.scrollIntoViewIfNeeded();
   await expect(firstTitle).toBeInViewport({ ratio: 0.5 });
 });
 
@@ -72,6 +87,31 @@ test('página de detalhes: CTA "Como chegar" e "Calendário" presentes', async (
     'href',
     /google\.com\/maps\/dir/,
   );
+});
+
+test('página de detalhes: imagem sem corte na proporção real (Opção B)', async ({ page }) => {
+  await page.goto('/');
+  await page.locator('article a[href^="/evento/"]:visible').first().click();
+  await page.waitForURL(/\/evento\//);
+  await page.waitForLoadState('networkidle');
+
+  const info = await page.evaluate(() => {
+    const img = document.querySelector('article img') as HTMLImageElement | null;
+    if (!img) return null;
+    const box = img.parentElement as HTMLElement;
+    return {
+      fit: getComputedStyle(img).objectFit,
+      ratio: box.style.aspectRatio,
+      w: img.naturalWidth,
+      h: img.naturalHeight,
+    };
+  });
+
+  expect(info).not.toBeNull();
+  expect(info!.fit).toBe('contain');
+  if (info!.w && info!.h) {
+    expect(info!.ratio).toBe(`${info!.w} / ${info!.h}`);
+  }
 });
 
 test('rota inexistente renderiza 404 (não página em branco)', async ({ page }) => {

@@ -76,7 +76,7 @@ export function EventDetailsPage() {
       {/* Header com botão voltar */}
       <header className="bg-white border-b border-gray-100 sticky top-0 z-40 shadow-sm">
         <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex items-center justify-between h-16">
+          <div className="flex items-center justify-between h-14 sm:h-16">
             <button
               type="button"
               onClick={() => (canGoBack ? navigate(-1) : navigate('/', { replace: true }))}
@@ -100,12 +100,12 @@ export function EventDetailsPage() {
         </div>
       </header>
 
-      <main className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-8 pb-32 md:pb-8">
+      <main className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-6 pb-32 sm:py-8 md:pb-8">
         <article className="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden">
           <div className="flex flex-col md:flex-row md:items-start">
-            {/* Imagem lateral — moldura acompanha a proporção real do flyer */}
+            {/* Imagem lateral — moldura acompanha a proporção real do flyer (Opção B, sem corte) */}
             <div
-              className="relative w-full max-h-[45vh] md:max-h-none aspect-[3/4] md:w-[55%] flex-shrink-0 overflow-hidden bg-gradient-to-br from-sky-100 to-sky-50"
+              className="relative w-full aspect-[3/4] md:w-[55%] flex-shrink-0 overflow-hidden bg-gradient-to-br from-sky-100 to-sky-50"
               style={{ aspectRatio: imageAspect }}
             >
               <img

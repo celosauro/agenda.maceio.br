@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import type { ReactEventHandler } from 'react';
 
 const PLACEHOLDER = '/images/placeholder.svg';
 
@@ -10,6 +11,8 @@ interface EventImageProps {
   className?: string;
   /** Proporção padrão (CSS aspect-ratio) antes da imagem carregar. */
   aspectRatio?: string;
+  /** Callback com o evento de load (usado para ler a proporção real). */
+  onLoad?: ReactEventHandler<HTMLImageElement>;
 }
 
 /**
@@ -22,6 +25,7 @@ export function EventImage({
   priority = false,
   className = '',
   aspectRatio = '3 / 4',
+  onLoad,
 }: EventImageProps) {
   const [currentSrc, setCurrentSrc] = useState(src || PLACEHOLDER);
 
@@ -42,6 +46,7 @@ export function EventImage({
       loading={priority ? 'eager' : 'lazy'}
       fetchPriority={priority ? 'high' : 'auto'}
       decoding="async"
+      onLoad={onLoad}
       className={className}
       onError={() => {
         if (currentSrc !== PLACEHOLDER) setCurrentSrc(PLACEHOLDER);

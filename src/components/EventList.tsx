@@ -1,4 +1,4 @@
-import { Fragment, useState } from 'react';
+import { useState } from 'react';
 import type { Event } from '../types/event';
 import { EventCard } from './EventCard';
 
@@ -83,21 +83,13 @@ export function EventList({ events, totalCount, isFiltered, hasFeaturedEvent = f
       {/* Próximos eventos — compacto no mobile (< sm), grid no desktop */}
       {events.length > 0 && (
         <div>
-          <h2 className="text-lg font-bold text-gray-900 mb-4 flex items-center gap-2">
+          <h2 className="text-lg font-bold text-gray-900 mb-3 flex items-center gap-2">
             <span className="w-1 h-6 bg-gradient-to-b from-sky-400 to-sky-600 rounded-full"></span>
             Próximos Eventos
           </h2>
-          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-6 lg:grid-cols-3">
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 sm:gap-6 lg:grid-cols-3">
             {events.slice(0, visibleCount).map((event, index) => (
-              <Fragment key={event.id}>
-                {/* display:none remove do fluxo e da árvore de acessibilidade */}
-                <div className="sm:hidden">
-                  <EventCard event={event} variant="compact" priority={index === 0} />
-                </div>
-                <div className="hidden sm:block">
-                  <EventCard event={event} priority={index === 0} />
-                </div>
-              </Fragment>
+              <EventCard key={event.id} event={event} priority={index === 0} />
             ))}
           </div>
 
@@ -105,7 +97,7 @@ export function EventList({ events, totalCount, isFiltered, hasFeaturedEvent = f
             <div className="mt-6 flex justify-center">
               <button
                 type="button"
-                onClick={() => setVisibleCount((c) => c + PAGE_SIZE)}
+                onClick={() => setVisibleCount((c: number) => c + PAGE_SIZE)}
                 className="flex min-h-11 w-full max-w-xs items-center justify-center rounded-full border border-gray-200 bg-white px-6 text-sm font-semibold text-sky-600 shadow-sm transition-colors hover:border-sky-300 hover:bg-sky-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-sky-400 focus-visible:ring-offset-2"
               >
                 Carregar mais ({events.length - visibleCount} restantes)

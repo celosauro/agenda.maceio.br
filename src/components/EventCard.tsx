@@ -1,4 +1,5 @@
 import { Link } from 'react-router-dom';
+import { useState } from 'react';
 import { CalendarDays, MapPin, Share2 } from 'lucide-react';
 import type { Event } from '../types/event';
 import { CategoryBadge } from './CategoryBadge';
@@ -14,7 +15,7 @@ import {
 
 interface EventCardProps {
   event: Event;
-  variant?: 'compact' | 'default' | 'wide';
+  variant?: 'default' | 'wide';
   /** Marca como candidato a LCP (primeiro item visível). */
   priority?: boolean;
 }
@@ -27,56 +28,9 @@ export function EventCard({ event, variant = 'default', priority = false }: Even
   const eventSlug = generateEventSlug(event.date, event.title);
   const eventUrl = `/evento/${eventSlug}`;
 
-  // Card compacto (mobile < sm): horizontal, denso, um toque para abrir.
-  // O compartilhar fica na página de detalhes para não virar alvo pequeno demais.
-  if (variant === 'compact') {
-    return (
-      <article className="group bg-white rounded-2xl shadow-sm hover:shadow-md transition-all duration-300 border border-gray-100 hover:border-sky-200">
-        <Link to={eventUrl} className="flex gap-3 p-3 focus:outline-none focus-visible:ring-2 focus-visible:ring-sky-400 focus-visible:ring-offset-2 rounded-2xl">
-          <div className="relative w-24 flex-none overflow-hidden rounded-xl bg-gradient-to-br from-sky-100 to-sky-50">
-            <EventImage
-              src={event.thumbnail}
-              className="h-full w-full object-cover group-hover:scale-105 transition-transform duration-500"
-              priority={priority}
-              aspectRatio="3 / 4"
-            />
-          </div>
-
-          <div className="flex min-w-0 flex-1 flex-col gap-1">
-            <div className="flex items-start justify-between gap-2">
-              <h3 className="text-base font-bold text-gray-900 group-hover:text-sky-600 transition-colors line-clamp-2">
-                {event.title}
-              </h3>
-              <div className="flex-none">
-                <CategoryBadge category={event.category} size="sm" />
-              </div>
-            </div>
-
-            <div className="flex items-center gap-2 text-gray-600">
-              <CalendarDays className="h-4 w-4 flex-none text-sky-600" aria-hidden="true" />
-              <time dateTime={getISODate(event.date)} className="text-sm font-medium">
-                {formatShortDate(event.date)} • {formatEventTime(event)}
-              </time>
-            </div>
-
-            <div className="flex items-center gap-2 text-gray-500">
-              <MapPin className="h-4 w-4 flex-none text-sky-600" aria-hidden="true" />
-              <span className="truncate text-sm">{event.location}</span>
-            </div>
-
-            <div className="mt-auto flex items-center justify-between pt-1">
-              <span className={`text-sm font-bold ${event.price === null && !event.priceNote ? 'text-emerald-600' : 'text-gray-800'}`}>
-                {formatEventPrice(event)}
-              </span>
-              <span className="text-sm font-semibold text-sky-600">
-                Ver detalhes →
-              </span>
-            </div>
-          </div>
-        </Link>
-      </article>
-    );
-  }
+  // Opção B: a moldura acompanha a proporção real do flyer (sem corte).
+  // Estado inicial 16/10 mantém a dobra estável durante o carregamento.
+  const [imageAspect, setImageAspect] = useState('16 / 10');
 
   // Card horizontal (wide) - estilo Open Event
   if (variant === 'wide') {
@@ -153,12 +107,22 @@ export function EventCard({ event, variant = 'default', priority = false }: Even
   return (
     <article className="group bg-white rounded-2xl shadow-sm hover:shadow-lg transition-all duration-300 overflow-hidden border border-gray-100 hover:border-sky-200 flex flex-col h-full">
       <Link to={eventUrl} className="block flex-1 flex flex-col">
-        {/* Imagem */}
-        <div className="relative aspect-[3/4] overflow-hidden bg-gradient-to-br from-sky-100 to-sky-50">
+        {/* Imagem — moldura acompanha a proporção real do flyer (sem corte) */}
+        <div
+          className="relative w-full overflow-hidden bg-gradient-to-br from-sky-100 to-sky-50"
+          style={{ aspectRatio: imageAspect }}
+        >
           <EventImage
             src={event.thumbnail}
-            className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500"
+            className="w-full h-full object-contain group-hover:scale-105 transition-transform duration-500"
             priority={priority}
+            aspectRatio={imageAspect}
+            onLoad={(e) => {
+              const img = e.currentTarget;
+              if (img.naturalWidth && img.naturalHeight) {
+                setImageAspect(`${img.naturalWidth} / ${img.naturalHeight}`);
+              }
+            }}
           />
           {/* Badge sobreposto */}
           <div className="absolute top-3 left-3">

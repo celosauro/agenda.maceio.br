@@ -15,7 +15,7 @@ export function QuickDateStrip({ selected, onChange }: QuickDateStripProps) {
   return (
     <nav
       aria-label="Filtro rápido por data"
-      className="sticky top-16 sm:top-20 z-20 -mx-4 mb-4 border-b border-gray-100 bg-gray-50/95 px-4 py-2 backdrop-blur lg:hidden"
+      className="sticky top-16 sm:top-20 z-20 -mx-4 mb-3 border-b border-gray-100 bg-gray-50/95 px-4 py-2 backdrop-blur lg:hidden"
     >
       <div
         role="radiogroup"
