@@ -8,7 +8,6 @@ export { PAGE_SIZE };
 
 interface EventListProps {
   events: Event[];
-  totalCount: number;
   isFiltered: boolean;
   hasFeaturedEvent?: boolean;
   /** Ação de recuperação no estado vazio (ex: "Ver todos os eventos"). */
@@ -20,7 +19,7 @@ interface EventListProps {
   initialVisibleCount?: number;
 }
 
-export function EventList({ events, totalCount, isFiltered, hasFeaturedEvent = false, onClearFilters, initialVisibleCount }: EventListProps) {
+export function EventList({ events, isFiltered, hasFeaturedEvent = false, onClearFilters, initialVisibleCount }: EventListProps) {
   // A paginação reinicia quando o pai troca a `key` (mudança de filtros/busca).
   const [visibleCount, setVisibleCount] = useState(initialVisibleCount ?? PAGE_SIZE);
 
@@ -66,27 +65,6 @@ export function EventList({ events, totalCount, isFiltered, hasFeaturedEvent = f
 
   return (
     <section aria-label="Lista de eventos">
-      {/* Contador de resultados */}
-      <div 
-        className="mb-6" 
-        role="status" 
-        aria-live="polite"
-        aria-atomic="true"
-      >
-        <p className="text-sm text-gray-500">
-          {isFiltered ? (
-            <>
-              Mostrando <span className="font-bold text-gray-700">{events.length}</span> de{' '}
-              <span className="font-bold text-gray-700">{totalCount}</span> eventos
-            </>
-          ) : (
-            <>
-              <span className="font-bold text-gray-700">{events.length}</span> eventos encontrados
-            </>
-          )}
-        </p>
-      </div>
-
       {/* Próximos eventos — compacto no mobile (< sm), grid no desktop */}
       {events.length > 0 && (
         <div>

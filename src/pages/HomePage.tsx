@@ -9,12 +9,10 @@ import {
   MobileFiltersSheet,
   EventList,
   PAGE_SIZE,
-  DATE_FILTERS,
 } from '../components';
 import { useEventFilters } from '../hooks/useEventFilters';
 import { generateEventSlug } from '../utils/date';
 import { readLastVisited, clearLastVisited } from '../utils/lastVisited';
-import type { DateFilter } from '../types/event';
 
 export function HomePage() {
   const {
@@ -119,8 +117,11 @@ export function HomePage() {
     setFiltersOpen(true);
   };
 
-  const dateFilterLabel =
-    DATE_FILTERS.find((f: { value: DateFilter }) => f.value === dateFilter)?.label ?? '';
+  // Contagem única do hero: só mostra "de total" quando um filtro reduz a lista.
+  const eventCountLabel =
+    hasActiveFilters && filteredCount !== totalCount
+      ? `${filteredCount} de ${totalCount} eventos`
+      : `${filteredCount} ${filteredCount === 1 ? 'evento' : 'eventos'}`;
 
   return (
     <>
@@ -139,7 +140,7 @@ export function HomePage() {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-4 w-full">
           <h1 className="text-xl font-bold text-gray-900">Eventos em Maceió</h1>
           <p className="mt-1 text-sm text-gray-500" role="status">
-            {filteredCount} {filteredCount === 1 ? 'evento' : 'eventos'} • {dateFilterLabel}
+            {eventCountLabel}
           </p>
         </div>
 
@@ -201,7 +202,6 @@ export function HomePage() {
           <EventList
             key={`${search}|${categories.join(',')}|${dateFilter}`}
             events={filteredEvents}
-            totalCount={totalCount}
             isFiltered={hasActiveFilters}
             onClearFilters={clearFilters}
             initialVisibleCount={initialVisibleCount}
