@@ -20,9 +20,12 @@ export default defineConfig({
     timeout: 60_000,
   },
   projects: [
-    { name: 'iphone-se-320', use: { ...devices['iPhone SE'], viewport: { width: 320, height: 568 } } },
-    { name: 'iphone-13-390', use: devices['iPhone 13'] },
+    // browserName fixado em chromium: o WSL local não tem as libs do WebKit
+    // (GTK/GStreamer). A emulação de viewport/touch/DPR é mantida; validação
+    // em WebKit/iOS real acontece no CI ou em dispositivo físico.
+    { name: 'iphone-se-320', use: { ...devices['iPhone SE'], viewport: { width: 320, height: 568 }, browserName: 'chromium' } },
+    { name: 'iphone-13-390', use: { ...devices['iPhone 13'], browserName: 'chromium' } },
     { name: 'pixel-5-393', use: devices['Pixel 5'] },
-    { name: 'ipad-mini-768', use: { ...devices['iPad Mini'], viewport: { width: 768, height: 1024 } } },
+    { name: 'ipad-mini-768', use: { ...devices['iPad Mini'], viewport: { width: 768, height: 1024 }, browserName: 'chromium' } },
   ],
 });
