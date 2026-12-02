@@ -82,5 +82,91 @@
     "eventIds": [
       "ig-botecodabola77-4042567380505481972-0"
     ]
+  },
+  "4042644358383555146": {
+    "processedAt": "2026-12-02T14:07:43.456Z",
+    "method": "heuristic",
+    "reason": null,
+    "eventIds": [
+      "ig-maikaimaceio-4042644358383555146-0"
+    ]
+  },
+  "4042916658429712625": {
+    "processedAt": "2026-12-02T14:07:44.387Z",
+    "method": "heuristic",
+    "reason": null,
+    "eventIds": [
+      "ig-botecolugarnenhum-4042916658429712625-0"
+    ]
+  },
+  "4043252619882655908": {
+    "processedAt": "2026-12-02T14:07:46.051Z",
+    "method": "heuristic",
+    "reason": null,
+    "eventIds": [
+      "ig-botecolugarnenhum-4043252619882655908-0"
+    ]
+  },
+  "4042613504950651750": {
+    "processedAt": "2026-12-02T14:07:47.458Z",
+    "method": "heuristic",
+    "reason": null,
+    "eventIds": [
+      "ig-botecolugarnenhum-4042613504950651750-0"
+    ]
+  },
+  "4042800017897782895": {
+    "processedAt": "2026-12-02T14:07:50.388Z",
+    "method": "skipped",
+    "reason": "not-a-cultural-event",
+    "eventIds": []
+  },
+  "4042606943839918716": {
+    "processedAt": "2026-12-02T14:07:52.029Z",
+    "method": "heuristic",
+    "reason": null,
+    "eventIds": [
+      "ig-dicordeiro_-4042606943839918716-0"
+    ]
+  },
+  "4042823103091901448": {
+    "processedAt": "2026-12-02T14:07:53.489Z",
+    "method": "heuristic",
+    "reason": null,
+    "eventIds": [
+      "ig-botecodocervejeiro_-4042823103091901448-0"
+    ]
+  },
+  "4042956797739895647": {
+    "processedAt": "2026-12-02T14:07:54.830Z",
+    "method": "heuristic",
+    "reason": null,
+    "eventIds": [
+      "ig-botecodocervejeiro_-4042956797739895647-0"
+    ]
+  },
+  "4042599798020337679": {
+    "processedAt": "2026-12-02T14:07:56.301Z",
+    "method": "heuristic",
+    "reason": null,
+    "eventIds": [
+      "ig-botecodabola77-4042599798020337679-0"
+    ]
+  },
+  "4042855115622084089": {
+    "processedAt": "2026-12-02T14:07:57.462Z",
+    "method": "heuristic",
+    "reason": null,
+    "eventIds": [
+      "ig-hypehousemaceio-4042855115622084089-0"
+    ]
+  },
+  "4042812894248130802": {
+    "processedAt": "2026-12-02T14:07:59.159Z",
+    "method": "heuristic",
+    "reason": null,
+    "eventIds": [
+      "ig-hypehousemaceio-4042812894248130802-0"
+    ]
   }
 }
