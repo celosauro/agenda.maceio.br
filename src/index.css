@@ -65,6 +65,21 @@
   outline-offset: 2px;
 }
 
+/* O campo de busca tem foco próprio (borda); evita o outline duplicado */
+#search-events:focus-visible {
+  outline: none;
+}
+
+/* Remove a UI nativa do input de busca (X cinza duplicado e contorno no Safari/iOS) */
+input[type='search']::-webkit-search-decoration,
+input[type='search']::-webkit-search-cancel-button,
+input[type='search']::-webkit-search-results-button,
+input[type='search']::-webkit-search-results-decoration {
+  -webkit-appearance: none;
+  appearance: none;
+  display: none;
+}
+
 /* Mobile baseline: ajuste de texto no Safari, highlight de toque e viewport dinâmica */
 html {
   scroll-behavior: smooth;

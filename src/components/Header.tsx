@@ -81,7 +81,7 @@ export function Header({ searchValue, onSearchChange }: HeaderProps) {
                 value={inputValue}
                 onChange={handleInputChange}
                 placeholder="Buscar em Maceió"
-                className="block w-full pl-5 pr-14 py-3 sm:py-3.5 border-2 border-gray-200 rounded-full bg-white text-gray-800 placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-sky-400 focus:border-sky-400 transition-all hover:border-sky-300 shadow-sm text-base"
+                className="block w-full appearance-none pl-5 pr-14 py-3 sm:py-3.5 border-2 border-gray-200 rounded-full bg-white text-gray-800 placeholder-gray-500 focus:outline-none focus:border-sky-400 transition-colors hover:border-sky-300 shadow-sm text-base"
                 autoComplete="off"
               />
               {inputValue ? (
@@ -99,7 +99,7 @@ export function Header({ searchValue, onSearchChange }: HeaderProps) {
               ) : null}
               <button
                 type="submit"
-                className="tap-zone absolute inset-y-0 right-0 rounded-r-full"
+                className="tap-zone absolute top-1/2 right-2 h-11 w-11 -translate-y-1/2 rounded-full"
                 aria-label="Buscar"
               >
                 <div className="w-10 h-10 bg-sky-500 hover:bg-sky-600 rounded-full flex items-center justify-center transition-colors shadow-md">
