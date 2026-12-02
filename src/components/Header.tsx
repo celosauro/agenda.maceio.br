@@ -1,7 +1,7 @@
 import { useState, useEffect, useRef } from 'react';
 import { Link } from 'react-router-dom';
 import { Search, X } from 'lucide-react';
-import { Logo } from './Logo';
+import { Wordmark } from './Wordmark';
 
 interface HeaderProps {
   searchValue: string;
@@ -54,14 +54,21 @@ export function Header({ searchValue, onSearchChange }: HeaderProps) {
   return (
     <header className="bg-white border-b border-gray-100 sticky top-0 z-40 shadow-sm">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="flex items-center justify-between h-16 sm:h-20 gap-4 sm:gap-6">
-          {/* Logo */}
-          <Link 
-            to="/" 
+        <div className="flex items-center justify-between h-16 sm:h-20 gap-3 sm:gap-6">
+          {/* Assinatura da marca */}
+          <Link
+            to="/"
             aria-label="Agenda Maceió — página inicial"
-          className="tap-zone rounded-lg focus:outline-none focus:ring-2 focus:ring-sky-400 focus:ring-offset-2"
+            className="tap-zone rounded-lg focus:outline-none focus:ring-2 focus:ring-sky-400 focus:ring-offset-2"
           >
-            <Logo className="w-10 h-10 sm:w-12 sm:h-12" />
+            {/* Mobile: empilhado, para preservar espaço da busca */}
+            <span className="sm:hidden">
+              <Wordmark variant="stacked" className="text-[1.05rem]" />
+            </span>
+            {/* Desktop: uma linha */}
+            <span className="hidden sm:inline-flex">
+              <Wordmark variant="horizontal" className="text-[1.15rem] lg:text-[1.3rem]" />
+            </span>
           </Link>
 
           {/* Campo de busca - mais evidente */}

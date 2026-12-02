@@ -1,15 +1,10 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 48 48" fill="none">
-  <!-- Corpo do calendário -->
-  <rect x="4" y="10" width="40" height="34" rx="6" fill="white" stroke="#E11D48" stroke-width="3"/>
-  
-  <!-- Cabeçalho colorido -->
-  <rect x="4" y="10" width="40" height="12" rx="6" fill="#E11D48"/>
-  <rect x="4" y="16" width="40" height="6" fill="#E11D48"/>
-  
-  <!-- Pinos -->
-  <rect x="14" y="4" width="4" height="12" rx="2" fill="#E11D48"/>
-  <rect x="30" y="4" width="4" height="12" rx="2" fill="#E11D48"/>
-  
-  <!-- Número do dia -->
-  <text x="24" y="38" text-anchor="middle" font-family="Arial, sans-serif" font-size="16" font-weight="bold" fill="#E11D48">04</text>
+<svg xmlns="http://www.w3.org/2000/svg" width="480" height="128" viewBox="0 0 480 128">
+  <rect x="8" y="16" width="96" height="96" rx="24" fill="#E11D48"/>
+  <circle cx="79" cy="45" r="9" fill="#F59E0B"/>
+  <path d="M28 72q9-11 19 0t19 0t15 0" stroke="#fff" stroke-width="6" fill="none" stroke-linecap="round"/>
+  <path d="M28 90q9-11 19 0t19 0t15 0" stroke="#fff" stroke-width="6" fill="none" stroke-linecap="round" opacity=".55"/>
+
+  <text x="126" y="84" font-family="Inter, system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="48" font-weight="800" letter-spacing="-2" fill="#0F172A">agenda<tspan fill="#E11D48" dx="24">Maceió</tspan></text>
+  <circle cx="279" cy="45" r="6" fill="#F59E0B"/>
+  <path d="M312 96q11-9 22 0t22 0t22 0t22 0t22 0t22 0t22 0" stroke="#E11D48" stroke-width="4" fill="none" stroke-linecap="round"/>
 </svg>

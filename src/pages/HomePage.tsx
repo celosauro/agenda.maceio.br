@@ -10,6 +10,8 @@ import {
   EventList,
   FeaturedCarousel,
   PAGE_SIZE,
+  BrandMark,
+  Wordmark,
 } from '../components';
 import { useEventFilters } from '../hooks/useEventFilters';
 import { generateEventSlug } from '../utils/date';
@@ -232,13 +234,11 @@ export function HomePage() {
         <footer className="bg-gray-900 text-white mt-auto">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-12 pb-28 lg:pb-12">
             <div className="grid grid-cols-1 md:grid-cols-3 gap-8 mb-8">
-              {/* Logo e descrição */}
+              {/* Marca e descrição */}
               <div>
-                <div className="flex items-center gap-2 mb-4">
-                  <div className="w-10 h-10 bg-gradient-to-br from-sky-400 to-sky-600 rounded-xl flex items-center justify-center">
-                    <span className="text-white text-xl">🎭</span>
-                  </div>
-                  <span className="text-xl font-bold">Agenda Maceió</span>
+                <div className="flex items-center gap-3 mb-4">
+                  <BrandMark className="h-10 w-10 shrink-0 text-sky-500" />
+                  <Wordmark tone="inverse" className="text-xl" />
                 </div>
                 <p className="text-gray-400 text-sm">
                   Conectando você aos melhores eventos de entretenimento e cultura da capital alagoana.
