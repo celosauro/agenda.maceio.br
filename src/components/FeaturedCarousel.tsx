@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { KeyboardEvent, MouseEvent } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useLocation } from 'react-router-dom';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import type { Event } from '../types/event';
 import { CategoryBadge } from './CategoryBadge';
@@ -34,6 +34,10 @@ export function FeaturedCarousel({ events }: FeaturedCarouselProps) {
   const total = events.length;
   const shouldLoop = total > 1;
   const copies = shouldLoop ? 3 : 1;
+
+  // Query da lista atual: o Link navega antes do clique borbulhar, então
+  // `window.location` já aponta para o detalhe quando `saveLastVisited` roda.
+  const { search: listSearch } = useLocation();
 
   const slides = useMemo(() => {
     if (total === 0) return [];
@@ -357,7 +361,7 @@ export function FeaturedCarousel({ events }: FeaturedCarouselProps) {
                       ) {
                         return;
                       }
-                      saveLastVisited(slug);
+                      saveLastVisited(slug, listSearch);
                     }}
                     className="block h-full w-full rounded-2xl bg-gradient-to-br from-sky-50 to-sky-100 shadow-[0_22px_45px_-28px_rgba(15,23,42,0.55)] focus:outline-none focus-visible:ring-2 focus-visible:ring-sky-400 focus-visible:ring-offset-2"
                   >
@@ -462,7 +466,7 @@ export function FeaturedCarousel({ events }: FeaturedCarouselProps) {
               ) {
                 return;
               }
-              saveLastVisited(eventSlug);
+              saveLastVisited(eventSlug, listSearch);
             }}
             className="flex min-h-11 items-center rounded-full bg-sky-500 px-5 text-sm font-semibold text-white shadow-md transition-colors hover:bg-sky-600 focus:outline-none focus-visible:ring-2 focus-visible:ring-sky-400 focus-visible:ring-offset-2"
           >

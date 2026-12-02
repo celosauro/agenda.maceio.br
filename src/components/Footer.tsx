@@ -1,0 +1,149 @@
+import { Link } from 'react-router-dom';
+import { ArrowLeft, ArrowUp } from 'lucide-react';
+import { BrandMark, Wordmark } from './Wordmark';
+import { CATEGORY_CONFIG, type EventCategory } from '../types/event';
+import { useReducedMotion } from '../hooks/useReducedMotion';
+
+interface FooterProps {
+  /** Mostra o atalho "Voltar para a agenda" no topo (páginas internas). */
+  backLink?: boolean;
+  /**
+   * Breakpoint abaixo do qual existe uma barra fixa no pé da tela (filtros ou
+   * ações). O rodapé reserva espaço para ela não cobrir a última linha.
+   * `none` para páginas sem barra fixa.
+   */
+  mobileBar?: 'lg' | 'md' | 'none';
+}
+
+const EXPLORE_LINKS = [
+  { label: 'Início', to: '/' },
+  { label: 'Todos os eventos', to: '/?date=all' },
+  { label: 'Eventos de hoje', to: '/?date=today' },
+  { label: 'Fim de semana', to: '/?date=weekend' },
+] as const;
+
+// Categorias saem do enum central: incluir uma nova no tipo já a publica aqui.
+const CATEGORY_LINKS = (Object.keys(CATEGORY_CONFIG) as EventCategory[]).map((value) => ({
+  label: CATEGORY_CONFIG[value].label,
+  // date=all evita cair no filtro padrão "próximos 7 dias" (lista vazia).
+  to: `/?categories=${value}&date=all`,
+}));
+
+const MOBILE_BAR_SPACE: Record<NonNullable<FooterProps['mobileBar']>, string> = {
+  lg: 'pb-[calc(7rem+env(safe-area-inset-bottom,0px))] lg:pb-12',
+  md: 'pb-[calc(7rem+env(safe-area-inset-bottom,0px))] md:pb-12',
+  none: 'pb-12',
+};
+
+// Alvo de toque de 44px sem deslocar o texto: o padding extra é compensado
+// pela margem negativa, então todos os rótulos alinham na mesma coluna.
+const LINK_CLASS =
+  'inline-flex min-h-11 min-w-11 items-center rounded-lg px-2 -mx-2 text-sm text-gray-300 transition-colors hover:text-sky-400 hover:underline underline-offset-4';
+
+const HEADING_CLASS =
+  'mb-4 text-sm font-semibold uppercase tracking-wider text-gray-200';
+
+export function Footer({ backLink = false, mobileBar = 'lg' }: FooterProps) {
+  const reducedMotion = useReducedMotion();
+  const currentYear = new Date().getFullYear();
+
+  const handleBackToTop = () => {
+    window.scrollTo({ top: 0, behavior: reducedMotion ? 'auto' : 'smooth' });
+    // Leva o foco junto com o scroll: teclado/leitor de tela continuam a
+    // navegação a partir do topo, e não do fim do documento.
+    document.getElementById('main-content')?.focus({ preventScroll: true });
+  };
+
+  return (
+    <footer className="mt-auto bg-gray-900 text-gray-300">
+      <div
+        className={`mx-auto w-full max-w-7xl px-4 pt-12 sm:px-6 lg:px-8 ${MOBILE_BAR_SPACE[mobileBar]}`}
+      >
+        {backLink && (
+          <div className="mb-10">
+            <Link
+              to="/"
+              className="inline-flex min-h-11 items-center gap-2 rounded-lg text-sm font-medium text-sky-400 hover:text-sky-300 hover:underline underline-offset-4"
+            >
+              <ArrowLeft className="h-4 w-4" aria-hidden="true" />
+              Voltar para a agenda
+            </Link>
+          </div>
+        )}
+
+        <div className="grid grid-cols-1 gap-x-8 gap-y-10 md:grid-cols-2 lg:grid-cols-[1.3fr_0.9fr_1.6fr]">
+          {/* Marca e descrição */}
+          <div className="md:col-span-2 lg:col-span-1">
+            <Link
+              to="/"
+              aria-label="Agenda Maceió — ir para o início"
+              className="inline-flex min-h-11 items-center gap-3 rounded-lg"
+            >
+              {/* Cor fixa da marca (#E11D48, a mesma do logo.svg): não depende
+                  da paleta ativa e mantém o contraste sobre o fundo escuro. */}
+              <BrandMark className="h-10 w-10 shrink-0 text-[#E11D48]" />
+              <Wordmark tone="inverse" className="text-xl" />
+            </Link>
+            <p className="mt-4 max-w-sm text-sm leading-relaxed text-gray-300">
+              Conectando você aos melhores eventos de entretenimento e cultura da capital
+              alagoana.
+            </p>
+            <p className="mt-3 max-w-sm text-sm leading-relaxed text-gray-400">
+              Um projeto aberto, feito com carinho para a comunidade maceioense.
+            </p>
+          </div>
+
+          {/* Atalhos de navegação */}
+          <nav aria-label="Explorar">
+            <h2 className={HEADING_CLASS}>Explorar</h2>
+            <ul className="space-y-1">
+              {EXPLORE_LINKS.map((link) => (
+                <li key={link.to}>
+                  <Link to={link.to} className={LINK_CLASS}>
+                    {link.label}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </nav>
+
+          {/* Categorias */}
+          <nav aria-label="Categorias de eventos">
+            <h2 className={HEADING_CLASS}>Categorias</h2>
+            <ul className="grid grid-cols-2 gap-x-6 gap-y-1 lg:grid-cols-3">
+              {CATEGORY_LINKS.map((link) => (
+                <li key={link.to}>
+                  <Link to={link.to} className={LINK_CLASS}>
+                    {link.label}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </nav>
+        </div>
+
+        <div className="mt-10 flex flex-col items-center gap-3 border-t border-gray-800 pt-6 text-sm text-gray-400 sm:flex-row sm:justify-between">
+          <p className="text-center sm:text-left">
+            © {currentYear} Agenda Maceió. Todos os direitos reservados.
+          </p>
+          <div className="flex flex-wrap items-center justify-center gap-x-6">
+            <a
+              href="/privacy-policy.html"
+              className="inline-flex min-h-11 items-center rounded-lg hover:text-sky-400 hover:underline underline-offset-4"
+            >
+              Política de privacidade
+            </a>
+            <button
+              type="button"
+              onClick={handleBackToTop}
+              className="inline-flex min-h-11 items-center gap-1.5 rounded-lg hover:text-sky-400 hover:underline underline-offset-4"
+            >
+              Ir para o topo
+              <ArrowUp className="h-4 w-4" aria-hidden="true" />
+            </button>
+          </div>
+        </div>
+      </div>
+    </footer>
+  );
+}

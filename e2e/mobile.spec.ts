@@ -287,3 +287,54 @@ test('volta dos detalhes: card paginado (além da 1ª página) é restaurado', a
   await expect(originCard).toBeVisible();
   await expect(originCard).toBeFocused();
 });
+
+test('rodapé: landmarks, categorias com data=all e volta ao topo', async ({ page }) => {
+  await page.goto('/');
+
+  const footer = page.getByRole('contentinfo');
+  await expect(footer).toBeVisible();
+
+  // Navegação por ilhas nomeadas (leitor de tela consegue pular direto).
+  await expect(footer.getByRole('navigation', { name: 'Explorar' })).toBeVisible();
+  await expect(footer.getByRole('navigation', { name: 'Categorias de eventos' })).toBeVisible();
+  await expect(footer.getByRole('heading', { level: 2, name: 'Categorias' })).toBeVisible();
+
+  // Categoria do rodapé abre o filtro amplo, sem a janela padrão de 7 dias.
+  await footer.getByRole('link', { name: 'Teatro', exact: true }).click();
+  await expect(page).toHaveURL(/categories=TEATRO/);
+  await expect(page).toHaveURL(/date=all/);
+
+  // Voltar ao topo devolve scroll e foco para o início do conteúdo.
+  await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
+  await footer.getByRole('button', { name: /Ir para o topo/ }).click();
+  await expect(page.locator('#main-content')).toBeFocused();
+  await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(0);
+});
+
+test('volta dos detalhes restaura o card com filtro ativo na URL', async ({ page }) => {
+  await page.goto('/?date=all');
+
+  const card = page.locator('article[id^="evento-"]').first();
+  const slug = (await card.getAttribute('id'))?.replace(/^evento-/, '');
+  expect(slug).toBeTruthy();
+
+  await card.locator('a[href^="/evento/"]').first().click();
+  await page.waitForURL(/\/evento\//);
+
+  await page.getByRole('button', { name: /Voltar/ }).click();
+  await page.waitForURL(/date=all/);
+  await expect(page.locator(`#evento-${slug}`)).toBeFocused();
+});
+
+test('rodapé compartilhado: aparece também no detalhe e no 404', async ({ page }) => {
+  await page.goto('/');
+  await page.locator('article a[href^="/evento/"]:visible').first().click();
+  await page.waitForURL(/\/evento\//);
+
+  const detailFooter = page.getByRole('contentinfo');
+  await expect(detailFooter.getByRole('link', { name: 'Agenda Maceió — ir para o início' })).toBeVisible();
+  await expect(detailFooter.getByRole('link', { name: /Voltar para a agenda/ })).toBeVisible();
+
+  await page.goto('/rota-que-nao-existe');
+  await expect(page.getByRole('contentinfo').getByRole('link', { name: 'Cinema', exact: true })).toBeVisible();
+});

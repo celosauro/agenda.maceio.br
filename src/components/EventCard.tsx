@@ -1,4 +1,4 @@
-import { Link } from 'react-router-dom';
+import { Link, useLocation } from 'react-router-dom';
 import { useState } from 'react';
 import type { MouseEvent } from 'react';
 import { CalendarDays, MapPin, Share2 } from 'lucide-react';
@@ -30,25 +30,30 @@ function shareUrlFor(eventUrl: string): string {
  * Registra o card ativado (bubbling cobre imagem, título e "Ver detalhes")
  * para que a home restaure foco/scroll quando o usuário voltar dos detalhes.
  */
-function rememberCard(eventSlug: string): void {
-  saveLastVisited(eventSlug);
+function rememberCard(eventSlug: string, search: string): void {
+  saveLastVisited(eventSlug, search);
 }
 
 export function EventCard({ event, variant = 'default', priority = false }: EventCardProps) {
   const eventSlug = generateEventSlug(event.date, event.title);
   const eventUrl = `/evento/${eventSlug}`;
 
+  // Query da lista atual (não `window.location`: o Link já navegou quando o
+  // clique borbulha até o card). Usada para restaurar só a mesma lista.
+  const { search: listSearch } = useLocation();
+
   // Só registra navegação real por clique simples no link do evento: ignora
-  // Compartilhar (preventDefault), cliques com modificador (nova aba) e
-  // cliques fora de um link de detalhe. Sem isso, um F5 posterior poderia
-  // "saltar" para um card que o usuário nem abriu.
+  // cliques com modificador (nova aba) e cliques fora de um link de detalhe
+  // (ex.: Compartilhar). Sem isso, um F5 posterior poderia "saltar" para um
+  // card que o usuário nem abriu.
+  // Obs.: não dá para usar `defaultPrevented` — o Link do React Router chama
+  // preventDefault antes do clique borbulhar até o card.
   const handleCardClick = (click: MouseEvent<HTMLElement>) => {
-    if (click.defaultPrevented) return;
     if (click.button !== 0 || click.metaKey || click.ctrlKey || click.shiftKey || click.altKey) {
       return;
     }
     if (!(click.target as HTMLElement).closest('a[href^="/evento/"]')) return;
-    rememberCard(eventSlug);
+    rememberCard(eventSlug, listSearch);
   };
 
   // Opção B: a moldura acompanha a proporção real do flyer (sem corte).
@@ -136,7 +141,7 @@ export function EventCard({ event, variant = 'default', priority = false }: Even
     <article
       id={`evento-${eventSlug}`}
       tabIndex={-1}
-      onClick={() => rememberCard(eventSlug)}
+      onClick={handleCardClick}
       className="group bg-white rounded-2xl shadow-sm hover:shadow-lg transition-all duration-300 overflow-hidden border border-gray-100 hover:border-sky-200 flex flex-col h-full focus:outline-none"
     >
       <Link to={eventUrl} className="block flex-1 flex flex-col">

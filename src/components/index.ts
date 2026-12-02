@@ -1,4 +1,5 @@
 export { Header } from './Header';
+export { Footer } from './Footer';
 export { Wordmark, BrandMark } from './Wordmark';
 export { FilterBar, CategoryFilter, DateFilterBar } from './FilterBar';
 export { MobileFiltersSheet } from './MobileFiltersSheet';

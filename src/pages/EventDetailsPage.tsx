@@ -11,7 +11,7 @@ import {
   Navigation,
   CalendarPlus,
 } from 'lucide-react';
-import { CategoryBadge } from '../components';
+import { CategoryBadge, Footer } from '../components';
 import {
   formatFullDate,
   formatEventTime,
@@ -86,7 +86,7 @@ export function EventDetailsPage() {
       id="detalhe-evento"
       ref={containerRef}
       tabIndex={-1}
-      className="min-h-[100dvh] bg-gray-50 focus:outline-none"
+      className="min-h-[100dvh] bg-gray-50 focus:outline-none flex flex-col"
     >
       {/* Header com botão voltar */}
       <header className="bg-white border-b border-gray-100 sticky top-0 z-40 shadow-sm">
@@ -115,7 +115,11 @@ export function EventDetailsPage() {
         </div>
       </header>
 
-      <main className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-6 pb-32 sm:py-8 md:pb-8">
+      <main
+        id="main-content"
+        tabIndex={-1}
+        className="flex-1 w-full max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-6 pb-32 sm:py-8 md:pb-8 focus:outline-none"
+      >
         <article className="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden">
           <div className="flex flex-col md:flex-row md:items-start">
             {/* Imagem lateral — moldura acompanha a proporção real do flyer (Opção B, sem corte) */}
@@ -345,18 +349,7 @@ export function EventDetailsPage() {
       </div>
 
       {/* Footer */}
-      <footer className="bg-white border-t border-gray-100 mt-12 pb-20 md:pb-0">
-        <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
-          <div className="text-center">
-            <Link
-              to="/"
-              className="inline-flex min-h-11 items-center text-sky-600 hover:text-sky-700 font-medium"
-            >
-              ← Voltar para a agenda
-            </Link>
-          </div>
-        </div>
-      </footer>
+      <Footer backLink mobileBar="md" />
     </div>
   );
 }
