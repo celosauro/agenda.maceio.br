@@ -50,6 +50,7 @@ jobs:
           VITE_ADSENSE_CLIENT: ${{ vars.VITE_ADSENSE_CLIENT }}
           VITE_ADSENSE_SLOT_HOME: ${{ vars.VITE_ADSENSE_SLOT_HOME }}
           VITE_ADSENSE_SLOT_DETAIL: ${{ vars.VITE_ADSENSE_SLOT_DETAIL }}
+          VITE_SHARE_VERSION: ${{ github.run_id }}
           SITE_URL: ${{ vars.SITE_URL || 'https://agenda.maceio.br' }}
 
       - name: Setup Pages

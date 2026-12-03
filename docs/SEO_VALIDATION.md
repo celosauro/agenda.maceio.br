@@ -84,7 +84,7 @@ Documentação para validação da otimização de SEO implementada em `agenda.m
 
 > **Atualização (AdSense):** o `npm run build` executa `scripts/generate-static-pages.mjs` e gera `dist/sitemap.xml` dinamicamente, incluindo as páginas de evento (`/evento/<slug>`), `about.html`, `contact.html`, `terms.html` e `privacy-policy.html`. O `public/sitemap.xml` é apenas um fallback; a versão de produção é a gerada no build. O script também cria `dist/evento/<slug>/index.html` com HTTP 200 e meta tags próprias.
 
-> **Atualização (compartilhamento):** o build gera `dist/share/home-<hash>.jpg` e `dist/share/evento/<slug>-<hash>.jpg` a partir de `scripts/lib/share-card.mjs`. O `public/og-image.png` é apenas o fallback estático (dev/`share:static-og`); as páginas de produção usam as imagens hasheadas. O `npm run verify:share` valida dimensões, formato, tamanho e meta tags.
+> **Atualização (compartilhamento):** o build gera `dist/share/home-<hash>.jpg` e `dist/share/evento/<slug>-<hash>.jpg` a partir de `scripts/lib/share-card.mjs`. Também gera aliases estáveis `dist/share/home.jpg` e `dist/share/evento/<slug>.jpg` para o compartilhamento direto de arquivo no mobile. O `public/og-image.png` é apenas o fallback estático (dev/`share:static-og`); as páginas de produção usam as imagens hasheadas. O `npm run verify:share` valida dimensões, formato, tamanho, meta tags e aliases. O deploy define `VITE_SHARE_VERSION` com um identificador único da execução (`github.run_id`) para furar cache de preview.
 
 ### Componentes React
 

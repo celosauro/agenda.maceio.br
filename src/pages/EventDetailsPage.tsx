@@ -20,7 +20,7 @@ import {
   generateEventSlug,
 } from '../utils/date';
 import { googleCalendarUrl, mapsDirectionsUrl } from '../utils/links';
-import { shareEvent } from '../utils/share';
+import { eventShareImageUrl, shareEvent } from '../utils/share';
 import { allEvents } from '../data/allEvents';
 
 export function EventDetailsPage() {
@@ -76,7 +76,11 @@ export function EventDetailsPage() {
   }
 
   const handleShare = () => {
-    void shareEvent({ title: event.title, url: window.location.href });
+    void shareEvent({
+      title: event.title,
+      url: window.location.href,
+      imageUrl: eventShareImageUrl(slug ?? generateEventSlug(event.date, event.title)),
+    });
   };
 
   const hasTickets = Boolean(event.ticketUrl);

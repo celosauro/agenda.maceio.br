@@ -247,7 +247,7 @@ export function HomePage() {
           </button>
         </div>
 
-        <Footer />
+        <Footer shareAgenda />
       </div>
     </>
   );

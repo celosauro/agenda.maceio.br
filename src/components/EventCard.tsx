@@ -5,7 +5,7 @@ import { CalendarDays, MapPin, Share2 } from 'lucide-react';
 import type { Event } from '../types/event';
 import { CategoryBadge } from './CategoryBadge';
 import { EventImage } from './EventImage';
-import { shareEvent } from '../utils/share';
+import { eventShareImageUrl, shareEvent } from '../utils/share';
 import { saveLastVisited } from '../utils/lastVisited';
 import {
   formatShortDate,
@@ -115,7 +115,11 @@ export function EventCard({ event, variant = 'default', priority = false }: Even
                   type="button"
                   onClick={(e) => {
                     e.preventDefault();
-                    void shareEvent({ title: event.title, url: shareUrlFor(eventUrl) });
+                    void shareEvent({
+                      title: event.title,
+                      url: shareUrlFor(eventUrl),
+                      imageUrl: eventShareImageUrl(eventSlug),
+                    });
                   }}
                   className="tap-zone rounded-full text-gray-400 hover:text-sky-500 hover:bg-sky-50 transition-colors cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-sky-400"
                   aria-label="Compartilhar evento"
@@ -206,7 +210,11 @@ export function EventCard({ event, variant = 'default', priority = false }: Even
           type="button"
           onClick={(e) => {
             e.preventDefault();
-            void shareEvent({ title: event.title, url: shareUrlFor(eventUrl) });
+            void shareEvent({
+              title: event.title,
+              url: shareUrlFor(eventUrl),
+              imageUrl: eventShareImageUrl(eventSlug),
+            });
           }}
           className="tap-zone -my-3 -ml-4 rounded-full text-gray-400 hover:text-sky-500 hover:bg-white transition-colors cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-sky-400"
           aria-label="Compartilhar evento"

@@ -55,10 +55,20 @@ export async function generateHomeShareImage({ root, siteUrl, events, now = new 
   ensureOutputDir(filePath);
   fs.writeFileSync(filePath, buffer);
 
+  // Alias estável para o compartilhamento direto de arquivo no mobile.
+  // O cliente adiciona ?v=<build> para furar o cache do CDN.
+  const aliasRelativeUrl = '/share/home.jpg';
+  const aliasPath = path.join(root, 'dist', aliasRelativeUrl.replace(/^\//, ''));
+  ensureOutputDir(aliasPath);
+  fs.copyFileSync(filePath, aliasPath);
+
   return {
     url: relativeUrl,
     absoluteUrl: `${baseUrl}${relativeUrl}`,
     filePath,
+    aliasUrl: aliasRelativeUrl,
+    aliasAbsoluteUrl: `${baseUrl}${aliasRelativeUrl}`,
+    aliasPath,
     hash,
     bytes: buffer.length,
     quality,
@@ -115,10 +125,19 @@ export async function generateEventShareImage(event, { root, siteUrl }) {
   ensureOutputDir(filePath);
   fs.writeFileSync(filePath, result.buffer);
 
+  // Alias estável usado pelo Web Share API (envio do arquivo no mobile).
+  const aliasRelativeUrl = `/share/evento/${slug}.jpg`;
+  const aliasPath = path.join(root, 'dist', aliasRelativeUrl.replace(/^\//, ''));
+  ensureOutputDir(aliasPath);
+  fs.copyFileSync(filePath, aliasPath);
+
   return {
     url: relativeUrl,
     absoluteUrl: `${baseUrl}${relativeUrl}`,
     filePath,
+    aliasUrl: aliasRelativeUrl,
+    aliasAbsoluteUrl: `${baseUrl}${aliasRelativeUrl}`,
+    aliasPath,
     hash,
     bytes: result.buffer.length,
     quality: result.quality,

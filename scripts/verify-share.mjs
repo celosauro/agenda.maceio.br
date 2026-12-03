@@ -58,6 +58,34 @@ function collectPages() {
   return pages;
 }
 
+async function validateImage(file, label, errors) {
+  if (!fs.existsSync(file)) {
+    errors.push(`${label}: arquivo de imagem não existe (${file})`);
+    return;
+  }
+
+  const stats = fs.statSync(file);
+  if (stats.size > SHARE_MAX_BYTES) {
+    errors.push(
+      `${label}: imagem com ${Math.round(stats.size / 1024)} KB (limite ${Math.round(SHARE_MAX_BYTES / 1024)} KB)`,
+    );
+  }
+
+  try {
+    const metadata = await sharp(file).metadata();
+    if (metadata.width !== SHARE_WIDTH || metadata.height !== SHARE_HEIGHT) {
+      errors.push(
+        `${label}: imagem ${metadata.width}×${metadata.height} (esperado ${SHARE_WIDTH}×${SHARE_HEIGHT})`,
+      );
+    }
+    if (metadata.format !== 'jpeg') {
+      errors.push(`${label}: formato ${metadata.format} (esperado jpeg)`);
+    }
+  } catch (error) {
+    errors.push(`${label}: não foi possível ler a imagem (${error.message})`);
+  }
+}
+
 async function validatePage(page, errors) {
   if (!fs.existsSync(page.file)) {
     errors.push(`${page.label}: HTML não encontrado (${page.file})`);
@@ -83,39 +111,21 @@ async function validatePage(page, errors) {
   if (!twitterAlt || twitterAlt.length < 10) {
     errors.push(`${page.label}: twitter:image:alt vazio/curto`);
   }
-  if (!image) return;
 
-  if (!image.startsWith(SITE_URL)) {
-    errors.push(`${page.label}: og:image fora do SITE_URL (${image})`);
-    return;
-  }
-
-  const file = localPathForUrl(image);
-  if (!fs.existsSync(file)) {
-    errors.push(`${page.label}: arquivo de imagem não existe (${file})`);
-    return;
-  }
-
-  const stats = fs.statSync(file);
-  if (stats.size > SHARE_MAX_BYTES) {
-    errors.push(
-      `${page.label}: imagem com ${Math.round(stats.size / 1024)} KB (limite ${Math.round(SHARE_MAX_BYTES / 1024)} KB)`,
-    );
-  }
-
-  try {
-    const metadata = await sharp(file).metadata();
-    if (metadata.width !== SHARE_WIDTH || metadata.height !== SHARE_HEIGHT) {
-      errors.push(
-        `${page.label}: imagem ${metadata.width}×${metadata.height} (esperado ${SHARE_WIDTH}×${SHARE_HEIGHT})`,
-      );
+  if (image) {
+    if (!image.startsWith(SITE_URL)) {
+      errors.push(`${page.label}: og:image fora do SITE_URL (${image})`);
+    } else {
+      await validateImage(localPathForUrl(image), page.label, errors);
     }
-    if (metadata.format !== 'jpeg') {
-      errors.push(`${page.label}: formato ${metadata.format} (esperado jpeg)`);
-    }
-  } catch (error) {
-    errors.push(`${page.label}: não foi possível ler a imagem (${error.message})`);
   }
+
+  // O cliente usa o alias estável para compartilhar o arquivo no mobile.
+  const aliasUrl =
+    page.label === 'home'
+      ? '/share/home.jpg'
+      : `/share/evento/${page.label.replace(/^evento\//, '')}.jpg`;
+  await validateImage(path.join(DIST, aliasUrl.replace(/^\//, '')), `${page.label} (alias)`, errors);
 }
 
 async function main() {
@@ -138,7 +148,7 @@ async function main() {
   }
 
   console.log(
-    `  ✓ ${pages.length} páginas com OG válido (${SHARE_WIDTH}×${SHARE_HEIGHT}, JPEG, < ${Math.round(SHARE_MAX_BYTES / 1024)} KB)`,
+    `  ✓ ${pages.length} páginas com OG + alias válidos (${SHARE_WIDTH}×${SHARE_HEIGHT}, JPEG, < ${Math.round(SHARE_MAX_BYTES / 1024)} KB)`,
   );
 }
 

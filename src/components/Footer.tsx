@@ -1,9 +1,10 @@
 import { Link } from 'react-router-dom';
-import { ArrowLeft, ArrowUp } from 'lucide-react';
+import { ArrowLeft, ArrowUp, Share2 } from 'lucide-react';
 import { BrandMark, Wordmark } from './Wordmark';
 import { CATEGORY_CONFIG, type EventCategory } from '../types/event';
 import { useReducedMotion } from '../hooks/useReducedMotion';
 import { useConsent } from '../context/consent';
+import { homeShareImageUrl, shareEvent } from '../utils/share';
 
 interface FooterProps {
   /** Mostra o atalho "Voltar para a agenda" no topo (páginas internas). */
@@ -14,6 +15,8 @@ interface FooterProps {
    * `none` para páginas sem barra fixa.
    */
   mobileBar?: 'lg' | 'md' | 'none';
+  /** Mostra a ação "Compartilhar agenda" (usada na home). */
+  shareAgenda?: boolean;
 }
 
 const EXPLORE_LINKS = [
@@ -51,10 +54,19 @@ const LEGAL_LINKS = [
   { label: 'Política de privacidade', href: '/privacy-policy.html' },
 ] as const;
 
-export function Footer({ backLink = false, mobileBar = 'lg' }: FooterProps) {
+export function Footer({ backLink = false, mobileBar = 'lg', shareAgenda = false }: FooterProps) {
   const reducedMotion = useReducedMotion();
   const { openPreferences } = useConsent();
   const currentYear = new Date().getFullYear();
+
+  const handleShareAgenda = () => {
+    void shareEvent({
+      title: 'Agenda Maceió - Eventos, Shows e Cultura',
+      url: `${window.location.origin}/`,
+      imageUrl: homeShareImageUrl(),
+      text: 'Confira a agenda cultural de Maceió:',
+    });
+  };
 
   const handleBackToTop = () => {
     window.scrollTo({ top: 0, behavior: reducedMotion ? 'auto' : 'smooth' });
@@ -100,6 +112,16 @@ export function Footer({ backLink = false, mobileBar = 'lg' }: FooterProps) {
             <p className="mt-3 max-w-sm text-sm leading-relaxed text-gray-400">
               Um projeto aberto, feito com carinho para a comunidade maceioense.
             </p>
+            {shareAgenda && (
+              <button
+                type="button"
+                onClick={handleShareAgenda}
+                className="mt-4 inline-flex min-h-11 items-center gap-2 rounded-lg text-sm font-medium text-sky-400 transition-colors hover:text-sky-300 hover:underline underline-offset-4"
+              >
+                <Share2 className="h-4 w-4" aria-hidden="true" />
+                Compartilhar agenda
+              </button>
+            )}
           </div>
 
           {/* Atalhos de navegação */}

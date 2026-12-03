@@ -80,9 +80,12 @@ O site estará disponível em `http://localhost:5173`
 ## 📣 Mídias de compartilhamento
 
 - O build gera **um card por evento** em `dist/share/evento/<slug>-<hash>.jpg` e um card da home em `dist/share/home-<hash>.jpg`, todos em **1200×630 JPEG** e com foco em WhatsApp/Facebook/X/LinkedIn.
+- Também são gerados aliases estáveis `dist/share/home.jpg` e `dist/share/evento/<slug>.jpg`, usados pelo compartilhamento direto de arquivo no mobile.
 - O template usa a paleta real do app (coral `#E11D48`, âmbar `#F59E0B`, rose-50 `#FFF1F2`) e a cor da categoria como acento.
 - Eventos sem flyer (ou com flyer quebrado/WebP inválido) caem no card tipográfico de fallback; o build não quebra.
 - O `index.html` e as páginas de evento recebem `og:image`, `og:image:width/height/type`, `og:image:alt`, `twitter:image` e `twitter:image:alt` corretos.
+- No mobile, o `shareEvent` tenta enviar o JPEG como arquivo via Web Share API (Level 2); se o aparelho não aceitar, compartilha o link com `?v=<VITE_SHARE_VERSION>` para furar o cache de preview.
+- O deploy define `VITE_SHARE_VERSION` com um identificador único da execução (`github.run_id`). WhatsApp/Facebook/X cacheiam por URL; para links já compartilhados, use uma URL nova ou o Facebook Sharing Debugger.
 - Ao mudar o desenho do card, suba `SHARE_TEMPLATE_VERSION` em `scripts/lib/share-theme.mjs` e rode `npm run share:static-og`.
 
 ---
