@@ -18,6 +18,12 @@ test.beforeEach(async ({ page }) => {
         timestamp: new Date().toISOString(),
       }),
     );
+    // Suprime o convite de feedback nos testes de layout/interação; o fluxo
+    // dedicado está em feedback.spec.ts.
+    localStorage.setItem(
+      'agenda-feedback-v1',
+      JSON.stringify({ shownAt: Date.now(), dismissedAt: Date.now() }),
+    );
   });
 });
 

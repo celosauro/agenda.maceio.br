@@ -155,6 +155,17 @@ O projeto já inclui a infraestrutura de conformidade para o Google AdSense:
 
 > **Importante:** crie as caixas de e-mail `contato@agenda.maceio.br`, `privacidade@agenda.maceio.br` e `conteudo@agenda.maceio.br` (ou ajuste os endereços nas páginas `public/about.html`, `public/contact.html`, `public/terms.html` e `public/privacy-policy.html`). A LGPD e as políticas do AdSense exigem um canal real de contato e de direitos do titular.
 
+### Coleta de feedback
+
+O site tem dois pontos de entrada para sugestões e reclamações:
+
+- **Botão persistente “Feedback”**, disponível após a decisão de cookies, e link **“Enviar sugestão”** no rodapé.
+- **Convite proativo**, exibido após ~1s; reaparece nas visitas até o usuário dispensar (30 dias) ou abrir o formulário (90 dias).
+
+Os dois abrem um modal acessível com o Google Forms incorporado. O iframe só é carregado quando o modal abre, evitando requisições ao Google antes da ação do usuário.
+
+Configure a URL de incorporação em `VITE_FEEDBACK_FORM_URL` (termina com `?embedded=true`). Sem a variável, o site usa o formulário padrão de **Sugestões e reclamações**. O estado do convite fica em `localStorage` (`agenda-feedback-v1`) e pode ser limpo pelo usuário no navegador.
+
 ### Conteúdo e direitos autorais
 
 - A curadoria própria fica em `src/data/editorial-notes.json` (campo `editorial`).

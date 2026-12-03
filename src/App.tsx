@@ -1,6 +1,6 @@
 import { lazy, Suspense, useEffect, useLayoutEffect } from 'react';
 import { BrowserRouter, Routes, Route, useLocation } from 'react-router-dom';
-import { CookieConsent, ToastHost } from './components';
+import { CookieConsent, FeedbackWidget, ToastHost } from './components';
 import { ConsentProvider } from './context/ConsentProvider';
 import { NotFoundPage } from './pages/NotFoundPage';
 
@@ -54,6 +54,7 @@ function App() {
           </Routes>
         </Suspense>
         <ToastHost />
+        <FeedbackWidget />
       </BrowserRouter>
       <CookieConsent />
     </ConsentProvider>

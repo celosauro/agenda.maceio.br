@@ -12,4 +12,5 @@ export { EventImage } from './EventImage';
 export { ToastHost } from './Toast';
 export { AdSlot } from './AdSlot';
 export { CookieConsent } from './CookieConsent';
+export { FeedbackWidget } from './FeedbackWidget';
 export { DATE_FILTERS } from './FilterBar';

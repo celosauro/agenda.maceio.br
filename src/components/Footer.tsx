@@ -4,6 +4,7 @@ import { BrandMark, Wordmark } from './Wordmark';
 import { CATEGORY_CONFIG, type EventCategory } from '../types/event';
 import { useReducedMotion } from '../hooks/useReducedMotion';
 import { useConsent } from '../context/consent';
+import { openFeedback } from '../utils/feedback';
 import { homeShareImageUrl, shareEvent } from '../utils/share';
 
 interface FooterProps {
@@ -33,10 +34,13 @@ const CATEGORY_LINKS = (Object.keys(CATEGORY_CONFIG) as EventCategory[]).map((va
   to: `/?categories=${value}&date=all`,
 }));
 
+// Reserva espaço para a barra fixa no mobile e para o botão de feedback.
+// No desktop, o botão fica no canto inferior direito (bottom-6) e o rodapé
+// ganha padding suficiente para ele não cobrir os links legais.
 const MOBILE_BAR_SPACE: Record<NonNullable<FooterProps['mobileBar']>, string> = {
-  lg: 'pb-[calc(7rem+env(safe-area-inset-bottom,0px))] lg:pb-12',
-  md: 'pb-[calc(7rem+env(safe-area-inset-bottom,0px))] md:pb-12',
-  none: 'pb-12',
+  lg: 'pb-[calc(10rem+env(safe-area-inset-bottom,0px))] lg:pb-24',
+  md: 'pb-[calc(10rem+env(safe-area-inset-bottom,0px))] lg:pb-24',
+  none: 'pb-[calc(10rem+env(safe-area-inset-bottom,0px))] lg:pb-24',
 };
 
 // Alvo de toque de 44px sem deslocar o texto: o padding extra é compensado
@@ -167,6 +171,14 @@ export function Footer({ backLink = false, mobileBar = 'lg', shareAgenda = false
                 {link.label}
               </a>
             ))}
+            <button
+              type="button"
+              onClick={openFeedback}
+              aria-haspopup="dialog"
+              className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-lg px-2 hover:text-sky-400 hover:underline underline-offset-4"
+            >
+              Enviar sugestão
+            </button>
             <button
               type="button"
               onClick={openPreferences}
