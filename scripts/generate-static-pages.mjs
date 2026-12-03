@@ -1,5 +1,6 @@
 /**
  * Gera, depois do `vite build`:
+ *  - a imagem de compartilhamento da home e uma imagem por evento;
  *  - uma página HTML estática por evento em dist/evento/<slug>/index.html
  *    (HTTP 200, título/description/canonical/OG/JSON-LD próprios e conteúdo
  *    pré-renderizado para crawlers);
@@ -7,29 +8,36 @@
  *  - dist/ads.txt quando VITE_ADSENSE_CLIENT está configurado.
  *
  * O HTML usa o dist/index.html do Vite como base para manter os assets com hash.
- *
- * Importante: a normalização/dedupe abaixo deve ficar em sincronia com
- * src/data/allEvents.ts (mesmas regras de data, chave e ordenação).
  */
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
+import {
+  buildEvents,
+  CATEGORY_LABELS,
+  escapeHtml,
+  escapeXml,
+  eventTime,
+  formatDate,
+  generateEventSlug,
+  priceLabel,
+  truncate,
+} from './lib/events.mjs';
+import {
+  generateEventShareImage,
+  generateHomeShareImage,
+} from './generate-share-images.mjs';
+
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const DIST = path.join(ROOT, 'dist');
+
+// Carrega .env antes de resolver SITE_URL: o build local e o CI devem usar a
+// mesma URL nos cards, no canonical e no sitemap.
+loadEnvFiles();
+
 const SITE_URL = (process.env.SITE_URL || 'https://agenda.maceio.br').replace(/\/+$/, '');
 const TODAY = new Date().toISOString().slice(0, 10);
-
-const CATEGORY_LABELS = {
-  SHOW: 'Show',
-  TEATRO: 'Teatro',
-  FESTIVAL: 'Festival',
-  STANDUP: 'Stand-up',
-  EXPOSICAO: 'Exposição',
-  CINEMA: 'Cinema',
-  DANCA: 'Dança',
-  BARZINHO: 'Barzinho',
-};
 
 function loadEnvFiles() {
   for (const name of ['.env', '.env.local', '.env.production', '.env.production.local']) {
@@ -57,149 +65,61 @@ function loadEnvFiles() {
   }
 }
 
-function readJson(relativePath) {
-  return JSON.parse(fs.readFileSync(path.join(ROOT, relativePath), 'utf8'));
-}
-
-function normalizeDate(date, time) {
-  if (!date) return date;
-  if (/T\d{2}:\d{2}/.test(date)) return date;
-  if (time && /^\d{2}:\d{2}/.test(time)) return `${date}T${time.slice(0, 5)}:00`;
-  return date;
-}
-
-function normalizeKey(value) {
-  return String(value || '')
-    .normalize('NFD')
-    .replace(/[\u0300-\u036f]/g, '')
-    .toLowerCase()
-    .replace(/[^a-z0-9]+/g, ' ')
-    .trim();
-}
-
-function parseLocalDate(value) {
-  if (/^\d{4}-\d{2}-\d{2}$/.test(value)) return new Date(`${value}T00:00:00`);
-  return new Date(value);
-}
-
-function slugify(text) {
-  return String(text || '')
-    .toLowerCase()
-    .normalize('NFD')
-    .replace(/[\u0300-\u036f]/g, '')
-    .replace(/[^a-z0-9\s-]/g, '')
-    .replace(/\s+/g, '-')
-    .replace(/-+/g, '-')
-    .trim();
-}
-
-function generateEventSlug(date, title) {
-  const eventDate = parseLocalDate(date);
-  const day = String(eventDate.getDate()).padStart(2, '0');
-  const month = String(eventDate.getMonth() + 1).padStart(2, '0');
-  const year = eventDate.getFullYear();
-  return `${day}-${month}-${year}-${slugify(title)}`;
-}
-
-function escapeHtml(value) {
-  return String(value ?? '')
-    .replace(/&/g, '&amp;')
-    .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;')
-    .replace(/"/g, '&quot;')
-    .replace(/'/g, '&#39;');
-}
-
-function escapeXml(value) {
-  return escapeHtml(value);
-}
-
-function absoluteUrl(value) {
-  if (!value) return `${SITE_URL}/og-image.png`;
-  if (/^https?:\/\//i.test(value)) return value;
-  return `${SITE_URL}${value.startsWith('/') ? '' : '/'}${value}`;
-}
-
-function truncate(text, max = 160) {
-  const clean = String(text || '').replace(/\s+/g, ' ').trim();
-  if (clean.length <= max) return clean;
-  return `${clean.slice(0, max - 1).replace(/\s+\S*$/, '')}…`;
-}
-
-function formatDate(value) {
-  const formatted = new Intl.DateTimeFormat('pt-BR', {
-    weekday: 'long',
-    day: 'numeric',
-    month: 'long',
-    year: 'numeric',
-  }).format(parseLocalDate(value));
-  return formatted.charAt(0).toUpperCase() + formatted.slice(1);
-}
-
-function eventTime(event) {
-  return event.time || event.date.match(/T(\d{2}:\d{2})/)?.[1] || null;
-}
-
-function priceLabel(event) {
-  if (event.priceNote) return event.priceNote;
-  if (event.price === null || event.price === undefined || event.price === 0) return 'Gratuito';
-  return new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(
-    event.price,
-  );
-}
-
-function buildEvents() {
-  const sheets = readJson('src/data/events.json');
-  const instagram = readJson('src/data/instagram-events.json');
-  const editorial = readJson('src/data/editorial-notes.json');
-  const editorialTitles = readJson('src/data/editorial-titles.json');
-  const hiddenEventIds = new Set(readJson('src/data/hidden-event-ids.json'));
-
-  const merged = [];
-  const seen = new Set();
-
-  for (const raw of [...sheets, ...instagram]) {
-    if (hiddenEventIds.has(raw.id)) continue;
-
-    const source = raw.source || (instagram.includes(raw) ? 'instagram' : 'sheets');
-    const event = {
-      ...raw,
-      source,
-      date: normalizeDate(raw.date, raw.time),
-      time: raw.time ?? (raw.date.match(/T(\d{2}:\d{2})/)?.[1] ?? null),
-      editorial: editorial[raw.id] || raw.editorial,
-    };
-
-    // A chave usa o título de origem; o override editorial entra depois.
-    const key = `${event.date.slice(0, 10)}|${normalizeKey(event.title)}|${normalizeKey(event.location)}`;
-    if (seen.has(key)) continue;
-    seen.add(key);
-    merged.push(event);
-  }
-
-  const withTitles = merged.map((event) => ({
-    ...event,
-    title: editorialTitles[event.id] ?? event.title,
-  }));
-
-  withTitles.sort((a, b) => {
-    const dateA = new Date(a.date).getTime();
-    const dateB = new Date(b.date).getTime();
-    if (dateA !== dateB) return dateA - dateB;
-    return a.title.localeCompare(b.title, 'pt-BR');
-  });
-
-  return withTitles;
-}
-
 function replaceTag(html, pattern, replacement) {
   return pattern.test(html) ? html.replace(pattern, replacement) : html;
 }
 
-function renderEventContent(event, canonical) {
+/**
+ * Atualiza todas as metatags de imagem (OG + Twitter) em uma página.
+ * A imagem gerada é sempre 1200×630 JPEG; o alt recebe contexto do evento.
+ */
+function applyShareMeta(html, share, altText) {
+  const image = escapeHtml(share.absoluteUrl);
+  const alt = escapeHtml(altText);
+
+  const replacements = [
+    [
+      /<meta\s+property="og:image"[^>]*>/i,
+      `<meta property="og:image" content="${image}" />`,
+    ],
+    [
+      /<meta\s+property="og:image:width"[^>]*>/i,
+      '<meta property="og:image:width" content="1200" />',
+    ],
+    [
+      /<meta\s+property="og:image:height"[^>]*>/i,
+      '<meta property="og:image:height" content="630" />',
+    ],
+    [
+      /<meta\s+property="og:image:type"[^>]*>/i,
+      '<meta property="og:image:type" content="image/jpeg" />',
+    ],
+    [
+      /<meta\s+property="og:image:alt"[^>]*>/i,
+      `<meta property="og:image:alt" content="${alt}" />`,
+    ],
+    [
+      /<meta\s+name="twitter:image"[^>]*>/i,
+      `<meta name="twitter:image" content="${image}" />`,
+    ],
+    [
+      /<meta\s+name="twitter:image:alt"[^>]*>/i,
+      `<meta name="twitter:image:alt" content="${alt}" />`,
+    ],
+  ];
+
+  return replacements.reduce(
+    (result, [pattern, replacement]) => replaceTag(result, pattern, replacement),
+    html,
+  );
+}
+
+function renderEventContent(event, canonical, image) {
   const category = CATEGORY_LABELS[event.category] || event.category;
   const time = eventTime(event);
-  const image = event.thumbnail || '/og-image.png';
+  const isShareImage = image.startsWith('/share/');
+  const imageWidth = isShareImage ? 1200 : 800;
+  const imageHeight = isShareImage ? 630 : 1067;
   const source = event.sourceUsername
     ? `@${event.sourceUsername}`
     : event.source === 'instagram'
@@ -228,22 +148,20 @@ function renderEventContent(event, canonical) {
   <p style="margin:0 0 24px"><a href="/" style="color:#0369a1;text-decoration:none;font-weight:600">← Voltar para a agenda</a></p>
   <p style="margin:0 0 8px;font-size:0.85rem;text-transform:uppercase;letter-spacing:0.04em;color:#0284c7;font-weight:700">${escapeHtml(category)}</p>
   <h1 style="margin:0 0 16px;font-size:2rem;line-height:1.2">${escapeHtml(event.title)}</h1>
-  <img src="${escapeHtml(image)}" alt="${escapeHtml(`Imagem do evento ${event.title}`)}" width="800" height="1067" style="display:block;max-width:100%;height:auto;border-radius:16px;margin-bottom:24px" />
+  <img src="${escapeHtml(image)}" alt="${escapeHtml(`Imagem do evento ${event.title}`)}" width="${imageWidth}" height="${imageHeight}" style="display:block;max-width:100%;height:auto;border-radius:16px;margin-bottom:24px" />
   ${bullets}
   ${editorial}
   <h2 style="margin:28px 0 8px;font-size:1.25rem">Sobre o evento</h2>
   <p style="margin:0;white-space:pre-line">${escapeHtml(event.description)}</p>
   ${sourceBlock}
   <p style="margin:32px 0 0"><a href="/" style="color:#0369a1;font-weight:600">Ver mais eventos em Maceió</a> · <a href="${escapeHtml(canonical)}" style="color:#0369a1;font-weight:600">Link permanente deste evento</a></p>
-  <p style="margin:16px 0 0;font-size:0.85rem;color:#64748b"><a href="/privacy-policy.html">Política de Privacidade</a> · <a href="/terms.html">Termos de Uso</a> · <a href="/about.html">Sobre</a> · <a href="/contact.html">Contato</a></p>
 </div>`;
 }
 
-function buildEventJsonLd(event, canonical) {
+function buildEventJsonLd(event, canonical, share) {
   const time = eventTime(event);
   const dateOnly = event.date.slice(0, 10);
   const startDate = time ? `${dateOnly}T${time}:00-03:00` : `${dateOnly}T00:00:00-03:00`;
-  const image = absoluteUrl(event.thumbnail);
 
   const jsonLd = {
     '@context': 'https://schema.org',
@@ -254,7 +172,7 @@ function buildEventJsonLd(event, canonical) {
     eventAttendanceMode: 'https://schema.org/OfflineEventAttendanceMode',
     description: event.editorial || event.description,
     url: canonical,
-    image: [image],
+    image: [share.absoluteUrl],
     location: {
       '@type': 'Place',
       name: event.location,
@@ -280,7 +198,7 @@ function buildEventJsonLd(event, canonical) {
   return JSON.stringify(jsonLd).replace(/</g, '\\u003c');
 }
 
-function generateEventPages(events, baseHtml) {
+async function generateEventPages(events, baseHtml) {
   const eventDir = path.join(DIST, 'evento');
   fs.mkdirSync(eventDir, { recursive: true });
 
@@ -299,11 +217,18 @@ function generateEventPages(events, baseHtml) {
     const canonical = `${SITE_URL}/evento/${slug}`;
     const title = `${event.title} — Agenda Maceió`;
     const description = truncate(event.editorial || event.description);
-    const image = absoluteUrl(event.thumbnail);
-    const content = renderEventContent(event, canonical);
-    const jsonLd = buildEventJsonLd(event, canonical);
+    const share = await generateEventShareImage(event, { root: ROOT, siteUrl: SITE_URL });
+    const time = eventTime(event);
+    const shareAlt = truncate(
+      `${event.title} — ${formatDate(event.date)}${time ? `, às ${time}` : ''} — ${event.location}`,
+      200,
+    );
+    const pageImage = event.thumbnail && !share.fallback ? event.thumbnail : share.url;
+    const content = renderEventContent(event, canonical, pageImage);
+    const jsonLd = buildEventJsonLd(event, canonical, share);
 
     let html = baseHtml;
+    html = applyShareMeta(html, share, shareAlt);
     html = replaceTag(html, /<title>[\s\S]*?<\/title>/i, `<title>${escapeHtml(title)}</title>`);
     html = replaceTag(
       html,
@@ -337,11 +262,6 @@ function generateEventPages(events, baseHtml) {
     );
     html = replaceTag(
       html,
-      /<meta\s+property="og:image"[^>]*>/i,
-      `<meta property="og:image" content="${escapeHtml(image)}" />`,
-    );
-    html = replaceTag(
-      html,
       /<meta\s+name="twitter:title"[^>]*>/i,
       `<meta name="twitter:title" content="${escapeHtml(title)}" />`,
     );
@@ -349,11 +269,6 @@ function generateEventPages(events, baseHtml) {
       html,
       /<meta\s+name="twitter:description"[^>]*>/i,
       `<meta name="twitter:description" content="${escapeHtml(description)}" />`,
-    );
-    html = replaceTag(
-      html,
-      /<meta\s+name="twitter:image"[^>]*>/i,
-      `<meta name="twitter:image" content="${escapeHtml(image)}" />`,
     );
 
     if (html.includes('</head>')) {
@@ -376,28 +291,18 @@ function generateEventPages(events, baseHtml) {
     const pageDir = path.join(eventDir, slug);
     fs.mkdirSync(pageDir, { recursive: true });
     fs.writeFileSync(path.join(pageDir, 'index.html'), html, 'utf8');
-    generated.push({
-      slug,
-      date: event.date.slice(0, 10),
-      hasEditorial: Boolean(event.editorial),
-    });
+    generated.push({ slug, date: event.date.slice(0, 10), share });
   }
 
   return generated;
 }
 
 function generateSitemap(events) {
-  // Eventos passados sem curadoria própria ficam fora do sitemap para não
-  // convidar o crawler a indexar páginas de conteúdo apenas replicado.
-  const indexableEvents = events.filter(
-    (event) => event.hasEditorial || event.date >= TODAY,
-  );
-
   const entries = [
     { loc: `${SITE_URL}/`, lastmod: TODAY, changefreq: 'daily', priority: '1.0' },
-    ...indexableEvents.map((event) => ({
+    ...events.map((event) => ({
       loc: `${SITE_URL}/evento/${event.slug}`,
-      lastmod: TODAY,
+      lastmod: event.date,
       changefreq: 'weekly',
       priority: '0.8',
     })),
@@ -430,7 +335,6 @@ ${body}
 `;
 
   fs.writeFileSync(path.join(DIST, 'sitemap.xml'), xml, 'utf8');
-  return entries.length;
 }
 
 function generateAdsTxt() {
@@ -459,24 +363,36 @@ function generateAdsTxt() {
   console.log(`  ✓ ads.txt gerado para ${publisherId}`);
 }
 
-function main() {
-  loadEnvFiles();
-
+async function main() {
   const baseHtmlPath = path.join(DIST, 'index.html');
   if (!fs.existsSync(baseHtmlPath)) {
     console.error('dist/index.html não encontrado. Rode `vite build` antes deste script.');
     process.exit(1);
   }
 
-  const baseHtml = fs.readFileSync(baseHtmlPath, 'utf8');
-  const events = buildEvents();
-  const generated = generateEventPages(events, baseHtml);
+  let baseHtml = fs.readFileSync(baseHtmlPath, 'utf8');
+  const events = buildEvents(ROOT);
 
-  const sitemapUrls = generateSitemap(generated);
+  const homeShare = await generateHomeShareImage({
+    root: ROOT,
+    siteUrl: SITE_URL,
+    events,
+  });
+  const homeAlt = 'Agenda Maceió — eventos, shows e cultura na capital alagoana';
+  baseHtml = applyShareMeta(baseHtml, homeShare, homeAlt);
+  fs.writeFileSync(baseHtmlPath, baseHtml, 'utf8');
+
+  const generated = await generateEventPages(events, baseHtml);
+
+  generateSitemap(generated);
   generateAdsTxt();
 
+  console.log(`  ✓ home share: ${homeShare.url} (${Math.round(homeShare.bytes / 1024)} KB)`);
   console.log(`  ✓ ${generated.length} páginas de evento geradas`);
-  console.log(`  ✓ sitemap.xml com ${sitemapUrls} URLs`);
+  console.log(`  ✓ sitemap.xml com ${generated.length + 5} URLs`);
 }
 
-main();
+main().catch((error) => {
+  console.error(error);
+  process.exit(1);
+});

@@ -28,9 +28,11 @@ Documentação para validação da otimização de SEO implementada em `agenda.m
 | `og:url` | ✅ | `https://agenda.maceio.br/` |
 | `og:title` | ✅ | "Agenda Maceió - Eventos, Shows e Cultura" |
 | `og:description` | ✅ | Descrição com palavras-chave |
-| `og:image` | ✅ | `https://agenda.maceio.br/og-image.png` |
+| `og:image` | ✅ | Gerado no build: `https://agenda.maceio.br/share/home-<hash>.jpg` |
 | `og:image:width` | ✅ | `1200` |
 | `og:image:height` | ✅ | `630` |
+| `og:image:type` | ✅ | `image/jpeg` |
+| `og:image:alt` | ✅ | "Agenda Maceió — eventos, shows e cultura na capital alagoana" |
 | `og:locale` | ✅ | `pt_BR` |
 | `og:site_name` | ✅ | `Agenda Maceió` |
 
@@ -41,14 +43,15 @@ Documentação para validação da otimização de SEO implementada em `agenda.m
 | `twitter:card` | ✅ | `summary_large_image` |
 | `twitter:title` | ✅ | "Agenda Maceió - Eventos, Shows e Cultura" |
 | `twitter:description` | ✅ | Descrição com palavras-chave |
-| `twitter:image` | ✅ | `https://agenda.maceio.br/og-image.png` |
+| `twitter:image` | ✅ | Mesma imagem gerada do `og:image` |
+| `twitter:image:alt` | ✅ | Mesmo alt do `og:image` |
 
 ### index.html — Theme Color & Favicons
 
 | Item | Status | Valor |
 |------|--------|-------|
-| `<meta name="theme-color">` | ✅ | `#0ea5e9` |
-| `<meta name="msapplication-TileColor">` | ✅ | `#0ea5e9` |
+| `<meta name="theme-color">` | ✅ | `#E11D48` (claro) / `#12060a` (escuro) |
+| `<meta name="msapplication-TileColor">` | ✅ | `#E11D48` |
 | `favicon.svg` (SVG) | ✅ | `/favicon.svg` |
 | `favicon-32x32.png` (PNG 32×32) | ✅ | `/favicon-32x32.png` |
 | `apple-touch-icon.png` (PNG 180×180) | ✅ | `/apple-touch-icon.png` |
@@ -72,14 +75,16 @@ Documentação para validação da otimização de SEO implementada em `agenda.m
 |---------|--------|---------|-----------|
 | `robots.txt` | ✅ | ~69 B | `Allow: /` + referência ao sitemap |
 | `sitemap.xml` | ✅ | ~266 B | URL principal, `changefreq: daily`, `priority: 1.0` |
-| `og-image.png` | ✅ | ~90 KB | 1200×630, gradiente sky-blue com ícone de calendário |
-| `og-image.svg` | ✅ | ~3 KB | Fonte SVG da imagem OG |
-| `favicon.svg` | ✅ | ~1.1 KB | Ícone de calendário estilizado |
+| `og-image.png` | ✅ | ~65 KB | 1200×630, fallback estático da arte “Onda & Sol” |
+| `og-image.svg` | ✅ | ~3 KB | Legado: a arte de compartilhamento agora é gerada por `scripts/lib/share-card.mjs` |
+| `favicon.svg` | ✅ | ~1.1 KB | Ícone da marca (ondas e sol) |
 | `favicon-32x32.png` | ✅ | ~1 KB | PNG 32×32 |
 | `apple-touch-icon.png` | ✅ | ~7.4 KB | PNG 180×180 |
 | `404.html` | ✅ | ~2.4 KB | Página de erro com `noindex`, redirect, design branded |
 
 > **Atualização (AdSense):** o `npm run build` executa `scripts/generate-static-pages.mjs` e gera `dist/sitemap.xml` dinamicamente, incluindo as páginas de evento (`/evento/<slug>`), `about.html`, `contact.html`, `terms.html` e `privacy-policy.html`. O `public/sitemap.xml` é apenas um fallback; a versão de produção é a gerada no build. O script também cria `dist/evento/<slug>/index.html` com HTTP 200 e meta tags próprias.
+
+> **Atualização (compartilhamento):** o build gera `dist/share/home-<hash>.jpg` e `dist/share/evento/<slug>-<hash>.jpg` a partir de `scripts/lib/share-card.mjs`. O `public/og-image.png` é apenas o fallback estático (dev/`share:static-og`); as páginas de produção usam as imagens hasheadas. O `npm run verify:share` valida dimensões, formato, tamanho e meta tags.
 
 ### Componentes React
 
@@ -123,6 +128,10 @@ dist/
 ├── og-image.svg
 ├── robots.txt
 ├── sitemap.xml
+├── share/
+│   ├── home-<hash>.jpg
+│   └── evento/
+│       └── <slug>-<hash>.jpg
 └── assets/
     ├── index-*.css
     └── index-*.js
@@ -178,7 +187,9 @@ npm run preview
 Verificar:
 - `http://localhost:4173/robots.txt` — acessível
 - `http://localhost:4173/sitemap.xml` — acessível
-- `http://localhost:4173/og-image.png` — imagem correta (1200×630)
+- `http://localhost:4173/og-image.png` — fallback estático (1200×630, PNG)
+- `http://localhost:4173/share/home-<hash>.jpg` — card gerado do index (1200×630, JPEG)
+- `http://localhost:4173/share/evento/<slug>-<hash>.jpg` — card gerado do evento
 - `http://localhost:4173/favicon.svg` — ícone correto
 - View Source (`Cmd+U`) — meta tags visíveis
 
@@ -235,7 +246,8 @@ Verificar:
 **Resultado esperado:**
 - Título: "Agenda Maceió - Eventos, Shows e Cultura"
 - Descrição: "Descubra os melhores eventos de Maceió..."
-- Imagem: 1200×630 com gradiente azul e ícone de calendário
+- Imagem: card “Onda & Sol” em rose-50, 1200×630, JPEG gerado no build
+- Evento: card com flyer, categoria, data, local e preço, também 1200×630
 
 ### Twitter Cards
 
@@ -305,7 +317,10 @@ document.querySelectorAll('h1, h2, h3, h4, h5, h6').forEach(h => {
 ✅ View Source mostra meta tags no <head>
 ✅ robots.txt acessível em /robots.txt
 ✅ sitemap.xml acessível em /sitemap.xml
-✅ og-image.png acessível em /og-image.png (1200×630)
+✅ npm run verify:share valida 1200×630, JPEG e < 300 KB
+✅ share/home-<hash>.jpg acessível no index
+✅ share/evento/<slug>-<hash>.jpg acessível em cada página de evento
+✅ og-image.png (fallback) acessível em /og-image.png (1200×630)
 ✅ favicon.svg acessível em /favicon.svg
 ✅ 404.html tem meta noindex e redirect
 ✅ Único <h1> na HomePage
@@ -320,6 +335,7 @@ document.querySelectorAll('h1, h2, h3, h4, h5, h6').forEach(h => {
 ```
 ☐ Lighthouse SEO score ≥ 90
 ☐ opengraph.xyz mostra preview correto
+☐ WhatsApp/Facebook/X mostram o card sem corte e com o alt correto
 ☐ Facebook Debugger faz scrape sem erros
 ☐ Rich Results Test valida schemas JSON-LD
 ☐ robots.txt acessível em produção
@@ -336,6 +352,8 @@ document.querySelectorAll('h1, h2, h3, h4, h5, h6').forEach(h => {
 | Ação | Frequência | Arquivo |
 |------|-----------|---------|
 | Sitemap é gerado automaticamente no build | A cada deploy | `scripts/generate-static-pages.mjs` |
+| Cards de compartilhamento são gerados no build | A cada deploy | `scripts/lib/share-card.mjs` |
+| Subir `SHARE_TEMPLATE_VERSION` ao mudar o card | A cada mudança visual | `scripts/lib/share-theme.mjs` |
 | Revisar meta description | Mensal | `index.html` |
 | Verificar Lighthouse score | Mensal | Chrome DevTools |
 | Limpar cache OG do Facebook | Após atualizar imagem | Facebook Debugger |
@@ -360,10 +378,18 @@ agenda.maceio.br/
 │   ├── apple-touch-icon.png    ← 180×180 PNG
 │   ├── favicon.svg             ← Ícone SVG
 │   ├── favicon-32x32.png       ← 32×32 PNG
-│   ├── og-image.svg            ← Fonte da imagem OG
-│   ├── og-image.png            ← 1200×630 PNG
+│   ├── og-image.svg            ← Legado (arte gerada via scripts/lib/share-card.mjs)
+│   ├── og-image.png            ← Fallback estático 1200×630
 │   ├── robots.txt              ← Diretivas para crawlers
 │   └── sitemap.xml             ← Mapa do site
+├── scripts/
+│   ├── generate-share-images.mjs ← Geração dos cards
+│   ├── generate-static-og.mjs    ← Fallback public/og-image.png
+│   ├── verify-share.mjs          ← Validação pós-build
+│   └── lib/
+│       ├── events.mjs            ← Dados/slug/data compartilhados
+│       ├── share-card.mjs        ← Templates dos cards
+│       └── share-theme.mjs       ← Tokens, cores de categoria e versão
 └── src/
     ├── pages/
     │   └── HomePage.tsx        ← <h1> + texto introdutório SEO

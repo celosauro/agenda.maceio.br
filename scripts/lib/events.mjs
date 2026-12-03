@@ -1,0 +1,174 @@
+import fs from 'node:fs';
+import path from 'node:path';
+
+export const CATEGORY_LABELS = {
+  SHOW: 'Show',
+  TEATRO: 'Teatro',
+  FESTIVAL: 'Festival',
+  STANDUP: 'Stand-up',
+  EXPOSICAO: 'Exposição',
+  CINEMA: 'Cinema',
+  DANCA: 'Dança',
+  BARZINHO: 'Barzinho',
+};
+
+function readJson(root, relativePath) {
+  return JSON.parse(fs.readFileSync(path.join(root, relativePath), 'utf8'));
+}
+
+export function normalizeDate(date, time) {
+  if (!date) return date;
+  if (/T\d{2}:\d{2}/.test(date)) return date;
+  if (time && /^\d{2}:\d{2}/.test(time)) return `${date}T${time.slice(0, 5)}:00`;
+  return date;
+}
+
+export function normalizeKey(value) {
+  return String(value || '')
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, ' ')
+    .trim();
+}
+
+export function parseLocalDate(value) {
+  if (/^\d{4}-\d{2}-\d{2}$/.test(value)) return new Date(`${value}T00:00:00`);
+  return new Date(value);
+}
+
+export function slugify(text) {
+  return String(text || '')
+    .toLowerCase()
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .replace(/[^a-z0-9\s-]/g, '')
+    .replace(/\s+/g, '-')
+    .replace(/-+/g, '-')
+    .trim();
+}
+
+export function generateEventSlug(date, title) {
+  const eventDate = parseLocalDate(date);
+  const day = String(eventDate.getDate()).padStart(2, '0');
+  const month = String(eventDate.getMonth() + 1).padStart(2, '0');
+  const year = eventDate.getFullYear();
+  return `${day}-${month}-${year}-${slugify(title)}`;
+}
+
+export function escapeHtml(value) {
+  return String(value ?? '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
+
+export function escapeXml(value) {
+  return escapeHtml(value);
+}
+
+export function truncate(text, max = 160) {
+  const clean = String(text || '').replace(/\s+/g, ' ').trim();
+  if (clean.length <= max) return clean;
+  return `${clean.slice(0, max - 1).replace(/\s+\S*$/, '')}…`;
+}
+
+export function clampText(text, max = 80) {
+  const clean = String(text || '').replace(/\s+/g, ' ').trim();
+  if (clean.length <= max) return clean;
+  return `${clean.slice(0, max - 1).replace(/\s+\S*$/, '')}…`;
+}
+
+export function formatDate(value) {
+  const formatted = new Intl.DateTimeFormat('pt-BR', {
+    weekday: 'long',
+    day: 'numeric',
+    month: 'long',
+    year: 'numeric',
+  }).format(parseLocalDate(value));
+  return formatted.charAt(0).toUpperCase() + formatted.slice(1);
+}
+
+export function formatCardDate(value) {
+  const date = parseLocalDate(value);
+  const weekday = new Intl.DateTimeFormat('pt-BR', { weekday: 'long' }).format(date);
+  const day = String(date.getDate()).padStart(2, '0');
+  const month = new Intl.DateTimeFormat('pt-BR', { month: 'short' })
+    .format(date)
+    .replace(/\.$/, '')
+    .toUpperCase();
+  const monthLong = new Intl.DateTimeFormat('pt-BR', { month: 'long' }).format(date);
+
+  return { weekday, day, month, monthLong };
+}
+
+export function eventTime(event) {
+  return event.time || event.date.match(/T(\d{2}:\d{2})/)?.[1] || null;
+}
+
+export function priceLabel(event) {
+  if (event.priceNote) return event.priceNote;
+  if (event.price === null || event.price === undefined || event.price === 0) return 'Gratuito';
+  return new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(
+    event.price,
+  );
+}
+
+/**
+ * Mescla as planilhas com os eventos do Instagram, remove eventos ocultos,
+ * aplica a curadoria editorial (notas e títulos), remove duplicatas e ordena
+ * por data. O `root` permite reutilizar a função em scripts e testes.
+ *
+ * Importante: mantenha esta normalização/dedupe em sincronia com
+ * src/data/allEvents.ts (mesmas regras de data, chave, ocultação e ordenação).
+ */
+export function buildEvents(root = process.cwd()) {
+  const sheets = readJson(root, 'src/data/events.json');
+  const instagram = readJson(root, 'src/data/instagram-events.json');
+  const editorial = readJson(root, 'src/data/editorial-notes.json');
+  const editorialTitles = readJson(root, 'src/data/editorial-titles.json');
+  const hiddenEventIds = new Set(readJson(root, 'src/data/hidden-event-ids.json'));
+
+  const merged = [];
+  const seen = new Set();
+
+  for (const [sourceName, list] of [
+    ['sheets', sheets],
+    ['instagram', instagram],
+  ]) {
+    for (const raw of list) {
+      if (hiddenEventIds.has(raw.id)) continue;
+
+      const source = raw.source || sourceName;
+      const event = {
+        ...raw,
+        source,
+        date: normalizeDate(raw.date, raw.time),
+        time: raw.time ?? (raw.date.match(/T(\d{2}:\d{2})/)?.[1] ?? null),
+        editorial: editorial[raw.id] || raw.editorial,
+      };
+
+      // A chave usa o título de origem; o override editorial entra depois.
+      const key = `${event.date.slice(0, 10)}|${normalizeKey(event.title)}|${normalizeKey(event.location)}`;
+      if (seen.has(key)) continue;
+      seen.add(key);
+      merged.push(event);
+    }
+  }
+
+  const withTitles = merged.map((event) => ({
+    ...event,
+    title: editorialTitles[event.id] ?? event.title,
+  }));
+
+  withTitles.sort((a, b) => {
+    const dateA = new Date(a.date).getTime();
+    const dateB = new Date(b.date).getTime();
+    if (dateA !== dateB) return dateA - dateB;
+    return a.title.localeCompare(b.title, 'pt-BR');
+  });
+
+  return withTitles;
+}

@@ -1,0 +1,148 @@
+/**
+ * Valida as metatags de compartilhamento e os arquivos gerados no dist.
+ * Roda depois do build; qualquer card faltando, fora de 1200×630 ou acima do
+ * orçamento de bytes derruba o processo.
+ */
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import sharp from 'sharp';
+
+import {
+  SHARE_HEIGHT,
+  SHARE_MAX_BYTES,
+  SHARE_WIDTH,
+} from './lib/share-theme.mjs';
+
+const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const DIST = path.join(ROOT, 'dist');
+const SITE_URL = (process.env.SITE_URL || 'https://agenda.maceio.br').replace(/\/+$/, '');
+
+function decodeEntities(value) {
+  return String(value || '')
+    .replace(/&amp;/g, '&')
+    .replace(/&quot;/g, '"')
+    .replace(/&#39;/g, "'")
+    .replace(/&lt;/g, '<')
+    .replace(/&gt;/g, '>');
+}
+
+function metaContent(html, attribute, name) {
+  const pattern = new RegExp(
+    `<meta\\s+${attribute}="${name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}"\\s+content="([^"]*)"[^>]*>`,
+    'i',
+  );
+  const match = html.match(pattern);
+  return match ? decodeEntities(match[1]) : null;
+}
+
+function localPathForUrl(url) {
+  const pathname = url.replace(/^https?:\/\/[^/]+/i, '').split(/[?#]/)[0];
+  return path.join(DIST, pathname.replace(/^\//, ''));
+}
+
+function collectPages() {
+  const pages = [{ label: 'home', file: path.join(DIST, 'index.html') }];
+  const eventDir = path.join(DIST, 'evento');
+
+  if (fs.existsSync(eventDir)) {
+    for (const entry of fs.readdirSync(eventDir, { withFileTypes: true })) {
+      if (!entry.isDirectory()) continue;
+      pages.push({
+        label: `evento/${entry.name}`,
+        file: path.join(eventDir, entry.name, 'index.html'),
+      });
+    }
+  }
+
+  return pages;
+}
+
+async function validatePage(page, errors) {
+  if (!fs.existsSync(page.file)) {
+    errors.push(`${page.label}: HTML não encontrado (${page.file})`);
+    return;
+  }
+
+  const html = fs.readFileSync(page.file, 'utf8');
+  const image = metaContent(html, 'property', 'og:image');
+  const width = metaContent(html, 'property', 'og:image:width');
+  const height = metaContent(html, 'property', 'og:image:height');
+  const type = metaContent(html, 'property', 'og:image:type');
+  const alt = metaContent(html, 'property', 'og:image:alt');
+  const twitterImage = metaContent(html, 'name', 'twitter:image');
+  const twitterAlt = metaContent(html, 'name', 'twitter:image:alt');
+
+  if (!image) errors.push(`${page.label}: og:image ausente`);
+  if (width !== String(SHARE_WIDTH)) errors.push(`${page.label}: og:image:width=${width}`);
+  if (height !== String(SHARE_HEIGHT)) errors.push(`${page.label}: og:image:height=${height}`);
+  if (type !== 'image/jpeg') errors.push(`${page.label}: og:image:type=${type}`);
+  if (!alt || alt.length < 10) errors.push(`${page.label}: og:image:alt vazio/curto`);
+  if (!twitterImage) errors.push(`${page.label}: twitter:image ausente`);
+  if (twitterImage !== image) errors.push(`${page.label}: twitter:image diferente de og:image`);
+  if (!twitterAlt || twitterAlt.length < 10) {
+    errors.push(`${page.label}: twitter:image:alt vazio/curto`);
+  }
+  if (!image) return;
+
+  if (!image.startsWith(SITE_URL)) {
+    errors.push(`${page.label}: og:image fora do SITE_URL (${image})`);
+    return;
+  }
+
+  const file = localPathForUrl(image);
+  if (!fs.existsSync(file)) {
+    errors.push(`${page.label}: arquivo de imagem não existe (${file})`);
+    return;
+  }
+
+  const stats = fs.statSync(file);
+  if (stats.size > SHARE_MAX_BYTES) {
+    errors.push(
+      `${page.label}: imagem com ${Math.round(stats.size / 1024)} KB (limite ${Math.round(SHARE_MAX_BYTES / 1024)} KB)`,
+    );
+  }
+
+  try {
+    const metadata = await sharp(file).metadata();
+    if (metadata.width !== SHARE_WIDTH || metadata.height !== SHARE_HEIGHT) {
+      errors.push(
+        `${page.label}: imagem ${metadata.width}×${metadata.height} (esperado ${SHARE_WIDTH}×${SHARE_HEIGHT})`,
+      );
+    }
+    if (metadata.format !== 'jpeg') {
+      errors.push(`${page.label}: formato ${metadata.format} (esperado jpeg)`);
+    }
+  } catch (error) {
+    errors.push(`${page.label}: não foi possível ler a imagem (${error.message})`);
+  }
+}
+
+async function main() {
+  if (!fs.existsSync(DIST)) {
+    console.error('dist não encontrado. Rode `npm run build` antes.');
+    process.exit(1);
+  }
+
+  const pages = collectPages();
+  const errors = [];
+
+  for (const page of pages) {
+    await validatePage(page, errors);
+  }
+
+  if (errors.length > 0) {
+    console.error(`\n✗ ${errors.length} problema(s) nas mídias de compartilhamento:`);
+    for (const error of errors) console.error(`  - ${error}`);
+    process.exit(1);
+  }
+
+  console.log(
+    `  ✓ ${pages.length} páginas com OG válido (${SHARE_WIDTH}×${SHARE_HEIGHT}, JPEG, < ${Math.round(SHARE_MAX_BYTES / 1024)} KB)`,
+  );
+}
+
+main().catch((error) => {
+  console.error(error);
+  process.exit(1);
+});

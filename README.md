@@ -67,10 +67,23 @@ O site estará disponível em `http://localhost:5173`
 | Comando | Descrição |
 |---------|-----------|
 | `npm run dev` | Inicia o servidor de desenvolvimento |
-| `npm run build` | Gera build de produção, páginas estáticas por evento e sitemap |
+| `npm run build` | Gera build, páginas estáticas, cards de compartilhamento e valida o OG |
 | `npm run generate:static` | Regenera páginas de evento/sitemap após um build existente |
+| `npm run share:generate` | Gera apenas os cards (home + eventos) em `dist/share/` |
+| `npm run share:static-og` | Regenera o fallback `public/og-image.png` |
+| `npm run verify:share` | Valida OG 1200×630, JPEG e limite de 300 KB |
 | `npm run preview` | Preview do build de produção |
 | `npm run lint` | Executa o ESLint |
+
+---
+
+## 📣 Mídias de compartilhamento
+
+- O build gera **um card por evento** em `dist/share/evento/<slug>-<hash>.jpg` e um card da home em `dist/share/home-<hash>.jpg`, todos em **1200×630 JPEG** e com foco em WhatsApp/Facebook/X/LinkedIn.
+- O template usa a paleta real do app (coral `#E11D48`, âmbar `#F59E0B`, rose-50 `#FFF1F2`) e a cor da categoria como acento.
+- Eventos sem flyer (ou com flyer quebrado/WebP inválido) caem no card tipográfico de fallback; o build não quebra.
+- O `index.html` e as páginas de evento recebem `og:image`, `og:image:width/height/type`, `og:image:alt`, `twitter:image` e `twitter:image:alt` corretos.
+- Ao mudar o desenho do card, suba `SHARE_TEMPLATE_VERSION` em `scripts/lib/share-theme.mjs` e rode `npm run share:static-og`.
 
 ---
 

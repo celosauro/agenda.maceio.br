@@ -5,8 +5,8 @@ import editorialNotes from './editorial-notes.json';
 import editorialTitles from './editorial-titles.json';
 import hiddenEventIds from './hidden-event-ids.json';
 
-// Atenção: scripts/generate-static-pages.mjs replica esta normalização/dedupe
-// para as páginas estáticas. Mantenha as regras em sincronia.
+// Atenção: scripts/lib/events.mjs replica esta normalização/dedupe para as
+// páginas estáticas e para os cards de compartilhamento. Mantenha em sincronia.
 const EDITORIAL_NOTES = editorialNotes as Record<string, string>;
 const EDITORIAL_TITLES = editorialTitles as Record<string, string>;
 const HIDDEN_EVENT_IDS = new Set(hiddenEventIds as string[]);
