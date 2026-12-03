@@ -168,5 +168,51 @@
     "eventIds": [
       "ig-hypehousemaceio-4042812894248130802-0"
     ]
+  },
+  "4043684519352851108": {
+    "processedAt": "2026-12-03T02:29:48.756Z",
+    "method": "heuristic",
+    "reason": null,
+    "eventIds": [
+      "ig-botecolugarnenhum-4043684519352851108-0"
+    ]
+  },
+  "4043337874685631668": {
+    "processedAt": "2026-12-03T02:29:51.490Z",
+    "method": "heuristic",
+    "reason": null,
+    "eventIds": [
+      "ig-botecolugarnenhum-4043337874685631668-0"
+    ]
+  },
+  "4043520318180867675": {
+    "processedAt": "2026-12-03T02:29:52.741Z",
+    "method": "heuristic",
+    "reason": null,
+    "eventIds": [
+      "ig-escritoriobotequimmcz-4043520318180867675-0"
+    ]
+  },
+  "4043373619660398314": {
+    "processedAt": "2026-12-03T02:29:59.243Z",
+    "method": "gemini",
+    "reason": null,
+    "eventIds": [
+      "ig-botecodocervejeiro_-4043373619660398314-0"
+    ]
+  },
+  "4043580267434920295": {
+    "processedAt": "2026-12-03T02:30:02.207Z",
+    "method": "skipped",
+    "reason": "not-a-cultural-event",
+    "eventIds": []
+  },
+  "4043361490353580164": {
+    "processedAt": "2026-12-03T02:30:05.901Z",
+    "method": "gemini",
+    "reason": null,
+    "eventIds": [
+      "ig-hypehousemaceio-4043361490353580164-0"
+    ]
   }
 }
