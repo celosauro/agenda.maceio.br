@@ -15,7 +15,13 @@ import {
   renderHomeCard,
   shareHash,
 } from './lib/share-card.mjs';
-import { SHARE_TEMPLATE_VERSION } from './lib/share-theme.mjs';
+import {
+  HOME_SHARE_HEIGHT,
+  HOME_SHARE_WIDTH,
+  SHARE_HEIGHT,
+  SHARE_TEMPLATE_VERSION,
+  SHARE_WIDTH,
+} from './lib/share-theme.mjs';
 
 function normalizeSiteUrl(siteUrl) {
   return String(siteUrl || 'https://agenda.maceio.br').replace(/\/+$/, '');
@@ -50,7 +56,10 @@ export async function generateHomeShareImage({ root, siteUrl, events, now = new 
   const relativeUrl = `/share/home-${hash}.jpg`;
   const filePath = path.join(root, 'dist', relativeUrl.replace(/^\//, ''));
   const element = renderHomeCard({ eventCount });
-  const { buffer, quality } = await renderCardJpeg(element);
+  const { buffer, quality } = await renderCardJpeg(element, {
+    width: HOME_SHARE_WIDTH,
+    height: HOME_SHARE_HEIGHT,
+  });
 
   ensureOutputDir(filePath);
   fs.writeFileSync(filePath, buffer);
@@ -70,6 +79,8 @@ export async function generateHomeShareImage({ root, siteUrl, events, now = new 
     aliasAbsoluteUrl: `${baseUrl}${aliasRelativeUrl}`,
     aliasPath,
     hash,
+    width: HOME_SHARE_WIDTH,
+    height: HOME_SHARE_HEIGHT,
     bytes: buffer.length,
     quality,
     eventCount,
@@ -139,6 +150,8 @@ export async function generateEventShareImage(event, { root, siteUrl }) {
     aliasAbsoluteUrl: `${baseUrl}${aliasRelativeUrl}`,
     aliasPath,
     hash,
+    width: SHARE_WIDTH,
+    height: SHARE_HEIGHT,
     bytes: result.buffer.length,
     quality: result.quality,
     fallback,

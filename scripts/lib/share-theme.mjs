@@ -6,15 +6,21 @@
  * espelha as cores de `CATEGORY_CONFIG` em `src/types/event.ts`.
  */
 
+/** Cards de evento/fallback: formato largo para Facebook/X/LinkedIn. */
 export const SHARE_WIDTH = 1200;
 export const SHARE_HEIGHT = 630;
+
+/** Card da home: quadrado para sobreviver ao thumbnail 1:1 do WhatsApp. */
+export const HOME_SHARE_WIDTH = 1200;
+export const HOME_SHARE_HEIGHT = 1200;
+
 export const SHARE_JPEG_QUALITY = 82;
 export const SHARE_MAX_BYTES = 300 * 1024;
 /**
  * Suba esta versão sempre que o desenho do card mudar (cache de OG) e rode
  * `npm run share:static-og` para atualizar o fallback public/og-image.png.
  */
-export const SHARE_TEMPLATE_VERSION = '2026-12-02-1';
+export const SHARE_TEMPLATE_VERSION = '2026-12-03-1';
 
 export const COLORS = {
   coral: '#E11D48',

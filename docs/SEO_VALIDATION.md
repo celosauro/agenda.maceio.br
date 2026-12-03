@@ -30,7 +30,7 @@ Documentação para validação da otimização de SEO implementada em `agenda.m
 | `og:description` | ✅ | Descrição com palavras-chave |
 | `og:image` | ✅ | Gerado no build: `https://agenda.maceio.br/share/home-<hash>.jpg` |
 | `og:image:width` | ✅ | `1200` |
-| `og:image:height` | ✅ | `630` |
+| `og:image:height` | ✅ | `1200` (home quadrada; eventos usam 630) |
 | `og:image:type` | ✅ | `image/jpeg` |
 | `og:image:alt` | ✅ | "Agenda Maceió — eventos, shows e cultura na capital alagoana" |
 | `og:locale` | ✅ | `pt_BR` |
@@ -75,7 +75,7 @@ Documentação para validação da otimização de SEO implementada em `agenda.m
 |---------|--------|---------|-----------|
 | `robots.txt` | ✅ | ~69 B | `Allow: /` + referência ao sitemap |
 | `sitemap.xml` | ✅ | ~266 B | URL principal, `changefreq: daily`, `priority: 1.0` |
-| `og-image.png` | ✅ | ~65 KB | 1200×630, fallback estático da arte “Onda & Sol” |
+| `og-image.png` | ✅ | ~88 KB | 1200×1200, fallback estático quadrado da arte “Onda & Sol” |
 | `og-image.svg` | ✅ | ~3 KB | Legado: a arte de compartilhamento agora é gerada por `scripts/lib/share-card.mjs` |
 | `favicon.svg` | ✅ | ~1.1 KB | Ícone da marca (ondas e sol) |
 | `favicon-32x32.png` | ✅ | ~1 KB | PNG 32×32 |
@@ -84,7 +84,7 @@ Documentação para validação da otimização de SEO implementada em `agenda.m
 
 > **Atualização (AdSense):** o `npm run build` executa `scripts/generate-static-pages.mjs` e gera `dist/sitemap.xml` dinamicamente, incluindo as páginas de evento (`/evento/<slug>`), `about.html`, `contact.html`, `terms.html` e `privacy-policy.html`. O `public/sitemap.xml` é apenas um fallback; a versão de produção é a gerada no build. O script também cria `dist/evento/<slug>/index.html` com HTTP 200 e meta tags próprias.
 
-> **Atualização (compartilhamento):** o build gera `dist/share/home-<hash>.jpg` e `dist/share/evento/<slug>-<hash>.jpg` a partir de `scripts/lib/share-card.mjs`. Também gera aliases estáveis `dist/share/home.jpg` e `dist/share/evento/<slug>.jpg` para o compartilhamento direto de arquivo no mobile. O `public/og-image.png` é apenas o fallback estático (dev/`share:static-og`); as páginas de produção usam as imagens hasheadas. O `npm run verify:share` valida dimensões, formato, tamanho, meta tags e aliases. O deploy define `VITE_SHARE_VERSION` com um identificador único da execução (`github.run_id`) para furar cache de preview.
+> **Atualização (compartilhamento):** o build gera `dist/share/home-<hash>.jpg` (1200×1200, quadrado para o thumbnail do WhatsApp) e `dist/share/evento/<slug>-<hash>.jpg` (1200×630) a partir de `scripts/lib/share-card.mjs`. Também gera aliases estáveis `dist/share/home.jpg` e `dist/share/evento/<slug>.jpg` para o compartilhamento direto de arquivo no mobile. O `public/og-image.png` é apenas o fallback estático (dev/`share:static-og`); as páginas de produção usam as imagens hasheadas. O `npm run verify:share` valida dimensões, formato, tamanho, meta tags e aliases. O deploy define `VITE_SHARE_VERSION` com um identificador único da execução (`github.run_id`) para furar cache de preview.
 
 ### Componentes React
 
@@ -187,8 +187,8 @@ npm run preview
 Verificar:
 - `http://localhost:4173/robots.txt` — acessível
 - `http://localhost:4173/sitemap.xml` — acessível
-- `http://localhost:4173/og-image.png` — fallback estático (1200×630, PNG)
-- `http://localhost:4173/share/home-<hash>.jpg` — card gerado do index (1200×630, JPEG)
+- `http://localhost:4173/og-image.png` — fallback estático (1200×1200, PNG)
+- `http://localhost:4173/share/home-<hash>.jpg` — card gerado do index (1200×1200, JPEG)
 - `http://localhost:4173/share/evento/<slug>-<hash>.jpg` — card gerado do evento
 - `http://localhost:4173/favicon.svg` — ícone correto
 - View Source (`Cmd+U`) — meta tags visíveis
@@ -246,8 +246,8 @@ Verificar:
 **Resultado esperado:**
 - Título: "Agenda Maceió - Eventos, Shows e Cultura"
 - Descrição: "Descubra os melhores eventos de Maceió..."
-- Imagem: card “Onda & Sol” em rose-50, 1200×630, JPEG gerado no build
-- Evento: card com flyer, categoria, data, local e preço, também 1200×630
+- Imagem: card “Onda & Sol” quadrado em rose-50, 1200×1200, JPEG gerado no build
+- Evento: card com flyer, categoria, data, local e preço, em 1200×630
 
 ### Twitter Cards
 
@@ -317,10 +317,10 @@ document.querySelectorAll('h1, h2, h3, h4, h5, h6').forEach(h => {
 ✅ View Source mostra meta tags no <head>
 ✅ robots.txt acessível em /robots.txt
 ✅ sitemap.xml acessível em /sitemap.xml
-✅ npm run verify:share valida 1200×630, JPEG e < 300 KB
-✅ share/home-<hash>.jpg acessível no index
+✅ npm run verify:share valida home 1200×1200, eventos 1200×630, JPEG e < 300 KB
+✅ share/home-<hash>.jpg acessível no index (quadrado)
 ✅ share/evento/<slug>-<hash>.jpg acessível em cada página de evento
-✅ og-image.png (fallback) acessível em /og-image.png (1200×630)
+✅ og-image.png (fallback) acessível em /og-image.png (1200×1200)
 ✅ favicon.svg acessível em /favicon.svg
 ✅ 404.html tem meta noindex e redirect
 ✅ Único <h1> na HomePage
@@ -379,7 +379,7 @@ agenda.maceio.br/
 │   ├── favicon.svg             ← Ícone SVG
 │   ├── favicon-32x32.png       ← 32×32 PNG
 │   ├── og-image.svg            ← Legado (arte gerada via scripts/lib/share-card.mjs)
-│   ├── og-image.png            ← Fallback estático 1200×630
+│   ├── og-image.png            ← Fallback estático 1200×1200
 │   ├── robots.txt              ← Diretivas para crawlers
 │   └── sitemap.xml             ← Mapa do site
 ├── scripts/

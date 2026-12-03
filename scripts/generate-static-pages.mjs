@@ -76,6 +76,8 @@ function replaceTag(html, pattern, replacement) {
 function applyShareMeta(html, share, altText) {
   const image = escapeHtml(share.absoluteUrl);
   const alt = escapeHtml(altText);
+  const width = share.width || 1200;
+  const height = share.height || 630;
 
   const replacements = [
     [
@@ -84,11 +86,11 @@ function applyShareMeta(html, share, altText) {
     ],
     [
       /<meta\s+property="og:image:width"[^>]*>/i,
-      '<meta property="og:image:width" content="1200" />',
+      `<meta property="og:image:width" content="${width}" />`,
     ],
     [
       /<meta\s+property="og:image:height"[^>]*>/i,
-      '<meta property="og:image:height" content="630" />',
+      `<meta property="og:image:height" content="${height}" />`,
     ],
     [
       /<meta\s+property="og:image:type"[^>]*>/i,

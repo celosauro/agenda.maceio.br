@@ -1,7 +1,7 @@
 /**
  * Valida as metatags de compartilhamento e os arquivos gerados no dist.
- * Roda depois do build; qualquer card faltando, fora de 1200×630 ou acima do
- * orçamento de bytes derruba o processo.
+ * Roda depois do build; qualquer card faltando, fora das dimensões esperadas
+ * (home quadrada, eventos largos) ou acima do orçamento derruba o processo.
  */
 import fs from 'node:fs';
 import path from 'node:path';
@@ -9,6 +9,8 @@ import { fileURLToPath } from 'node:url';
 import sharp from 'sharp';
 
 import {
+  HOME_SHARE_HEIGHT,
+  HOME_SHARE_WIDTH,
   SHARE_HEIGHT,
   SHARE_MAX_BYTES,
   SHARE_WIDTH,
@@ -58,7 +60,7 @@ function collectPages() {
   return pages;
 }
 
-async function validateImage(file, label, errors) {
+async function validateImage(file, label, errors, expectedWidth, expectedHeight) {
   if (!fs.existsSync(file)) {
     errors.push(`${label}: arquivo de imagem não existe (${file})`);
     return;
@@ -73,9 +75,9 @@ async function validateImage(file, label, errors) {
 
   try {
     const metadata = await sharp(file).metadata();
-    if (metadata.width !== SHARE_WIDTH || metadata.height !== SHARE_HEIGHT) {
+    if (metadata.width !== expectedWidth || metadata.height !== expectedHeight) {
       errors.push(
-        `${label}: imagem ${metadata.width}×${metadata.height} (esperado ${SHARE_WIDTH}×${SHARE_HEIGHT})`,
+        `${label}: imagem ${metadata.width}×${metadata.height} (esperado ${expectedWidth}×${expectedHeight})`,
       );
     }
     if (metadata.format !== 'jpeg') {
@@ -100,10 +102,17 @@ async function validatePage(page, errors) {
   const alt = metaContent(html, 'property', 'og:image:alt');
   const twitterImage = metaContent(html, 'name', 'twitter:image');
   const twitterAlt = metaContent(html, 'name', 'twitter:image:alt');
+  const isHome = page.label === 'home';
+  const expectedWidth = isHome ? HOME_SHARE_WIDTH : SHARE_WIDTH;
+  const expectedHeight = isHome ? HOME_SHARE_HEIGHT : SHARE_HEIGHT;
 
   if (!image) errors.push(`${page.label}: og:image ausente`);
-  if (width !== String(SHARE_WIDTH)) errors.push(`${page.label}: og:image:width=${width}`);
-  if (height !== String(SHARE_HEIGHT)) errors.push(`${page.label}: og:image:height=${height}`);
+  if (width !== String(expectedWidth)) {
+    errors.push(`${page.label}: og:image:width=${width} (esperado ${expectedWidth})`);
+  }
+  if (height !== String(expectedHeight)) {
+    errors.push(`${page.label}: og:image:height=${height} (esperado ${expectedHeight})`);
+  }
   if (type !== 'image/jpeg') errors.push(`${page.label}: og:image:type=${type}`);
   if (!alt || alt.length < 10) errors.push(`${page.label}: og:image:alt vazio/curto`);
   if (!twitterImage) errors.push(`${page.label}: twitter:image ausente`);
@@ -116,16 +125,27 @@ async function validatePage(page, errors) {
     if (!image.startsWith(SITE_URL)) {
       errors.push(`${page.label}: og:image fora do SITE_URL (${image})`);
     } else {
-      await validateImage(localPathForUrl(image), page.label, errors);
+      await validateImage(
+        localPathForUrl(image),
+        page.label,
+        errors,
+        expectedWidth,
+        expectedHeight,
+      );
     }
   }
 
   // O cliente usa o alias estável para compartilhar o arquivo no mobile.
-  const aliasUrl =
-    page.label === 'home'
-      ? '/share/home.jpg'
-      : `/share/evento/${page.label.replace(/^evento\//, '')}.jpg`;
-  await validateImage(path.join(DIST, aliasUrl.replace(/^\//, '')), `${page.label} (alias)`, errors);
+  const aliasUrl = isHome
+    ? '/share/home.jpg'
+    : `/share/evento/${page.label.replace(/^evento\//, '')}.jpg`;
+  await validateImage(
+    path.join(DIST, aliasUrl.replace(/^\//, '')),
+    `${page.label} (alias)`,
+    errors,
+    expectedWidth,
+    expectedHeight,
+  );
 }
 
 async function main() {
@@ -148,7 +168,7 @@ async function main() {
   }
 
   console.log(
-    `  ✓ ${pages.length} páginas com OG + alias válidos (${SHARE_WIDTH}×${SHARE_HEIGHT}, JPEG, < ${Math.round(SHARE_MAX_BYTES / 1024)} KB)`,
+    `  ✓ ${pages.length} páginas com OG + alias válidos (home ${HOME_SHARE_WIDTH}×${HOME_SHARE_HEIGHT}, eventos ${SHARE_WIDTH}×${SHARE_HEIGHT}, JPEG, < ${Math.round(SHARE_MAX_BYTES / 1024)} KB)`,
   );
 }
 

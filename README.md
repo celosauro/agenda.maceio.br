@@ -71,7 +71,7 @@ O site estará disponível em `http://localhost:5173`
 | `npm run generate:static` | Regenera páginas de evento/sitemap após um build existente |
 | `npm run share:generate` | Gera apenas os cards (home + eventos) em `dist/share/` |
 | `npm run share:static-og` | Regenera o fallback `public/og-image.png` |
-| `npm run verify:share` | Valida OG 1200×630, JPEG e limite de 300 KB |
+| `npm run verify:share` | Valida OG (home 1200×1200, eventos 1200×630), JPEG e limite de 300 KB |
 | `npm run preview` | Preview do build de produção |
 | `npm run lint` | Executa o ESLint |
 
@@ -79,7 +79,7 @@ O site estará disponível em `http://localhost:5173`
 
 ## 📣 Mídias de compartilhamento
 
-- O build gera **um card por evento** em `dist/share/evento/<slug>-<hash>.jpg` e um card da home em `dist/share/home-<hash>.jpg`, todos em **1200×630 JPEG** e com foco em WhatsApp/Facebook/X/LinkedIn.
+- O build gera **um card por evento** em `dist/share/evento/<slug>-<hash>.jpg` (**1200×630**) e um card da home em `dist/share/home-<hash>.jpg` (**1200×1200**, quadrado para o thumbnail 1:1 do WhatsApp), todos em JPEG.
 - Também são gerados aliases estáveis `dist/share/home.jpg` e `dist/share/evento/<slug>.jpg`, usados pelo compartilhamento direto de arquivo no mobile.
 - O template usa a paleta real do app (coral `#E11D48`, âmbar `#F59E0B`, rose-50 `#FFF1F2`) e a cor da categoria como acento.
 - Eventos sem flyer (ou com flyer quebrado/WebP inválido) caem no card tipográfico de fallback; o build não quebra.

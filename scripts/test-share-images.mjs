@@ -13,6 +13,8 @@ import {
   shareHash,
 } from './lib/share-card.mjs';
 import {
+  HOME_SHARE_HEIGHT,
+  HOME_SHARE_WIDTH,
   SHARE_HEIGHT,
   SHARE_MAX_BYTES,
   SHARE_WIDTH,
@@ -41,10 +43,10 @@ const FALLBACK_EVENT = {
   title: 'Sábado no Maikai',
 };
 
-async function assertShareJpeg(buffer) {
+async function assertShareJpeg(buffer, expectedWidth = SHARE_WIDTH, expectedHeight = SHARE_HEIGHT) {
   const metadata = await sharp(buffer).metadata();
-  assert.equal(metadata.width, SHARE_WIDTH, 'largura do card');
-  assert.equal(metadata.height, SHARE_HEIGHT, 'altura do card');
+  assert.equal(metadata.width, expectedWidth, 'largura do card');
+  assert.equal(metadata.height, expectedHeight, 'altura do card');
   assert.equal(metadata.format, 'jpeg', 'formato do card');
   assert.ok(
     buffer.length <= SHARE_MAX_BYTES,
@@ -52,9 +54,12 @@ async function assertShareJpeg(buffer) {
   );
 }
 
-test('home gera JPEG 1200×630 dentro do orçamento', async () => {
-  const { buffer } = await renderCardJpeg(renderHomeCard({ eventCount: 8 }));
-  await assertShareJpeg(buffer);
+test('home gera JPEG 1200×1200 dentro do orçamento', async () => {
+  const { buffer } = await renderCardJpeg(renderHomeCard({ eventCount: 8 }), {
+    width: HOME_SHARE_WIDTH,
+    height: HOME_SHARE_HEIGHT,
+  });
+  await assertShareJpeg(buffer, HOME_SHARE_WIDTH, HOME_SHARE_HEIGHT);
 });
 
 test('evento com flyer gera JPEG 1200×630 dentro do orçamento', async () => {

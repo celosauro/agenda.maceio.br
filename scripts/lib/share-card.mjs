@@ -10,6 +10,8 @@ import sharp from 'sharp';
 import {
   COLORS,
   FONT_FILES,
+  HOME_SHARE_HEIGHT,
+  HOME_SHARE_WIDTH,
   SHARE_HEIGHT,
   SHARE_JPEG_QUALITY,
   SHARE_MAX_BYTES,
@@ -255,12 +257,15 @@ function backgroundDecorations() {
 }
 
 export function renderHomeCard({ eventCount = 0 } = {}) {
+  const note =
+    eventCount > 0 ? `${eventCount} eventos esta semana` : 'Atualizado diariamente';
+
   return h(
     'div',
     {
       style: {
-        width: SHARE_WIDTH,
-        height: SHARE_HEIGHT,
+        width: HOME_SHARE_WIDTH,
+        height: HOME_SHARE_HEIGHT,
         display: 'flex',
         position: 'relative',
         overflow: 'hidden',
@@ -269,13 +274,14 @@ export function renderHomeCard({ eventCount = 0 } = {}) {
         fontFamily: 'Inter',
       },
     },
+    // Sol: fica atrás do card, aparecendo no canto superior direito.
     h('div', {
       style: {
         position: 'absolute',
-        right: 90,
-        top: 58,
-        width: 200,
-        height: 200,
+        right: 60,
+        top: 90,
+        width: 300,
+        height: 300,
         borderRadius: '50%',
         backgroundColor: 'rgba(245,158,11,0.13)',
       },
@@ -283,64 +289,86 @@ export function renderHomeCard({ eventCount = 0 } = {}) {
     h('div', {
       style: {
         position: 'absolute',
-        right: 106,
-        top: 74,
-        width: 170,
-        height: 170,
+        right: 100,
+        top: 130,
+        width: 220,
+        height: 220,
         borderRadius: '50%',
         backgroundImage: `linear-gradient(135deg, ${COLORS.amberLight}, ${COLORS.amber})`,
       },
     }),
+    // Ondas de fundo, visíveis abaixo do card.
     h('img', {
-      src: svgDataUri(waveSvg(COLORS.coral, 170)),
-      width: SHARE_WIDTH,
-      height: 170,
+      src: svgDataUri(waveSvg(COLORS.coral, 320)),
+      width: HOME_SHARE_WIDTH,
+      height: 320,
       style: {
         position: 'absolute',
         left: 0,
         bottom: 0,
-        width: SHARE_WIDTH,
-        height: 170,
-        opacity: 0.11,
+        width: HOME_SHARE_WIDTH,
+        height: 320,
+        opacity: 0.1,
       },
     }),
     h('img', {
-      src: svgDataUri(waveSvg(COLORS.coral, 110)),
-      width: SHARE_WIDTH,
-      height: 110,
+      src: svgDataUri(waveSvg(COLORS.coral, 220)),
+      width: HOME_SHARE_WIDTH,
+      height: 220,
       style: {
         position: 'absolute',
         left: 0,
         bottom: 0,
-        width: SHARE_WIDTH,
-        height: 110,
-        opacity: 0.08,
+        width: HOME_SHARE_WIDTH,
+        height: 220,
+        opacity: 0.07,
       },
     }),
+    // Card branco central: a área que sobrevive ao thumbnail 1:1 do WhatsApp.
     h(
       'div',
       {
         style: {
           position: 'absolute',
-          left: 52,
-          top: 50,
-          right: 300,
+          left: 120,
+          top: 180,
+          width: 960,
+          height: 860,
           display: 'flex',
           flexDirection: 'column',
+          alignItems: 'center',
+          justifyContent: 'center',
+          padding: '56px 64px',
+          backgroundColor: COLORS.white,
+          border: `1px solid ${COLORS.rose100}`,
+          borderRadius: 44,
+          boxShadow: '0 34px 80px rgba(136,19,55,0.16)',
+          overflow: 'hidden',
           zIndex: 2,
         },
       },
-      wordmark({ size: 78, variant: 'stacked' }),
+      h('div', {
+        style: {
+          position: 'absolute',
+          left: 0,
+          top: 0,
+          right: 0,
+          height: 8,
+          backgroundColor: COLORS.coral,
+        },
+      }),
+      wordmark({ size: 128, variant: 'stacked' }),
       h(
         'div',
         {
           style: {
             display: 'flex',
-            marginTop: 50,
-            fontSize: 13,
+            marginTop: 40,
+            fontSize: 15,
             fontWeight: 800,
-            letterSpacing: 3,
+            letterSpacing: 3.5,
             color: COLORS.coral,
+            textAlign: 'center',
             textTransform: 'uppercase',
           },
         },
@@ -351,12 +379,14 @@ export function renderHomeCard({ eventCount = 0 } = {}) {
         {
           style: {
             display: 'flex',
-            marginTop: 22,
-            maxWidth: 560,
-            fontSize: 27,
-            lineHeight: 1.4,
+            marginTop: 24,
+            width: '100%',
+            maxWidth: 760,
+            fontSize: 30,
+            lineHeight: 1.35,
             color: COLORS.slate600,
             fontWeight: 400,
+            textAlign: 'center',
           },
         },
         'Descubra o que a cidade tem de melhor: shows, teatro, festivais, exposições e barzinhos.',
@@ -367,9 +397,11 @@ export function renderHomeCard({ eventCount = 0 } = {}) {
           style: {
             display: 'flex',
             flexWrap: 'wrap',
-            gap: 10,
-            marginTop: 30,
-            maxWidth: 660,
+            justifyContent: 'center',
+            gap: 12,
+            marginTop: 34,
+            width: '100%',
+            maxWidth: 800,
           },
         },
         ...['Shows', 'Teatro', 'Festivais', 'Stand-up', 'Exposições'].map((label) =>
@@ -379,12 +411,12 @@ export function renderHomeCard({ eventCount = 0 } = {}) {
               key: label,
               style: {
                 display: 'flex',
-                padding: '10px 17px',
+                padding: '11px 18px',
                 borderRadius: 999,
-                backgroundColor: 'rgba(255,255,255,0.82)',
+                backgroundColor: COLORS.rose50,
                 border: `1px solid ${COLORS.rose200}`,
                 color: COLORS.coralDark,
-                fontSize: 14,
+                fontSize: 15,
                 fontWeight: 800,
               },
             },
@@ -392,27 +424,13 @@ export function renderHomeCard({ eventCount = 0 } = {}) {
           ),
         ),
       ),
-    ),
-    h(
-      'div',
-      {
-        style: {
-          position: 'absolute',
-          left: 52,
-          right: 52,
-          bottom: 38,
-          display: 'flex',
-          justifyContent: 'space-between',
-          alignItems: 'flex-end',
-          zIndex: 2,
-        },
-      },
       h(
         'div',
         {
           style: {
             display: 'flex',
-            fontSize: 16,
+            marginTop: 34,
+            fontSize: 17,
             fontWeight: 800,
             color: COLORS.coralDark,
           },
@@ -424,6 +442,7 @@ export function renderHomeCard({ eventCount = 0 } = {}) {
         {
           style: {
             display: 'flex',
+            marginTop: 12,
             fontSize: 12,
             fontWeight: 700,
             letterSpacing: 1,
@@ -431,7 +450,7 @@ export function renderHomeCard({ eventCount = 0 } = {}) {
             textTransform: 'uppercase',
           },
         },
-        eventCount > 0 ? `${eventCount} eventos esta semana` : 'Atualizado diariamente',
+        note,
       ),
     ),
   );
@@ -1030,32 +1049,37 @@ export function renderFallbackCard(event) {
   );
 }
 
-function renderPng(element) {
+function renderPng(element, { width = SHARE_WIDTH, height = SHARE_HEIGHT } = {}) {
   const fonts = loadFonts();
 
   return satori(element, {
-    width: SHARE_WIDTH,
-    height: SHARE_HEIGHT,
+    width,
+    height,
     fonts,
   }).then((svg) => {
     const resvg = new Resvg(svg, {
-      fitTo: { mode: 'width', value: SHARE_WIDTH },
+      fitTo: { mode: 'width', value: width },
     });
     return Buffer.from(resvg.render().asPng());
   });
 }
 
 /** Renderiza o card em PNG (fallback estático usado em public/og-image.png). */
-export async function renderCardPng(element) {
-  return renderPng(element);
+export async function renderCardPng(element, options = {}) {
+  return renderPng(element, options);
 }
 
 /**
  * Renderiza o card para JPEG respeitando o orçamento de bytes. Se a foto deixar
  * o arquivo acima do limite, a qualidade cai progressivamente sem regerar o SVG.
  */
-export async function renderCardJpeg(element, quality = SHARE_JPEG_QUALITY) {
-  const png = await renderPng(element);
+export async function renderCardJpeg(element, options = {}) {
+  const {
+    quality = SHARE_JPEG_QUALITY,
+    width = SHARE_WIDTH,
+    height = SHARE_HEIGHT,
+  } = options;
+  const png = await renderPng(element, { width, height });
   let currentQuality = quality;
   let jpeg = await sharp(png).jpeg({ quality: currentQuality }).toBuffer();
 
