@@ -442,5 +442,59 @@
     "eventIds": [
       "ig-botecodocervejeiro_-4043727533551018725-0"
     ]
+  },
+  "4044031074249244127": {
+    "processedAt": "2026-12-03T14:43:28.120Z",
+    "method": "skipped",
+    "reason": "not-a-cultural-event",
+    "eventIds": []
+  },
+  "4044020860698674507": {
+    "processedAt": "2026-12-03T14:43:32.604Z",
+    "method": "gemini",
+    "reason": null,
+    "eventIds": [
+      "ig-kanoa_bar-4044020860698674507-0",
+      "ig-kanoa_bar-4044020860698674507-1",
+      "ig-kanoa_bar-4044020860698674507-2"
+    ]
+  },
+  "4044007102727120764": {
+    "processedAt": "2026-12-03T14:43:32.896Z",
+    "method": "skipped",
+    "reason": "no-event-signal",
+    "eventIds": []
+  },
+  "4043984876042526828": {
+    "processedAt": "2026-12-03T14:43:01.223Z",
+    "method": "heuristic",
+    "reason": null,
+    "eventIds": [
+      "ig-artepajucara-4043984876042526828-0"
+    ]
+  },
+  "4043582231356712990": {
+    "processedAt": "2026-12-03T14:43:01.942Z",
+    "method": "heuristic",
+    "reason": null,
+    "eventIds": [
+      "ig-artepajucara-4043582231356712990-0"
+    ]
+  },
+  "4044043279353085257": {
+    "processedAt": "2026-12-03T14:43:03.404Z",
+    "method": "heuristic",
+    "reason": null,
+    "eventIds": [
+      "ig-artepajucara-4044043279353085257-0"
+    ]
+  },
+  "4043984342453231264": {
+    "processedAt": "2026-12-03T14:43:06.099Z",
+    "method": "gemini",
+    "reason": null,
+    "eventIds": [
+      "ig-galeriakarandash-4043984342453231264-0"
+    ]
   }
 }
