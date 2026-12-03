@@ -215,6 +215,7 @@ GEMINI_MODEL=gemini-3.5-flash-lite
 
 # Opcionais
 MAX_POSTS_PER_PROFILE=5
+APIFY_PROFILE_CHUNK_SIZE=10
 SCRAPER_PROVIDER=apify
 ```
 
@@ -225,6 +226,7 @@ SCRAPER_PROVIDER=apify
 | `APIFY_TOKEN` | Sim | — | Apify |
 | `APIFY_ACTOR_ID` | Não | `shu8hvrXbJbY3Eb9W` | Apify |
 | `APIFY_POSTS_NEWER_THAN` | Não | `2 days` | Janela de coleta |
+| `APIFY_PROFILE_CHUNK_SIZE` | Não | `10` | Perfis por job da matrix no GitHub Actions |
 | `GEMINI_API_KEY` | Só para o fallback | — | Gemini |
 | `GEMINI_MODEL` | Não | `gemini-3.5-flash-lite` | Gemini |
 | `MAX_POSTS_PER_PROFILE` | Não | `5` | Limite por perfil |
@@ -293,6 +295,14 @@ npm run sync:instagram -- --dry-run
 npm run sync:instagram -- --refresh-profiles
 npm run sync:instagram -- --prune
 npm run sync:instagram -- --skip-posts
+```
+
+O workflow divide os perfis ativos em lotes e roda cada lote em um job
+paralelo. Para reproduzir um lote localmente:
+
+```bash
+npm run fetch:instagram -- --profiles maikaimaceio,fmacmaceio --chunk-out scripts/.chunk-output/chunk-test
+node scripts/merge-chunks.mjs --chunks-dir scripts/.chunk-output --dry-run
 ```
 
 ### 4.3 Deduplicação entre posts
@@ -398,8 +408,14 @@ env:
   GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
   APIFY_ACTOR_ID: ${{ vars.APIFY_ACTOR_ID || 'shu8hvrXbJbY3Eb9W' }}
   APIFY_POSTS_NEWER_THAN: ${{ vars.APIFY_POSTS_NEWER_THAN || '2 days' }}
+  APIFY_PROFILE_CHUNK_SIZE: ${{ vars.APIFY_PROFILE_CHUNK_SIZE || '10' }}
   GEMINI_MODEL: ${{ vars.GEMINI_MODEL || 'gemini-3.5-flash-lite' }}
 ```
+
+O workflow tem três etapas: `prepare` (testes, sync opcional e cálculo dos
+lotes), `fetch` (matrix com um job por lote, em paralelo) e `merge` (une
+eventos, cache e imagens e faz um único commit). Com `APIFY_PROFILE_CHUNK_SIZE=10`
+e 30 perfis ativos, rodam 3 jobs simultâneos.
 
 Os secrets do Google Sheets continuam separados:
 
@@ -491,7 +507,13 @@ Abra http://localhost:5173 e confira os eventos do Instagram nos filtros e na p�
 - a cada 6 horas (`cron: '0 */6 * * *'`);
 - manualmente (`workflow_dispatch`).
 
-O job executa `npm test` e depois `npm run sync:instagram`. Quando há mudanças, faz commit de `instagram-profiles.json`, `profile-metadata.json`, `instagram-events.json`, `instagram-cache.json` e `public/images/instagram/`.
+O workflow tem três etapas:
+
+1. `prepare` — roda `npm test`, faz o sync de perfis (se solicitado) e calcula os lotes com `scripts/profile-chunks.mjs`.
+2. `fetch` — matrix com um job por lote, em paralelo. Cada job usa `--profiles` e `--chunk-out` para gravar apenas seu resultado parcial.
+3. `merge` — une eventos, cache e imagens dos lotes e faz um único commit de `instagram-profiles.json`, `profile-metadata.json`, `instagram-events.json`, `instagram-cache.json` e `public/images/instagram/`.
+
+Com `fail-fast: false`, um lote com erro não cancela os demais; o `merge` roda mesmo assim e preserva o que foi coletado.
 
 ### 7.2 Disparo manual
 
@@ -499,7 +521,7 @@ O job executa `npm test` e depois `npm run sync:instagram`. Quando há mudanças
    `https://github.com/<OWNER>/<REPO>/actions`
 2. Selecione **Fetch Instagram Events**.
 3. Clique em **Run workflow**.
-4. Opcionalmente marque **refresh_profiles** para rebuscar todos os detalhes ou **dry_run** para não gravar alterações.
+4. Opcionalmente marque **sync_profiles** para sincronizar a lista antes da coleta ou **dry_run** para não gravar alterações.
 
 ### 7.3 Deploy
 

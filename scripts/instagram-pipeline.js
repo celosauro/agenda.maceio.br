@@ -27,6 +27,7 @@ import {
   removeOrphanImages,
   saveJson,
 } from './lib/normalize.js';
+import { normalizeUsername } from './lib/profile-sync.js';
 
 const PROFILES_FILE = path.join(PROJECT_ROOT, 'scripts', 'instagram-profiles.json');
 const OUTPUT_FILE = path.join(PROJECT_ROOT, 'src', 'data', 'instagram-events.json');
@@ -43,7 +44,10 @@ function parseArgs(argv) {
     dryRun: false,
     force: false,
     profile: null,
+    profileNames: null,
     post: null,
+    chunkOut: null,
+    imagesOut: null,
     help: false,
   };
 
@@ -57,8 +61,14 @@ function parseArgs(argv) {
     else if (arg.startsWith('--limit=')) args.limit = Number(arg.split('=')[1]);
     else if (arg === '--profile') args.profile = argv[++i];
     else if (arg.startsWith('--profile=')) args.profile = arg.split('=')[1];
+    else if (arg === '--profiles') args.profileNames = parseUsernameList(argv[++i]);
+    else if (arg.startsWith('--profiles=')) args.profileNames = parseUsernameList(arg.split('=')[1]);
     else if (arg === '--post') args.post = argv[++i];
     else if (arg.startsWith('--post=')) args.post = arg.split('=')[1];
+    else if (arg === '--chunk-out') args.chunkOut = argv[++i];
+    else if (arg.startsWith('--chunk-out=')) args.chunkOut = arg.split('=')[1];
+    else if (arg === '--images-out') args.imagesOut = argv[++i];
+    else if (arg.startsWith('--images-out=')) args.imagesOut = arg.split('=')[1];
   }
 
   if (args.limit !== null && (!Number.isFinite(args.limit) || args.limit < 1)) {
@@ -68,13 +78,23 @@ function parseArgs(argv) {
   return args;
 }
 
+function parseUsernameList(value = '') {
+  return String(value)
+    .split(',')
+    .map((username) => normalizeUsername(username))
+    .filter(Boolean);
+}
+
 function printHelp() {
   console.log(`Uso: npm run fetch:instagram -- [opções]
 
 Opções:
   --limit N          Máximo de posts por perfil (sobrepõe maxPosts)
   --profile USER     Processa apenas um perfil
+  --profiles a,b,c   Processa apenas os perfis informados (lote da matrix)
   --post URL         Processa um post/reel avulso (backfill)
+  --chunk-out DIR    Modo parcial: grava eventos/cache do lote em DIR
+  --images-out DIR   Salva imagens em DIR (padrão: public/images/instagram)
   --dry-run          Não grava JSON, cache nem imagens
   --force            Ignora o cache e reprocessa todos os posts
   -h, --help         Mostra esta ajuda`);
@@ -119,7 +139,7 @@ function imageUrlFor(item) {
   );
 }
 
-async function getImage(item, profile, { save }) {
+async function getImage(item, profile, { save, imagesDir = IMAGES_DIR }) {
   const url = imageUrlFor(item);
   if (!url) return null;
 
@@ -130,11 +150,18 @@ async function getImage(item, profile, { save }) {
     url,
   });
 
-  const dest = path.join(IMAGES_DIR, filename);
+  const dest = path.join(imagesDir, filename);
+  const sharedDest = path.join(IMAGES_DIR, filename);
 
   try {
-    if (fs.existsSync(dest)) {
-      const buffer = fs.readFileSync(dest);
+    // Reaproveita imagens já baixadas: primeiro no diretório do lote, depois
+    // no diretório versionado (comum entre execuções).
+    let existingFile = null;
+    if (fs.existsSync(dest)) existingFile = dest;
+    else if (fs.existsSync(sharedDest)) existingFile = sharedDest;
+
+    if (existingFile) {
+      const buffer = fs.readFileSync(existingFile);
       return {
         buffer,
         mimeType: mimeFromFilename(filename),
@@ -154,7 +181,7 @@ async function getImage(item, profile, { save }) {
     const contentType = (res.headers.get('content-type') || mimeFromFilename(filename)).split(';')[0];
 
     if (save) {
-      fs.mkdirSync(IMAGES_DIR, { recursive: true });
+      fs.mkdirSync(imagesDir, { recursive: true });
       fs.writeFileSync(dest, buffer);
     }
 
@@ -215,13 +242,15 @@ function groupItemsByProfile(items, profiles, args) {
   return Object.values(grouped);
 }
 
-async function processPost({ item, profile, args, geminiKey, geminiModel }) {
+async function processPost({ item, profile, args, geminiKey, geminiModel, imagesDir }) {
   const heuristic = parseCaption(item, profile);
   const needsGemini = heuristic.needsGemini && Boolean(geminiKey);
 
   // A imagem é necessária para o Gemini e/ou para salvar a thumbnail local.
   const shouldFetchImage = !args.dryRun || needsGemini;
-  const image = shouldFetchImage ? await getImage(item, profile, { save: !args.dryRun }) : null;
+  const image = shouldFetchImage
+    ? await getImage(item, profile, { save: !args.dryRun, imagesDir })
+    : null;
 
   let rawEvents = [];
   let method = 'heuristic';
@@ -311,7 +340,10 @@ export async function runPipeline(options = {}) {
     dryRun: Boolean(options.dryRun),
     force: Boolean(options.force),
     profile: options.profile ?? null,
+    profileNames: options.profileNames ?? null,
     post: options.post ?? null,
+    chunkOut: options.chunkOut ?? null,
+    imagesOut: options.imagesOut ?? null,
     help: false,
   };
 
@@ -332,9 +364,29 @@ export async function runPipeline(options = {}) {
   let profiles = Array.isArray(options.profiles) ? options.profiles : loadProfiles();
   profiles = profiles.filter((profile) => profile.enabled !== false);
 
+  if (args.profileNames && args.profileNames.length > 0) {
+    const wanted = new Set(args.profileNames.map((username) => normalizeUsername(username)));
+
+    profiles = profiles.filter((profile) => wanted.has(normalizeUsername(profile.username)));
+
+    const found = new Set(profiles.map((profile) => normalizeUsername(profile.username)));
+    const missing = [...wanted].filter((username) => !found.has(username));
+
+    if (missing.length > 0) {
+      console.warn(`⚠️ Perfis não encontrados/desativados: ${missing.map((u) => `@${u}`).join(', ')}`);
+    }
+  }
+
   if (args.profile) {
     profiles = profiles.filter((profile) => profile.username === args.profile);
   }
+
+  const chunkMode = Boolean(args.chunkOut);
+  const imagesDir = args.imagesOut
+    ? path.resolve(args.imagesOut)
+    : chunkMode
+      ? path.join(path.resolve(args.chunkOut), 'images')
+      : IMAGES_DIR;
 
   if (!args.post && profiles.length === 0) {
     console.log('⚠️ Nenhum perfil ativo para processar.');
@@ -346,8 +398,9 @@ export async function runPipeline(options = {}) {
       ? '🚀 Instagram pipeline (apify) — post avulso'
       : `🚀 Instagram pipeline (apify) — ${profiles.length} perfil(is)`,
   );
-  console.log(`   Modo: ${args.dryRun ? 'dry-run' : 'gravação'}${args.force ? ' | force' : ''}`);
+  console.log(`   Modo: ${args.dryRun ? 'dry-run' : 'gravação'}${args.force ? ' | force' : ''}${chunkMode ? ' | chunk' : ''}`);
   console.log(`   Gemini: ${geminiKey ? geminiModel : 'desativado (sem GEMINI_API_KEY)'}`);
+  if (chunkMode) console.log(`   Saída parcial: ${path.resolve(args.chunkOut)}`);
 
   const input = args.post
     ? {
@@ -373,7 +426,8 @@ export async function runPipeline(options = {}) {
   const buckets = groupItemsByProfile(items, profiles, args);
 
   const cache = args.dryRun ? {} : loadJson(CACHE_FILE, {});
-  const existingEvents = args.dryRun ? [] : loadJson(OUTPUT_FILE, []);
+  const existingEvents = args.dryRun || chunkMode ? [] : loadJson(OUTPUT_FILE, []);
+  const cacheUpdates = {};
 
   const newEvents = [];
   const summary = {
@@ -407,7 +461,14 @@ export async function runPipeline(options = {}) {
       }
 
       try {
-        const result = await processPost({ item, profile, args, geminiKey, geminiModel });
+        const result = await processPost({
+          item,
+          profile,
+          args,
+          geminiKey,
+          geminiModel,
+          imagesDir,
+        });
 
         if (result.usage) {
           summary.geminiInputTokens += result.usage.promptTokenCount || 0;
@@ -432,12 +493,15 @@ export async function runPipeline(options = {}) {
         }
 
         if (!args.dryRun && result.method !== 'error') {
-          cache[item.id] = {
+          const entry = {
             processedAt: new Date().toISOString(),
             method: result.method,
             reason: result.reason || null,
             eventIds: result.events.map((event) => event.id),
           };
+
+          cache[item.id] = entry;
+          cacheUpdates[item.id] = entry;
         }
       } catch (error) {
         summary.errors += 1;
@@ -453,9 +517,15 @@ export async function runPipeline(options = {}) {
   let removedImages = 0;
 
   if (!args.dryRun) {
-    saveJson(OUTPUT_FILE, merged);
-    saveJson(CACHE_FILE, cache);
-    removedImages = removeOrphanImages(IMAGES_DIR, merged);
+    if (chunkMode) {
+      const chunkDir = path.resolve(args.chunkOut);
+      saveJson(path.join(chunkDir, 'events.json'), merged);
+      saveJson(path.join(chunkDir, 'cache.json'), cacheUpdates);
+    } else {
+      saveJson(OUTPUT_FILE, merged);
+      saveJson(CACHE_FILE, cache);
+      removedImages = removeOrphanImages(IMAGES_DIR, merged);
+    }
   }
 
   console.log('\n📊 Resumo');
@@ -480,6 +550,9 @@ export async function runPipeline(options = {}) {
     if (merged.length > 0) {
       console.log(JSON.stringify(merged.slice(0, 3), null, 2));
     }
+  } else if (chunkMode) {
+    console.log(`\n✅ Lote salvo em ${path.resolve(args.chunkOut)}`);
+    console.log(`   Eventos do lote: ${merged.length} | Cache atualizado: ${Object.keys(cacheUpdates).length}`);
   } else {
     console.log(`\n✅ Eventos salvos em ${OUTPUT_FILE}`);
     console.log(`✅ Cache salvo em ${CACHE_FILE}`);

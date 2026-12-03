@@ -24,10 +24,20 @@ concurrency:
   group: data-sync
   cancel-in-progress: false
 
+env:
+  APIFY_ACTOR_ID: ${{ vars.APIFY_ACTOR_ID || 'shu8hvrXbJbY3Eb9W' }}
+  APIFY_POSTS_NEWER_THAN: ${{ vars.APIFY_POSTS_NEWER_THAN || '2 days' }}
+  GEMINI_MODEL: ${{ vars.GEMINI_MODEL || 'gemini-3.5-flash-lite' }}
+  APIFY_PROFILE_CHUNK_SIZE: ${{ vars.APIFY_PROFILE_CHUNK_SIZE || '10' }}
+
 jobs:
-  fetch-instagram:
+  prepare:
     runs-on: ubuntu-latest
     timeout-minutes: 45
+    outputs:
+      chunks: ${{ steps.chunks.outputs.chunks }}
+      total: ${{ steps.chunks.outputs.total }}
+      profiles: ${{ steps.chunks.outputs.profiles }}
 
     steps:
       - name: Checkout repository
@@ -47,24 +57,116 @@ jobs:
       - name: Run tests
         run: npm test
 
-      - name: Fetch Instagram posts
+      - name: Sync profiles
+        if: ${{ inputs.sync_profiles == true }}
         env:
           APIFY_TOKEN: ${{ secrets.APIFY_TOKEN }}
-          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
-          APIFY_ACTOR_ID: ${{ vars.APIFY_ACTOR_ID || 'shu8hvrXbJbY3Eb9W' }}
-          APIFY_POSTS_NEWER_THAN: ${{ vars.APIFY_POSTS_NEWER_THAN || '2 days' }}
-          GEMINI_MODEL: ${{ vars.GEMINI_MODEL || 'gemini-3.5-flash-lite' }}
         run: |
-          ARGS=""
+          ARGS="--skip-posts"
           if [ "${{ inputs.dry_run }}" = "true" ]; then
             ARGS="$ARGS --dry-run"
           fi
+          npm run sync:instagram -- $ARGS
 
-          if [ "${{ inputs.sync_profiles }}" = "true" ]; then
-            npm run sync:instagram -- $ARGS
-          else
-            npm run fetch:instagram -- $ARGS
+      - name: Compute profile chunks
+        id: chunks
+        run: node scripts/profile-chunks.mjs --size "$APIFY_PROFILE_CHUNK_SIZE" --github-output
+
+      - name: Upload profile config
+        uses: actions/upload-artifact@v4
+        with:
+          name: profile-config
+          path: |
+            scripts/instagram-profiles.json
+            scripts/profile-metadata.json
+          retention-days: 1
+
+  fetch:
+    needs: prepare
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      # Um lote com problema não cancela os demais.
+      fail-fast: false
+      matrix:
+        chunk: ${{ fromJson(needs.prepare.outputs.chunks) }}
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          token: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: 'npm'
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Download synced profile config
+        uses: actions/download-artifact@v4
+        with:
+          name: profile-config
+          path: scripts
+
+      - name: Fetch Instagram posts (chunk)
+        env:
+          APIFY_TOKEN: ${{ secrets.APIFY_TOKEN }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          CHUNK_PROFILES: ${{ join(matrix.chunk, ',') }}
+          CHUNK_DIR: scripts/.chunk-output/chunk-${{ strategy.job-index }}
+        run: |
+          ARGS=(--profiles "$CHUNK_PROFILES" --chunk-out "$CHUNK_DIR")
+          if [ "${{ inputs.dry_run }}" = "true" ]; then
+            ARGS+=(--dry-run)
           fi
+          npm run fetch:instagram -- "${ARGS[@]}"
+
+      - name: Upload chunk result
+        if: ${{ always() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: chunk-${{ strategy.job-index }}
+          path: scripts/.chunk-output/chunk-${{ strategy.job-index }}
+          if-no-files-found: warn
+          retention-days: 1
+
+  merge:
+    needs: [prepare, fetch]
+    # Mesmo se um lote falhar, os demais resultados são preservados.
+    if: ${{ always() && needs.prepare.result == 'success' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          token: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Download synced profile config
+        uses: actions/download-artifact@v4
+        with:
+          name: profile-config
+          path: scripts
+
+      - name: Download chunk results
+        continue-on-error: true
+        uses: actions/download-artifact@v4
+        with:
+          pattern: chunk-*
+          path: scripts/.chunk-output
+
+      - name: Merge chunk results
+        run: |
+          ARGS=""
+          if [ "${{ inputs.dry_run }}" = "true" ]; then
+            ARGS="--dry-run"
+          fi
+          node scripts/merge-chunks.mjs $ARGS
 
       - name: Check for changes
         id: changes
