@@ -2,11 +2,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 
-import {
-  buildEvents,
-  generateEventSlug,
-  parseLocalDate,
-} from './lib/events.mjs';
+import { buildEvents, generateEventSlug } from './lib/events.mjs';
 import {
   flyerToDataUri,
   renderCardJpeg,
@@ -31,31 +27,12 @@ function ensureOutputDir(file) {
   fs.mkdirSync(path.dirname(file), { recursive: true });
 }
 
-export function countUpcomingThisWeek(events, now = new Date()) {
-  const start = new Date(now.getFullYear(), now.getMonth(), now.getDate());
-  const end = new Date(start);
-  end.setDate(end.getDate() + 7);
-
-  return events.filter((event) => {
-    const date = parseLocalDate(event.date);
-    return date >= start && date < end;
-  }).length;
-}
-
-export async function generateHomeShareImage({ root, siteUrl, events, now = new Date() }) {
+export async function generateHomeShareImage({ root, siteUrl }) {
   const baseUrl = normalizeSiteUrl(siteUrl);
-  const eventCount = countUpcomingThisWeek(events, now);
-  const hash = shareHash(
-    [
-      baseUrl,
-      eventCount,
-      events.slice(0, 8).map((event) => event.id).join(','),
-      SHARE_TEMPLATE_VERSION,
-    ].join('|'),
-  );
+  const hash = shareHash([baseUrl, SHARE_TEMPLATE_VERSION].join('|'));
   const relativeUrl = `/share/home-${hash}.jpg`;
   const filePath = path.join(root, 'dist', relativeUrl.replace(/^\//, ''));
-  const element = renderHomeCard({ eventCount });
+  const element = renderHomeCard();
   const { buffer, quality } = await renderCardJpeg(element, {
     width: HOME_SHARE_WIDTH,
     height: HOME_SHARE_HEIGHT,
@@ -83,7 +60,6 @@ export async function generateHomeShareImage({ root, siteUrl, events, now = new 
     height: HOME_SHARE_HEIGHT,
     bytes: buffer.length,
     quality,
-    eventCount,
   };
 }
 
@@ -162,7 +138,7 @@ export async function generateEventShareImage(event, { root, siteUrl }) {
 export async function generateAllShareImages({ root = process.cwd(), siteUrl, events } = {}) {
   const baseUrl = normalizeSiteUrl(siteUrl);
   const allEvents = events || buildEvents(root);
-  const home = await generateHomeShareImage({ root, siteUrl: baseUrl, events: allEvents });
+  const home = await generateHomeShareImage({ root, siteUrl: baseUrl });
   const cards = [];
 
   for (const event of allEvents) {

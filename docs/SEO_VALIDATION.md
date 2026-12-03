@@ -75,7 +75,7 @@ Documentação para validação da otimização de SEO implementada em `agenda.m
 |---------|--------|---------|-----------|
 | `robots.txt` | ✅ | ~69 B | `Allow: /` + referência ao sitemap |
 | `sitemap.xml` | ✅ | ~266 B | URL principal, `changefreq: daily`, `priority: 1.0` |
-| `og-image.png` | ✅ | ~88 KB | 1200×1200, fallback estático quadrado da arte “Onda & Sol” |
+| `og-image.png` | ✅ | ~81 KB | 1200×1200, fallback estático quadrado da arte “Onda & Sol” |
 | `og-image.svg` | ✅ | ~3 KB | Legado: a arte de compartilhamento agora é gerada por `scripts/lib/share-card.mjs` |
 | `favicon.svg` | ✅ | ~1.1 KB | Ícone da marca (ondas e sol) |
 | `favicon-32x32.png` | ✅ | ~1 KB | PNG 32×32 |

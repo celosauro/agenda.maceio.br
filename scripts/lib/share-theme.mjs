@@ -20,7 +20,7 @@ export const SHARE_MAX_BYTES = 300 * 1024;
  * Suba esta versão sempre que o desenho do card mudar (cache de OG) e rode
  * `npm run share:static-og` para atualizar o fallback public/og-image.png.
  */
-export const SHARE_TEMPLATE_VERSION = '2026-12-03-1';
+export const SHARE_TEMPLATE_VERSION = '2026-12-03-2';
 
 export const COLORS = {
   coral: '#E11D48',

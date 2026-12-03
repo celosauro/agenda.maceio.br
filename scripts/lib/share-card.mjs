@@ -256,10 +256,7 @@ function backgroundDecorations() {
   ];
 }
 
-export function renderHomeCard({ eventCount = 0 } = {}) {
-  const note =
-    eventCount > 0 ? `${eventCount} eventos esta semana` : 'Atualizado diariamente';
-
+export function renderHomeCard() {
   return h(
     'div',
     {
@@ -274,183 +271,88 @@ export function renderHomeCard({ eventCount = 0 } = {}) {
         fontFamily: 'Inter',
       },
     },
-    // Sol: fica atrás do card, aparecendo no canto superior direito.
+    // Sol grande, atrás da marca, para dar cor ao thumbnail.
     h('div', {
       style: {
         position: 'absolute',
-        right: 60,
-        top: 90,
-        width: 300,
-        height: 300,
+        right: 30,
+        top: 5,
+        width: 350,
+        height: 350,
         borderRadius: '50%',
-        backgroundColor: 'rgba(245,158,11,0.13)',
+        backgroundColor: 'rgba(245,158,11,0.12)',
       },
     }),
     h('div', {
       style: {
         position: 'absolute',
-        right: 100,
-        top: 130,
-        width: 220,
-        height: 220,
+        right: 80,
+        top: 55,
+        width: 270,
+        height: 270,
         borderRadius: '50%',
         backgroundImage: `linear-gradient(135deg, ${COLORS.amberLight}, ${COLORS.amber})`,
       },
     }),
-    // Ondas de fundo, visíveis abaixo do card.
+    // Ondas de fundo; o miolo fica livre para a marca.
     h('img', {
-      src: svgDataUri(waveSvg(COLORS.coral, 320)),
+      src: svgDataUri(waveSvg(COLORS.coral, 300)),
       width: HOME_SHARE_WIDTH,
-      height: 320,
+      height: 300,
       style: {
         position: 'absolute',
         left: 0,
         bottom: 0,
         width: HOME_SHARE_WIDTH,
-        height: 320,
-        opacity: 0.1,
+        height: 300,
+        opacity: 0.12,
       },
     }),
     h('img', {
-      src: svgDataUri(waveSvg(COLORS.coral, 220)),
+      src: svgDataUri(waveSvg(COLORS.coral, 200)),
       width: HOME_SHARE_WIDTH,
-      height: 220,
+      height: 200,
       style: {
         position: 'absolute',
         left: 0,
         bottom: 0,
         width: HOME_SHARE_WIDTH,
-        height: 220,
-        opacity: 0.07,
+        height: 200,
+        opacity: 0.08,
       },
     }),
-    // Card branco central: a área que sobrevive ao thumbnail 1:1 do WhatsApp.
+    // Composição thumbnail-first: só marca + uma linha curta.
     h(
       'div',
       {
         style: {
           position: 'absolute',
-          left: 120,
-          top: 180,
-          width: 960,
-          height: 860,
+          left: 0,
+          right: 0,
+          top: 0,
+          bottom: 0,
           display: 'flex',
           flexDirection: 'column',
           alignItems: 'center',
           justifyContent: 'center',
-          padding: '56px 64px',
-          backgroundColor: COLORS.white,
-          border: `1px solid ${COLORS.rose100}`,
-          borderRadius: 44,
-          boxShadow: '0 34px 80px rgba(136,19,55,0.16)',
-          overflow: 'hidden',
           zIndex: 2,
         },
       },
-      h('div', {
-        style: {
-          position: 'absolute',
-          left: 0,
-          top: 0,
-          right: 0,
-          height: 8,
-          backgroundColor: COLORS.coral,
-        },
-      }),
-      wordmark({ size: 128, variant: 'stacked' }),
+      wordmark({ size: 200, variant: 'stacked' }),
       h(
         'div',
         {
           style: {
             display: 'flex',
-            marginTop: 40,
-            fontSize: 15,
-            fontWeight: 800,
-            letterSpacing: 3.5,
-            color: COLORS.coral,
-            textAlign: 'center',
-            textTransform: 'uppercase',
-          },
-        },
-        'A agenda cultural de Maceió',
-      ),
-      h(
-        'div',
-        {
-          style: {
-            display: 'flex',
-            marginTop: 24,
-            width: '100%',
-            maxWidth: 760,
-            fontSize: 30,
-            lineHeight: 1.35,
+            marginTop: 56,
+            fontSize: 52,
+            fontWeight: 600,
+            letterSpacing: -0.5,
             color: COLORS.slate600,
-            fontWeight: 400,
             textAlign: 'center',
           },
         },
-        'Descubra o que a cidade tem de melhor: shows, teatro, festivais, exposições e barzinhos.',
-      ),
-      h(
-        'div',
-        {
-          style: {
-            display: 'flex',
-            flexWrap: 'wrap',
-            justifyContent: 'center',
-            gap: 12,
-            marginTop: 34,
-            width: '100%',
-            maxWidth: 800,
-          },
-        },
-        ...['Shows', 'Teatro', 'Festivais', 'Stand-up', 'Exposições'].map((label) =>
-          h(
-            'div',
-            {
-              key: label,
-              style: {
-                display: 'flex',
-                padding: '11px 18px',
-                borderRadius: 999,
-                backgroundColor: COLORS.rose50,
-                border: `1px solid ${COLORS.rose200}`,
-                color: COLORS.coralDark,
-                fontSize: 15,
-                fontWeight: 800,
-              },
-            },
-            label,
-          ),
-        ),
-      ),
-      h(
-        'div',
-        {
-          style: {
-            display: 'flex',
-            marginTop: 34,
-            fontSize: 17,
-            fontWeight: 800,
-            color: COLORS.coralDark,
-          },
-        },
-        'agenda.maceio.br',
-      ),
-      h(
-        'div',
-        {
-          style: {
-            display: 'flex',
-            marginTop: 12,
-            fontSize: 12,
-            fontWeight: 700,
-            letterSpacing: 1,
-            color: COLORS.slate500,
-            textTransform: 'uppercase',
-          },
-        },
-        note,
+        'Eventos em Maceió',
       ),
     ),
   );

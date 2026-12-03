@@ -17,7 +17,7 @@ import {
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 
 async function main() {
-  const png = await renderCardPng(renderHomeCard({ eventCount: 0 }), {
+  const png = await renderCardPng(renderHomeCard(), {
     width: HOME_SHARE_WIDTH,
     height: HOME_SHARE_HEIGHT,
   });

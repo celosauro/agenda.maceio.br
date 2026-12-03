@@ -55,7 +55,7 @@ async function assertShareJpeg(buffer, expectedWidth = SHARE_WIDTH, expectedHeig
 }
 
 test('home gera JPEG 1200×1200 dentro do orçamento', async () => {
-  const { buffer } = await renderCardJpeg(renderHomeCard({ eventCount: 8 }), {
+  const { buffer } = await renderCardJpeg(renderHomeCard(), {
     width: HOME_SHARE_WIDTH,
     height: HOME_SHARE_HEIGHT,
   });

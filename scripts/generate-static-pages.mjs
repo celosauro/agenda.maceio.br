@@ -378,7 +378,6 @@ async function main() {
   const homeShare = await generateHomeShareImage({
     root: ROOT,
     siteUrl: SITE_URL,
-    events,
   });
   const homeAlt = 'Agenda Maceió — eventos, shows e cultura na capital alagoana';
   baseHtml = applyShareMeta(baseHtml, homeShare, homeAlt);
