@@ -314,6 +314,27 @@
     "extraction": "gemini"
   },
   {
+    "id": "ig-botecodocervejeiro_-4043724056019896798-0",
+    "title": "Tem pagode que basta ouvir o primeiro acorde pra mesa inteira cantar junto!",
+    "category": "BARZINHO",
+    "thumbnail": "/images/instagram/2026-12-03-botecodocervejeiro_-4043724056019896798.jpg",
+    "date": "2026-12-03T21:00:00",
+    "time": "21:00",
+    "description": "Tem pagode que basta ouvir o primeiro acorde pra mesa inteira cantar junto! 🎶🍻\n\nHoje, 03/12, tem Quinta do Pagode no Boteco do Cervejeiro, com o Pagodão das Antigas puxando os clássicos que a gente sabe de cor. Quem faz o coro é vocês! 🎤\n\n🎟️ Entrada free pra todo mundo até as 21h.\n\nManda no grupo e combina de chegar cedo. A gente se vê no Cervejeiro! 🍻",
+    "location": "Boteco do Cervejeiro",
+    "address": "Maceió - AL",
+    "price": null,
+    "priceNote": null,
+    "ticketUrl": null,
+    "destaque": "nao",
+    "source": "instagram",
+    "sourceType": "post",
+    "sourceUsername": "botecodocervejeiro_",
+    "sourceUrl": "https://www.instagram.com/p/DgeMZq4xIne/",
+    "mediaType": "Image",
+    "extraction": "heuristic"
+  },
+  {
     "id": "ig-hypehousemaceio-4042812894248130802-0",
     "title": "Pabllo: The Eras na Hype House",
     "category": "SHOW",

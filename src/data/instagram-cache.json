@@ -426,5 +426,21 @@
     "method": "skipped",
     "reason": "not-a-cultural-event",
     "eventIds": []
+  },
+  "4043724056019896798": {
+    "processedAt": "2026-12-03T04:34:09.661Z",
+    "method": "heuristic",
+    "reason": null,
+    "eventIds": [
+      "ig-botecodocervejeiro_-4043724056019896798-0"
+    ]
+  },
+  "4043727533551018725": {
+    "processedAt": "2026-12-03T04:34:10.676Z",
+    "method": "heuristic",
+    "reason": null,
+    "eventIds": [
+      "ig-botecodocervejeiro_-4043727533551018725-0"
+    ]
   }
 }
