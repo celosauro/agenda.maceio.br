@@ -214,5 +214,217 @@
     "eventIds": [
       "ig-hypehousemaceio-4043361490353580164-0"
     ]
+  },
+  "3823726632973226850": {
+    "processedAt": "2026-12-03T03:06:41.379Z",
+    "method": "skipped",
+    "reason": "no-event-signal",
+    "eventIds": []
+  },
+  "4043329054904975358": {
+    "processedAt": "2026-12-03T03:06:45.670Z",
+    "method": "skipped",
+    "reason": "not-a-cultural-event",
+    "eventIds": []
+  },
+  "4043250136066136497": {
+    "processedAt": "2026-12-03T03:06:48.297Z",
+    "method": "skipped",
+    "reason": "no-event-signal",
+    "eventIds": []
+  },
+  "4042577738828424328": {
+    "processedAt": "2026-12-03T03:06:52.705Z",
+    "method": "gemini",
+    "reason": null,
+    "eventIds": [
+      "ig-kanoa_bar-4042577738828424328-0",
+      "ig-kanoa_bar-4042577738828424328-1"
+    ]
+  },
+  "4042529385734263177": {
+    "processedAt": "2026-12-03T03:06:56.906Z",
+    "method": "skipped",
+    "reason": "not-a-cultural-event",
+    "eventIds": []
+  },
+  "4043335457814564935": {
+    "processedAt": "2026-12-03T03:07:00.897Z",
+    "method": "gemini",
+    "reason": null,
+    "eventIds": [
+      "ig-kanoa_bar-4043335457814564935-0",
+      "ig-kanoa_bar-4043335457814564935-1"
+    ]
+  },
+  "4003572810540161072": {
+    "processedAt": "2026-12-03T03:07:02.482Z",
+    "method": "heuristic",
+    "reason": null,
+    "eventIds": [
+      "ig-orakulochopperia-4003572810540161072-0"
+    ]
+  },
+  "4043508487002494840": {
+    "processedAt": "2026-12-03T03:07:04.102Z",
+    "method": "heuristic",
+    "reason": null,
+    "eventIds": [
+      "ig-rexjazzbar-4043508487002494840-0"
+    ]
+  },
+  "4043563236386539996": {
+    "processedAt": "2026-12-03T03:07:04.527Z",
+    "method": "heuristic",
+    "reason": null,
+    "eventIds": [
+      "ig-rexjazzbar-4043563236386539996-0"
+    ]
+  },
+  "4043350140562776185": {
+    "processedAt": "2026-12-03T03:07:05.467Z",
+    "method": "heuristic",
+    "reason": null,
+    "eventIds": [
+      "ig-rexjazzbar-4043350140562776185-0"
+    ]
+  },
+  "4043399849495149718": {
+    "processedAt": "2026-12-03T03:07:08.030Z",
+    "method": "skipped",
+    "reason": "not-a-cultural-event",
+    "eventIds": []
+  },
+  "4043606089045280042": {
+    "processedAt": "2026-12-03T03:07:11.865Z",
+    "method": "heuristic",
+    "reason": null,
+    "eventIds": [
+      "ig-rexjazzbar-4043606089045280042-0"
+    ]
+  },
+  "4042067869240594788": {
+    "processedAt": "2026-12-03T03:07:13.404Z",
+    "method": "skipped",
+    "reason": "no-event-signal",
+    "eventIds": []
+  },
+  "4031733432508494749": {
+    "processedAt": "2026-12-03T03:07:16.354Z",
+    "method": "gemini",
+    "reason": null,
+    "eventIds": [
+      "ig-popfuzzpub-4031733432508494749-0"
+    ]
+  },
+  "4042585026193605033": {
+    "processedAt": "2026-12-03T03:07:17.532Z",
+    "method": "heuristic",
+    "reason": null,
+    "eventIds": [
+      "ig-cafedelamusiquemaceio-4042585026193605033-0"
+    ]
+  },
+  "4042596424104696728": {
+    "processedAt": "2026-12-03T03:07:23.626Z",
+    "method": "skipped",
+    "reason": "not-a-cultural-event",
+    "eventIds": []
+  },
+  "4043610980184599563": {
+    "processedAt": "2026-12-03T03:07:28.675Z",
+    "method": "skipped",
+    "reason": "not-a-cultural-event",
+    "eventIds": []
+  },
+  "4042886414761394714": {
+    "processedAt": "2026-12-03T03:07:32.187Z",
+    "method": "skipped",
+    "reason": "not-a-cultural-event",
+    "eventIds": []
+  },
+  "3994953684540152410": {
+    "processedAt": "2026-12-03T03:07:37.136Z",
+    "method": "skipped",
+    "reason": "not-a-cultural-event",
+    "eventIds": []
+  },
+  "4043271352072155669": {
+    "processedAt": "2026-12-03T03:07:41.073Z",
+    "method": "skipped",
+    "reason": "not-a-cultural-event",
+    "eventIds": []
+  },
+  "3984823095847975667": {
+    "processedAt": "2026-12-03T03:07:46.078Z",
+    "method": "skipped",
+    "reason": "not-a-cultural-event",
+    "eventIds": []
+  },
+  "3977451985783267609": {
+    "processedAt": "2026-12-03T03:07:50.015Z",
+    "method": "skipped",
+    "reason": "not-a-cultural-event",
+    "eventIds": []
+  },
+  "3975939540186993224": {
+    "processedAt": "2026-12-03T03:07:52.976Z",
+    "method": "skipped",
+    "reason": "not-a-cultural-event",
+    "eventIds": []
+  },
+  "4043415075853489606": {
+    "processedAt": "2026-12-03T03:07:54.217Z",
+    "method": "heuristic",
+    "reason": null,
+    "eventIds": [
+      "ig-centrodeconvencoesmaceio-4043415075853489606-0"
+    ]
+  },
+  "4042645118835322547": {
+    "processedAt": "2026-12-03T03:07:55.615Z",
+    "method": "heuristic",
+    "reason": null,
+    "eventIds": [
+      "ig-artepajucara-4042645118835322547-0"
+    ]
+  },
+  "4042557294184388829": {
+    "processedAt": "2026-12-03T03:07:55.941Z",
+    "method": "heuristic",
+    "reason": null,
+    "eventIds": [
+      "ig-artepajucara-4042557294184388829-0"
+    ]
+  },
+  "4041141140900129353": {
+    "processedAt": "2026-12-03T03:07:58.062Z",
+    "method": "heuristic",
+    "reason": null,
+    "eventIds": [
+      "ig-artepajucara-4041141140900129353-0"
+    ]
+  },
+  "4043376852740704964": {
+    "processedAt": "2026-12-03T03:07:59.288Z",
+    "method": "heuristic",
+    "reason": null,
+    "eventIds": [
+      "ig-artepajucara-4043376852740704964-0"
+    ]
+  },
+  "4042647505134240386": {
+    "processedAt": "2026-12-03T03:08:01.747Z",
+    "method": "heuristic",
+    "reason": null,
+    "eventIds": [
+      "ig-artepajucara-4042647505134240386-0"
+    ]
+  },
+  "4038145316221342338": {
+    "processedAt": "2026-12-03T03:08:06.088Z",
+    "method": "skipped",
+    "reason": "not-a-cultural-event",
+    "eventIds": []
   }
 }

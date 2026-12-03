@@ -7,8 +7,8 @@ on:
   # Executar manualmente
   workflow_dispatch:
     inputs:
-      refresh_profiles:
-        description: 'Rebuscar detalhes de todos os perfis'
+      sync_profiles:
+        description: 'Sincronizar perfis de profiles-to-fetch.md antes de buscar posts'
         type: boolean
         default: false
       dry_run:
@@ -16,17 +16,18 @@ on:
         type: boolean
         default: false
 
-  # Executar a cada 6 horas
+  # Buscar posts a cada 6 horas
   schedule:
     - cron: '0 */6 * * *'
 
 concurrency:
-  group: fetch-instagram
+  group: data-sync
   cancel-in-progress: false
 
 jobs:
   fetch-instagram:
     runs-on: ubuntu-latest
+    timeout-minutes: 45
 
     steps:
       - name: Checkout repository
@@ -37,7 +38,7 @@ jobs:
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: '20'
+          node-version: '22'
           cache: 'npm'
 
       - name: Install dependencies
@@ -46,7 +47,7 @@ jobs:
       - name: Run tests
         run: npm test
 
-      - name: Sync profiles and fetch posts
+      - name: Fetch Instagram posts
         env:
           APIFY_TOKEN: ${{ secrets.APIFY_TOKEN }}
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
@@ -55,17 +56,14 @@ jobs:
           GEMINI_MODEL: ${{ vars.GEMINI_MODEL || 'gemini-3.5-flash-lite' }}
         run: |
           ARGS=""
-          if [ "${{ github.event.inputs.refresh_profiles }}" = "true" ]; then
-            ARGS="$ARGS --refresh-profiles"
-          fi
-          if [ "${{ github.event.inputs.dry_run }}" = "true" ]; then
+          if [ "${{ inputs.dry_run }}" = "true" ]; then
             ARGS="$ARGS --dry-run"
           fi
 
-          if [ -n "$ARGS" ]; then
+          if [ "${{ inputs.sync_profiles }}" = "true" ]; then
             npm run sync:instagram -- $ARGS
           else
-            npm run sync:instagram
+            npm run fetch:instagram -- $ARGS
           fi
 
       - name: Check for changes
@@ -89,6 +87,6 @@ jobs:
         run: |
           git config --local user.email "github-actions[bot]@users.noreply.github.com"
           git config --local user.name "github-actions[bot]"
-          git commit -m "📸 Atualizar perfis e eventos do Instagram [skip ci]"
+          git commit -m "📸 Atualizar eventos do Instagram [skip ci]"
           git pull --rebase origin main
-          git push
+          git push origin HEAD:main

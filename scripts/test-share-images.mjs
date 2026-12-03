@@ -26,7 +26,7 @@ const EVENT = {
   id: 'fixture-varandinha',
   title: 'Varandinha — Alan Araújo, Diggo e DJ Alexx',
   category: 'SHOW',
-  thumbnail: '/images/instagram/2026-12-01-maikaimaceio-4042644358383555146.jpg',
+  thumbnail: '/scripts/fixtures/flyer.svg',
   date: '2026-12-04T22:00:00',
   time: '22:00',
   description: 'Abertura de verão no Maikai.',
