@@ -5,7 +5,7 @@
  * configuração monitorada, preservando ajustes manuais.
  */
 
-export const MAX_PROFILES = 50;
+export const MAX_PROFILES = 200;
 export const MAX_NEW_PER_RUN = 10;
 
 const EMOJI_RE =

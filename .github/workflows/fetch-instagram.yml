@@ -8,7 +8,7 @@ on:
   workflow_dispatch:
     inputs:
       sync_profiles:
-        description: 'Sincronizar perfis de profiles-to-fetch.md antes de buscar posts'
+        description: 'Sincronizar perfis da aba Perfis (Google Sheets) antes de buscar posts'
         type: boolean
         default: false
       dry_run:
@@ -29,6 +29,9 @@ env:
   APIFY_POSTS_NEWER_THAN: ${{ vars.APIFY_POSTS_NEWER_THAN || '2 days' }}
   GEMINI_MODEL: ${{ vars.GEMINI_MODEL || 'gemini-3.5-flash-lite' }}
   APIFY_PROFILE_CHUNK_SIZE: ${{ vars.APIFY_PROFILE_CHUNK_SIZE || '10' }}
+  MAX_PROFILES: ${{ vars.MAX_PROFILES || '200' }}
+  MAX_NEW_PER_RUN: ${{ vars.MAX_NEW_PER_RUN || '10' }}
+  GOOGLE_PROFILES_SHEET_NAME: ${{ vars.GOOGLE_PROFILES_SHEET_NAME || 'Perfis' }}
 
 jobs:
   prepare:
@@ -61,6 +64,8 @@ jobs:
         if: ${{ inputs.sync_profiles == true }}
         env:
           APIFY_TOKEN: ${{ secrets.APIFY_TOKEN }}
+          GOOGLE_SPREADSHEET_ID: ${{ secrets.GOOGLE_SPREADSHEET_ID }}
+          GOOGLE_CREDENTIALS: ${{ secrets.GOOGLE_CREDENTIALS }}
         run: |
           ARGS="--skip-posts"
           if [ "${{ inputs.dry_run }}" = "true" ]; then

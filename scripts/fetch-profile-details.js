@@ -1,5 +1,5 @@
 /**
- * Busca metadados (details) dos perfis listados em scripts/profiles-to-fetch.md.
+ * Busca metadados (details) dos perfis listados na aba "Perfis" do Google Sheets.
  *
  * Uso:
  *   node scripts/fetch-profile-details.js
@@ -12,26 +12,11 @@ import path from 'path';
 
 import { loadLocalEnv, PROJECT_ROOT } from './lib/env.js';
 import { runActor } from './lib/apify-client.js';
-import { parseProfileUrls } from './lib/profile-sync.js';
+import { loadProfileUsernames } from './lib/profile-sheet.js';
 
-const LIST_FILE = path.join(PROJECT_ROOT, 'scripts', 'profiles-to-fetch.md');
 const OUTPUT_DIR = path.join(PROJECT_ROOT, 'scripts', '.spike-output');
 const OUTPUT_FILE = path.join(OUTPUT_DIR, 'profile-details.json');
 const DEFAULT_ACTOR_ID = 'shu8hvrXbJbY3Eb9W';
-
-function readProfileUrls(file) {
-  if (!fs.existsSync(file)) {
-    throw new Error(`Arquivo não encontrado: ${file}`);
-  }
-
-  const { usernames, ignored } = parseProfileUrls(fs.readFileSync(file, 'utf-8'));
-
-  if (ignored.length > 0) {
-    console.warn(`⚠️ ${ignored.length} linha(s) ignorada(s) em ${file}.`);
-  }
-
-  return usernames;
-}
 
 function formatNumber(value) {
   return new Intl.NumberFormat('pt-BR').format(Number(value) || 0);
@@ -47,10 +32,14 @@ async function main() {
     throw new Error('APIFY_TOKEN não definido. Configure no .env.');
   }
 
-  const usernames = readProfileUrls(LIST_FILE);
+  const { usernames, ignored, sheetName } = await loadProfileUsernames();
+
+  if (ignored.length > 0) {
+    console.warn(`⚠️ ${ignored.length} linha(s) ignorada(s) na aba "${sheetName}".`);
+  }
 
   if (usernames.length === 0) {
-    throw new Error(`Nenhum perfil encontrado em ${LIST_FILE}.`);
+    throw new Error(`Nenhum perfil encontrado na aba "${sheetName}".`);
   }
 
   console.log(`🔎 Buscando detalhes de ${usernames.length} perfil(is)...`);

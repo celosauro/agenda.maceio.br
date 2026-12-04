@@ -217,6 +217,13 @@ GEMINI_MODEL=gemini-3.5-flash-lite
 MAX_POSTS_PER_PROFILE=5
 APIFY_PROFILE_CHUNK_SIZE=10
 SCRAPER_PROVIDER=apify
+MAX_PROFILES=200
+MAX_NEW_PER_RUN=10
+
+# Google Sheets (fonte da lista de perfis)
+GOOGLE_SPREADSHEET_ID=seu_id_da_planilha
+GOOGLE_CREDENTIALS={"type":"service_account",...}
+GOOGLE_PROFILES_SHEET_NAME=Perfis
 ```
 
 ### 3.2 Referência
@@ -230,6 +237,11 @@ SCRAPER_PROVIDER=apify
 | `GEMINI_API_KEY` | Só para o fallback | — | Gemini |
 | `GEMINI_MODEL` | Não | `gemini-3.5-flash-lite` | Gemini |
 | `MAX_POSTS_PER_PROFILE` | Não | `5` | Limite por perfil |
+| `MAX_PROFILES` | Não | `200` | Teto total de perfis monitorados |
+| `MAX_NEW_PER_RUN` | Não | `10` | Novos perfis adicionados por execução |
+| `GOOGLE_SPREADSHEET_ID` | Sim (sync de perfis) | — | Planilha com a aba `Perfis` |
+| `GOOGLE_CREDENTIALS` | Sim (sync de perfis) | — | Conta de serviço do Google Sheets |
+| `GOOGLE_PROFILES_SHEET_NAME` | Não | `Perfis` | Nome da aba com a lista de perfis |
 | `SCRAPER_PROVIDER` | Não | `apify` | Reservado para provedores futuros |
 
 Sem `GEMINI_API_KEY`, o pipeline roda em **modo heurístico** e registra no cache os posts que precisariam de IA (`method: "pending-gemini"`).
@@ -246,31 +258,45 @@ node --env-file=.env scripts/instagram-pipeline.js
 
 ## 4. Perfis monitorados
 
-A lista de entrada fica em `scripts/profiles-to-fetch.md`:
+A lista de entrada fica na aba **Perfis** da planilha usada pelos eventos, com uma única coluna:
 
-```text
-https://www.instagram.com/fmacmaceio/
-https://www.instagram.com/escritoriobotequimmcz/
-```
+| A |
+|---|
+| profile |
+| https://www.instagram.com/fmacmaceio/ |
+| @escritoriobotequimmcz |
+
+A linha 1 pode ser um cabeçalho (`profile`, `perfil`, `url`...), que é ignorado. Aceita URL completa, `@handle` ou username. A planilha precisa estar compartilhada como **Leitor** com a conta de serviço de `GOOGLE_CREDENTIALS`.
+
+Variáveis usadas pelo sync:
+
+- `GOOGLE_SPREADSHEET_ID` — ID da planilha (o mesmo usado pelos eventos).
+- `GOOGLE_CREDENTIALS` — JSON da conta de serviço.
+- `GOOGLE_PROFILES_SHEET_NAME` — nome da aba (padrão `Perfis`).
+
+Sem essas variáveis, `npm run sync:instagram` e `npm run fetch:profiles` falham com erro explícito.
 
 A cada execução, `npm run sync:instagram`:
 
-1. Lê a lista.
+1. Lê a aba.
 2. Busca detalhes na Apify **apenas para perfis novos** (ou todos com `--refresh-profiles`).
 3. Adiciona os novos em `scripts/instagram-profiles.json` com `enabled: true`.
 4. Preserva categoria, local, endereço, `maxPosts` e `enabled` dos perfis já existentes.
 5. Executa o pipeline de posts e atualiza eventos, cache e imagens.
 
+O workflow `.github/workflows/sync-profiles.yml` roda apenas o sync de perfis a cada 2 horas (`--skip-posts`). O `.github/workflows/fetch-instagram.yml` continua buscando posts a cada 6 horas e já usa a configuração atualizada.
+
 ### 4.1 Regras
 
-- **Política aditiva**: remover uma URL da lista não remove o perfil. Use `--prune` para apenas desativá-lo.
+- **Política aditiva**: remover uma URL da aba não remove o perfil. Use `--prune` para apenas desativá-lo.
 - Novos perfis recebem categoria/local/endereço inferidos por heurística. Quando a categoria não é reconhecida, o perfil recebe `needsReview: true`.
 - `enabled: false` ignora o perfil.
 - `maxPosts` controla quantos posts recentes são pedidos.
 - `defaultLocation` e `defaultAddress` são usados quando a legenda/flyer não informa.
 - `scrapeStories` permanece `false` na v0.
-- Limites de segurança: **50 perfis no total** e **10 novos por execução**.
+- Limites de segurança configuráveis: `MAX_PROFILES` (padrão **200**) e `MAX_NEW_PER_RUN` (padrão **10**).
 - Metadados ficam em `scripts/profile-metadata.json`, sem URLs de CDN que expiram.
+- A planilha vazia aborta o sync, para não alterar a configuração por engano.
 
 Exemplo de item em `scripts/instagram-profiles.json`:
 
@@ -295,6 +321,8 @@ npm run sync:instagram -- --dry-run
 npm run sync:instagram -- --refresh-profiles
 npm run sync:instagram -- --prune
 npm run sync:instagram -- --skip-posts
+npm run seed:profiles-sheet -- --dry-run
+npm run seed:profiles-sheet
 ```
 
 O workflow divide os perfis ativos em lotes e roda cada lote em um job
@@ -409,6 +437,9 @@ env:
   APIFY_ACTOR_ID: ${{ vars.APIFY_ACTOR_ID || 'shu8hvrXbJbY3Eb9W' }}
   APIFY_POSTS_NEWER_THAN: ${{ vars.APIFY_POSTS_NEWER_THAN || '2 days' }}
   APIFY_PROFILE_CHUNK_SIZE: ${{ vars.APIFY_PROFILE_CHUNK_SIZE || '10' }}
+  MAX_PROFILES: ${{ vars.MAX_PROFILES || '200' }}
+  MAX_NEW_PER_RUN: ${{ vars.MAX_NEW_PER_RUN || '10' }}
+  GOOGLE_PROFILES_SHEET_NAME: ${{ vars.GOOGLE_PROFILES_SHEET_NAME || 'Perfis' }}
   GEMINI_MODEL: ${{ vars.GEMINI_MODEL || 'gemini-3.5-flash-lite' }}
 ```
 
@@ -417,10 +448,14 @@ lotes), `fetch` (matrix com um job por lote, em paralelo) e `merge` (une
 eventos, cache e imagens e faz um único commit). Com `APIFY_PROFILE_CHUNK_SIZE=10`
 e 30 perfis ativos, rodam 3 jobs simultâneos.
 
+O workflow `.github/workflows/sync-profiles.yml` usa as mesmas credenciais do
+Google Sheets e roda `--skip-posts` a cada 2 horas.
+
 Os secrets do Google Sheets continuam separados:
 
 - `GOOGLE_SPREADSHEET_ID`
 - `GOOGLE_SHEET_NAME`
+- `GOOGLE_PROFILES_SHEET_NAME` (variável; padrão `Perfis`)
 - `GOOGLE_CREDENTIALS`
 
 ---

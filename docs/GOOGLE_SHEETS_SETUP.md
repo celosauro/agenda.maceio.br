@@ -1,6 +1,6 @@
-# 📊 Configuração do Google Sheets como Fonte de Eventos
+# 📊 Configuração do Google Sheets como Fonte de Eventos e Perfis
 
-Este guia explica como configurar uma planilha Google Sheets privada como fonte de dados para os eventos.
+Este guia explica como configurar uma planilha Google Sheets privada como fonte de dados para os eventos e para a lista de perfis do Instagram monitorados.
 
 ## 🔐 Passo 1: Criar uma Conta de Serviço no Google Cloud
 
@@ -54,6 +54,54 @@ Este guia explica como configurar uma planilha Google Sheets privada como fonte 
 | 1 | Show do Alceu | SHOW | https://... | 2026-02-15 | 20:00 | Grande show... | Teatro Deodoro | Praça Marechal Deodoro | 80 | https://... |
 | 2 | Peça Teatral | TEATRO | https://... | 2026-02-20 | 19:30 | Comédia... | Teatro Gustavo Leite | Rua do Livramento | | |
 
+## 👤 Passo 2.1: Criar a aba Perfis
+
+A lista de perfis monitorados fica em uma segunda aba da mesma planilha.
+
+1. Crie uma aba chamada **Perfis** (ou defina outro nome em `GOOGLE_PROFILES_SHEET_NAME`).
+2. A aba tem **apenas uma coluna**, com uma URL, `@handle` ou username por linha.
+3. A linha 1 pode ser um cabeçalho (`profile`, `perfil`, `url`...); ele é ignorado.
+
+| A |
+|---|
+| profile |
+| https://www.instagram.com/fmacmaceio/ |
+| @escritoriobotequimmcz |
+
+```text
+profile
+https://www.instagram.com/fmacmaceio/
+@escritoriobotequimmcz
+```
+
+Basta adicionar uma linha para monitorar um novo perfil. A cada 2 horas o
+workflow **Sync Instagram Profiles** lê a aba, busca os detalhes dos perfis
+novos na Apify e atualiza `scripts/instagram-profiles.json`.
+
+- Perfis removidos da aba **não** são removidos automaticamente (política aditiva). Use `--prune` manualmente para desativá-los.
+- A ativação/desativação individual continua em `scripts/instagram-profiles.json` (`enabled`).
+
+### Semear a aba com os perfis já existentes
+
+O script `npm run seed:profiles-sheet` lê `scripts/instagram-profiles.json`,
+une com o que já existe na aba e grava uma URL por linha, criando a aba se
+necessário.
+
+Para gravar, a conta de serviço precisa de acesso de **Editor** à planilha
+(somente durante o seed; depois pode voltar para **Leitor**).
+
+No GitHub, rode manualmente o workflow **Seed Profiles Sheet**:
+
+1. `dry_run = true` (padrão) para conferir a lista.
+2. Rode de novo com `dry_run = false` para gravar.
+
+Localmente:
+
+```bash
+npm run seed:profiles-sheet -- --dry-run
+npm run seed:profiles-sheet
+```
+
 ## 🔗 Passo 3: Compartilhar a Planilha com a Conta de Serviço
 
 1. Abra o arquivo JSON baixado no Passo 1
@@ -64,6 +112,10 @@ Este guia explica como configurar uma planilha Google Sheets privada como fonte 
 6. Desmarque "Notificar pessoas" e clique em **Compartilhar**
 
 ⚠️ **Importante**: A planilha permanece privada! Só a conta de serviço terá acesso.
+
+> Para semear a aba `Perfis` com `seed:profiles-sheet`, a conta de serviço
+> precisa de permissão de **Editor**. Depois do seed, volte para **Leitor** —
+> a sincronização periódica só lê a planilha.
 
 ## ⚙️ Passo 4: Configurar os Secrets no GitHub
 
@@ -76,7 +128,11 @@ Este guia explica como configurar uma planilha Google Sheets privada como fonte 
 - `https://docs.google.com/spreadsheets/d/`**`SEU_ID_AQUI`**`/edit`
 
 ### `GOOGLE_SHEET_NAME` (opcional)
-- Nome da aba da planilha (padrão: `Eventos`)
+- Nome da aba de eventos (padrão: `Eventos`)
+
+### `GOOGLE_PROFILES_SHEET_NAME` (opcional)
+- Nome da aba com a lista de perfis (padrão: `Perfis`)
+- Pode ser definido como **variable** do repositório (`vars.GOOGLE_PROFILES_SHEET_NAME`)
 
 ### `GOOGLE_CREDENTIALS`
 - Abra o arquivo JSON baixado no Passo 1
@@ -89,6 +145,10 @@ Este guia explica como configurar uma planilha Google Sheets privada como fonte 
 2. Selecione o workflow **Sync Events from Google Sheets**
 3. Clique em **Run workflow** > **Run workflow**
 4. Aguarde a execução e verifique se foi bem-sucedida
+
+Para a lista de perfis, use o workflow **Sync Instagram Profiles** (roda
+automaticamente a cada 2 horas) ou rode manualmente com `--dry-run` para
+conferir antes.
 
 ## ⏰ Sincronização Automática
 
@@ -113,6 +173,7 @@ Para testar localmente:
 ```env
 GOOGLE_SPREADSHEET_ID=seu_id_da_planilha
 GOOGLE_SHEET_NAME=Eventos
+GOOGLE_PROFILES_SHEET_NAME=Perfis
 GOOGLE_CREDENTIALS={"type":"service_account",...}
 ```
 

@@ -2,7 +2,7 @@
  * Sincroniza perfis e atualiza os eventos do Instagram.
  *
  * Fluxo:
- *   profiles-to-fetch.md -> novos perfis -> Apify details -> merge
+ *   aba "Perfis" (Google Sheets) -> novos perfis -> Apify details -> merge
  *   -> instagram-profiles.json -> pipeline de posts -> eventos + imagens
  *
  * Uso:
@@ -12,27 +12,37 @@
  *   npm run sync:instagram -- --prune
  *   npm run sync:instagram -- --skip-posts
  */
-import fs from 'fs';
 import path from 'path';
 
 import { loadLocalEnv, PROJECT_ROOT } from './lib/env.js';
 import { runActor } from './lib/apify-client.js';
 import { loadJson, saveJson } from './lib/normalize.js';
+import { loadProfileUsernames } from './lib/profile-sheet.js';
 import {
   MAX_NEW_PER_RUN,
   MAX_PROFILES,
   mergeMetadata,
   mergeProfiles,
   normalizeUsername,
-  parseProfileUrls,
 } from './lib/profile-sync.js';
 import { runPipeline } from './instagram-pipeline.js';
 
-const LIST_FILE = path.join(PROJECT_ROOT, 'scripts', 'profiles-to-fetch.md');
 const PROFILES_FILE = path.join(PROJECT_ROOT, 'scripts', 'instagram-profiles.json');
 const METADATA_FILE = path.join(PROJECT_ROOT, 'scripts', 'profile-metadata.json');
 
 const DEFAULT_ACTOR_ID = 'shu8hvrXbJbY3Eb9W';
+
+function resolveLimit(name, fallback) {
+  const raw = process.env[name];
+  if (!raw) return fallback;
+
+  const value = Number.parseInt(raw, 10);
+  if (!Number.isFinite(value) || value <= 0) {
+    throw new Error(`${name} inválido: "${raw}". Use um número inteiro positivo.`);
+  }
+
+  return value;
+}
 
 function parseArgs(argv) {
   const args = {
@@ -65,8 +75,8 @@ function printHelp() {
 
 Opções:
   --dry-run            Mostra o que mudaria; não grava configuração, eventos nem imagens
-  --refresh-profiles   Rebusca os detalhes de todos os perfis da lista
-  --prune              Desativa perfis que não estão mais em profiles-to-fetch.md
+  --refresh-profiles   Rebusca os detalhes de todos os perfis da aba
+  --prune              Desativa perfis que não estão mais na aba Perfis
   --skip-posts         Sincroniza apenas os perfis, sem buscar posts
   --profile USER       Executa o pipeline de posts apenas para um perfil
   -h, --help           Mostra esta ajuda`);
@@ -119,21 +129,22 @@ async function main() {
 
   const actorId = process.env.APIFY_ACTOR_ID || DEFAULT_ACTOR_ID;
 
-  if (!fs.existsSync(LIST_FILE)) {
-    throw new Error(`Lista de perfis não encontrada: ${LIST_FILE}`);
-  }
+  const maxProfiles = resolveLimit('MAX_PROFILES', MAX_PROFILES);
+  const maxNewPerRun = resolveLimit('MAX_NEW_PER_RUN', MAX_NEW_PER_RUN);
 
-  const { usernames: sourceUsernames, ignored } = parseProfileUrls(
-    fs.readFileSync(LIST_FILE, 'utf-8'),
-  );
+  const {
+    usernames: sourceUsernames,
+    ignored,
+    sheetName,
+  } = await loadProfileUsernames();
 
   if (ignored.length > 0) {
-    console.warn(`⚠️ ${ignored.length} linha(s) ignorada(s) em profiles-to-fetch.md:`);
+    console.warn(`⚠️ ${ignored.length} linha(s) ignorada(s) na aba "${sheetName}":`);
     for (const line of ignored) console.warn(`   - ${line}`);
   }
 
   if (sourceUsernames.length === 0) {
-    throw new Error(`Nenhum perfil válido encontrado em ${LIST_FILE}.`);
+    throw new Error(`Nenhum perfil válido encontrado na aba "${sheetName}".`);
   }
 
   const config = loadJson(PROFILES_FILE, { profiles: [] });
@@ -146,7 +157,7 @@ async function main() {
   const knownMetadata = new Set(Object.keys(metadata).map((username) => normalizeUsername(username)));
 
   const newUsernames = sourceUsernames.filter((username) => !existingUsernames.has(username));
-  const newToAdd = newUsernames.slice(0, MAX_NEW_PER_RUN);
+  const newToAdd = newUsernames.slice(0, maxNewPerRun);
   const existingMissingMetadata = sourceUsernames.filter(
     (username) => existingUsernames.has(username) && !knownMetadata.has(username),
   );
@@ -155,7 +166,7 @@ async function main() {
     ? sourceUsernames
     : [...newToAdd, ...existingMissingMetadata];
 
-  console.log(`🚀 Sync Instagram — ${sourceUsernames.length} perfil(is) na lista`);
+  console.log(`🚀 Sync Instagram — ${sourceUsernames.length} perfil(is) na aba "${sheetName}"`);
   console.log(
     `   Config atual: ${existingProfiles.length} | Novos: ${newUsernames.length} | ` +
       `Detalhes a buscar: ${fetchCandidates.length}`,
@@ -177,7 +188,7 @@ async function main() {
     existing: existingProfiles,
     detailsByUsername,
     sourceUsernames,
-    options: { prune: args.prune },
+    options: { prune: args.prune, maxProfiles, maxNewPerRun },
   });
 
   const nextMetadata = mergeMetadata(metadata, detailsByUsername);
@@ -206,7 +217,7 @@ async function main() {
   if (result.skippedNew.length > 0) {
     console.log(
       `   ⏳ ${result.skippedNew.length} perfil(is) ficaram para a próxima execução ` +
-        `(limite de ${MAX_NEW_PER_RUN}/rodada): ` +
+        `(limite de ${maxNewPerRun}/rodada): ` +
         result.skippedNew.map((username) => `@${username}`).join(', '),
     );
   }
@@ -220,8 +231,8 @@ async function main() {
   const totalProfiles = result.profiles.length;
   const activeProfiles = result.profiles.filter((profile) => profile.enabled !== false).length;
 
-  if (totalProfiles > MAX_PROFILES) {
-    throw new Error(`Limite de ${MAX_PROFILES} perfis excedido (${totalProfiles}).`);
+  if (totalProfiles > maxProfiles) {
+    throw new Error(`Limite de ${maxProfiles} perfis excedido (${totalProfiles}).`);
   }
 
   console.log(
