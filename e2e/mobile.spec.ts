@@ -35,6 +35,9 @@ test('sem overflow horizontal na home e no detalhe', async ({ page }) => {
 
   await page.locator('article a[href^="/evento/"]:visible').first().click();
   await page.waitForURL(/\/evento\//);
+  // A rota lazy mantém a home montada por alguns instantes; medir antes do
+  // detalhe aparecer captura o scroll horizontal transitório do carrossel.
+  await expect(page.locator('#detalhe-evento')).toBeVisible();
   expect(await sw()).toBeLessThanOrEqual(await cw());
 });
 
@@ -225,7 +228,7 @@ test('detalhes abre no topo e a volta retorna ao card de origem (header e rodap�
   await page.goto('/');
   const firstLink = page.locator('article a[href^="/evento/"]:visible').first();
   const href = await firstLink.getAttribute('href');
-  const slug = href?.split('/').pop();
+  const slug = href?.replace(/\/$/, '').split('/').pop();
   expect(slug, 'card deve apontar para /evento/<slug>').toBeTruthy();
 
   // Rola a lista antes de clicar: o detalhe não pode herdar essa posição.
@@ -264,7 +267,7 @@ test('volta dos detalhes após reload (F5) restaura o card de origem', async ({ 
   await page.goto('/');
   const firstLink = page.locator('article a[href^="/evento/"]:visible').first();
   const href = await firstLink.getAttribute('href');
-  const slug = href?.split('/').pop();
+  const slug = href?.replace(/\/$/, '').split('/').pop();
   expect(slug, 'card deve apontar para /evento/<slug>').toBeTruthy();
 
   await firstLink.click();

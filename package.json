@@ -8,11 +8,12 @@
   },
   "scripts": {
     "dev": "vite",
-    "build": "tsc -b && vite build && node scripts/generate-static-pages.mjs && node scripts/verify-share.mjs",
+    "build": "tsc -b && vite build && node scripts/generate-static-pages.mjs && node scripts/verify-share.mjs && node scripts/verify-seo.mjs",
     "generate:static": "node scripts/generate-static-pages.mjs",
     "share:generate": "node scripts/generate-share-images.mjs",
     "share:static-og": "node scripts/generate-static-og.mjs",
     "verify:share": "node scripts/verify-share.mjs",
+    "verify:seo": "node scripts/verify-seo.mjs",
     "generate:divulgue": "node scripts/generate-divulgue.mjs",
     "validate:divulgue": "node scripts/validate-divulgue-qr.mjs",
     "lint": "eslint .",

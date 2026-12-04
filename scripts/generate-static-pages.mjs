@@ -21,7 +21,9 @@ import {
   eventTime,
   formatDate,
   generateEventSlug,
+  isUpcomingDate,
   priceLabel,
+  todayISO,
   truncate,
 } from './lib/events.mjs';
 import {
@@ -37,7 +39,7 @@ const DIST = path.join(ROOT, 'dist');
 loadEnvFiles();
 
 const SITE_URL = (process.env.SITE_URL || 'https://agenda.maceio.br').replace(/\/+$/, '');
-const TODAY = new Date().toISOString().slice(0, 10);
+const TODAY = todayISO();
 
 function loadEnvFiles() {
   for (const name of ['.env', '.env.local', '.env.production', '.env.production.local']) {
@@ -216,7 +218,9 @@ async function generateEventPages(events, baseHtml) {
     }
     usedSlugs.add(slug);
 
-    const canonical = `${SITE_URL}/evento/${slug}`;
+    // O GitHub Pages serve /evento/<slug>/ (diretório com index.html).
+    // Canonical, sitemap e links internos precisam usar a mesma URL final.
+    const canonical = `${SITE_URL}/evento/${slug}/`;
     const title = `${event.title} — Agenda Maceió`;
     const description = truncate(event.editorial || event.description);
     const share = await generateEventShareImage(event, { root: ROOT, siteUrl: SITE_URL });
@@ -300,11 +304,17 @@ async function generateEventPages(events, baseHtml) {
 }
 
 function generateSitemap(events) {
+  // Só eventos futuros entram no sitemap. Páginas de eventos passados
+  // continuam acessíveis por links/backlinks, mas não devem ser anunciadas
+  // como conteúdo atual nem manter EventScheduled no passado.
+  const upcoming = events.filter((event) => isUpcomingDate(event.date, TODAY));
+
   const entries = [
     { loc: `${SITE_URL}/`, lastmod: TODAY, changefreq: 'daily', priority: '1.0' },
-    ...events.map((event) => ({
-      loc: `${SITE_URL}/evento/${event.slug}`,
-      lastmod: event.date,
+    ...upcoming.map((event) => ({
+      loc: `${SITE_URL}/evento/${event.slug}/`,
+      // Sem lastmod: a data do evento não é a data de modificação da página.
+      // Datas futuras no lastmod são ignoradas/desencorajadas pelo Google.
       changefreq: 'weekly',
       priority: '0.8',
     })),
@@ -320,14 +330,17 @@ function generateSitemap(events) {
   ];
 
   const body = entries
-    .map(
-      (entry) => `  <url>
-    <loc>${escapeXml(entry.loc)}</loc>
-    <lastmod>${escapeXml(entry.lastmod)}</lastmod>
-    <changefreq>${entry.changefreq}</changefreq>
-    <priority>${entry.priority}</priority>
-  </url>`,
-    )
+    .map((entry) => {
+      const lines = [
+        '  <url>',
+        `    <loc>${escapeXml(entry.loc)}</loc>`,
+        ...(entry.lastmod ? [`    <lastmod>${escapeXml(entry.lastmod)}</lastmod>`] : []),
+        `    <changefreq>${entry.changefreq}</changefreq>`,
+        `    <priority>${entry.priority}</priority>`,
+        '  </url>',
+      ];
+      return lines.join('\n');
+    })
     .join('\n');
 
   const xml = `<?xml version="1.0" encoding="UTF-8"?>
@@ -337,6 +350,8 @@ ${body}
 `;
 
   fs.writeFileSync(path.join(DIST, 'sitemap.xml'), xml, 'utf8');
+
+  return { total: entries.length, upcoming: upcoming.length };
 }
 
 function generateAdsTxt() {
@@ -385,12 +400,14 @@ async function main() {
 
   const generated = await generateEventPages(events, baseHtml);
 
-  generateSitemap(generated);
+  const sitemap = generateSitemap(generated);
   generateAdsTxt();
 
   console.log(`  ✓ home share: ${homeShare.url} (${Math.round(homeShare.bytes / 1024)} KB)`);
-  console.log(`  ✓ ${generated.length} páginas de evento geradas`);
-  console.log(`  ✓ sitemap.xml com ${generated.length + 5} URLs`);
+  console.log(
+    `  ✓ ${generated.length} páginas de evento geradas (${sitemap.upcoming} futuras no sitemap)`,
+  );
+  console.log(`  ✓ sitemap.xml com ${sitemap.total} URLs`);
 }
 
 main().catch((error) => {
