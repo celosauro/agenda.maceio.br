@@ -217,7 +217,12 @@ export function isPastEvent(dateString: string): boolean {
  * Formata preço em Real brasileiro
  */
 export function formatPrice(price: number | null): string {
-  if (price === null || price === 0) {
+  // Preço nulo significa "não informado", não gratuito. A maior parte dos
+  // eventos do Instagram usa null + priceNote "Consulte".
+  if (price === null) {
+    return 'Consulte';
+  }
+  if (price === 0) {
     return 'Gratuito';
   }
   return new Intl.NumberFormat('pt-BR', {

@@ -77,6 +77,12 @@ function eventDateFromUrl(url) {
   return `${match[3]}-${match[2]}-${match[1]}`;
 }
 
+function eventDateFromSlug(slug) {
+  const match = slug.match(/^(\d{2})-(\d{2})-(\d{4})-/);
+  if (!match) return null;
+  return `${match[3]}-${match[2]}-${match[1]}`;
+}
+
 function extractUrlBlocks(xml) {
   return [...xml.matchAll(/<url>([\s\S]*?)<\/url>/gi)].map((match) => match[1]);
 }
@@ -172,6 +178,54 @@ function main() {
   const duplicates = urls.filter((url, index) => urls.indexOf(url) !== index);
   for (const duplicate of new Set(duplicates)) {
     fail(`sitemap: URL duplicada: ${duplicate}`);
+  }
+
+  // Páginas de eventos antigos continuam no dist para links/backlinks, mas
+  // precisam estar noindex e sem EventScheduled para não disputar rich result.
+  const eventDir = path.join(DIST, 'evento');
+  if (fs.existsSync(eventDir)) {
+    for (const slug of fs.readdirSync(eventDir)) {
+      const dir = path.join(eventDir, slug);
+      if (!fs.statSync(dir).isDirectory()) continue;
+
+      const file = path.join(dir, 'index.html');
+      const label = `/evento/${slug}/`;
+      if (!fs.existsSync(file)) {
+        fail(`página de evento sem index.html: ${label}`);
+        continue;
+      }
+
+      const html = fs.readFileSync(file, 'utf8');
+      const date = eventDateFromSlug(slug);
+      const canonical = canonicalOf(html);
+      const robots = robotsOf(html);
+      const h1s = h1Count(html);
+
+      if (!date) {
+        fail(`não foi possível ler a data do slug: ${slug}`);
+      }
+      if (canonical !== `${SITE_URL}${label}`) {
+        fail(`canonical de evento incorreto em ${label}: ${canonical || 'ausente'}`);
+      }
+      if (h1s !== 1) fail(`${h1s} H1(s) em ${label}; esperado exatamente 1`);
+      if (!/"@type"\s*:\s*"BreadcrumbList"/.test(html)) {
+        fail(`JSON-LD de BreadcrumbList ausente em ${label}`);
+      }
+      if (/"@type"\s*:\s*"WebApplication"/.test(html)) {
+        fail(`WebApplication não deveria estar na página de evento ${label}`);
+      }
+
+      if (date && date < TODAY) {
+        if (!robots || !/\bnoindex\b/i.test(robots)) {
+          fail(`evento passado sem noindex: ${label}`);
+        }
+        if (/"@type"\s*:\s*"Event"/.test(html)) {
+          fail(`evento passado ainda com JSON-LD de Event: ${label}`);
+        }
+      } else if (!robots || /\bnoindex\b/i.test(robots)) {
+        fail(`evento futuro com noindex: ${label}`);
+      }
+    }
   }
 
   if (warnings.length > 0) {
