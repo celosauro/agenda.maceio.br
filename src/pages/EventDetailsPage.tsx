@@ -94,7 +94,7 @@ export function EventDetailsPage() {
     >
       {/* Header com botão voltar */}
       <header className="bg-white border-b border-gray-100 sticky top-0 z-40 shadow-sm dark:border-slate-800 dark:bg-slate-900">
-        <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex items-center justify-between h-16 sm:h-20">
             <button
               type="button"
