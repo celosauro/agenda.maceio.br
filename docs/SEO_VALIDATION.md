@@ -4,6 +4,9 @@ Documento atualizado em dezembro/2026. A arquitetura mudou desde a versão
 original: a home é pré-renderizada, existem landing pages de datas/categorias/
 locais e o sitemap usa a URL final servida pelo GitHub Pages.
 
+> Para validar depois de cada deploy em produção, use o checklist específico:
+> [`SEO_POS_DEPLOY.md`](./SEO_POS_DEPLOY.md).
+
 ---
 
 ## 1. Arquitetura atual
@@ -52,9 +55,13 @@ Eventos passados continuam acessíveis por links/backlinks, mas:
 
 Home:
 
-- `WebSite`, `WebApplication`, `Organization`;
+- `WebSite` + `Organization`;
 - `CollectionPage` + `ItemList` com os próximos eventos;
 - title/description/canonical/OG/Twitter próprios.
+
+> `WebApplication` foi removido da home: o site é uma agenda/coleção de eventos,
+> não um software app. Isso elimina o rich result “Software App” e o aviso
+> opcional de `aggregateRating`, que não se aplica ao projeto.
 
 Evento:
 
@@ -62,7 +69,7 @@ Evento:
 - `Event` com `PostalAddress`, `startDate`, `eventStatus`,
   `eventAttendanceMode`, `image` e `offers` somente quando o preço é conhecido;
 - `BreadcrumbList`;
-- `WebApplication` não é mais incluído na página de evento.
+- `WebApplication` não é usado em nenhuma página do site.
 
 Landing pages:
 

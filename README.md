@@ -101,7 +101,7 @@ O site estará disponível em `http://localhost:5173`
 - Landing pages estáticas: `/eventos/`, `/eventos-hoje/`, `/eventos/fim-de-semana/`, `/eventos/proximos-7-dias/`, `/categorias/<slug>/` e `/locais/<slug>/`.
 - Eventos passados saem do sitemap e recebem `noindex`; eventos futuros entram com canonical e `Event`.
 - O build valida SEO com `npm run verify:seo` e otimiza imagens com `npm run optimize:images`.
-- Guias: [`docs/SEO_VALIDATION.md`](docs/SEO_VALIDATION.md) e [`docs/SEO_PLAYBOOK.md`](docs/SEO_PLAYBOOK.md).
+- Guias: [`docs/SEO_VALIDATION.md`](docs/SEO_VALIDATION.md), [`docs/SEO_POS_DEPLOY.md`](docs/SEO_POS_DEPLOY.md) e [`docs/SEO_PLAYBOOK.md`](docs/SEO_PLAYBOOK.md).
 
 Próximos passos operacionais: verificar o site no Google Search Console e no Bing Webmaster Tools, enviar `https://agenda.maceio.br/sitemap.xml` e configurar IndexNow.
 
