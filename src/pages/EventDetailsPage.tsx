@@ -14,6 +14,19 @@ import {
 import { AdSlot, CategoryBadge, EventCard, Footer, ThemeToggle } from '../components';
 import { CATEGORY_CONFIG } from '../types/event';
 import { usePageMeta } from '../hooks/usePageMeta';
+import { categoryPath } from '../utils/landingPages';
+import { slugify } from '../utils/slug';
+
+const CITY_ONLY_LOCATIONS = new Set([
+  'maceio',
+  'maceio al',
+  'maceio alagoas',
+  'maceio alagoas brasil',
+  'maceio brasil',
+  'maceio brazil',
+  'alagoas',
+  'brasil',
+]);
 import {
   formatFullDate,
   formatEventTime,
@@ -51,6 +64,20 @@ export function EventDetailsPage() {
 
   const isPast = event ? isPastEvent(event.date) : false;
   const eventSlug = event ? generateEventSlug(event.date, event.title) : null;
+  const venueSlug = event ? slugify(event.location) : null;
+  const venuePath = useMemo(() => {
+    if (!event || !venueSlug || CITY_ONLY_LOCATIONS.has(venueSlug.replace(/-/g, ' '))) {
+      return null;
+    }
+
+    const upcomingAtVenue = allEvents.filter(
+      (candidate) =>
+        !isPastEvent(candidate.date) && slugify(candidate.location) === venueSlug,
+    );
+
+    return upcomingAtVenue.length >= 2 ? `/locais/${venueSlug}/` : null;
+  }, [event, venueSlug]);
+
   const metaDescription = event
     ? (event.editorial || event.description).replace(/\s+/g, ' ').trim().slice(0, 160)
     : 'O evento que você procura não existe ou foi removido da Agenda Maceió.';
@@ -185,7 +212,7 @@ export function EventDetailsPage() {
             <li aria-hidden="true">›</li>
             <li>
               <Link
-                to={`/?categories=${event.category}&date=all`}
+                to={categoryPath(event.category)}
                 className="hover:text-sky-600 hover:underline dark:hover:text-sky-400"
               >
                 {CATEGORY_CONFIG[event.category].label}
@@ -353,7 +380,16 @@ export function EventDetailsPage() {
                       Local
                     </dt>
                     <dd className="text-sm font-semibold text-gray-800 dark:text-slate-100">
-                      {event.location}
+                      {venuePath ? (
+                        <Link
+                          to={venuePath}
+                          className="hover:text-sky-600 hover:underline dark:hover:text-sky-400"
+                        >
+                          {event.location}
+                        </Link>
+                      ) : (
+                        event.location
+                      )}
                     </dd>
                   </div>
                 </div>

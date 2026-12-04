@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import type { MouseEvent } from 'react';
+import { Link } from 'react-router-dom';
 import { SlidersHorizontal } from 'lucide-react';
 import {
   Header,
@@ -15,6 +16,7 @@ import {
 import { useEventFilters } from '../hooks/useEventFilters';
 import { usePageMeta } from '../hooks/usePageMeta';
 import { generateEventSlug } from '../utils/date';
+import { datePath } from '../utils/landingPages';
 import { readLastVisited, clearLastVisited } from '../utils/lastVisited';
 
 export const HOME_TITLE = 'Agenda Maceió - Eventos, Shows e Cultura';
@@ -172,6 +174,22 @@ export function HomePage() {
               Shows, teatro, festivais, stand-up, exposições e cultura na capital alagoana.
               Encontre o próximo evento e veja horário, local e como chegar.
             </p>
+            <nav aria-label="Explorar a agenda" className="mt-4 flex flex-wrap gap-2 text-sm">
+              {[
+                { label: 'Hoje', to: datePath('today') },
+                { label: 'Fim de semana', to: datePath('weekend') },
+                { label: 'Próximos 7 dias', to: datePath('next-days') },
+                { label: 'Todos os eventos', to: datePath('all') },
+              ].map((link) => (
+                <Link
+                  key={link.to}
+                  to={link.to}
+                  className="inline-flex min-h-11 items-center rounded-full border border-gray-200 bg-white px-4 font-medium text-sky-700 transition-colors hover:border-sky-300 hover:bg-sky-50 dark:border-slate-700 dark:bg-slate-900 dark:text-sky-300 dark:hover:border-sky-600 dark:hover:bg-sky-900/20"
+                >
+                  {link.label}
+                </Link>
+              ))}
+            </nav>
           </div>
 
           {/* Carrossel de destaques no formato Sympla */}

@@ -12,6 +12,15 @@ const HomePage = lazy(() =>
 const EventDetailsPage = lazy(() =>
   import('./pages/EventDetailsPage').then((m) => ({ default: m.EventDetailsPage })),
 );
+const DateCollectionPage = lazy(() =>
+  import('./pages/CollectionPage').then((m) => ({ default: m.DateCollectionPage })),
+);
+const CategoryCollectionPage = lazy(() =>
+  import('./pages/CollectionPage').then((m) => ({ default: m.CategoryCollectionPage })),
+);
+const VenueCollectionPage = lazy(() =>
+  import('./pages/CollectionPage').then((m) => ({ default: m.VenueCollectionPage })),
+);
 
 /**
  * Reseta o scroll ao trocar de rota, antes mesmo do chunk lazy carregar.
@@ -52,6 +61,18 @@ function App() {
             <Routes>
               <Route path="/" element={<HomePage />} />
               <Route path="/evento/:slug" element={<EventDetailsPage />} />
+              <Route path="/eventos" element={<DateCollectionPage pageKey="all" />} />
+              <Route path="/eventos-hoje" element={<DateCollectionPage pageKey="today" />} />
+              <Route
+                path="/eventos/fim-de-semana"
+                element={<DateCollectionPage pageKey="weekend" />}
+              />
+              <Route
+                path="/eventos/proximos-7-dias"
+                element={<DateCollectionPage pageKey="next-days" />}
+              />
+              <Route path="/categorias/:slug" element={<CategoryCollectionPage />} />
+              <Route path="/locais/:slug" element={<VenueCollectionPage />} />
               <Route path="*" element={<NotFoundPage />} />
             </Routes>
           </Suspense>
