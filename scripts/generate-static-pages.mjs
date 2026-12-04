@@ -118,7 +118,7 @@ function applyShareMeta(html, share, altText) {
   );
 }
 
-function renderEventContent(event, canonical, image) {
+function renderEventContent(event, canonical, image, { isPast = false } = {}) {
   const category = CATEGORY_LABELS[event.category] || event.category;
   const time = eventTime(event);
   const isShareImage = image.startsWith('/share/');
@@ -136,6 +136,10 @@ function renderEventContent(event, canonical, image) {
     `<p style="margin:0 0 8px"><strong>Valor:</strong> ${escapeHtml(priceLabel(event))}</p>`,
   ].join('');
 
+  const pastNotice = isPast
+    ? `<div style="margin:0 0 20px;padding:12px 16px;border:1px solid #fed7aa;border-radius:12px;background:#fff7ed;color:#9a3412"><strong>Evento encerrado.</strong> Este evento já aconteceu. <a href="/" style="color:#9a3412;text-decoration:underline">Veja os próximos eventos em Maceió</a>.</div>`
+    : '';
+
   const editorial = event.editorial
     ? `<h2 style="margin:28px 0 8px;font-size:1.25rem">Curadoria Agenda Maceió</h2><p style="margin:0;white-space:pre-line">${escapeHtml(event.editorial)}</p>`
     : '';
@@ -152,6 +156,7 @@ function renderEventContent(event, canonical, image) {
   <p style="margin:0 0 24px"><a href="/" style="color:#0369a1;text-decoration:none;font-weight:600">← Voltar para a agenda</a></p>
   <p style="margin:0 0 8px;font-size:0.85rem;text-transform:uppercase;letter-spacing:0.04em;color:#0284c7;font-weight:700">${escapeHtml(category)}</p>
   <h1 style="margin:0 0 16px;font-size:2rem;line-height:1.2">${escapeHtml(event.title)}</h1>
+  ${pastNotice}
   <img src="${escapeHtml(image)}" alt="${escapeHtml(`Imagem do evento ${event.title}`)}" width="${imageWidth}" height="${imageHeight}" style="display:block;max-width:100%;height:auto;border-radius:16px;margin-bottom:24px" />
   ${bullets}
   ${editorial}
@@ -162,10 +167,43 @@ function renderEventContent(event, canonical, image) {
 </div>`;
 }
 
+/**
+ * O Google espera PostalAddress no rich result de Event, não uma string solta.
+ * A base atual só tem `location` e `address`; separamos o que é rua do que é
+ * cidade/UF sem inventar dados que não existem.
+ */
+function buildPostalAddress(event) {
+  const raw = String(event.address || '')
+    .replace(/\s+/g, ' ')
+    .trim();
+
+  const cityOnly =
+    /^macei[oó](\s*[-–—,]\s*(al|alagoas))?(\s*[-–—,]\s*(brasil|brazil))?$/i.test(raw) ||
+    /^macei[oó],?\s*(alagoas|al|brazil|brasil)$/i.test(raw);
+
+  const streetAddress =
+    raw && !cityOnly
+      ? raw.replace(/\s*[-–—]\s*macei[oó]\s*[-–—]\s*al\s*$/i, '').trim()
+      : '';
+
+  return {
+    '@type': 'PostalAddress',
+    ...(streetAddress ? { streetAddress } : {}),
+    addressLocality: 'Maceió',
+    addressRegion: 'AL',
+    addressCountry: 'BR',
+  };
+}
+
 function buildEventJsonLd(event, canonical, share) {
   const time = eventTime(event);
   const dateOnly = event.date.slice(0, 10);
-  const startDate = time ? `${dateOnly}T${time}:00-03:00` : `${dateOnly}T00:00:00-03:00`;
+  // Sem horário confirmado, uma data pura é mais honesta que 00:00.
+  const startDate = time ? `${dateOnly}T${time}:00-03:00` : dateOnly;
+
+  const images = [];
+  if (event.thumbnail) images.push(`${SITE_URL}${event.thumbnail}`);
+  images.push(share.absoluteUrl);
 
   const jsonLd = {
     '@context': 'https://schema.org',
@@ -176,30 +214,65 @@ function buildEventJsonLd(event, canonical, share) {
     eventAttendanceMode: 'https://schema.org/OfflineEventAttendanceMode',
     description: event.editorial || event.description,
     url: canonical,
-    image: [share.absoluteUrl],
+    image: images,
+    inLanguage: 'pt-BR',
     location: {
       '@type': 'Place',
       name: event.location,
-      address: event.address || 'Maceió - AL',
-    },
-    organizer: {
-      '@type': 'Organization',
-      name: 'Agenda Maceió',
-      url: SITE_URL,
+      address: buildPostalAddress(event),
     },
   };
 
-  if (!event.priceNote) {
+  // Preço desconhecido/“Consulte” não pode virar Offer de R$ 0: isso gera
+  // informação enganosa no rich result. Só publicamos oferta com preço real.
+  if (!event.priceNote && event.price !== null && event.price !== undefined) {
     jsonLd.offers = {
       '@type': 'Offer',
-      price: event.price ?? 0,
+      price: event.price,
       priceCurrency: 'BRL',
       availability: 'https://schema.org/InStock',
       url: canonical,
     };
+    if (event.price === 0) jsonLd.isAccessibleForFree = true;
   }
 
   return JSON.stringify(jsonLd).replace(/</g, '\\u003c');
+}
+
+function buildBreadcrumbJsonLd(event, canonical) {
+  // Até existirem páginas de categoria (PR seguinte), o breadcrumb tem dois
+  // níveis canônicos: home > evento.
+  return JSON.stringify({
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      {
+        '@type': 'ListItem',
+        position: 1,
+        name: 'Agenda Maceió',
+        item: `${SITE_URL}/`,
+      },
+      {
+        '@type': 'ListItem',
+        position: 2,
+        name: event.title,
+        item: canonical,
+      },
+    ],
+  }).replace(/</g, '\\u003c');
+}
+
+function removeJsonLdByType(html, type) {
+  return html.replace(
+    /<script type="application\/ld\+json">([\s\S]*?)<\/script>/gi,
+    (block, json) => {
+      try {
+        return JSON.parse(json)['@type'] === type ? '' : block;
+      } catch {
+        return block;
+      }
+    },
+  );
 }
 
 async function generateEventPages(events, baseHtml) {
@@ -230,11 +303,18 @@ async function generateEventPages(events, baseHtml) {
       200,
     );
     const pageImage = event.thumbnail && !share.fallback ? event.thumbnail : share.url;
-    const content = renderEventContent(event, canonical, pageImage);
-    const jsonLd = buildEventJsonLd(event, canonical, share);
+    const isPast = !isUpcomingDate(event.date, TODAY);
+    const content = renderEventContent(event, canonical, pageImage, { isPast });
+    // Evento passado não deve disputar rich result nem aparecer como
+    // “EventScheduled”; a página continua útil para quem chega por link.
+    const jsonLd = isPast ? null : buildEventJsonLd(event, canonical, share);
+    const breadcrumbJsonLd = buildBreadcrumbJsonLd(event, canonical);
 
     let html = baseHtml;
     html = applyShareMeta(html, share, shareAlt);
+    // WebApplication não descreve uma página de evento; mantemos apenas os
+    // schemas de site/organização e o Event/Breadcrumb específicos.
+    html = removeJsonLdByType(html, 'WebApplication');
     html = replaceTag(html, /<title>[\s\S]*?<\/title>/i, `<title>${escapeHtml(title)}</title>`);
     html = replaceTag(
       html,
@@ -245,6 +325,15 @@ async function generateEventPages(events, baseHtml) {
       html,
       /<link\s+rel="canonical"[^>]*>/i,
       `<link rel="canonical" href="${escapeHtml(canonical)}" />`,
+    );
+    html = replaceTag(
+      html,
+      /<meta\s+name="robots"[^>]*>/i,
+      `<meta name="robots" content="${
+        isPast
+          ? 'noindex, follow'
+          : 'index, follow, max-image-preview:large, max-snippet:-1'
+      }" />`,
     );
     html = replaceTag(
       html,
@@ -278,10 +367,16 @@ async function generateEventPages(events, baseHtml) {
     );
 
     if (html.includes('</head>')) {
-      html = html.replace(
-        '</head>',
-        `  <script type="application/ld+json">${jsonLd}</script>\n  </head>`,
-      );
+      const structuredData = [
+        jsonLd
+          ? `<script type="application/ld+json">${jsonLd}</script>`
+          : '',
+        `<script type="application/ld+json">${breadcrumbJsonLd}</script>`,
+      ]
+        .filter(Boolean)
+        .join('\n  ');
+
+      html = html.replace('</head>', `  ${structuredData}\n  </head>`);
     }
 
     if (/<div id="root"><\/div>/.test(html)) {

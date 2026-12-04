@@ -131,7 +131,10 @@ export function eventTime(event) {
 
 export function priceLabel(event) {
   if (event.priceNote) return event.priceNote;
-  if (event.price === null || event.price === undefined || event.price === 0) return 'Gratuito';
+  // Preço ausente não significa gratuito: a maioria dos eventos do Instagram
+  // informa "Consulte". Só R$ 0 é gratuito de fato.
+  if (event.price === null || event.price === undefined) return 'Consulte';
+  if (event.price === 0) return 'Gratuito';
   return new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(
     event.price,
   );
