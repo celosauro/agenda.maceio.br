@@ -304,6 +304,118 @@
       "scrapeStories": false,
       "maxPosts": 5,
       "autoAdded": true
+    },
+    {
+      "username": "festanoitesbrasileiras",
+      "category": "SHOW",
+      "name": "Noites Brasileiras",
+      "defaultLocation": "Noites Brasileiras",
+      "defaultAddress": "Maceió - AL",
+      "enabled": true,
+      "scrapeStories": false,
+      "maxPosts": 5,
+      "autoAdded": true,
+      "needsReview": true
+    },
+    {
+      "username": "tocadocalangogastrobar",
+      "category": "BARZINHO",
+      "name": "Toca do Calango",
+      "defaultLocation": "Toca do Calango",
+      "defaultAddress": "Rua Melo Povoas, 258B, Jaraguá, Maceió/AL",
+      "enabled": true,
+      "scrapeStories": false,
+      "maxPosts": 5,
+      "autoAdded": true
+    },
+    {
+      "username": "maceioreggaefestival",
+      "category": "FESTIVAL",
+      "name": "Maceió Reggae Festival",
+      "defaultLocation": "Maceió Reggae Festival",
+      "defaultAddress": "Maceió - AL",
+      "enabled": true,
+      "scrapeStories": false,
+      "maxPosts": 5,
+      "autoAdded": true
+    },
+    {
+      "username": "festivalcarambola",
+      "category": "FESTIVAL",
+      "name": "Festival Carambola",
+      "defaultLocation": "Festival Carambola",
+      "defaultAddress": "Maceió - AL",
+      "enabled": true,
+      "scrapeStories": false,
+      "maxPosts": 5,
+      "autoAdded": true
+    },
+    {
+      "username": "mutum.br",
+      "category": "SHOW",
+      "name": "Mutum",
+      "defaultLocation": "Mutum",
+      "defaultAddress": "Maceió - AL",
+      "enabled": true,
+      "scrapeStories": false,
+      "maxPosts": 5,
+      "autoAdded": true,
+      "needsReview": true
+    },
+    {
+      "username": "babasomrockbar",
+      "category": "BARZINHO",
+      "name": "Babasom Rock Bar",
+      "defaultLocation": "Babasom Rock Bar",
+      "defaultAddress": "Maceió - AL",
+      "enabled": true,
+      "scrapeStories": false,
+      "maxPosts": 5,
+      "autoAdded": true
+    },
+    {
+      "username": "baile_charme_mcz",
+      "category": "DANCA",
+      "name": "Baile Charme Mcz",
+      "defaultLocation": "Baile Charme Mcz",
+      "defaultAddress": "Maceió AL",
+      "enabled": true,
+      "scrapeStories": false,
+      "maxPosts": 5,
+      "autoAdded": true
+    },
+    {
+      "username": "alagoanabotequim",
+      "category": "BARZINHO",
+      "name": "Alagoana Botequim Oficial",
+      "defaultLocation": "Alagoana Botequim Oficial",
+      "defaultAddress": "Maceió - AL",
+      "enabled": true,
+      "scrapeStories": false,
+      "maxPosts": 5,
+      "autoAdded": true
+    },
+    {
+      "username": "amoresabor.cafebistro",
+      "category": "BARZINHO",
+      "name": "Amor e Sabor Café Bistrô",
+      "defaultLocation": "Amor e Sabor Café Bistrô",
+      "defaultAddress": "Rua Maria Júlia dos Santos,364-Jatiúca - Maceió - AL",
+      "enabled": true,
+      "scrapeStories": false,
+      "maxPosts": 5,
+      "autoAdded": true
+    },
+    {
+      "username": "amostradinhopetiscaria",
+      "category": "BARZINHO",
+      "name": "Amostradinho Petiscaria",
+      "defaultLocation": "Amostradinho Petiscaria",
+      "defaultAddress": "Maceió - AL",
+      "enabled": true,
+      "scrapeStories": false,
+      "maxPosts": 5,
+      "autoAdded": true
     }
   ]
 }
