@@ -5,6 +5,7 @@ import { CATEGORY_CONFIG, type EventCategory } from '../types/event';
 import { useReducedMotion } from '../hooks/useReducedMotion';
 import { useConsent } from '../context/consent';
 import { openFeedback } from '../utils/feedback';
+import { categoryPath, datePath } from '../utils/landingPages';
 import { homeShareImageUrl, shareEvent } from '../utils/share';
 
 interface FooterProps {
@@ -22,16 +23,15 @@ interface FooterProps {
 
 const EXPLORE_LINKS = [
   { label: 'Início', to: '/' },
-  { label: 'Todos os eventos', to: '/?date=all' },
-  { label: 'Eventos de hoje', to: '/?date=today' },
-  { label: 'Fim de semana', to: '/?date=weekend' },
+  { label: 'Todos os eventos', to: datePath('all') },
+  { label: 'Eventos de hoje', to: datePath('today') },
+  { label: 'Fim de semana', to: datePath('weekend') },
 ] as const;
 
 // Categorias saem do enum central: incluir uma nova no tipo já a publica aqui.
 const CATEGORY_LINKS = (Object.keys(CATEGORY_CONFIG) as EventCategory[]).map((value) => ({
   label: CATEGORY_CONFIG[value].label,
-  // date=all evita cair no filtro padrão "próximos 7 dias" (lista vazia).
-  to: `/?categories=${value}&date=all`,
+  to: categoryPath(value),
 }));
 
 // Reserva espaço para a barra fixa no mobile e para o botão de feedback.

@@ -36,7 +36,9 @@ function rememberCard(eventSlug: string, search: string): void {
 
 export function EventCard({ event, variant = 'default', priority = false }: EventCardProps) {
   const eventSlug = generateEventSlug(event.date, event.title);
-  const eventUrl = `/evento/${eventSlug}`;
+  // O GitHub Pages serve cada evento como diretório (index.html); a barra
+  // final evita um 301 em todo clique/compartilhamento.
+  const eventUrl = `/evento/${eventSlug}/`;
 
   // Query da lista atual (não `window.location`: o Link já navegou quando o
   // clique borbulha até o card). Usada para restaurar só a mesma lista.
@@ -106,7 +108,7 @@ export function EventCard({ event, variant = 'default', priority = false }: Even
             <div className="flex items-center justify-between pt-3 border-t border-gray-100 dark:border-slate-800">
               <div className="flex items-center gap-3">
                 <CategoryBadge category={event.category} size="sm" />
-                <span className={`text-sm font-bold ${event.price === null && !event.priceNote ? 'text-emerald-600 dark:text-emerald-400' : 'text-gray-800 dark:text-slate-100'}`}>
+                <span className={`text-sm font-bold ${event.price === 0 ? 'text-emerald-600 dark:text-emerald-400' : 'text-gray-800 dark:text-slate-100'}`}>
                   {formatEventPrice(event)}
                 </span>
               </div>
@@ -173,7 +175,7 @@ export function EventCard({ event, variant = 'default', priority = false }: Even
           {/* Preço no canto */}
           <div className="absolute bottom-3 right-3">
             <span className={`px-3 py-1 rounded-full text-sm font-bold shadow-lg ${
-              event.price === null && !event.priceNote
+              event.price === 0
                 ? 'bg-emerald-500 text-white' 
                 : 'bg-white text-gray-900 dark:bg-slate-800 dark:text-slate-100'
             }`}>

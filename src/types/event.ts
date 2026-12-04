@@ -96,7 +96,7 @@ export interface Event {
   editorial?: string;
   location: string;
   address: string;
-  price: number | null; // null = gratuito
+  price: number | null; // null = não informado; 0 = gratuito
   priceNote?: string | null; // "Consulte" ou detalhes de lote
   ticketUrl?: string | null;
   destaque?: 'sim' | 'nao'; // exibir no carrossel de destaque

@@ -342,6 +342,10 @@ select {
 }
 
 @media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
   .sheet-panel,
   .sheet-backdrop {
     animation: none;

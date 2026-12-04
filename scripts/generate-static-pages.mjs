@@ -21,7 +21,11 @@ import {
   eventTime,
   formatDate,
   generateEventSlug,
+  isUpcomingDate,
+  normalizeKey,
   priceLabel,
+  slugify,
+  todayISO,
   truncate,
 } from './lib/events.mjs';
 import {
@@ -31,13 +35,30 @@ import {
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const DIST = path.join(ROOT, 'dist');
+const LANDING_PAGES = JSON.parse(
+  fs.readFileSync(path.join(ROOT, 'src/data/landing-pages.json'), 'utf8'),
+);
+const CATEGORY_PATHS = new Map(
+  LANDING_PAGES.categories.map((page) => [page.key, page.path]),
+);
+const DATE_PATHS = new Map(LANDING_PAGES.dates.map((page) => [page.key, page.path]));
+const CITY_ONLY_LOCATIONS = new Set([
+  'maceio',
+  'maceio al',
+  'maceio alagoas',
+  'maceio alagoas brasil',
+  'maceio brasil',
+  'maceio brazil',
+  'alagoas',
+  'brasil',
+]);
 
 // Carrega .env antes de resolver SITE_URL: o build local e o CI devem usar a
 // mesma URL nos cards, no canonical e no sitemap.
 loadEnvFiles();
 
 const SITE_URL = (process.env.SITE_URL || 'https://agenda.maceio.br').replace(/\/+$/, '');
-const TODAY = new Date().toISOString().slice(0, 10);
+const TODAY = todayISO();
 
 function loadEnvFiles() {
   for (const name of ['.env', '.env.local', '.env.production', '.env.production.local']) {
@@ -67,6 +88,15 @@ function loadEnvFiles() {
 
 function replaceTag(html, pattern, replacement) {
   return pattern.test(html) ? html.replace(pattern, replacement) : html;
+}
+
+/** Adianta o download da imagem provável de LCP (home e detalhe). */
+function injectImagePreload(html, image) {
+  if (!image) return html;
+  return html.replace(
+    '</head>',
+    `  <link rel="preload" as="image" href="${escapeHtml(image)}" fetchpriority="high" />\n  </head>`,
+  );
 }
 
 /**
@@ -116,8 +146,17 @@ function applyShareMeta(html, share, altText) {
   );
 }
 
-function renderEventContent(event, canonical, image) {
+function renderEventContent(
+  event,
+  canonical,
+  image,
+  { isPast = false, related = [], venuePath = null } = {},
+) {
   const category = CATEGORY_LABELS[event.category] || event.category;
+  const categoryPath = CATEGORY_PATHS.get(event.category) || '/eventos/';
+  const locationHtml = venuePath
+    ? `<a href="${escapeHtml(venuePath)}" style="color:#0369a1;text-decoration:none">${escapeHtml(event.location)}</a>`
+    : escapeHtml(event.location);
   const time = eventTime(event);
   const isShareImage = image.startsWith('/share/');
   const imageWidth = isShareImage ? 1200 : 800;
@@ -130,9 +169,13 @@ function renderEventContent(event, canonical, image) {
 
   const bullets = [
     `<p style="margin:0 0 8px"><strong>Quando:</strong> ${escapeHtml(formatDate(event.date))}${time ? `, às ${escapeHtml(time)}` : ''}</p>`,
-    `<p style="margin:0 0 8px"><strong>Onde:</strong> ${escapeHtml(event.location)}${event.address ? ` — ${escapeHtml(event.address)}` : ''}</p>`,
+    `<p style="margin:0 0 8px"><strong>Onde:</strong> ${locationHtml}${event.address ? ` — ${escapeHtml(event.address)}` : ''}</p>`,
     `<p style="margin:0 0 8px"><strong>Valor:</strong> ${escapeHtml(priceLabel(event))}</p>`,
   ].join('');
+
+  const pastNotice = isPast
+    ? `<div style="margin:0 0 20px;padding:12px 16px;border:1px solid #fed7aa;border-radius:12px;background:#fff7ed;color:#9a3412"><strong>Evento encerrado.</strong> Este evento já aconteceu. <a href="/" style="color:#9a3412;text-decoration:underline">Veja os próximos eventos em Maceió</a>.</div>`
+    : '';
 
   const editorial = event.editorial
     ? `<h2 style="margin:28px 0 8px;font-size:1.25rem">Curadoria Agenda Maceió</h2><p style="margin:0;white-space:pre-line">${escapeHtml(event.editorial)}</p>`
@@ -146,24 +189,70 @@ function renderEventContent(event, canonical, image) {
       }. Solicitações de correção ou remoção podem ser feitas em <a href="/contact.html">Contato</a>.</p>`
     : '';
 
+  const relatedBlock =
+    related.length > 0
+      ? `<h2 style="margin:28px 0 8px;font-size:1.25rem">Veja também</h2>
+  <ul style="margin:0;padding:0;list-style:none">${related
+    .map((item) => {
+      const slug = generateEventSlug(item.date, item.title);
+      return `<li style="padding:10px 0;border-bottom:1px solid #e2e8f0"><a href="/evento/${escapeHtml(slug)}/" style="color:#0369a1;font-weight:600;text-decoration:none">${escapeHtml(item.title)}</a><br><span style="color:#64748b;font-size:0.85rem">${escapeHtml(formatDate(item.date))} · ${escapeHtml(item.location)}</span></li>`;
+    })
+    .join('')}</ul>`
+      : '';
+
   return `<div style="max-width:900px;margin:0 auto;padding:32px 20px;font-family:system-ui,-apple-system,'Segoe UI',sans-serif;color:#0f172a;line-height:1.65">
   <p style="margin:0 0 24px"><a href="/" style="color:#0369a1;text-decoration:none;font-weight:600">← Voltar para a agenda</a></p>
-  <p style="margin:0 0 8px;font-size:0.85rem;text-transform:uppercase;letter-spacing:0.04em;color:#0284c7;font-weight:700">${escapeHtml(category)}</p>
+  <p style="margin:0 0 8px;font-size:0.85rem;text-transform:uppercase;letter-spacing:0.04em;color:#0284c7;font-weight:700"><a href="${escapeHtml(categoryPath)}" style="color:#0284c7;text-decoration:none">${escapeHtml(category)}</a></p>
   <h1 style="margin:0 0 16px;font-size:2rem;line-height:1.2">${escapeHtml(event.title)}</h1>
+  ${pastNotice}
   <img src="${escapeHtml(image)}" alt="${escapeHtml(`Imagem do evento ${event.title}`)}" width="${imageWidth}" height="${imageHeight}" style="display:block;max-width:100%;height:auto;border-radius:16px;margin-bottom:24px" />
   ${bullets}
   ${editorial}
   <h2 style="margin:28px 0 8px;font-size:1.25rem">Sobre o evento</h2>
   <p style="margin:0;white-space:pre-line">${escapeHtml(event.description)}</p>
   ${sourceBlock}
-  <p style="margin:32px 0 0"><a href="/" style="color:#0369a1;font-weight:600">Ver mais eventos em Maceió</a> · <a href="${escapeHtml(canonical)}" style="color:#0369a1;font-weight:600">Link permanente deste evento</a></p>
+  ${relatedBlock}
+  <p style="margin:32px 0 0"><a href="/eventos/" style="color:#0369a1;font-weight:600">Ver mais eventos em Maceió</a> · <a href="${escapeHtml(canonical)}" style="color:#0369a1;font-weight:600">Link permanente deste evento</a></p>
 </div>`;
+}
+
+/**
+ * O Google espera PostalAddress no rich result de Event, não uma string solta.
+ * A base atual só tem `location` e `address`; separamos o que é rua do que é
+ * cidade/UF sem inventar dados que não existem.
+ */
+function buildPostalAddress(event) {
+  const raw = String(event.address || '')
+    .replace(/\s+/g, ' ')
+    .trim();
+
+  const cityOnly =
+    /^macei[oó](\s*[-–—,]\s*(al|alagoas))?(\s*[-–—,]\s*(brasil|brazil))?$/i.test(raw) ||
+    /^macei[oó],?\s*(alagoas|al|brazil|brasil)$/i.test(raw);
+
+  const streetAddress =
+    raw && !cityOnly
+      ? raw.replace(/\s*[-–—]\s*macei[oó]\s*[-–—]\s*al\s*$/i, '').trim()
+      : '';
+
+  return {
+    '@type': 'PostalAddress',
+    ...(streetAddress ? { streetAddress } : {}),
+    addressLocality: 'Maceió',
+    addressRegion: 'AL',
+    addressCountry: 'BR',
+  };
 }
 
 function buildEventJsonLd(event, canonical, share) {
   const time = eventTime(event);
   const dateOnly = event.date.slice(0, 10);
-  const startDate = time ? `${dateOnly}T${time}:00-03:00` : `${dateOnly}T00:00:00-03:00`;
+  // Sem horário confirmado, uma data pura é mais honesta que 00:00.
+  const startDate = time ? `${dateOnly}T${time}:00-03:00` : dateOnly;
+
+  const images = [];
+  if (event.thumbnail) images.push(`${SITE_URL}${event.thumbnail}`);
+  images.push(share.absoluteUrl);
 
   const jsonLd = {
     '@context': 'https://schema.org',
@@ -174,30 +263,65 @@ function buildEventJsonLd(event, canonical, share) {
     eventAttendanceMode: 'https://schema.org/OfflineEventAttendanceMode',
     description: event.editorial || event.description,
     url: canonical,
-    image: [share.absoluteUrl],
+    image: images,
+    inLanguage: 'pt-BR',
     location: {
       '@type': 'Place',
       name: event.location,
-      address: event.address || 'Maceió - AL',
-    },
-    organizer: {
-      '@type': 'Organization',
-      name: 'Agenda Maceió',
-      url: SITE_URL,
+      address: buildPostalAddress(event),
     },
   };
 
-  if (!event.priceNote) {
+  // Preço desconhecido/“Consulte” não pode virar Offer de R$ 0: isso gera
+  // informação enganosa no rich result. Só publicamos oferta com preço real.
+  if (!event.priceNote && event.price !== null && event.price !== undefined) {
     jsonLd.offers = {
       '@type': 'Offer',
-      price: event.price ?? 0,
+      price: event.price,
       priceCurrency: 'BRL',
       availability: 'https://schema.org/InStock',
       url: canonical,
     };
+    if (event.price === 0) jsonLd.isAccessibleForFree = true;
   }
 
   return JSON.stringify(jsonLd).replace(/</g, '\\u003c');
+}
+
+function buildBreadcrumbJsonLd(event, canonical) {
+  // Até existirem páginas de categoria (PR seguinte), o breadcrumb tem dois
+  // níveis canônicos: home > evento.
+  return JSON.stringify({
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      {
+        '@type': 'ListItem',
+        position: 1,
+        name: 'Agenda Maceió',
+        item: `${SITE_URL}/`,
+      },
+      {
+        '@type': 'ListItem',
+        position: 2,
+        name: event.title,
+        item: canonical,
+      },
+    ],
+  }).replace(/</g, '\\u003c');
+}
+
+function removeJsonLdByType(html, type) {
+  return html.replace(
+    /<script type="application\/ld\+json">([\s\S]*?)<\/script>/gi,
+    (block, json) => {
+      try {
+        return JSON.parse(json)['@type'] === type ? '' : block;
+      } catch {
+        return block;
+      }
+    },
+  );
 }
 
 async function generateEventPages(events, baseHtml) {
@@ -216,7 +340,9 @@ async function generateEventPages(events, baseHtml) {
     }
     usedSlugs.add(slug);
 
-    const canonical = `${SITE_URL}/evento/${slug}`;
+    // O GitHub Pages serve /evento/<slug>/ (diretório com index.html).
+    // Canonical, sitemap e links internos precisam usar a mesma URL final.
+    const canonical = `${SITE_URL}/evento/${slug}/`;
     const title = `${event.title} — Agenda Maceió`;
     const description = truncate(event.editorial || event.description);
     const share = await generateEventShareImage(event, { root: ROOT, siteUrl: SITE_URL });
@@ -226,11 +352,35 @@ async function generateEventPages(events, baseHtml) {
       200,
     );
     const pageImage = event.thumbnail && !share.fallback ? event.thumbnail : share.url;
-    const content = renderEventContent(event, canonical, pageImage);
-    const jsonLd = buildEventJsonLd(event, canonical, share);
+    const isPast = !isUpcomingDate(event.date, TODAY);
+    const related = events
+      .filter(
+        (candidate) =>
+          candidate.id !== event.id &&
+          isUpcomingDate(candidate.date, TODAY) &&
+          (candidate.location === event.location || candidate.category === event.category),
+      )
+      .sort((a, b) => {
+        const scoreA = (a.location === event.location ? 2 : 0) + (a.category === event.category ? 1 : 0);
+        const scoreB = (b.location === event.location ? 2 : 0) + (b.category === event.category ? 1 : 0);
+        return scoreB - scoreA || a.date.localeCompare(b.date);
+      })
+      .slice(0, 3);
+    const content = renderEventContent(event, canonical, pageImage, {
+      isPast,
+      related,
+      venuePath: venuePagePathFor(event, events),
+    });
+    // Evento passado não deve disputar rich result nem aparecer como
+    // “EventScheduled”; a página continua útil para quem chega por link.
+    const jsonLd = isPast ? null : buildEventJsonLd(event, canonical, share);
+    const breadcrumbJsonLd = buildBreadcrumbJsonLd(event, canonical);
 
     let html = baseHtml;
     html = applyShareMeta(html, share, shareAlt);
+    // WebApplication não descreve uma página de evento; mantemos apenas os
+    // schemas de site/organização e o Event/Breadcrumb específicos.
+    html = removeJsonLdByType(html, 'WebApplication');
     html = replaceTag(html, /<title>[\s\S]*?<\/title>/i, `<title>${escapeHtml(title)}</title>`);
     html = replaceTag(
       html,
@@ -241,6 +391,15 @@ async function generateEventPages(events, baseHtml) {
       html,
       /<link\s+rel="canonical"[^>]*>/i,
       `<link rel="canonical" href="${escapeHtml(canonical)}" />`,
+    );
+    html = replaceTag(
+      html,
+      /<meta\s+name="robots"[^>]*>/i,
+      `<meta name="robots" content="${
+        isPast
+          ? 'noindex, follow'
+          : 'index, follow, max-image-preview:large, max-snippet:-1'
+      }" />`,
     );
     html = replaceTag(
       html,
@@ -272,12 +431,19 @@ async function generateEventPages(events, baseHtml) {
       /<meta\s+name="twitter:description"[^>]*>/i,
       `<meta name="twitter:description" content="${escapeHtml(description)}" />`,
     );
+    html = injectImagePreload(html, event.thumbnail || null);
 
     if (html.includes('</head>')) {
-      html = html.replace(
-        '</head>',
-        `  <script type="application/ld+json">${jsonLd}</script>\n  </head>`,
-      );
+      const structuredData = [
+        jsonLd
+          ? `<script type="application/ld+json">${jsonLd}</script>`
+          : '',
+        `<script type="application/ld+json">${breadcrumbJsonLd}</script>`,
+      ]
+        .filter(Boolean)
+        .join('\n  ');
+
+      html = html.replace('</head>', `  ${structuredData}\n  </head>`);
     }
 
     if (/<div id="root"><\/div>/.test(html)) {
@@ -299,12 +465,425 @@ async function generateEventPages(events, baseHtml) {
   return generated;
 }
 
-function generateSitemap(events) {
+/**
+ * Pré-renderiza a home com os próximos eventos e links internos. Crawlers que
+ * não executam JavaScript (e o primeiro paint) passam a ver conteúdo real em
+ * vez de uma `div#root` vazia. O React substitui o bloco ao montar.
+ */
+function renderHomeContent(events) {
+  const upcoming = events.filter((event) => isUpcomingDate(event.date, TODAY));
+  const highlights = upcoming.slice(0, 12);
+
+  const categoryLinks = Object.entries(CATEGORY_LABELS)
+    .map(
+      ([key, label]) =>
+        `<a href="${escapeHtml(CATEGORY_PATHS.get(key) || '/eventos/')}" style="color:#0369a1;text-decoration:none">${escapeHtml(label)}</a>`,
+    )
+    .join(' · ');
+
+  const eventItems = highlights
+    .map((event) => {
+      const slug = generateEventSlug(event.date, event.title);
+      const time = eventTime(event);
+      return `<li style="padding:14px 0;border-bottom:1px solid #e2e8f0">
+        <a href="/evento/${escapeHtml(slug)}/" style="color:#0f172a;text-decoration:none;font-weight:700">${escapeHtml(event.title)}</a>
+        <p style="margin:4px 0 0;color:#475569;font-size:0.9rem">${escapeHtml(formatDate(event.date))}${time ? `, às ${escapeHtml(time)}` : ''} · ${escapeHtml(event.location)} · ${escapeHtml(priceLabel(event))}</p>
+      </li>`;
+    })
+    .join('');
+
+  return `<div style="max-width:1100px;margin:0 auto;padding:24px 20px;font-family:system-ui,-apple-system,'Segoe UI',sans-serif;color:#0f172a;line-height:1.6">
+  <header style="display:flex;align-items:center;justify-content:space-between;gap:16px;padding-bottom:20px;border-bottom:1px solid #e2e8f0">
+    <a href="/" style="color:#e11d48;text-decoration:none;font-weight:800;font-size:1.2rem">Agenda Maceió</a>
+    <a href="${escapeHtml(DATE_PATHS.get('all') || '/eventos/')}" style="color:#0369a1;text-decoration:none;font-size:0.9rem">Ver todos os eventos</a>
+  </header>
+  <main style="padding:32px 0">
+    <h1 style="margin:0 0 12px;font-size:2rem;line-height:1.2">Eventos em Maceió</h1>
+    <p style="margin:0 0 16px;max-width:780px;color:#475569">Shows, teatro, festivais, stand-up, exposições e cultura na capital alagoana. Encontre o próximo evento e veja horário, local e como chegar.</p>
+    <nav aria-label="Categorias de eventos" style="margin:0 0 8px;font-size:0.95rem"><strong>Categorias:</strong> ${categoryLinks}</nav>
+    <p style="margin:0 0 28px;font-size:0.95rem"><strong>Atalhos:</strong> <a href="${escapeHtml(DATE_PATHS.get('today') || '/eventos-hoje/')}" style="color:#0369a1">Eventos de hoje</a> · <a href="${escapeHtml(DATE_PATHS.get('weekend') || '/eventos/fim-de-semana/')}" style="color:#0369a1">Fim de semana</a> · <a href="${escapeHtml(DATE_PATHS.get('all') || '/eventos/')}" style="color:#0369a1">Todos os eventos</a></p>
+    <h2 style="margin:0 0 8px;font-size:1.35rem">Próximos eventos</h2>
+    ${
+      eventItems
+        ? `<ul style="list-style:none;margin:0;padding:0">${eventItems}</ul>`
+        : '<p>Nenhum evento cadastrado no momento. Volte em breve!</p>'
+    }
+    <p style="margin:24px 0 0"><a href="${escapeHtml(DATE_PATHS.get('all') || '/eventos/')}" style="color:#0369a1;font-weight:600">Ver todos os eventos em Maceió</a></p>
+  </main>
+  <footer style="padding-top:20px;border-top:1px solid #e2e8f0;color:#64748b;font-size:0.85rem">
+    <p style="margin:0">Agenda Maceió · <a href="/about.html" style="color:#0369a1">Sobre</a> · <a href="/contact.html" style="color:#0369a1">Contato</a> · <a href="/privacy-policy.html" style="color:#0369a1">Privacidade</a></p>
+  </footer>
+</div>`;
+}
+
+function buildHomeJsonLd(events) {
+  const upcoming = events.filter((event) => isUpcomingDate(event.date, TODAY));
+  const items = upcoming.slice(0, 12).map((event, index) => ({
+    '@type': 'ListItem',
+    position: index + 1,
+    url: `${SITE_URL}/evento/${generateEventSlug(event.date, event.title)}/`,
+    name: event.title,
+  }));
+
+  return JSON.stringify({
+    '@context': 'https://schema.org',
+    '@type': 'CollectionPage',
+    name: 'Eventos em Maceió',
+    url: `${SITE_URL}/`,
+    description:
+      'Agenda cultural de Maceió com shows, teatro, festivais, stand-up, exposições, cinema, dança e barzinhos.',
+    inLanguage: 'pt-BR',
+    mainEntity: {
+      '@type': 'ItemList',
+      itemListElement: items,
+    },
+  }).replace(/</g, '\\u003c');
+}
+
+function injectHomeContent(baseHtml, events) {
+  // A home pré-renderizada substitui o fallback <noscript> genérico: manter os
+  // dois criaria dois H1s e conteúdo duplicado no HTML inicial.
+  let html = baseHtml.replace(/<noscript>[\s\S]*?<\/noscript>/, '');
+  const content = renderHomeContent(events);
+  const firstUpcoming = events.find((event) => isUpcomingDate(event.date, TODAY));
+  html = injectImagePreload(html, firstUpcoming?.thumbnail || null);
+
+  if (/<div id="root"><\/div>/.test(html)) {
+    html = html.replace(/<div id="root"><\/div>/, `<div id="root">${content}</div>`);
+  } else {
+    html = html.replace('<div id="root">', `<div id="root">${content}`);
+  }
+
+  if (html.includes('</head>')) {
+    html = html.replace(
+      '</head>',
+      `  <script type="application/ld+json">${buildHomeJsonLd(events)}</script>\n  </head>`,
+    );
+  }
+
+  return html;
+}
+
+function datePart(value) {
+  return String(value || '').slice(0, 10);
+}
+
+function addDaysISO(dateISO, days) {
+  const date = new Date(`${dateISO}T12:00:00Z`);
+  date.setUTCDate(date.getUTCDate() + days);
+  return date.toISOString().slice(0, 10);
+}
+
+function isWeekendDate(value, today = TODAY) {
+  const date = datePart(value);
+  const day = new Date(`${today}T12:00:00Z`).getUTCDay();
+
+  let offset;
+  if (day === 5) offset = 0;
+  else if (day === 6) offset = -1;
+  else if (day === 0) offset = -2;
+  else offset = (5 - day + 7) % 7;
+
+  const start = addDaysISO(today, offset);
+  const end = addDaysISO(start, 2);
+  return date >= start && date <= end;
+}
+
+function venuePagePathFor(event, events) {
+  const name = String(event.location || '').trim();
+  const key = normalizeKey(name);
+  if (!name || !key || CITY_ONLY_LOCATIONS.has(key)) return null;
+
+  const upcomingAtVenue = events.filter(
+    (candidate) =>
+      isUpcomingDate(candidate.date, TODAY) && normalizeKey(candidate.location) === key,
+  );
+
+  return upcomingAtVenue.length >= 2 ? `/locais/${slugify(name)}/` : null;
+}
+
+function filterEventsForCollection(events, pageKey, kind) {
+  const upcoming = events.filter((event) => isUpcomingDate(event.date, TODAY));
+
+  if (kind === 'category') {
+    return upcoming.filter((event) => event.category === pageKey);
+  }
+
+  switch (pageKey) {
+    case 'today':
+      return upcoming.filter((event) => datePart(event.date) === TODAY);
+    case 'weekend':
+      return upcoming.filter((event) => isWeekendDate(event.date));
+    case 'next-days':
+      return upcoming.filter((event) => datePart(event.date) <= addDaysISO(TODAY, 6));
+    default:
+      return upcoming;
+  }
+}
+
+function renderCollectionContent({ h1, intro, events, address }) {
+  const eventItems = events
+    .map((event) => {
+      const slug = generateEventSlug(event.date, event.title);
+      const time = eventTime(event);
+      return `<li style="padding:14px 0;border-bottom:1px solid #e2e8f0">
+        <a href="/evento/${escapeHtml(slug)}/" style="color:#0f172a;text-decoration:none;font-weight:700">${escapeHtml(event.title)}</a>
+        <p style="margin:4px 0 0;color:#475569;font-size:0.9rem">${escapeHtml(formatDate(event.date))}${time ? `, às ${escapeHtml(time)}` : ''} · ${escapeHtml(event.location)} · ${escapeHtml(priceLabel(event))}</p>
+      </li>`;
+    })
+    .join('');
+
+  const categoryLinks = LANDING_PAGES.categories
+    .map(
+      (page) =>
+        `<a href="${escapeHtml(page.path)}" style="color:#0369a1;text-decoration:none">${escapeHtml(page.h1)}</a>`,
+    )
+    .join(' · ');
+
+  const dateLinks = LANDING_PAGES.dates
+    .map(
+      (page) =>
+        `<a href="${escapeHtml(page.path)}" style="color:#0369a1;text-decoration:none">${escapeHtml(page.shortLabel || page.h1)}</a>`,
+    )
+    .join(' · ');
+
+  return `<div style="max-width:1100px;margin:0 auto;padding:24px 20px;font-family:system-ui,-apple-system,'Segoe UI',sans-serif;color:#0f172a;line-height:1.6">
+  <header style="display:flex;align-items:center;justify-content:space-between;gap:16px;padding-bottom:20px;border-bottom:1px solid #e2e8f0">
+    <a href="/" style="color:#e11d48;text-decoration:none;font-weight:800;font-size:1.2rem">Agenda Maceió</a>
+    <a href="/" style="color:#0369a1;text-decoration:none;font-size:0.9rem">Ir para a home</a>
+  </header>
+  <main style="padding:32px 0">
+    <p style="margin:0 0 16px;font-size:0.9rem"><a href="/" style="color:#0369a1;text-decoration:none">Agenda Maceió</a> › ${escapeHtml(h1)}</p>
+    <h1 style="margin:0 0 12px;font-size:2rem;line-height:1.2">${escapeHtml(h1)}</h1>
+    <p style="margin:0 0 16px;max-width:780px;color:#475569">${escapeHtml(intro)}</p>
+    ${address ? `<p style="margin:0 0 16px;color:#64748b;font-size:0.9rem">Endereço: ${escapeHtml(address)}</p>` : ''}
+    <nav aria-label="Datas" style="margin:0 0 10px;font-size:0.95rem"><strong>Datas:</strong> ${dateLinks}</nav>
+    <nav aria-label="Categorias" style="margin:0 0 28px;font-size:0.95rem"><strong>Categorias:</strong> ${categoryLinks}</nav>
+    <h2 style="margin:0 0 8px;font-size:1.35rem">${events.length} ${events.length === 1 ? 'evento encontrado' : 'eventos encontrados'}</h2>
+    ${
+      eventItems
+        ? `<ul style="list-style:none;margin:0;padding:0">${eventItems}</ul>`
+        : '<p>Nenhum evento encontrado para esta seleção no momento. <a href="/eventos/" style="color:#0369a1">Ver todos os eventos</a>.</p>'
+    }
+  </main>
+  <footer style="padding-top:20px;border-top:1px solid #e2e8f0;color:#64748b;font-size:0.85rem">
+    <p style="margin:0">Agenda Maceió · <a href="/about.html" style="color:#0369a1">Sobre</a> · <a href="/contact.html" style="color:#0369a1">Contato</a> · <a href="/privacy-policy.html" style="color:#0369a1">Privacidade</a></p>
+  </footer>
+</div>`;
+}
+
+function buildCollectionJsonLd(page, canonical, events) {
+  return JSON.stringify({
+    '@context': 'https://schema.org',
+    '@type': 'CollectionPage',
+    name: page.h1,
+    description: page.description,
+    url: canonical,
+    inLanguage: 'pt-BR',
+    mainEntity: {
+      '@type': 'ItemList',
+      itemListElement: events.map((event, index) => ({
+        '@type': 'ListItem',
+        position: index + 1,
+        url: `${SITE_URL}/evento/${generateEventSlug(event.date, event.title)}/`,
+        name: event.title,
+      })),
+    },
+  }).replace(/</g, '\\u003c');
+}
+
+function buildPageBreadcrumbJsonLd(name, canonical) {
+  return JSON.stringify({
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      {
+        '@type': 'ListItem',
+        position: 1,
+        name: 'Agenda Maceió',
+        item: `${SITE_URL}/`,
+      },
+      {
+        '@type': 'ListItem',
+        position: 2,
+        name,
+        item: canonical,
+      },
+    ],
+  }).replace(/</g, '\\u003c');
+}
+
+function writeCollectionPage(baseHtml, page, events, options = {}) {
+  const canonical = `${SITE_URL}${page.path}`;
+  const htmlContent = renderCollectionContent({
+    h1: page.h1,
+    intro: page.intro,
+    events,
+    address: options.address,
+  });
+
+  let html = baseHtml;
+  html = removeJsonLdByType(html, 'WebApplication');
+  html = replaceTag(html, /<title>[\s\S]*?<\/title>/i, `<title>${escapeHtml(page.title)}</title>`);
+  html = replaceTag(
+    html,
+    /<meta\s+name="description"[^>]*>/i,
+    `<meta name="description" content="${escapeHtml(page.description)}" />`,
+  );
+  html = replaceTag(
+    html,
+    /<link\s+rel="canonical"[^>]*>/i,
+    `<link rel="canonical" href="${escapeHtml(canonical)}" />`,
+  );
+  html = replaceTag(
+    html,
+    /<meta\s+name="robots"[^>]*>/i,
+    '<meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1" />',
+  );
+  html = replaceTag(
+    html,
+    /<meta\s+property="og:type"[^>]*>/i,
+    '<meta property="og:type" content="website" />',
+  );
+  html = replaceTag(
+    html,
+    /<meta\s+property="og:url"[^>]*>/i,
+    `<meta property="og:url" content="${escapeHtml(canonical)}" />`,
+  );
+  html = replaceTag(
+    html,
+    /<meta\s+property="og:title"[^>]*>/i,
+    `<meta property="og:title" content="${escapeHtml(page.title)}" />`,
+  );
+  html = replaceTag(
+    html,
+    /<meta\s+property="og:description"[^>]*>/i,
+    `<meta property="og:description" content="${escapeHtml(page.description)}" />`,
+  );
+  html = replaceTag(
+    html,
+    /<meta\s+name="twitter:title"[^>]*>/i,
+    `<meta name="twitter:title" content="${escapeHtml(page.title)}" />`,
+  );
+  html = replaceTag(
+    html,
+    /<meta\s+name="twitter:description"[^>]*>/i,
+    `<meta name="twitter:description" content="${escapeHtml(page.description)}" />`,
+  );
+
+  const jsonLd = [
+    `<script type="application/ld+json">${buildCollectionJsonLd(page, canonical, events)}</script>`,
+    `<script type="application/ld+json">${buildPageBreadcrumbJsonLd(page.h1, canonical)}</script>`,
+  ].join('\n  ');
+
+  if (html.includes('</head>')) {
+    html = html.replace('</head>', `  ${jsonLd}\n  </head>`);
+  }
+
+  if (/<div id="root"><\/div>/.test(html)) {
+    html = html.replace(/<div id="root"><\/div>/, `<div id="root">${htmlContent}</div>`);
+  } else {
+    html = html.replace('<div id="root">', `<div id="root">${htmlContent}`);
+  }
+
+  html = html.replace(/<noscript>[\s\S]*?<\/noscript>/, '');
+
+  const outputDir = path.join(DIST, page.path.replace(/^\/|\/$/g, ''));
+  fs.mkdirSync(outputDir, { recursive: true });
+  fs.writeFileSync(path.join(outputDir, 'index.html'), html, 'utf8');
+
+  return {
+    loc: canonical,
+    lastmod: TODAY,
+    changefreq: options.changefreq || 'weekly',
+    priority: options.priority || '0.8',
+  };
+}
+
+function generateLandingPages(events, baseHtml) {
+  const entries = [];
+
+  for (const page of LANDING_PAGES.dates) {
+    const pageEvents = filterEventsForCollection(events, page.key, 'date');
+    entries.push(
+      writeCollectionPage(baseHtml, page, pageEvents, {
+        changefreq: 'daily',
+        priority: page.key === 'all' ? '0.9' : '0.8',
+      }),
+    );
+  }
+
+  for (const page of LANDING_PAGES.categories) {
+    const pageEvents = filterEventsForCollection(events, page.key, 'category');
+    entries.push(
+      writeCollectionPage(baseHtml, page, pageEvents, {
+        changefreq: 'daily',
+        priority: '0.8',
+      }),
+    );
+  }
+
+  const venues = new Map();
+  for (const event of events.filter((item) => isUpcomingDate(item.date, TODAY))) {
+    const name = String(event.location || '').trim();
+    const key = normalizeKey(name);
+    if (!name || !key || CITY_ONLY_LOCATIONS.has(key)) continue;
+
+    const current = venues.get(key) ?? { name, address: '', events: [] };
+    if (
+      !current.address &&
+      event.address &&
+      !CITY_ONLY_LOCATIONS.has(normalizeKey(event.address))
+    ) {
+      current.address = event.address;
+    }
+    current.events.push(event);
+    venues.set(key, current);
+  }
+
+  const usedVenueSlugs = new Set();
+  for (const [, venue] of venues) {
+    if (venue.events.length < 2) continue;
+
+    const slug = slugify(venue.name);
+    if (!slug || usedVenueSlugs.has(slug)) continue;
+    usedVenueSlugs.add(slug);
+
+    const page = {
+      key: `venue:${slug}`,
+      slug,
+      path: `/locais/${slug}/`,
+      h1: `${venue.name} em Maceió`,
+      title: `${venue.name} em Maceió: programação — Agenda Maceió`,
+      description: `Programação do ${venue.name} em Maceió: veja os próximos eventos, datas, horários e como chegar.`,
+      intro: `Confira o que acontece no ${venue.name}, em Maceió. A agenda reúne os próximos eventos do local com data, horário e informações de acesso.`,
+    };
+
+    entries.push(
+      writeCollectionPage(baseHtml, page, venue.events, {
+        address: venue.address,
+        changefreq: 'weekly',
+        priority: '0.7',
+      }),
+    );
+  }
+
+  return entries;
+}
+
+function generateSitemap(events, landingPages = []) {
+  // Só eventos futuros entram no sitemap. Páginas de eventos passados
+  // continuam acessíveis por links/backlinks, mas não devem ser anunciadas
+  // como conteúdo atual nem manter EventScheduled no passado.
+  const upcoming = events.filter((event) => isUpcomingDate(event.date, TODAY));
+
   const entries = [
     { loc: `${SITE_URL}/`, lastmod: TODAY, changefreq: 'daily', priority: '1.0' },
-    ...events.map((event) => ({
-      loc: `${SITE_URL}/evento/${event.slug}`,
-      lastmod: event.date,
+    ...landingPages,
+    ...upcoming.map((event) => ({
+      loc: `${SITE_URL}/evento/${event.slug}/`,
+      // Sem lastmod: a data do evento não é a data de modificação da página.
+      // Datas futuras no lastmod são ignoradas/desencorajadas pelo Google.
       changefreq: 'weekly',
       priority: '0.8',
     })),
@@ -320,14 +899,17 @@ function generateSitemap(events) {
   ];
 
   const body = entries
-    .map(
-      (entry) => `  <url>
-    <loc>${escapeXml(entry.loc)}</loc>
-    <lastmod>${escapeXml(entry.lastmod)}</lastmod>
-    <changefreq>${entry.changefreq}</changefreq>
-    <priority>${entry.priority}</priority>
-  </url>`,
-    )
+    .map((entry) => {
+      const lines = [
+        '  <url>',
+        `    <loc>${escapeXml(entry.loc)}</loc>`,
+        ...(entry.lastmod ? [`    <lastmod>${escapeXml(entry.lastmod)}</lastmod>`] : []),
+        `    <changefreq>${entry.changefreq}</changefreq>`,
+        `    <priority>${entry.priority}</priority>`,
+        '  </url>',
+      ];
+      return lines.join('\n');
+    })
     .join('\n');
 
   const xml = `<?xml version="1.0" encoding="UTF-8"?>
@@ -337,6 +919,8 @@ ${body}
 `;
 
   fs.writeFileSync(path.join(DIST, 'sitemap.xml'), xml, 'utf8');
+
+  return { total: entries.length, upcoming: upcoming.length };
 }
 
 function generateAdsTxt() {
@@ -381,16 +965,22 @@ async function main() {
   });
   const homeAlt = 'Agenda Maceió — eventos, shows e cultura na capital alagoana';
   baseHtml = applyShareMeta(baseHtml, homeShare, homeAlt);
-  fs.writeFileSync(baseHtmlPath, baseHtml, 'utf8');
 
+  // As páginas de evento usam o HTML-base limpo; a home recebe o conteúdo
+  // pré-renderizado só no final, para não vazar para as páginas de evento.
   const generated = await generateEventPages(events, baseHtml);
+  fs.writeFileSync(baseHtmlPath, injectHomeContent(baseHtml, events), 'utf8');
 
-  generateSitemap(generated);
+  const landingPages = generateLandingPages(events, baseHtml);
+  const sitemap = generateSitemap(generated, landingPages);
   generateAdsTxt();
 
   console.log(`  ✓ home share: ${homeShare.url} (${Math.round(homeShare.bytes / 1024)} KB)`);
-  console.log(`  ✓ ${generated.length} páginas de evento geradas`);
-  console.log(`  ✓ sitemap.xml com ${generated.length + 5} URLs`);
+  console.log(
+    `  ✓ ${generated.length} páginas de evento geradas (${sitemap.upcoming} futuras no sitemap)`,
+  );
+  console.log(`  ✓ ${landingPages.length} landing pages geradas`);
+  console.log(`  ✓ sitemap.xml com ${sitemap.total} URLs`);
 }
 
 main().catch((error) => {

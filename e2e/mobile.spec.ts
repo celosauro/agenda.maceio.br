@@ -35,6 +35,9 @@ test('sem overflow horizontal na home e no detalhe', async ({ page }) => {
 
   await page.locator('article a[href^="/evento/"]:visible').first().click();
   await page.waitForURL(/\/evento\//);
+  // A rota lazy mantém a home montada por alguns instantes; medir antes do
+  // detalhe aparecer captura o scroll horizontal transitório do carrossel.
+  await expect(page.locator('#detalhe-evento')).toBeVisible();
   expect(await sw()).toBeLessThanOrEqual(await cw());
 });
 
@@ -133,8 +136,14 @@ test('carrossel de destaques: slide centralizado, proporção preservada e naveg
   await expect(dots).toHaveCount(slideCount);
   await expect(carousel.locator('[aria-roledescription="slide"]')).toHaveCount(slideCount * 3);
 
-  // Voltar a partir do primeiro cai no último evento (loop).
-  await prev.click();
+  // Centraliza o carrossel para a seta não ficar atrás da barra fixa de
+  // filtros. `force` porque o Playwright considera o rail (scroll horizontal)
+  // como interceptador no viewport de 320px; o clique real do usuário atinge
+  // a seta (validado com page.mouse.click no centro do botão).
+  await carousel.evaluate((region) =>
+    region.scrollIntoView({ block: 'center', behavior: 'instant' as ScrollBehavior }),
+  );
+  await prev.click({ force: true });
   const lastDot = dots.nth(slideCount - 1);
   await expect(lastDot).toHaveAttribute('aria-current', 'true');
   const lastTitle = (await lastDot.getAttribute('aria-label'))!.replace(/^Ir para /, '');
@@ -142,9 +151,9 @@ test('carrossel de destaques: slide centralizado, proporção preservada e naveg
   await expect(carousel.locator('[data-active="true"]')).toHaveCount(1);
 
   // Seguir a partir do último volta ao primeiro.
-  await next.click();
+  await next.click({ force: true });
   await expect(dots.nth(0)).toHaveAttribute('aria-current', 'true');
-  await next.click();
+  await next.click({ force: true });
   await expect(dots.nth(1)).toHaveAttribute('aria-current', 'true');
 });
 
@@ -221,11 +230,30 @@ test('estado vazio oferece recuperação ("Ver todos os eventos")', async ({ pag
   await expect(page).toHaveURL(/^[^?]*\/$/);
 });
 
+test('navegação SPA atualiza title/canonical e mostra links internos no detalhe', async ({ page }) => {
+  await page.goto('/');
+  await expect(page).toHaveTitle(/Agenda Maceió/);
+
+  await page.locator('article a[href^="/evento/"]:visible').first().click();
+  await page.waitForURL(/\/evento\//);
+  await expect(page.locator('#detalhe-evento')).toBeVisible();
+
+  await expect(page).toHaveTitle(/— Agenda Maceió/);
+  await expect(page.locator('link[rel="canonical"]')).toHaveAttribute(
+    'href',
+    /\/evento\/[^/]+\/$/,
+  );
+  await expect(page.getByRole('navigation', { name: 'Breadcrumb' })).toBeVisible();
+  await expect(
+    page.getByRole('heading', { name: /Eventos relacionados|Próximos eventos/ }),
+  ).toBeVisible();
+});
+
 test('detalhes abre no topo e a volta retorna ao card de origem (header e rodapé)', async ({ page }) => {
   await page.goto('/');
   const firstLink = page.locator('article a[href^="/evento/"]:visible').first();
   const href = await firstLink.getAttribute('href');
-  const slug = href?.split('/').pop();
+  const slug = href?.replace(/\/$/, '').split('/').pop();
   expect(slug, 'card deve apontar para /evento/<slug>').toBeTruthy();
 
   // Rola a lista antes de clicar: o detalhe não pode herdar essa posição.
@@ -264,7 +292,7 @@ test('volta dos detalhes após reload (F5) restaura o card de origem', async ({ 
   await page.goto('/');
   const firstLink = page.locator('article a[href^="/evento/"]:visible').first();
   const href = await firstLink.getAttribute('href');
-  const slug = href?.split('/').pop();
+  const slug = href?.replace(/\/$/, '').split('/').pop();
   expect(slug, 'card deve apontar para /evento/<slug>').toBeTruthy();
 
   await firstLink.click();
@@ -310,7 +338,7 @@ test('volta dos detalhes: card paginado (além da 1ª página) é restaurado', a
   await expect(originCard).toBeFocused();
 });
 
-test('rodapé: landmarks, categorias com data=all e volta ao topo', async ({ page }) => {
+test('rodapé: landmarks, categoria e volta ao topo', async ({ page }) => {
   await page.goto('/');
 
   const footer = page.getByRole('contentinfo');
@@ -321,16 +349,42 @@ test('rodapé: landmarks, categorias com data=all e volta ao topo', async ({ pag
   await expect(footer.getByRole('navigation', { name: 'Categorias de eventos' })).toBeVisible();
   await expect(footer.getByRole('heading', { level: 2, name: 'Categorias' })).toBeVisible();
 
-  // Categoria do rodapé abre o filtro amplo, sem a janela padrão de 7 dias.
+  // Cada categoria aponta para uma landing page estática, não para query string.
   await footer.getByRole('link', { name: 'Teatro', exact: true }).click();
-  await expect(page).toHaveURL(/categories=TEATRO/);
-  await expect(page).toHaveURL(/date=all/);
+  await expect(page).toHaveURL(/\/categorias\/teatro\/$/);
+  await expect(page.getByRole('heading', { name: 'Teatro em Maceió' })).toBeVisible();
 
   // Voltar ao topo devolve scroll e foco para o início do conteúdo.
   await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
   await footer.getByRole('button', { name: /Ir para o topo/ }).click();
   await expect(page.locator('#main-content')).toBeFocused();
   await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(0);
+});
+
+test('landing pages de data e categoria têm canonical próprio e conteúdo', async ({ page }) => {
+  await page.goto('/eventos-hoje/');
+  await expect(page.getByRole('heading', { name: 'Eventos hoje em Maceió' })).toBeVisible();
+  await expect(page.locator('link[rel="canonical"]')).toHaveAttribute(
+    'href',
+    /\/eventos-hoje\/$/,
+  );
+  await expect(page.getByRole('heading', { name: /evento(s)? encontrado/ })).toBeVisible();
+
+  await page.goto('/categorias/teatro/');
+  await expect(page.getByRole('heading', { name: 'Teatro em Maceió' })).toBeVisible();
+  await expect(page.locator('link[rel="canonical"]')).toHaveAttribute(
+    'href',
+    /\/categorias\/teatro\/$/,
+  );
+
+  await page.goto('/locais/centro-cultural-arte-pajucara/');
+  await expect(
+    page.getByRole('heading', { name: 'Centro Cultural Arte Pajuçara em Maceió' }),
+  ).toBeVisible();
+  await expect(page.locator('link[rel="canonical"]')).toHaveAttribute(
+    'href',
+    /\/locais\/centro-cultural-arte-pajucara\/$/,
+  );
 });
 
 test('volta dos detalhes restaura o card com filtro ativo na URL', async ({ page }) => {

@@ -12,6 +12,27 @@ export const CATEGORY_LABELS = {
   BARZINHO: 'Barzinho',
 };
 
+/**
+ * Data de "hoje" no fuso de Maceió (UTC-3), no formato YYYY-MM-DD.
+ * Evita que o build em UTC considere um evento desta noite como passado.
+ */
+export function todayISO(now = new Date()) {
+  const parts = new Intl.DateTimeFormat('en-CA', {
+    timeZone: 'America/Maceio',
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+  }).formatToParts(now);
+
+  const value = (type) => parts.find((part) => part.type === type)?.value;
+  return `${value('year')}-${value('month')}-${value('day')}`;
+}
+
+/** Compara apenas a parte da data (YYYY-MM-DD), sem horário/fuso. */
+export function isUpcomingDate(value, today = todayISO()) {
+  return String(value || '').slice(0, 10) >= today;
+}
+
 function readJson(root, relativePath) {
   return JSON.parse(fs.readFileSync(path.join(root, relativePath), 'utf8'));
 }
@@ -110,7 +131,10 @@ export function eventTime(event) {
 
 export function priceLabel(event) {
   if (event.priceNote) return event.priceNote;
-  if (event.price === null || event.price === undefined || event.price === 0) return 'Gratuito';
+  // Preço ausente não significa gratuito: a maioria dos eventos do Instagram
+  // informa "Consulte". Só R$ 0 é gratuito de fato.
+  if (event.price === null || event.price === undefined) return 'Consulte';
+  if (event.price === 0) return 'Gratuito';
   return new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(
     event.price,
   );
