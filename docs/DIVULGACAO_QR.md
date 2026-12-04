@@ -17,6 +17,7 @@ Cada kit tem:
 ```text
 public/divulgue/<kit>/
 ├── social/
+│   ├── instagram-feed-1080x1440.png
 │   ├── feed-1080x1350.png
 │   ├── story-1080x1920.png
 │   ├── x-twitter-1600x900.png
@@ -38,7 +39,7 @@ O `README.md` em `public/divulgue/` resume a matriz de canais e as especificaç�
 
 | Canal / peça | Arquivo | Dimensão | CTA principal |
 |---|---|---|---|
-| Instagram Feed | `social/feed-1080x1350.png` | 1080×1350 (4:5) | Link na legenda + QR de apoio |
+| Instagram Feed | `social/instagram-feed-1080x1440.png` | 1080×1440 (3:4) | Link na legenda + QR de apoio |
 | Facebook Feed | `social/feed-1080x1350.png` | 1080×1350 (4:5) | Link no post + QR de apoio |
 | Instagram Stories | `social/story-1080x1920.png` | 1080×1920 (9:16) | Link sticker + QR de apoio |
 | Facebook Stories | `social/story-1080x1920.png` | 1080×1920 (9:16) | Link sticker + QR de apoio |
@@ -50,7 +51,7 @@ O `README.md` em `public/divulgue/` resume a matriz de canais e as especificaç�
 | Cartaz A4 | `impressos/cartaz-a4.pdf` | 210×297 mm | QR principal |
 | Cartaz A3 | `impressos/cartaz-a3.pdf` | 297×420 mm | QR principal |
 
-Instagram e Facebook compartilham a arte de feed e a arte de stories; o que muda é o link com UTM por rede. O A4 é derivado do A3 (mesma composição, com o QR ainda acima do mínimo).
+Instagram e Facebook usam artes de feed diferentes: o Instagram está em 3:4 (1080×1440), que é o enquadramento atual do feed, e o Facebook em 4:5 (1080×1350). As artes de stories continuam compartilhadas; o que muda é o link com UTM por rede. O A4 é derivado do A3 (mesma composição, com o QR ainda acima do mínimo).
 
 ## QR Codes e UTMs
 
@@ -80,7 +81,8 @@ O QR social é único para feed, stories, X e WhatsApp; os links das legendas é
 
 | Canal | Área segura | Observação |
 |---|---|---|
-| Feed IG/FB | 80 px nas laterais | Link na legenda/bio; QR de apoio |
+| Instagram Feed 3:4 | 80 px nas laterais | Link na legenda; QR de apoio |
+| Facebook Feed 4:5 | 80 px nas laterais | Link no post; QR de apoio |
 | Stories IG/FB | 250 px no topo e 320 px no rodapé | Link sticker “Ver agenda”; QR de apoio |
 | X/Twitter | 60 px nas laterais | Link no post; QR de apoio |
 | WhatsApp Status | 200 px no topo e no rodapé | Status não tem link clicável; a URL está na arte |
@@ -106,7 +108,7 @@ Nas redes mobile o CTA principal é o link/link sticker; o QR funciona como apoi
 
 ### Instagram
 
-1. **Feed:** use `social/feed-1080x1350.png` e a legenda de `legendas-e-alt-text.md`. Inclua o link `utm_source=instagram` na bio ou na legenda.
+1. **Feed:** use `social/instagram-feed-1080x1440.png` (3:4) e a legenda de `legendas-e-alt-text.md`. Inclua o link `utm_source=instagram` na bio ou na legenda.
 2. **Stories:** use `social/story-1080x1920.png` e adicione o link sticker “Ver agenda” com o link `utm_source=instagram`.
 3. Preencha o alt text do feed com o texto indicado no arquivo de legendas.
 

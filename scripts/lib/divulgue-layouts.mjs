@@ -644,8 +644,8 @@ function qrCard({
    Social
    -------------------------------------------------------------------------- */
 
-export function renderFeed(kit, qrs) {
-  const { width, height, qr } = SOCIAL.feed;
+export function renderFeed(kit, qrs, dims = SOCIAL.feed) {
+  const { width, height, qr } = dims;
   const margin = 80;
   const t = kit.theme;
   const headlineSize = kit.headlineSize;
@@ -754,11 +754,19 @@ export function renderFeed(kit, qrs) {
         qr: qrs.social,
         qrSize: qr,
         width: width - margin * 2,
-        height: 320,
+        height: qr + 60,
         helper: 'Escaneie e descubra o que rola na cidade.',
       }),
     ),
   );
+}
+
+/**
+ * Feed do Instagram no formato 3:4 (1080×1440), que é o enquadramento atual
+ * do feed. Mantém a composição do feed 4:5, com mais respiro vertical.
+ */
+export function renderInstagramFeed(kit, qrs) {
+  return renderFeed(kit, qrs, SOCIAL.instagramFeed);
 }
 
 function renderStoryLayout(kit, qrs, variant = 'story') {

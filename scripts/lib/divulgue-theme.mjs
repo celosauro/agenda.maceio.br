@@ -37,6 +37,7 @@ export const QR_LIGHT = '#FFFFFF';
 
 export const SOCIAL = {
   feed: { width: 1080, height: 1350, qr: 260 },
+  instagramFeed: { width: 1080, height: 1440, qr: 300 },
   story: { width: 1080, height: 1920, qr: 300 },
   x: { width: 1600, height: 900, qr: 270 },
   whatsappStatus: { width: 1080, height: 1920, qr: 300 },

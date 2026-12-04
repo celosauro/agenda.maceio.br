@@ -12,8 +12,8 @@ Cada pasta tem `social/` (PNGs), `impressos/` (PDFs e PNGs) e `fontes/` (SVGs ed
 
 | Canal / peça | Arquivo | Dimensão | CTA principal |
 |---|---|---|---|
-| Instagram Feed | `social/feed-1080x1350.png` | 1080×1350 | Link na legenda + QR de apoio |
-| Facebook Feed | `social/feed-1080x1350.png` | 1080×1350 | Link no post + QR de apoio |
+| Instagram Feed | `social/instagram-feed-1080x1440.png` | 1080×1440 (3:4) | Link na legenda + QR de apoio |
+| Facebook Feed | `social/feed-1080x1350.png` | 1080×1350 (4:5) | Link no post + QR de apoio |
 | Instagram Stories | `social/story-1080x1920.png` | 1080×1920 | Link sticker + QR de apoio |
 | Facebook Stories | `social/story-1080x1920.png` | 1080×1920 | Link sticker + QR de apoio |
 | X / Twitter | `social/x-twitter-1600x900.png` | 1600×900 | Link no post + QR de apoio |
@@ -24,11 +24,12 @@ Cada pasta tem `social/` (PNGs), `impressos/` (PDFs e PNGs) e `fontes/` (SVGs ed
 | Cartaz A4 | `impressos/cartaz-a4.pdf` | 210×297 mm | QR principal |
 | Cartaz A3 | `impressos/cartaz-a3.pdf` | 297×420 mm | QR principal |
 
-As artes de feed e de stories são compartilhadas entre Instagram e Facebook; o que muda é o link com UTM por rede.
+Instagram e Facebook usam artes de feed diferentes: o Instagram está em 3:4 (1080×1440) e o Facebook em 4:5 (1080×1350). As artes de stories continuam compartilhadas; o que muda é o link com UTM por rede.
 
 ## Áreas seguras
 
-- Feed: 80 px nas laterais.
+- Instagram Feed 3:4: 80 px nas laterais.
+- Facebook Feed 4:5: 80 px nas laterais.
 - Stories: 250 px no topo e 320 px no rodapé (o cartão de QR termina antes da área do link sticker).
 - X/Twitter: 60 px nas laterais.
 - WhatsApp Status: 200 px no topo e no rodapé.

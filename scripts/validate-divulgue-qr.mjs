@@ -20,6 +20,7 @@ const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const OUTPUT = path.join(ROOT, 'public', 'divulgue');
 
 const SOCIAL_SIZES = {
+  'instagram-feed-1080x1440.png': [SOCIAL.instagramFeed.width, SOCIAL.instagramFeed.height],
   'feed-1080x1350.png': [SOCIAL.feed.width, SOCIAL.feed.height],
   'story-1080x1920.png': [SOCIAL.story.width, SOCIAL.story.height],
   'x-twitter-1600x900.png': [SOCIAL.x.width, SOCIAL.x.height],
