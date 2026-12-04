@@ -236,7 +236,7 @@ export function EventDetailsPage() {
                     <dd className="min-w-0">
                       <time
                         dateTime={getISODate(event.date)}
-                        className="text-sm font-semibold text-gray-800 truncate block dark:text-slate-100"
+                        className="text-sm font-semibold text-gray-800 block dark:text-slate-100"
                       >
                         {formatFullDate(event.date)}
                       </time>
@@ -268,7 +268,7 @@ export function EventDetailsPage() {
                     <dt className="text-xs font-medium text-gray-500 uppercase tracking-wide dark:text-slate-400">
                       Local
                     </dt>
-                    <dd className="text-sm font-semibold text-gray-800 truncate dark:text-slate-100">
+                    <dd className="text-sm font-semibold text-gray-800 dark:text-slate-100">
                       {event.location}
                     </dd>
                   </div>
