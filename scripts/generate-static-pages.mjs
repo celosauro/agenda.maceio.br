@@ -90,6 +90,15 @@ function replaceTag(html, pattern, replacement) {
   return pattern.test(html) ? html.replace(pattern, replacement) : html;
 }
 
+/** Adianta o download da imagem provável de LCP (home e detalhe). */
+function injectImagePreload(html, image) {
+  if (!image) return html;
+  return html.replace(
+    '</head>',
+    `  <link rel="preload" as="image" href="${escapeHtml(image)}" fetchpriority="high" />\n  </head>`,
+  );
+}
+
 /**
  * Atualiza todas as metatags de imagem (OG + Twitter) em uma página.
  * A imagem gerada é sempre 1200×630 JPEG; o alt recebe contexto do evento.
@@ -422,6 +431,7 @@ async function generateEventPages(events, baseHtml) {
       /<meta\s+name="twitter:description"[^>]*>/i,
       `<meta name="twitter:description" content="${escapeHtml(description)}" />`,
     );
+    html = injectImagePreload(html, event.thumbnail || null);
 
     if (html.includes('</head>')) {
       const structuredData = [
@@ -535,6 +545,8 @@ function injectHomeContent(baseHtml, events) {
   // dois criaria dois H1s e conteúdo duplicado no HTML inicial.
   let html = baseHtml.replace(/<noscript>[\s\S]*?<\/noscript>/, '');
   const content = renderHomeContent(events);
+  const firstUpcoming = events.find((event) => isUpcomingDate(event.date, TODAY));
+  html = injectImagePreload(html, firstUpcoming?.thumbnail || null);
 
   if (/<div id="root"><\/div>/.test(html)) {
     html = html.replace(/<div id="root"><\/div>/, `<div id="root">${content}</div>`);
