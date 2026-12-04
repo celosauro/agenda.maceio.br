@@ -18,6 +18,7 @@ import {
   getISODate,
   formatEventPrice,
   generateEventSlug,
+  isPastEvent,
 } from '../utils/date';
 import { googleCalendarUrl, mapsDirectionsUrl } from '../utils/links';
 import { eventShareImageUrl, shareEvent } from '../utils/share';
@@ -83,7 +84,8 @@ export function EventDetailsPage() {
     });
   };
 
-  const hasTickets = Boolean(event.ticketUrl);
+  const isPast = isPastEvent(event.date);
+  const hasTickets = Boolean(event.ticketUrl) && !isPast;
 
   return (
     <div
@@ -189,6 +191,19 @@ export function EventDetailsPage() {
                 {event.title}
               </h1>
 
+              {isPast && (
+                <div
+                  role="status"
+                  className="mb-5 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900 dark:border-amber-900/60 dark:bg-amber-950/40 dark:text-amber-100"
+                >
+                  <strong>Evento encerrado.</strong> Este evento já aconteceu.{' '}
+                  <Link to="/" className="font-semibold underline underline-offset-2">
+                    Ver eventos futuros
+                  </Link>
+                  .
+                </div>
+              )}
+
               {/* CTAs primários (tarefa principal do mobile) */}
               <div className="mb-6 grid grid-cols-2 gap-3">
                 {hasTickets && (
@@ -285,7 +300,7 @@ export function EventDetailsPage() {
                     </dt>
                     <dd
                       className={`text-sm font-semibold ${
-                        event.price === null ? 'text-emerald-600 dark:text-emerald-400' : 'text-gray-800 dark:text-slate-100'
+                        event.price === 0 ? 'text-emerald-600 dark:text-emerald-400' : 'text-gray-800 dark:text-slate-100'
                       }`}
                     >
                       {formatEventPrice(event)}

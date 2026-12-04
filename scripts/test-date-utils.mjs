@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { isThisWeekend } from '../src/utils/date.ts';
+import { formatEventPrice, formatPrice, isThisWeekend } from '../src/utils/date.ts';
 
 /**
  * Fim de semana = sexta 00:00 → domingo 23:59:59.
@@ -72,4 +72,11 @@ test('segunda: aponta para o próximo fim de semana (sex 11/12)', () => {
 test('data com horário embutido (ISO) é avaliada corretamente', () => {
   assert.equal(isThisWeekend('2026-12-04T19:00:00', tue), true);
   assert.equal(isThisWeekend('2026-12-03T23:59:59', tue), false);
+});
+
+test('preço ausente é "Consulte"; zero é "Gratuito"', () => {
+  assert.equal(formatPrice(null), 'Consulte');
+  assert.equal(formatPrice(0), 'Gratuito');
+  assert.equal(formatEventPrice({ price: null }), 'Consulte');
+  assert.equal(formatEventPrice({ price: null, priceNote: 'A partir de R$ 20' }), 'A partir de R$ 20');
 });
