@@ -11,7 +11,9 @@ import {
   Navigation,
   CalendarPlus,
 } from 'lucide-react';
-import { AdSlot, CategoryBadge, Footer, ThemeToggle } from '../components';
+import { AdSlot, CategoryBadge, EventCard, Footer, ThemeToggle } from '../components';
+import { CATEGORY_CONFIG } from '../types/event';
+import { usePageMeta } from '../hooks/usePageMeta';
 import {
   formatFullDate,
   formatEventTime,
@@ -46,6 +48,51 @@ export function EventDetailsPage() {
     window.scrollTo({ top: 0, left: 0, behavior: 'instant' as ScrollBehavior });
     containerRef.current?.focus({ preventScroll: true });
   }, [slug]);
+
+  const isPast = event ? isPastEvent(event.date) : false;
+  const eventSlug = event ? generateEventSlug(event.date, event.title) : null;
+  const metaDescription = event
+    ? (event.editorial || event.description).replace(/\s+/g, ' ').trim().slice(0, 160)
+    : 'O evento que você procura não existe ou foi removido da Agenda Maceió.';
+
+  usePageMeta({
+    title: event ? `${event.title} — Agenda Maceió` : 'Evento não encontrado — Agenda Maceió',
+    description: metaDescription,
+    canonical: event && eventSlug ? `${window.location.origin}/evento/${eventSlug}/` : undefined,
+    image: event && eventSlug ? eventShareImageUrl(eventSlug) : undefined,
+    type: 'article',
+    robots:
+      event && !isPast
+        ? 'index, follow, max-image-preview:large, max-snippet:-1'
+        : 'noindex, follow',
+  });
+
+  // Eventos relacionados (mesma categoria ou local) + fallback para os
+  // próximos eventos, garantindo links internos contextuais na página.
+  const related = useMemo(() => {
+    if (!event) return { title: 'Próximos eventos', events: [] };
+
+    const others = allEvents.filter(
+      (candidate) => candidate.id !== event.id && !isPastEvent(candidate.date),
+    );
+    const relatedEvents = others
+      .filter(
+        (candidate) =>
+          candidate.category === event.category || candidate.location === event.location,
+      )
+      .sort((a, b) => {
+        const scoreA = (a.location === event.location ? 2 : 0) + (a.category === event.category ? 1 : 0);
+        const scoreB = (b.location === event.location ? 2 : 0) + (b.category === event.category ? 1 : 0);
+        return scoreB - scoreA || a.date.localeCompare(b.date);
+      })
+      .slice(0, 3);
+
+    if (relatedEvents.length > 0) {
+      return { title: 'Eventos relacionados', events: relatedEvents };
+    }
+
+    return { title: 'Próximos eventos', events: others.slice(0, 3) };
+  }, [event]);
 
   // Back resiliente: em deep-links (compartilhado/aberto direto) volta para a agenda.
   const canGoBack =
@@ -84,7 +131,6 @@ export function EventDetailsPage() {
     });
   };
 
-  const isPast = isPastEvent(event.date);
   const hasTickets = Boolean(event.ticketUrl) && !isPast;
 
   return (
@@ -129,6 +175,29 @@ export function EventDetailsPage() {
         tabIndex={-1}
         className="flex-1 w-full max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-6 pb-32 sm:py-8 md:pb-8 focus:outline-none"
       >
+        <nav aria-label="Breadcrumb" className="mb-4">
+          <ol className="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-gray-500 dark:text-slate-400">
+            <li>
+              <Link to="/" className="hover:text-sky-600 hover:underline dark:hover:text-sky-400">
+                Agenda Maceió
+              </Link>
+            </li>
+            <li aria-hidden="true">›</li>
+            <li>
+              <Link
+                to={`/?categories=${event.category}&date=all`}
+                className="hover:text-sky-600 hover:underline dark:hover:text-sky-400"
+              >
+                {CATEGORY_CONFIG[event.category].label}
+              </Link>
+            </li>
+            <li aria-hidden="true">›</li>
+            <li aria-current="page" className="min-w-0 truncate text-gray-700 dark:text-slate-200">
+              {event.title}
+            </li>
+          </ol>
+        </nav>
+
         <article className="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden dark:border-slate-800 dark:bg-slate-900">
           <div className="flex flex-col md:flex-row md:items-start">
             {/* Imagem lateral — moldura acompanha a proporção real do flyer (Opção B, sem corte) */}
@@ -371,6 +440,22 @@ export function EventDetailsPage() {
             )}
           </div>
         </article>
+
+        {related.events.length > 0 && (
+          <section aria-labelledby="eventos-relacionados" className="mt-8">
+            <h2
+              id="eventos-relacionados"
+              className="mb-4 text-lg font-bold text-gray-900 dark:text-slate-100"
+            >
+              {related.title}
+            </h2>
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+              {related.events.map((relatedEvent) => (
+                <EventCard key={relatedEvent.id} event={relatedEvent} />
+              ))}
+            </div>
+          </section>
+        )}
 
         {/* Bloco de anúncio fora dos CTAs e do rodapé fixo */}
         <AdSlot
