@@ -25,6 +25,11 @@ A barra final é obrigatória em páginas de diretório. O GitHub Pages responde
 `/evento/<slug>` com 301 para `/evento/<slug>/`; por isso canonical, sitemap,
 OG, JSON-LD e links internos usam a versão com barra.
 
+Filtros da home (`?categories=`, `?date=`, `?search=`) são estado de interface,
+não páginas de SEO: canonicalizam para `/` e recebem `noindex, follow` via
+`usePageMeta` enquanto houver query string. As combinações de categoria usam
+vírgulas legíveis (`?categories=FESTIVAL,TEATRO`), sem `%2C`.
+
 ### O que é gerado no build
 
 `scripts/generate-static-pages.mjs`:

@@ -1,8 +1,9 @@
-import { useSearchParams } from 'react-router-dom';
+import { useNavigate, useSearchParams } from 'react-router-dom';
 import { useMemo, useCallback } from 'react';
 import { EventCategory } from '../types/event';
 import type { Event, DateFilter } from '../types/event';
 import { isWithinNextDays, isTomorrow, isThisWeekend, isNextWeek, isPastEvent, isToday, parseLocalDate } from '../utils/date';
+import { serializeSearchParams } from '../utils/searchParams';
 import { allEvents } from '../data/allEvents';
 
 interface UseEventFiltersReturn {
@@ -19,11 +20,14 @@ interface UseEventFiltersReturn {
   setDateFilter: (value: DateFilter) => void;
   clearFilters: () => void;
   hasActiveFilters: boolean;
+  /** Há query string de filtro na URL (inclui o padrão `?date=all`). */
+  isFilteredView: boolean;
   activeFilterCount: number;
 }
 
 export function useEventFilters(): UseEventFiltersReturn {
-  const [searchParams, setSearchParams] = useSearchParams();
+  const [searchParams] = useSearchParams();
+  const navigate = useNavigate();
 
   // Ler filtros da URL
   const search = searchParams.get('search') || '';
@@ -114,8 +118,10 @@ export function useEventFilters(): UseEventFiltersReturn {
       }
     });
 
-    setSearchParams(newParams, { replace: true });
-  }, [searchParams, setSearchParams]);
+    // `navigate` com search pré-serializada preserva a vírgula legível; o
+    // setSearchParams do React Router reencodaria para `%2C`.
+    navigate({ search: serializeSearchParams(newParams) }, { replace: true });
+  }, [searchParams, navigate]);
 
   const setSearch = useCallback((value: string) => {
     // Se há texto de busca, aplica filtro "qualquer data" automaticamente
@@ -139,13 +145,17 @@ export function useEventFilters(): UseEventFiltersReturn {
   }, [updateParams]);
 
   const clearFilters = useCallback(() => {
-    setSearchParams(new URLSearchParams(), { replace: true });
-  }, [setSearchParams]);
+    navigate({ search: '' }, { replace: true });
+  }, [navigate]);
 
   // O default "Próximos dias" não conta como filtro ativo na UI:
   // evita a mensagem "filtrado" sem que o usuário tenha filtrado algo.
   const hasActiveFilters =
     search !== '' || categories.length > 0 || (dateFilter !== 'all' && dateFilter !== 'next-days');
+
+  // Qualquer query string representa uma view filtrada/shareable; canonical
+  // continua sendo a home, mas não queremos indexar combinações de filtros.
+  const isFilteredView = searchParams.toString().length > 0;
 
   // Contagem exibida no gatilho mobile: ignora o filtro padrão "Próximos dias"
   const activeFilterCount =
@@ -167,6 +177,7 @@ export function useEventFilters(): UseEventFiltersReturn {
     setDateFilter,
     clearFilters,
     hasActiveFilters,
+    isFilteredView,
     activeFilterCount,
   };
 }

@@ -24,14 +24,6 @@ export const HOME_DESCRIPTION =
   'Descubra os melhores eventos de Maceió: shows, teatro, festivais, stand-up, exposições e muito mais na capital alagoana.';
 
 export function HomePage() {
-  usePageMeta({
-    title: HOME_TITLE,
-    description: HOME_DESCRIPTION,
-    canonical: `${window.location.origin}/`,
-    image: `${window.location.origin}/share/home.jpg`,
-    robots: 'index, follow, max-image-preview:large, max-snippet:-1',
-  });
-
   const {
     filteredEvents,
     upcomingEvents,
@@ -44,8 +36,21 @@ export function HomePage() {
     setDateFilter,
     clearFilters,
     hasActiveFilters,
+    isFilteredView,
     activeFilterCount,
   } = useEventFilters();
+
+  usePageMeta({
+    title: HOME_TITLE,
+    description: HOME_DESCRIPTION,
+    canonical: `${window.location.origin}/`,
+    image: `${window.location.origin}/share/home.jpg`,
+    // A home filtrada é uma view de interface; canonicaliza para a home e
+    // evita indexar combinações de query string.
+    robots: isFilteredView
+      ? 'noindex, follow'
+      : 'index, follow, max-image-preview:large, max-snippet:-1',
+  });
 
   const [filtersOpen, setFiltersOpen] = useState(false);
   const mobileTriggerRef = useRef<HTMLButtonElement>(null);
