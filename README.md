@@ -18,6 +18,7 @@ Agenda Maceió é uma plataforma web para descobrir eventos culturais e de entre
 - 🏷️ **Filtros por Categoria** - Shows, Teatro, Festival, Stand-up, Exposição, Cinema, Dança, Barzinho
 - 📅 **Filtros por Data** - Próximos dias, Amanhã, Fim de semana, Próxima semana, Qualquer data
 - 🔍 **Busca** - Pesquisa por título, local ou descrição
+- 📍 **Landing pages de SEO** - Agenda por data, categoria e local, com HTML pré-renderizado
 - 📱 **Responsivo** - Design adaptável para mobile e desktop
 - ♿ **Acessível** - Navegação por teclado e suporte a leitores de tela
 
@@ -45,7 +46,7 @@ Agenda Maceió é uma plataforma web para descobrir eventos culturais e de entre
 
 ```bash
 # Clone o repositório
-git clone https://github.com/marceloalcantara/agenda.maceio.br.git
+git clone https://github.com/celosauro/agenda.maceio.br.git
 cd agenda.maceio.br
 
 # Instale as dependências
@@ -67,11 +68,13 @@ O site estará disponível em `http://localhost:5173`
 | Comando | Descrição |
 |---------|-----------|
 | `npm run dev` | Inicia o servidor de desenvolvimento |
-| `npm run build` | Gera build, páginas estáticas, cards de compartilhamento e valida o OG |
-| `npm run generate:static` | Regenera páginas de evento/sitemap após um build existente |
+| `npm run build` | Gera build, otimiza imagens, páginas estáticas, cards de compartilhamento e valida OG + SEO |
+| `npm run generate:static` | Regenera páginas de evento/landing pages/sitemap após um build existente |
+| `npm run optimize:images` | Reencoda as imagens de evento no `dist` |
 | `npm run share:generate` | Gera apenas os cards (home + eventos) em `dist/share/` |
 | `npm run share:static-og` | Regenera o fallback `public/og-image.png` |
 | `npm run verify:share` | Valida OG (home 1200×1200, eventos 1200×630), JPEG e limite de 300 KB |
+| `npm run verify:seo` | Valida canonical, sitemap, H1, title/description, Event e noindex |
 | `npm run preview` | Preview do build de produção |
 | `npm run lint` | Executa o ESLint |
 | `npm run lighthouse` | Roda o gate de Lighthouse/LHCI localmente (mobile) |
@@ -88,6 +91,19 @@ O site estará disponível em `http://localhost:5173`
 - No mobile, o `shareEvent` tenta enviar o JPEG como arquivo via Web Share API (Level 2); se o aparelho não aceitar, compartilha o link com `?v=<VITE_SHARE_VERSION>` para furar o cache de preview.
 - O deploy define `VITE_SHARE_VERSION` com um identificador único da execução (`github.run_id`). WhatsApp/Facebook/X cacheiam por URL; para links já compartilhados, use uma URL nova ou o Facebook Sharing Debugger.
 - Ao mudar o desenho do card, suba `SHARE_TEMPLATE_VERSION` em `scripts/lib/share-theme.mjs` e rode `npm run share:static-og`.
+
+---
+
+## 🔎 SEO
+
+- A home é pré-renderizada com os próximos eventos e links internos.
+- Cada evento tem página estática em `/evento/<slug>/` com canonical, OG e JSON-LD `Event`.
+- Landing pages estáticas: `/eventos/`, `/eventos-hoje/`, `/eventos/fim-de-semana/`, `/eventos/proximos-7-dias/`, `/categorias/<slug>/` e `/locais/<slug>/`.
+- Eventos passados saem do sitemap e recebem `noindex`; eventos futuros entram com canonical e `Event`.
+- O build valida SEO com `npm run verify:seo` e otimiza imagens com `npm run optimize:images`.
+- Guias: [`docs/SEO_VALIDATION.md`](docs/SEO_VALIDATION.md) e [`docs/SEO_PLAYBOOK.md`](docs/SEO_PLAYBOOK.md).
+
+Próximos passos operacionais: verificar o site no Google Search Console e no Bing Webmaster Tools, enviar `https://agenda.maceio.br/sitemap.xml` e configurar IndexNow.
 
 ---
 
@@ -120,17 +136,24 @@ O site utiliza o domínio personalizado `agenda.maceio.br`. Para configurar:
 
 1. **Registros DNS** (no provedor do domínio):
    ```
-   Tipo A:
+   Tipo A (apex):
    185.199.108.153
    185.199.109.153
    185.199.110.153
    185.199.111.153
+
+   CNAME (www):
+   www -> agenda.maceio.br
    ```
 
 2. **GitHub Settings** (Settings > Pages):
    - Source: GitHub Actions
    - Custom domain: `agenda.maceio.br`
-   - Enforce HTTPS: ✅
+   - Enforce HTTPS: ✅ (já ativado)
+
+   > O apex redireciona HTTP → HTTPS. O `www` ainda depende de certificado
+   > cobrindo o subdomínio; a alternativa mais simples é Cloudflare com
+   > redirect 301 `www` → apex.
 
 ---
 
@@ -199,20 +222,24 @@ agenda.maceio.br/
 │       ├── sync-profiles.yml    # Atualiza perfis do Google Sheets
 │       ├── fetch-instagram.yml  # Coleta eventos via Apify
 │       └── deploy.yml           # Build e deploy no GitHub Pages
+├── docs/                  # SEO, operação e integrações
 ├── public/
 │   ├── CNAME              # Domínio personalizado
-│   ├── 404.html           # Redirect para SPA
+│   ├── 404.html           # Not found (HTTP 404 + noindex)
 │   └── logo.svg           # Logo do site
+├── scripts/
+│   ├── generate-static-pages.mjs  # Home, eventos, landing pages, sitemap
+│   ├── optimize-images.mjs        # Compressão das imagens no dist
+│   └── verify-seo.mjs             # Gate de SEO do build
 ├── src/
 │   ├── components/        # Componentes React
-│   ├── data/              # Dados dos eventos (JSON)
+│   ├── data/              # Eventos, curadoria e landing pages
 │   ├── hooks/             # Hooks customizados
 │   ├── pages/             # Páginas da aplicação
 │   ├── types/             # Tipos TypeScript
 │   └── utils/             # Funções utilitárias
 ├── index.html
 ├── package.json
-├── tailwind.config.js
 ├── tsconfig.json
 └── vite.config.ts
 ```
