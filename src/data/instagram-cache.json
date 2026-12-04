@@ -496,5 +496,163 @@
     "eventIds": [
       "ig-galeriakarandash-4043984342453231264-0"
     ]
+  },
+  "4044104966677290082": {
+    "processedAt": "2026-12-04T09:33:45.333Z",
+    "method": "heuristic",
+    "reason": null,
+    "eventIds": [
+      "ig-maikaimaceio-4044104966677290082-0"
+    ]
+  },
+  "4044229696890170881": {
+    "processedAt": "2026-12-04T09:33:46.615Z",
+    "method": "heuristic",
+    "reason": null,
+    "eventIds": [
+      "ig-botecolugarnenhum-4044229696890170881-0"
+    ]
+  },
+  "4044178447139231889": {
+    "processedAt": "2026-12-04T09:33:50.548Z",
+    "method": "skipped",
+    "reason": "not-a-cultural-event",
+    "eventIds": []
+  },
+  "4044245043679412657": {
+    "processedAt": "2026-12-04T09:33:51.007Z",
+    "method": "heuristic",
+    "reason": null,
+    "eventIds": [
+      "ig-escritoriobotequimmcz-4044245043679412657-0"
+    ]
+  },
+  "4044418791508295556": {
+    "processedAt": "2026-12-04T09:33:51.849Z",
+    "method": "heuristic",
+    "reason": null,
+    "eventIds": [
+      "ig-botecodocervejeiro_-4044418791508295556-0"
+    ]
+  },
+  "4044381395966477812": {
+    "processedAt": "2026-12-04T09:33:53.236Z",
+    "method": "heuristic",
+    "reason": null,
+    "eventIds": [
+      "ig-botecodocervejeiro_-4044381395966477812-0"
+    ]
+  },
+  "4044220584782564594": {
+    "processedAt": "2026-12-04T09:33:54.173Z",
+    "method": "heuristic",
+    "reason": null,
+    "eventIds": [
+      "ig-botecodabola77-4044220584782564594-0"
+    ]
+  },
+  "4044079267965148114": {
+    "processedAt": "2026-12-04T09:33:57.082Z",
+    "method": "skipped",
+    "reason": "not-a-cultural-event",
+    "eventIds": []
+  },
+  "4039744350425734913": {
+    "processedAt": "2026-12-04T09:34:01.557Z",
+    "method": "heuristic",
+    "reason": null,
+    "eventIds": [
+      "ig-hypehousemaceio-4039744350425734913-0"
+    ]
+  },
+  "4038265124539554413": {
+    "processedAt": "2026-12-04T09:34:03.075Z",
+    "method": "heuristic",
+    "reason": null,
+    "eventIds": [
+      "ig-hypehousemaceio-4038265124539554413-0"
+    ]
+  },
+  "4044043047766653012": {
+    "processedAt": "2026-12-04T09:33:31.094Z",
+    "method": "heuristic",
+    "reason": null,
+    "eventIds": [
+      "ig-orakulochopperia-4044043047766653012-0"
+    ]
+  },
+  "4044186779964962566": {
+    "processedAt": "2026-12-04T09:33:32.373Z",
+    "method": "heuristic",
+    "reason": null,
+    "eventIds": [
+      "ig-rexjazzbar-4044186779964962566-0"
+    ]
+  },
+  "4044301244561883024": {
+    "processedAt": "2026-12-04T09:33:33.362Z",
+    "method": "heuristic",
+    "reason": null,
+    "eventIds": [
+      "ig-rexjazzbar-4044301244561883024-0"
+    ]
+  },
+  "4044383252339126334": {
+    "processedAt": "2026-12-04T09:33:40.149Z",
+    "method": "skipped",
+    "reason": "not-a-cultural-event",
+    "eventIds": []
+  },
+  "4044305604360291669": {
+    "processedAt": "2026-12-04T09:33:40.823Z",
+    "method": "heuristic",
+    "reason": null,
+    "eventIds": [
+      "ig-rexjazzbar-4044305604360291669-0"
+    ]
+  },
+  "4044251434925040432": {
+    "processedAt": "2026-12-04T09:33:43.472Z",
+    "method": "heuristic",
+    "reason": null,
+    "eventIds": [
+      "ig-popfuzzpub-4044251434925040432-0"
+    ]
+  },
+  "4044064514819610633": {
+    "processedAt": "2026-12-04T09:33:47.986Z",
+    "method": "gemini",
+    "reason": null,
+    "eventIds": [
+      "ig-cafedelamusiquemaceio-4044064514819610633-0"
+    ]
+  },
+  "4044297382182297678": {
+    "processedAt": "2026-12-04T09:33:49.648Z",
+    "method": "skipped",
+    "reason": "not-a-cultural-event",
+    "eventIds": []
+  },
+  "4044335798996945155": {
+    "processedAt": "2026-12-04T09:33:56.600Z",
+    "method": "skipped",
+    "reason": "not-a-cultural-event",
+    "eventIds": []
+  },
+  "4044285515137289485": {
+    "processedAt": "2026-12-04T09:33:31.429Z",
+    "method": "heuristic",
+    "reason": null,
+    "eventIds": [
+      "ig-artepajucara-4044285515137289485-0"
+    ]
+  },
+  "4044131795995038237": {
+    "processedAt": "2026-12-04T09:33:32.752Z",
+    "method": "heuristic",
+    "reason": null,
+    "eventIds": [
+      "ig-artepajucara-4044131795995038237-0"
+    ]
   }
 }
