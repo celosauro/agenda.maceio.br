@@ -1,0 +1,121 @@
+# Playbook de SEO — Agenda Maceió
+
+Guia operacional para transformar a cobertura de eventos em tráfego orgânico
+recorrente. O checklist técnico está em [`SEO_VALIDATION.md`](./SEO_VALIDATION.md).
+
+---
+
+## 1. Mapa de páginas e intenção de busca
+
+| Página | Intenção principal | Exemplos de busca |
+|---|---|---|
+| `/` | agenda geral da cidade | eventos em Maceió, agenda cultural Maceió |
+| `/eventos-hoje/` | urgência | eventos hoje em Maceió, o que fazer hoje Maceió |
+| `/eventos/fim-de-semana/` | planejamento curto | fim de semana em Maceió, o que fazer no fim de semana |
+| `/eventos/proximos-7-dias/` | planejamento | próximos eventos Maceió |
+| `/categorias/shows/` | categoria | shows em Maceió, shows hoje Maceió |
+| `/categorias/teatro/` | categoria | teatro em Maceió, peças em Maceió |
+| `/categorias/stand-up/` | categoria | stand-up Maceió |
+| `/categorias/barzinhos/` | categoria | barzinhos Maceió, música ao vivo Maceió |
+| `/locais/<venue>/` | marca + local | programação Kanoa, eventos Centro Cultural Arte Pajuçara |
+| `/evento/<slug>/` | long tail | show X em Maceió, evento Y dia Z |
+
+Regra: cada intenção deve ter **uma URL estável**, com canonical próprio e
+conteúdo único. Filtros por query string (`?categories=`, `?date=`) continuam
+sendo atalhos de interface, não páginas de SEO.
+
+---
+
+## 2. Rotina semanal
+
+1. Rodar o sync do Instagram e revisar os novos eventos.
+2. Para cada evento novo:
+   - revisar o título no `src/data/editorial-titles.json`;
+   - adicionar uma nota própria no `src/data/editorial-notes.json`;
+   - confirmar data, horário, local, endereço, preço e link de ingresso;
+   - ocultar duplicatas/fora de escopo em `src/data/hidden-event-ids.json`.
+3. Conferir no Search Console:
+   - páginas novas descobertas/indexadas;
+   - soft 404 ou canonical diferente;
+   - consultas não-marca com impressões e CTR baixos.
+4. Verificar se eventos passados saíram do sitemap e receberam `noindex`
+   (o build faz automaticamente; confirmar em uma amostra).
+
+---
+
+## 3. Rotina mensal
+
+1. Publicar 1–2 guias editoriais:
+   - “O que fazer em Maceió em <mês>”;
+   - “Réveillon/Carnaval/São João em Maceió”;
+   - “Shows gratuitos do mês”;
+   - “Onde ouvir jazz/pagode/forró em Maceió”.
+2. Cada guia deve linkar para eventos e landing pages relacionadas.
+3. Revisar CWV no PageSpeed Insights e no relatório do Search Console.
+4. Revisar títulos/descrições das 10 páginas com mais impressões e CTR baixo.
+5. Atualizar a lista de locais com 2+ eventos e conferir se as páginas de venue
+   estão no sitemap.
+6. Medir:
+   - sessões orgânicas;
+   - cliques em “Ver ingressos”/“Como chegar”;
+   - páginas indexadas;
+   - posição média para as palavras-chave do mapa acima.
+
+---
+
+## 4. Conteúdo único por evento
+
+Checklist mínimo:
+
+- título orientado à busca: `[Artista/Evento] em Maceió — [Local] — [Data]`;
+- resumo próprio de 2–3 frases;
+- “por que ir” ou contexto de curadoria;
+- data, horário, local, endereço, bairro, preço e classificação etária;
+- link oficial de ingresso quando existir;
+- imagem com crédito e autorização;
+- link para a categoria, o local e eventos relacionados.
+
+Evitar:
+
+- copiar a legenda do Instagram como description;
+- títulos genéricos (“Amanhã estaremos de volta”);
+- preço desconhecido marcado como “Gratuito”;
+- criar página de categoria/local sem eventos ou sem conteúdo próprio.
+
+---
+
+## 5. Backlinks e autoridade local
+
+Prioridade:
+
+1. **Casas e produtores:** pedir link para a página do evento/local em troca da
+   divulgação e do kit de compartilhamento (`public/divulgue/`).
+2. **Imprensa local:** enviar a agenda mensal e convites de pauta.
+3. **Espaços culturais e universidades:** parcerias de agenda e conteúdo.
+4. **Perfis de Instagram:** usar o link da página do evento na bio/stories.
+5. **Diretórios e citações locais:** manter nome, domínio e contato consistentes.
+
+Criar uma página `/divulgue/` com formulário e kits é o próximo passo de
+conversão/backlink.
+
+---
+
+## 6. Medição
+
+- **Search Console:** cobertura, consultas, CTR, CWV, melhorias.
+- **Bing Webmaster Tools:** cobertura + IndexNow.
+- **Analytics com consentimento:** GA4 ou Plausible; medir orgânico e cliques
+  externos.
+- **Rank tracking:** acompanhar 15–30 termos do mapa acima.
+- **Relatório mensal:** impressões, cliques, posição, páginas novas, links
+  conquistados e ações para o mês seguinte.
+
+---
+
+## 7. Expectativa
+
+- Correções técnicas: dias a semanas.
+- Landing pages e pré-renderização: 4–8 semanas para indexação/ranking inicial.
+- Conteúdo e backlinks: 3–6 meses, com ganho composto.
+- Sem garantia de posição: o objetivo é aumentar cobertura, relevância e CTR de
+  forma sustentável.
