@@ -182,6 +182,12 @@ function main() {
       fail(`JSON-LD de Event ausente em ${loc}`);
     }
 
+    // O site é uma agenda/coleção, não um software app. WebApplication
+    // reativa o rich result “Software App” e o aviso opcional de aggregateRating.
+    if (/"@type"\s*:\s*"WebApplication"/.test(html)) {
+      fail(`WebApplication não deveria estar em ${loc}`);
+    }
+
     const isLanding = !isEvent && !loc.endsWith('.html') && loc !== `${SITE_URL}/`;
     if (isLanding) {
       if (!/"@type"\s*:\s*"CollectionPage"/.test(html)) {
@@ -228,9 +234,6 @@ function main() {
       if (h1s !== 1) fail(`${h1s} H1(s) em ${label}; esperado exatamente 1`);
       if (!/"@type"\s*:\s*"BreadcrumbList"/.test(html)) {
         fail(`JSON-LD de BreadcrumbList ausente em ${label}`);
-      }
-      if (/"@type"\s*:\s*"WebApplication"/.test(html)) {
-        fail(`WebApplication não deveria estar na página de evento ${label}`);
       }
 
       if (date && date < TODAY) {
