@@ -170,6 +170,14 @@ function main() {
       fail(`página do sitemap com noindex: ${loc}`);
     }
 
+    const imageMatch = html.match(/<img[^>]+src="(\/images\/[^"]+)"/i);
+    if (imageMatch) {
+      const imageFile = path.join(DIST, imageMatch[1].replace(/^\//, ''));
+      if (fs.existsSync(imageFile) && fs.statSync(imageFile).size > 500 * 1024) {
+        warn(`imagem acima de 500 KB em ${loc}: ${imageMatch[1]}`);
+      }
+    }
+
     if (isEvent && !/"@type"\s*:\s*"Event"/.test(html)) {
       fail(`JSON-LD de Event ausente em ${loc}`);
     }
