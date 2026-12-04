@@ -173,6 +173,16 @@ function main() {
     if (isEvent && !/"@type"\s*:\s*"Event"/.test(html)) {
       fail(`JSON-LD de Event ausente em ${loc}`);
     }
+
+    const isLanding = !isEvent && !loc.endsWith('.html') && loc !== `${SITE_URL}/`;
+    if (isLanding) {
+      if (!/"@type"\s*:\s*"CollectionPage"/.test(html)) {
+        fail(`JSON-LD de CollectionPage ausente em ${loc}`);
+      }
+      if (!/"@type"\s*:\s*"BreadcrumbList"/.test(html)) {
+        fail(`JSON-LD de BreadcrumbList ausente em ${loc}`);
+      }
+    }
   }
 
   const duplicates = urls.filter((url, index) => urls.indexOf(url) !== index);
