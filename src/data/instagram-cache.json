@@ -774,5 +774,27 @@
     "method": "skipped",
     "reason": "not-a-cultural-event",
     "eventIds": []
+  },
+  "4044939266321233410": {
+    "processedAt": "2026-12-04T20:30:16.362Z",
+    "method": "heuristic",
+    "reason": null,
+    "eventIds": [
+      "ig-rexjazzbar-4044939266321233410-0"
+    ]
+  },
+  "4044899510546741610": {
+    "processedAt": "2026-12-04T20:30:16.610Z",
+    "method": "heuristic",
+    "reason": null,
+    "eventIds": [
+      "ig-rexjazzbar-4044899510546741610-0"
+    ]
+  },
+  "4044918538775325505": {
+    "processedAt": "2026-12-04T20:29:51.595Z",
+    "method": "skipped",
+    "reason": "not-a-cultural-event",
+    "eventIds": []
   }
 }
