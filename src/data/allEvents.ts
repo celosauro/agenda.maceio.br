@@ -1,5 +1,4 @@
 import type { Event } from '../types/event';
-import sheetsEvents from './events.json';
 import instagramEvents from './instagram-events.json';
 import editorialNotes from './editorial-notes.json';
 import editorialTitles from './editorial-titles.json';
@@ -17,7 +16,7 @@ function normalizeDate(date: string, time?: string | null): string {
   // Já tem horário embutido.
   if (/T\d{2}:\d{2}/.test(date)) return date;
 
-  // Data pura + campo time separado (formato antigo do Google Sheets).
+  // Data pura + campo time separado.
   if (time && /^\d{2}:\d{2}/.test(time)) {
     return `${date}T${time.slice(0, 5)}:00`;
   }
@@ -51,14 +50,12 @@ function dedupeKey(event: Event): string {
   return `${date}|${normalizeKey(event.title)}|${normalizeKey(event.location)}`;
 }
 
-const sheets = (sheetsEvents as Event[]).map((event) => normalizeEvent(event, 'sheets'));
 const instagram = (instagramEvents as Event[]).map((event) => normalizeEvent(event, 'instagram'));
 
-// Google Sheets tem prioridade: entram primeiro e vencem a deduplicação.
 const merged: Event[] = [];
 const seen = new Set<string>();
 
-for (const event of [...sheets, ...instagram]) {
+for (const event of instagram) {
   if (HIDDEN_EVENT_IDS.has(event.id)) continue;
 
   const key = dedupeKey(event);

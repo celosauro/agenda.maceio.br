@@ -101,7 +101,7 @@ export interface Event {
   ticketUrl?: string | null;
   destaque?: 'sim' | 'nao'; // exibir no carrossel de destaque
   // Rastreabilidade de origem (Instagram)
-  source?: 'sheets' | 'instagram';
+  source?: 'instagram';
   sourceType?: 'post' | 'story';
   sourceUsername?: string;
   sourceUrl?: string;

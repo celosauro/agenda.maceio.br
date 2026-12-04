@@ -277,7 +277,7 @@ Variáveis usadas pelo sync:
 - `GOOGLE_PROFILES_SPREADSHEET_ID` — opcional, quando os perfis ficam em outra planilha.
 - `GOOGLE_PROFILES_SHEET_NAME` — nome da aba (padrão `Perfis`).
 
-Sem essas variáveis, `npm run sync:instagram` e `npm run fetch:profiles` falham com erro explícito.
+Sem essas variáveis, `npm run sync:instagram` falha com erro explícito.
 
 A cada execução, `npm run sync:instagram`:
 
@@ -479,20 +479,7 @@ npm test
 
 Roda os testes do parser de legendas e da sincronização de perfis.
 
-### 6.3 Testar só a Apify
-
-```bash
-npm run spike:scraper
-```
-
-Saídas:
-
-```text
-scripts/.spike-output/result.json
-scripts/.spike-output/images/
-```
-
-### 6.4 Dry-run da sincronização
+### 6.3 Dry-run da sincronização
 
 ```bash
 npm run sync:instagram -- --dry-run --skip-posts
@@ -510,7 +497,7 @@ Para testar apenas o pipeline existente:
 npm run fetch:instagram -- --limit 1 --profile maikaimaceio --dry-run
 ```
 
-### 6.5 Execução real
+### 6.4 Execução real
 
 ```bash
 npm run sync:instagram
@@ -526,7 +513,7 @@ src/data/instagram-cache.json
 public/images/instagram/
 ```
 
-### 6.6 Rodar o site
+### 6.5 Rodar o site
 
 ```bash
 npm run dev
@@ -566,9 +553,10 @@ Com `fail-fast: false`, um lote com erro não cancela os demais; o `merge` roda 
 `deploy.yml` dispara em:
 
 - push para `main`;
-- conclusão de **Sync Events from Google Sheets**;
 - conclusão de **Fetch Instagram Events**;
 - execução manual.
+
+O **Sync Instagram Profiles** não dispara deploy porque só altera a configuração de perfis, sem mudar o conteúdo do site.
 
 Sem o gatilho de `workflow_run` do Instagram, commits do bot podem não gerar deploy.
 

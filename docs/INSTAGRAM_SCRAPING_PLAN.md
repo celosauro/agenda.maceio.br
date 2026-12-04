@@ -3,12 +3,15 @@
 > [!IMPORTANT]
 > **Status (v0 implementada)**: o pipeline em produção coleta **apenas posts**, via **Apify** (`apify/instagram-scraper`), com parser heurístico primeiro e **Gemini 3.5 Flash-Lite** como fallback. Stories e o provider Playwright ficam para uma fase futura. Guia de configuração: [`docs/APIFY_SETUP.md`](./APIFY_SETUP.md).
 
+> [!NOTE]
+> Documento histórico do desenho original. O fluxo em produção usa apenas Instagram (Apify) e `src/data/instagram-events.json`; não há mais planilha de eventos.
+
 ## Descrição do Objetivo
 
 Transformar o rascunho atual de integração com o Instagram (que usa a Meta Graph API apenas para o último post do feed e não é exibido no site) em um pipeline completo de **scraping de posts e stories públicos**, **extração estruturada de eventos culturais via IA multimodal (imagem + legenda)** e **unificação automática na agenda principal** do portal Agenda Maceió.
 
 ### Contexto Atual no Repositório
-- **Frontend (`src/`)**: React 19 + TypeScript + Vite + Tailwind CSS 4, consumindo `src/data/events.json` via `useEventFilters.ts` e `EventDetailsPage.tsx`.
+- **Frontend (`src/`)**: React 19 + TypeScript + Vite + Tailwind CSS 4, consumindo `src/data/allEvents.ts` (base `instagram-events.json`) via `useEventFilters.ts` e `EventDetailsPage.tsx`.
 - **Sincronização atual**: os eventos vêm dos posts dos perfis do Instagram (`fetch-instagram.yml`). O antigo `sync-events.yml` (Google Sheets) foi removido.
 - **Integração Instagram**: a antiga integração via Meta Graph API (`fetch-instagram-posts.js`, que não suportava Stories de terceiros) foi removida. O fluxo atual usa Apify em `scripts/instagram-pipeline.js`, com sincronização de perfis em `scripts/sync-instagram.js`.
 
@@ -46,8 +49,7 @@ flowchart LR
     F -- "Não" --> C
     F -- "Sim" --> M
     M --> J["src/data/instagram-events.json"]
-    GS["src/data/events.json<br/>(Google Sheets)"] --> U["src/data/allEvents.ts<br/>(Unificação no Frontend)"]
-    J --> U
+    J --> U["src/data/allEvents.ts<br/>(Normalização no Frontend)"]
     U --> UI["EventList / FeaturedCarousel / EventDetailsPage"]
 ```
 
@@ -118,14 +120,14 @@ Para cada item novo, `scripts/lib/event-extractor.js` envia uma chamada ao **Gem
    - `sourceUsername`: `username`
    - `sourceUrl`: `item.permalink`
 2. **Deduplicação**: se o mesmo perfil divulgar o mesmo evento no Feed e nos Stories (ou em dois posts seguidos), os eventos são deduplicados pela chave normalizada `(date_YYYY_MM_DD + título/local normalizado)`, mantendo a versão mais completa (geralmente o post de feed, que possui legenda detalhada).
-3. **Limpeza automática (Pruning)**: eventos com data anterior a 2 dias atrás são removidos de `instagram-events.json`, e imagens locais não referenciadas por nenhum evento ativo são apagadas de `public/images/instagram/` para não inflar o repositório.
+3. **Limpeza automática (Pruning)**: eventos com data anterior a 365 dias são removidos de `instagram-events.json` (as páginas passadas continuam acessíveis), e imagens locais não referenciadas por nenhum evento ativo são apagadas de `public/images/instagram/` para não inflar o repositório.
 
 ### Etapa 6: Persistência na Base Local e Unificação no App
 1. O pipeline grava os resultados atualizados em:
    - `src/data/instagram-events.json` (lista final de eventos do Instagram)
    - `src/data/instagram-cache.json` (histórico de `mediaId` já processados)
-2. No GitHub Actions, o workflow commita `src/data/instagram-events.json`, `src/data/instagram-cache.json` e `public/images/instagram/`, o que dispara automaticamente o build e deploy do GitHub Pages.
-3. No frontend, `src/data/allEvents.ts` combina `src/data/events.json` (Google Sheets) + `src/data/instagram-events.json` (Instagram), dando prioridade a entradas manuais do Google Sheets em caso de duplicidade, e entrega a lista unificada para `useEventFilters.ts` e `EventDetailsPage.tsx`.
+2. No GitHub Actions, o workflow commita `src/data/instagram-events.json`, `src/data/instagram-cache.json` e `public/images/instagram/`; a conclusão do **Fetch Instagram Events** dispara o build e deploy do GitHub Pages.
+3. No frontend, `src/data/allEvents.ts` importa `src/data/instagram-events.json`, aplica a curadoria (notas/títulos) e a ocultação de eventos, e entrega a lista unificada para `useEventFilters.ts` e `EventDetailsPage.tsx`.
 
 ---
 
@@ -153,7 +155,7 @@ Enriquecer o schema de cada perfil monitorado com campos opcionais de apoio para
 ```
 
 #### [MODIFY] `src/types/event.ts`
-Alinhar a interface `Event` com campos já usados em `events.json` (`time`, `ticketUrl`) e adicionar metadados opcionais de rastreabilidade de origem:
+Alinhar a interface `Event` com campos já usados pelo pipeline do Instagram (`time`, `ticketUrl`) e adicionar metadados opcionais de rastreabilidade de origem:
 ```ts
 export interface Event {
   id: string;
@@ -168,7 +170,7 @@ export interface Event {
   price: number | null; // null = gratuito
   ticketUrl?: string | null;
   destaque?: 'sim' | 'nao';
-  source?: 'sheets' | 'instagram';
+  source?: 'instagram';
   sourceType?: 'post' | 'story';
   sourceUsername?: string;
   sourceUrl?: string;
@@ -216,10 +218,10 @@ Orquestrador principal (substitui a antiga integração via Meta Graph API):
 ### 3. Unificação de Dados e Exibição no Frontend
 
 #### [NEW] `src/data/allEvents.ts`
-Módulo que importa `events.json` (Google Sheets) e `instagram-events.json` (Scraper + IA), normaliza o campo `date` (combinando `date` + `time` quando necessário), aplica deduplicação por `(data + título normalizado)` dando prioridade aos dados curados do Google Sheets, e exporta `allEvents: Event[]`.
+Módulo que importa `instagram-events.json` (Scraper + IA), normaliza o campo `date` (combinando `date` + `time` quando necessário), aplica deduplicação por `(data + título normalizado)` e exporta `allEvents: Event[]`.
 
 #### [MODIFY] `src/hooks/useEventFilters.ts`
-Substituir `import eventsData from '../data/events.json'` por `import { allEvents } from '../data/allEvents'`.
+Importar `allEvents` de `../data/allEvents` em vez do JSON bruto.
 
 #### [MODIFY] `src/pages/EventDetailsPage.tsx`
 - Substituir `eventsData` por `allEvents`.
@@ -247,7 +249,7 @@ Atualizar o workflow horário para:
 ### Testes Automatizados
 1. **Testes unitários dos utilitários de deduplicação, cache e normalização**:
    - Criar `scripts/test-pipeline.mjs` (usando `node:test` nativo do Node 20+) testando:
-     - Deduplicação de eventos idênticos vindos de Story + Post e Google Sheets + Instagram.
+     - Deduplicação de eventos idênticos vindos de posts diferentes (ex.: flyer e lembrete).
      - Filtragem de itens já presentes no cache.
      - Validação de schema do output da IA (mockando resposta do Gemini).
    - Comando: `node --test scripts/test-pipeline.mjs`

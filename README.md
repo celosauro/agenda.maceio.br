@@ -2,7 +2,7 @@
 
 **Descubra os melhores eventos de entretenimento e cultura da capital alagoana.**
 
-[![Deploy to GitHub Pages](https://github.com/marceloalcantara/agenda.maceio.br/actions/workflows/deploy.yml/badge.svg)](https://github.com/marceloalcantara/agenda.maceio.br/actions/workflows/deploy.yml)
+[![Deploy to GitHub Pages](https://github.com/celosauro/agenda.maceio.br/actions/workflows/deploy.yml/badge.svg)](https://github.com/celosauro/agenda.maceio.br/actions/workflows/deploy.yml)
 
 🌐 **Site:** [https://agenda.maceio.br](https://agenda.maceio.br)
 
@@ -74,6 +74,7 @@ O site estará disponível em `http://localhost:5173`
 | `npm run verify:share` | Valida OG (home 1200×1200, eventos 1200×630), JPEG e limite de 300 KB |
 | `npm run preview` | Preview do build de produção |
 | `npm run lint` | Executa o ESLint |
+| `npm run lighthouse` | Roda o gate de Lighthouse/LHCI localmente (mobile) |
 
 ---
 
@@ -100,6 +101,18 @@ Cada push na branch `main` dispara automaticamente:
 1. Build do projeto com Vite
 2. Deploy para GitHub Pages
 3. Publicação no domínio personalizado
+
+Os dados são atualizados por dois workflows separados:
+
+- **Sync Instagram Profiles** — a cada 2 horas, lê a aba `Perfis` do Google Sheets e atualiza a lista de perfis monitorados (não altera o site).
+- **Fetch Instagram Events** — a cada 6 horas, coleta posts via Apify, extrai eventos e imagens e commita o resultado. Como o commit usa `[skip ci]`, o deploy é disparado pela conclusão desse workflow.
+
+O gate de Lighthouse roda localmente com:
+
+```bash
+npm run build
+npm run lighthouse
+```
 
 ### Configuração do Domínio
 
@@ -183,7 +196,9 @@ Configure a URL de incorporação em `VITE_FEEDBACK_FORM_URL` (termina com `?emb
 agenda.maceio.br/
 ├── .github/
 │   └── workflows/
-│       └── deploy.yml      # GitHub Actions workflow
+│       ├── sync-profiles.yml    # Atualiza perfis do Google Sheets
+│       ├── fetch-instagram.yml  # Coleta eventos via Apify
+│       └── deploy.yml           # Build e deploy no GitHub Pages
 ├── public/
 │   ├── CNAME              # Domínio personalizado
 │   ├── 404.html           # Redirect para SPA

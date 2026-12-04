@@ -42,7 +42,7 @@ export function useEventFilters(): UseEventFiltersReturn {
     ? (dateFilterParam as DateFilter)
     : 'next-days';
 
-  // Eventos unificados (Google Sheets + Instagram)
+  // Eventos do Instagram
   const events = useMemo(() => allEvents, []);
 
   // Eventos futuros (base para contagem total)

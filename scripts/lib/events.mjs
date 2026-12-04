@@ -117,15 +117,14 @@ export function priceLabel(event) {
 }
 
 /**
- * Mescla as planilhas com os eventos do Instagram, remove eventos ocultos,
- * aplica a curadoria editorial (notas e títulos), remove duplicatas e ordena
- * por data. O `root` permite reutilizar a função em scripts e testes.
+ * Carrega os eventos do Instagram, remove eventos ocultos, aplica a curadoria
+ * editorial (notas e títulos), remove duplicatas e ordena por data. O `root`
+ * permite reutilizar a função em scripts e testes.
  *
  * Importante: mantenha esta normalização/dedupe em sincronia com
  * src/data/allEvents.ts (mesmas regras de data, chave, ocultação e ordenação).
  */
 export function buildEvents(root = process.cwd()) {
-  const sheets = readJson(root, 'src/data/events.json');
   const instagram = readJson(root, 'src/data/instagram-events.json');
   const editorial = readJson(root, 'src/data/editorial-notes.json');
   const editorialTitles = readJson(root, 'src/data/editorial-titles.json');
@@ -134,28 +133,22 @@ export function buildEvents(root = process.cwd()) {
   const merged = [];
   const seen = new Set();
 
-  for (const [sourceName, list] of [
-    ['sheets', sheets],
-    ['instagram', instagram],
-  ]) {
-    for (const raw of list) {
-      if (hiddenEventIds.has(raw.id)) continue;
+  for (const raw of instagram) {
+    if (hiddenEventIds.has(raw.id)) continue;
 
-      const source = raw.source || sourceName;
-      const event = {
-        ...raw,
-        source,
-        date: normalizeDate(raw.date, raw.time),
-        time: raw.time ?? (raw.date.match(/T(\d{2}:\d{2})/)?.[1] ?? null),
-        editorial: editorial[raw.id] || raw.editorial,
-      };
+    const event = {
+      ...raw,
+      source: raw.source || 'instagram',
+      date: normalizeDate(raw.date, raw.time),
+      time: raw.time ?? (raw.date.match(/T(\d{2}:\d{2})/)?.[1] ?? null),
+      editorial: editorial[raw.id] || raw.editorial,
+    };
 
-      // A chave usa o título de origem; o override editorial entra depois.
-      const key = `${event.date.slice(0, 10)}|${normalizeKey(event.title)}|${normalizeKey(event.location)}`;
-      if (seen.has(key)) continue;
-      seen.add(key);
-      merged.push(event);
-    }
+    // A chave usa o título de origem; o override editorial entra depois.
+    const key = `${event.date.slice(0, 10)}|${normalizeKey(event.title)}|${normalizeKey(event.location)}`;
+    if (seen.has(key)) continue;
+    seen.add(key);
+    merged.push(event);
   }
 
   const withTitles = merged.map((event) => ({

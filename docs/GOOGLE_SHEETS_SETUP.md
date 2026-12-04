@@ -87,12 +87,7 @@ O script `npm run seed:profiles-sheet` lê `scripts/instagram-profiles.json`,
 une com o que já existe na aba e grava uma URL por linha, criando a aba se
 necessário.
 
-No GitHub, rode manualmente o workflow **Seed Profiles Sheet**:
-
-1. `dry_run = true` (padrão) para conferir a lista.
-2. Rode de novo com `dry_run = false` para gravar.
-
-Localmente:
+Rode **localmente** (o seed precisa da permissão de Editor da conta de serviço):
 
 ```bash
 npm run seed:profiles-sheet -- --dry-run
@@ -150,7 +145,7 @@ npm run sync:instagram -- --dry-run --skip-posts
 
 ## 📝 Planilha de eventos (legado)
 
-O script `scripts/fetch-events.js` e o antigo workflow de eventos foram
-descontinuados: o site usa os eventos extraídos dos posts do Instagram. Se
-algum dia precisar voltar a importar eventos de uma planilha, o script ainda
-pode ser executado manualmente, mas não faz parte do fluxo automático.
+O fluxo de eventos via planilha foi descontinuado: o site usa apenas os eventos
+extraídos dos posts do Instagram. Não há mais script nem workflow de importação
+de eventos por planilha; use `scripts/instagram-pipeline.js` (via
+`npm run fetch:instagram`) para o fluxo atual.
