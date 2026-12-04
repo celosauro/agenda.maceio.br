@@ -96,12 +96,14 @@ export function mergeProfileList(existing = [], additions = []) {
  * Falha com mensagem explícita quando algo obrigatório está faltando.
  */
 export function resolveSheetConfig(env = process.env) {
-  const spreadsheetId = String(env.GOOGLE_SPREADSHEET_ID || '').trim();
+  const spreadsheetId = String(
+    env.GOOGLE_PROFILES_SPREADSHEET_ID || env.GOOGLE_SPREADSHEET_ID || '',
+  ).trim();
   const sheetName = String(env.GOOGLE_PROFILES_SHEET_NAME || DEFAULT_PROFILES_SHEET).trim();
   const credentialsRaw = String(env.GOOGLE_CREDENTIALS || '').trim();
 
   const missing = [];
-  if (!spreadsheetId) missing.push('GOOGLE_SPREADSHEET_ID');
+  if (!spreadsheetId) missing.push('GOOGLE_PROFILES_SPREADSHEET_ID (ou GOOGLE_SPREADSHEET_ID)');
   if (!credentialsRaw) missing.push('GOOGLE_CREDENTIALS');
 
   if (missing.length > 0) {

@@ -53,11 +53,33 @@ test('monta o range escapando aspas no nome da aba', () => {
 });
 
 test('exige as variáveis do Google com mensagem clara', () => {
-  assert.throws(() => resolveSheetConfig({}), /GOOGLE_SPREADSHEET_ID e GOOGLE_CREDENTIALS/);
+  assert.throws(
+    () => resolveSheetConfig({}),
+    /GOOGLE_PROFILES_SPREADSHEET_ID \(ou GOOGLE_SPREADSHEET_ID\) e GOOGLE_CREDENTIALS/,
+  );
   assert.throws(
     () => resolveSheetConfig({ GOOGLE_SPREADSHEET_ID: 'id' }),
     /GOOGLE_CREDENTIALS/,
   );
+});
+
+test('usa a planilha de perfis separada quando configurada', () => {
+  const config = resolveSheetConfig({
+    GOOGLE_PROFILES_SPREADSHEET_ID: 'perfis',
+    GOOGLE_SPREADSHEET_ID: 'eventos',
+    GOOGLE_CREDENTIALS: '{"type":"service_account"}',
+  });
+
+  assert.equal(config.spreadsheetId, 'perfis');
+});
+
+test('cai para GOOGLE_SPREADSHEET_ID quando não há planilha separada', () => {
+  const config = resolveSheetConfig({
+    GOOGLE_SPREADSHEET_ID: 'eventos',
+    GOOGLE_CREDENTIALS: '{"type":"service_account"}',
+  });
+
+  assert.equal(config.spreadsheetId, 'eventos');
 });
 
 test('rejeita credenciais que não são JSON', () => {

@@ -40,6 +40,7 @@ jobs:
       - name: Preview profiles to write
         if: ${{ inputs.dry_run == true }}
         env:
+          GOOGLE_PROFILES_SPREADSHEET_ID: ${{ secrets.GOOGLE_PROFILES_SPREADSHEET_ID || secrets.GOOGLE_SPREADSHEET_ID }}
           GOOGLE_SPREADSHEET_ID: ${{ secrets.GOOGLE_SPREADSHEET_ID }}
           GOOGLE_CREDENTIALS: ${{ secrets.GOOGLE_CREDENTIALS }}
         run: npm run seed:profiles-sheet -- --dry-run
@@ -47,6 +48,7 @@ jobs:
       - name: Write profiles to sheet
         if: ${{ inputs.dry_run != true }}
         env:
+          GOOGLE_PROFILES_SPREADSHEET_ID: ${{ secrets.GOOGLE_PROFILES_SPREADSHEET_ID || secrets.GOOGLE_SPREADSHEET_ID }}
           GOOGLE_SPREADSHEET_ID: ${{ secrets.GOOGLE_SPREADSHEET_ID }}
           GOOGLE_CREDENTIALS: ${{ secrets.GOOGLE_CREDENTIALS }}
         run: npm run seed:profiles-sheet

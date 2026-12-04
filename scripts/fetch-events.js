@@ -20,13 +20,62 @@ import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
 
+import { loadLocalEnv } from './lib/env.js';
+
+loadLocalEnv();
+
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
 // Configurações
-const SPREADSHEET_ID = process.env.GOOGLE_SPREADSHEET_ID;
-const SHEET_NAME = process.env.GOOGLE_SHEET_NAME || 'Eventos';
+const SPREADSHEET_ID = (process.env.GOOGLE_SPREADSHEET_ID || '').trim();
+const SHEET_NAME = (process.env.GOOGLE_SHEET_NAME || 'Eventos').trim();
 const CREDENTIALS = process.env.GOOGLE_CREDENTIALS;
+
+function normalizeSheetName(value = '') {
+  return String(value)
+    .trim()
+    .toLowerCase()
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .replace(/\s+/g, ' ');
+}
+
+function quoteSheetName(value = '') {
+  return `'${String(value).replace(/'/g, "''")}'`;
+}
+
+/**
+ * Descobre o nome real da aba de eventos, tolerando diferenças de caixa,
+ * acentos e espaços. Falha listando as abas disponíveis quando não encontra.
+ */
+async function resolveSheetName(sheets) {
+  const meta = await sheets.spreadsheets.get({
+    spreadsheetId: SPREADSHEET_ID,
+    fields: 'sheets.properties.title',
+  });
+
+  const titles = (meta.data.sheets || [])
+    .map((sheet) => sheet.properties?.title)
+    .filter(Boolean);
+
+  if (titles.length === 0) {
+    throw new Error('A planilha configurada não possui nenhuma aba.');
+  }
+
+  const exact = titles.find((title) => title === SHEET_NAME);
+  if (exact) return exact;
+
+  const wanted = normalizeSheetName(SHEET_NAME);
+  const similar = titles.find((title) => normalizeSheetName(title) === wanted);
+  if (similar) return similar;
+
+  throw new Error(
+    `Aba "${SHEET_NAME}" não encontrada. Abas disponíveis: ` +
+      `${titles.map((title) => `"${title}"`).join(', ')}. ` +
+      'Ajuste GOOGLE_SHEET_NAME ou o GOOGLE_SPREADSHEET_ID.',
+  );
+}
 
 /**
  * Garante que a coluna "thumbnail" contém uma URL de imagem.
@@ -67,10 +116,13 @@ async function fetchEventsFromSheet() {
 
     const sheets = google.sheets({ version: 'v4', auth });
 
+    const sheetName = await resolveSheetName(sheets);
+    console.log(`📑 Aba: ${sheetName}`);
+
     // Buscar dados da planilha
     const response = await sheets.spreadsheets.values.get({
       spreadsheetId: SPREADSHEET_ID,
-      range: `${SHEET_NAME}!A2:K`, // Começa da linha 2 (pula cabeçalho)
+      range: `${quoteSheetName(sheetName)}!A2:K`, // Começa da linha 2 (pula cabeçalho)
     });
 
     const rows = response.data.values;

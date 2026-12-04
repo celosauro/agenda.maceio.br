@@ -45,6 +45,7 @@ jobs:
       - name: Sync profiles from Google Sheets
         env:
           APIFY_TOKEN: ${{ secrets.APIFY_TOKEN }}
+          GOOGLE_PROFILES_SPREADSHEET_ID: ${{ secrets.GOOGLE_PROFILES_SPREADSHEET_ID || secrets.GOOGLE_SPREADSHEET_ID }}
           GOOGLE_SPREADSHEET_ID: ${{ secrets.GOOGLE_SPREADSHEET_ID }}
           GOOGLE_CREDENTIALS: ${{ secrets.GOOGLE_CREDENTIALS }}
         run: npm run sync:instagram -- --skip-posts

@@ -223,6 +223,7 @@ MAX_NEW_PER_RUN=10
 # Google Sheets (fonte da lista de perfis)
 GOOGLE_SPREADSHEET_ID=seu_id_da_planilha
 GOOGLE_CREDENTIALS={"type":"service_account",...}
+GOOGLE_PROFILES_SPREADSHEET_ID=
 GOOGLE_PROFILES_SHEET_NAME=Perfis
 ```
 
@@ -241,6 +242,7 @@ GOOGLE_PROFILES_SHEET_NAME=Perfis
 | `MAX_NEW_PER_RUN` | Não | `10` | Novos perfis adicionados por execução |
 | `GOOGLE_SPREADSHEET_ID` | Sim (sync de perfis) | — | Planilha com a aba `Perfis` |
 | `GOOGLE_CREDENTIALS` | Sim (sync de perfis) | — | Conta de serviço do Google Sheets |
+| `GOOGLE_PROFILES_SPREADSHEET_ID` | Não | `GOOGLE_SPREADSHEET_ID` | Planilha separada só para os perfis |
 | `GOOGLE_PROFILES_SHEET_NAME` | Não | `Perfis` | Nome da aba com a lista de perfis |
 | `SCRAPER_PROVIDER` | Não | `apify` | Reservado para provedores futuros |
 
@@ -272,6 +274,7 @@ Variáveis usadas pelo sync:
 
 - `GOOGLE_SPREADSHEET_ID` — ID da planilha (o mesmo usado pelos eventos).
 - `GOOGLE_CREDENTIALS` — JSON da conta de serviço.
+- `GOOGLE_PROFILES_SPREADSHEET_ID` — opcional, quando os perfis ficam em outra planilha.
 - `GOOGLE_PROFILES_SHEET_NAME` — nome da aba (padrão `Perfis`).
 
 Sem essas variáveis, `npm run sync:instagram` e `npm run fetch:profiles` falham com erro explícito.

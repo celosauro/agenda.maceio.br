@@ -56,7 +56,11 @@ Este guia explica como configurar uma planilha Google Sheets privada como fonte 
 
 ## 👤 Passo 2.1: Criar a aba Perfis
 
-A lista de perfis monitorados fica em uma segunda aba da mesma planilha.
+A lista de perfis monitorados fica em uma aba separada, que pode estar na
+mesma planilha dos eventos ou em outra:
+
+- mesma planilha: use `GOOGLE_SPREADSHEET_ID`;
+- planilha separada: defina `GOOGLE_PROFILES_SPREADSHEET_ID` com o ID da planilha de perfis.
 
 1. Crie uma aba chamada **Perfis** (ou defina outro nome em `GOOGLE_PROFILES_SHEET_NAME`).
 2. A aba tem **apenas uma coluna**, com uma URL, `@handle` ou username por linha.
@@ -134,6 +138,10 @@ npm run seed:profiles-sheet
 - Nome da aba com a lista de perfis (padrão: `Perfis`)
 - Pode ser definido como **variable** do repositório (`vars.GOOGLE_PROFILES_SHEET_NAME`)
 
+### `GOOGLE_PROFILES_SPREADSHEET_ID` (opcional)
+- ID de uma planilha separada só para os perfis
+- Sem ele, o sync usa `GOOGLE_SPREADSHEET_ID` (mesma planilha dos eventos)
+
 ### `GOOGLE_CREDENTIALS`
 - Abra o arquivo JSON baixado no Passo 1
 - Copie **todo o conteúdo** do arquivo
@@ -173,6 +181,7 @@ Para testar localmente:
 ```env
 GOOGLE_SPREADSHEET_ID=seu_id_da_planilha
 GOOGLE_SHEET_NAME=Eventos
+GOOGLE_PROFILES_SPREADSHEET_ID=id_da_planilha_de_perfis
 GOOGLE_PROFILES_SHEET_NAME=Perfis
 GOOGLE_CREDENTIALS={"type":"service_account",...}
 ```
