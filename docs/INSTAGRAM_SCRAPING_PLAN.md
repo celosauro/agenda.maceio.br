@@ -9,7 +9,7 @@ Transformar o rascunho atual de integração com o Instagram (que usa a Meta Gra
 
 ### Contexto Atual no Repositório
 - **Frontend (`src/`)**: React 19 + TypeScript + Vite + Tailwind CSS 4, consumindo `src/data/events.json` via `useEventFilters.ts` e `EventDetailsPage.tsx`.
-- **Sincronização atual**: `.github/workflows/sync-events.yml` executa `scripts/fetch-events.js` (Google Sheets) e sobrescreve `src/data/events.json`.
+- **Sincronização atual**: os eventos vêm dos posts dos perfis do Instagram (`fetch-instagram.yml`). O antigo `sync-events.yml` (Google Sheets) foi removido.
 - **Integração Instagram**: a antiga integração via Meta Graph API (`fetch-instagram-posts.js`, que não suportava Stories de terceiros) foi removida. O fluxo atual usa Apify em `scripts/instagram-pipeline.js`, com sincronização de perfis em `scripts/sync-instagram.js`.
 
 ---
@@ -238,7 +238,7 @@ Atualizar o workflow horário para:
 - Instalar navegador Playwright apenas se `SCRAPER_PROVIDER == 'playwright'`.
 - Executar `npm run fetch:instagram`.
 - Commitar alterações em `src/data/instagram-events.json`, `src/data/instagram-cache.json` e `public/images/instagram/`.
-- Manter separação total com `sync-events.yml` (Google Sheets), evitando conflitos de commit entre os dois workflows.
+- Manter separação total com o `sync-profiles.yml` (Google Sheets), evitando conflitos de commit entre os dois workflows.
 
 ---
 

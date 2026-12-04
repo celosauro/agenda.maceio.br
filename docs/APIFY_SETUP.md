@@ -260,7 +260,7 @@ node --env-file=.env scripts/instagram-pipeline.js
 
 ## 4. Perfis monitorados
 
-A lista de entrada fica na aba **Perfis** da planilha usada pelos eventos, com uma única coluna:
+A lista de entrada fica na aba **Perfis** da planilha configurada em `GOOGLE_SPREADSHEET_ID`, com uma única coluna:
 
 | A |
 |---|
@@ -272,7 +272,7 @@ A linha 1 pode ser um cabeçalho (`profile`, `perfil`, `url`...), que é ignorad
 
 Variáveis usadas pelo sync:
 
-- `GOOGLE_SPREADSHEET_ID` — ID da planilha (o mesmo usado pelos eventos).
+- `GOOGLE_SPREADSHEET_ID` — ID da planilha da lista de perfis.
 - `GOOGLE_CREDENTIALS` — JSON da conta de serviço.
 - `GOOGLE_PROFILES_SPREADSHEET_ID` — opcional, quando os perfis ficam em outra planilha.
 - `GOOGLE_PROFILES_SHEET_NAME` — nome da aba (padrão `Perfis`).
@@ -454,11 +454,11 @@ e 30 perfis ativos, rodam 3 jobs simultâneos.
 O workflow `.github/workflows/sync-profiles.yml` usa as mesmas credenciais do
 Google Sheets e roda `--skip-posts` a cada 2 horas.
 
-Os secrets do Google Sheets continuam separados:
+Os secrets do Google Sheets usados pela lista de perfis:
 
 - `GOOGLE_SPREADSHEET_ID`
-- `GOOGLE_SHEET_NAME`
 - `GOOGLE_PROFILES_SHEET_NAME` (variável; padrão `Perfis`)
+- `GOOGLE_PROFILES_SPREADSHEET_ID` (opcional, planilha separada)
 - `GOOGLE_CREDENTIALS`
 
 ---

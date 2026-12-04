@@ -1,6 +1,8 @@
-# 📊 Configuração do Google Sheets como Fonte de Eventos e Perfis
+# 📊 Configuração do Google Sheets — Lista de Perfis
 
-Este guia explica como configurar uma planilha Google Sheets privada como fonte de dados para os eventos e para a lista de perfis do Instagram monitorados.
+Este guia explica como configurar a planilha privada que alimenta a lista de
+perfis do Instagram monitorados. Os eventos do site vêm dos posts desses
+perfis; não é necessária uma planilha de eventos.
 
 ## 🔐 Passo 1: Criar uma Conta de Serviço no Google Cloud
 
@@ -15,56 +17,14 @@ Este guia explica como configurar uma planilha Google Sheets privada como fonte 
 9. Clique na conta de serviço criada
 10. Vá na aba **Keys** > **Add Key** > **Create new key**
 11. Selecione **JSON** e clique em **Create**
-12. Um arquivo JSON será baixado - **guarde-o com segurança!**
+12. Um arquivo JSON será baixado — **guarde-o com segurança!**
 
-## 📋 Passo 2: Criar a Planilha
+## 👤 Passo 2: Criar a planilha e a aba Perfis
 
-1. Crie uma nova planilha no [Google Sheets](https://sheets.google.com/)
-2. Renomeie a primeira aba para **Eventos** (ou outro nome de sua escolha)
-3. Configure o cabeçalho na **linha 1** com as seguintes colunas:
-
-| Coluna | Nome | Descrição | Obrigatório |
-|--------|------|-----------|-------------|
-| A | id | Identificador único do evento | ✅ |
-| B | title | Título do evento | ✅ |
-| C | category | Categoria (ver lista abaixo) | ✅ |
-| D | thumbnail | URL da imagem | ❌ |
-| E | date | Data (YYYY-MM-DD) | ✅ |
-| F | time | Horário (HH:MM) | ❌ |
-| G | description | Descrição do evento | ❌ |
-| H | location | Nome do local | ✅ |
-| I | address | Endereço completo | ❌ |
-| J | price | Preço (número) ou vazio se gratuito | ❌ |
-| K | ticketUrl | Link para compra de ingressos | ❌ |
-
-### Categorias válidas:
-- `SHOW`
-- `TEATRO`
-- `FESTIVAL`
-- `STANDUP`
-- `EXPOSICAO`
-- `CINEMA`
-- `DANCA`
-- `BARZINHO`
-
-### Exemplo de dados:
-
-| id | title | category | thumbnail | date | time | description | location | address | price | ticketUrl |
-|----|-------|----------|-----------|------|------|-------------|----------|---------|-------|-----------|
-| 1 | Show do Alceu | SHOW | https://... | 2026-02-15 | 20:00 | Grande show... | Teatro Deodoro | Praça Marechal Deodoro | 80 | https://... |
-| 2 | Peça Teatral | TEATRO | https://... | 2026-02-20 | 19:30 | Comédia... | Teatro Gustavo Leite | Rua do Livramento | | |
-
-## 👤 Passo 2.1: Criar a aba Perfis
-
-A lista de perfis monitorados fica em uma aba separada, que pode estar na
-mesma planilha dos eventos ou em outra:
-
-- mesma planilha: use `GOOGLE_SPREADSHEET_ID`;
-- planilha separada: defina `GOOGLE_PROFILES_SPREADSHEET_ID` com o ID da planilha de perfis.
-
-1. Crie uma aba chamada **Perfis** (ou defina outro nome em `GOOGLE_PROFILES_SHEET_NAME`).
-2. A aba tem **apenas uma coluna**, com uma URL, `@handle` ou username por linha.
-3. A linha 1 pode ser um cabeçalho (`profile`, `perfil`, `url`...); ele é ignorado.
+1. Crie uma planilha no [Google Sheets](https://sheets.google.com/)
+2. Crie (ou renomeie a primeira aba para) **Perfis**
+3. A aba tem **apenas uma coluna**, com uma URL, `@handle` ou username por linha
+4. A linha 1 pode ser um cabeçalho (`profile`, `perfil`, `url`...); ele é ignorado
 
 | A |
 |---|
@@ -85,14 +45,47 @@ novos na Apify e atualiza `scripts/instagram-profiles.json`.
 - Perfis removidos da aba **não** são removidos automaticamente (política aditiva). Use `--prune` manualmente para desativá-los.
 - A ativação/desativação individual continua em `scripts/instagram-profiles.json` (`enabled`).
 
-### Semear a aba com os perfis já existentes
+## 🔗 Passo 3: Compartilhar a Planilha com a Conta de Serviço
+
+1. Abra o JSON baixado no Passo 1 e copie o valor de `client_email`
+2. Na planilha, clique em **Compartilhar**
+3. Cole o e-mail da conta de serviço
+4. Dê permissão de **Leitor** (Viewer)
+5. Desmarque "Notificar pessoas" e clique em **Compartilhar**
+
+⚠️ **Importante**: a planilha permanece privada! Só a conta de serviço terá acesso.
+
+> Para semear a aba com `seed:profiles-sheet`, a conta de serviço precisa de
+> permissão de **Editor**. Depois do seed, volte para **Leitor** — a
+> sincronização periódica só lê a planilha.
+
+## ⚙️ Passo 4: Configurar os Secrets no GitHub
+
+1. Vá no seu repositório no GitHub
+2. Acesse **Settings** > **Secrets and variables** > **Actions**
+3. Adicione os seguintes secrets:
+
+### `GOOGLE_SPREADSHEET_ID`
+- O ID da planilha está na URL:
+- `https://docs.google.com/spreadsheets/d/`**`SEU_ID_AQUI`**`/edit`
+
+### `GOOGLE_CREDENTIALS`
+- Abra o arquivo JSON baixado no Passo 1
+- Copie **todo o conteúdo** do arquivo (uma linha só)
+- Cole como valor do secret
+
+### `GOOGLE_PROFILES_SHEET_NAME` (opcional)
+- Nome da aba com a lista de perfis (padrão: `Perfis`)
+- Pode ser definido como **variable** do repositório (`vars.GOOGLE_PROFILES_SHEET_NAME`)
+
+### `GOOGLE_PROFILES_SPREADSHEET_ID` (opcional)
+- Use apenas se a lista de perfis ficar em uma planilha diferente de `GOOGLE_SPREADSHEET_ID`
+
+## 🌱 Passo 5: Semear a aba com os perfis já existentes
 
 O script `npm run seed:profiles-sheet` lê `scripts/instagram-profiles.json`,
 une com o que já existe na aba e grava uma URL por linha, criando a aba se
 necessário.
-
-Para gravar, a conta de serviço precisa de acesso de **Editor** à planilha
-(somente durante o seed; depois pode voltar para **Leitor**).
 
 No GitHub, rode manualmente o workflow **Seed Profiles Sheet**:
 
@@ -106,107 +99,58 @@ npm run seed:profiles-sheet -- --dry-run
 npm run seed:profiles-sheet
 ```
 
-## 🔗 Passo 3: Compartilhar a Planilha com a Conta de Serviço
-
-1. Abra o arquivo JSON baixado no Passo 1
-2. Copie o valor do campo `client_email` (algo como `nome@projeto.iam.gserviceaccount.com`)
-3. Na sua planilha, clique em **Compartilhar**
-4. Cole o email da conta de serviço
-5. Dê permissão de **Leitor** (Viewer)
-6. Desmarque "Notificar pessoas" e clique em **Compartilhar**
-
-⚠️ **Importante**: A planilha permanece privada! Só a conta de serviço terá acesso.
-
-> Para semear a aba `Perfis` com `seed:profiles-sheet`, a conta de serviço
-> precisa de permissão de **Editor**. Depois do seed, volte para **Leitor** —
-> a sincronização periódica só lê a planilha.
-
-## ⚙️ Passo 4: Configurar os Secrets no GitHub
-
-1. Vá no seu repositório no GitHub
-2. Acesse **Settings** > **Secrets and variables** > **Actions**
-3. Adicione os seguintes secrets:
-
-### `GOOGLE_SPREADSHEET_ID`
-- O ID da planilha está na URL:
-- `https://docs.google.com/spreadsheets/d/`**`SEU_ID_AQUI`**`/edit`
-
-### `GOOGLE_SHEET_NAME` (opcional)
-- Nome da aba de eventos (padrão: `Eventos`)
-
-### `GOOGLE_PROFILES_SHEET_NAME` (opcional)
-- Nome da aba com a lista de perfis (padrão: `Perfis`)
-- Pode ser definido como **variable** do repositório (`vars.GOOGLE_PROFILES_SHEET_NAME`)
-
-### `GOOGLE_PROFILES_SPREADSHEET_ID` (opcional)
-- ID de uma planilha separada só para os perfis
-- Sem ele, o sync usa `GOOGLE_SPREADSHEET_ID` (mesma planilha dos eventos)
-
-### `GOOGLE_CREDENTIALS`
-- Abra o arquivo JSON baixado no Passo 1
-- Copie **todo o conteúdo** do arquivo
-- Cole como valor do secret
-
-## 🚀 Passo 5: Testar a Sincronização
+## 🚀 Passo 6: Testar a sincronização
 
 1. Vá em **Actions** no seu repositório
-2. Selecione o workflow **Sync Events from Google Sheets**
-3. Clique em **Run workflow** > **Run workflow**
-4. Aguarde a execução e verifique se foi bem-sucedida
+2. Selecione **Sync Instagram Profiles**
+3. Clique em **Run workflow**
+4. Confira nos logs quantos perfis foram lidos e se há novos
 
-Para a lista de perfis, use o workflow **Sync Instagram Profiles** (roda
-automaticamente a cada 2 horas) ou rode manualmente com `--dry-run` para
-conferir antes.
+O workflow roda automaticamente a cada 2 horas. O **Fetch Instagram Events**
+continua a cada 6 horas, usando a configuração atualizada.
 
-## ⏰ Sincronização Automática
-
-O workflow está configurado para executar automaticamente:
-- A cada 6 horas
-- Manualmente via GitHub Actions
-
-Para alterar a frequência, edite o arquivo `.github/workflows/sync-events.yml`:
-
-```yaml
-schedule:
-  - cron: '0 */6 * * *'  # A cada 6 horas
-  # - cron: '0 */2 * * *'  # A cada 2 horas
-  # - cron: '0 8,20 * * *'  # Às 8h e 20h
-```
-
-## 🔧 Executar Localmente (Desenvolvimento)
-
-Para testar localmente:
+## 🔧 Executar localmente
 
 1. Crie um arquivo `.env` na raiz do projeto:
+
 ```env
 GOOGLE_SPREADSHEET_ID=seu_id_da_planilha
-GOOGLE_SHEET_NAME=Eventos
-GOOGLE_PROFILES_SPREADSHEET_ID=id_da_planilha_de_perfis
 GOOGLE_PROFILES_SHEET_NAME=Perfis
 GOOGLE_CREDENTIALS={"type":"service_account",...}
 ```
 
 2. Instale as dependências:
+
 ```bash
-npm install googleapis
+npm install
 ```
 
-3. Execute o script:
+3. Valide:
+
 ```bash
-node scripts/fetch-events.js
+npm run seed:profiles-sheet -- --dry-run
+npm run sync:instagram -- --dry-run --skip-posts
 ```
 
 ## ❓ Solução de Problemas
 
 ### Erro: "The caller does not have permission"
-- Verifique se compartilhou a planilha com o email da conta de serviço
+- Verifique se compartilhou a planilha com o `client_email` da conta de serviço
+- Para o seed, a permissão precisa ser **Editor**
+
+### Erro: "Aba X não encontrada. Abas disponíveis: ..."
+- O `GOOGLE_SPREADSHEET_ID` aponta para outra planilha ou o nome da aba está diferente
+- Ajuste `GOOGLE_PROFILES_SHEET_NAME` ou o ID da planilha
 
 ### Erro: "Unable to parse range"
-- Verifique se o nome da aba está correto no secret `GOOGLE_SHEET_NAME`
+- O nome da aba não existe na planilha; confira maiúsculas/minúsculas e espaços
 
 ### Erro: "API has not been used in project"
 - Ative a Google Sheets API no Google Cloud Console
 
-### Eventos não aparecem
-- Verifique se as colunas obrigatórias (id, title, date) estão preenchidas
-- Verifique se a data está no formato correto (YYYY-MM-DD)
+## 📝 Planilha de eventos (legado)
+
+O script `scripts/fetch-events.js` e o antigo workflow de eventos foram
+descontinuados: o site usa os eventos extraídos dos posts do Instagram. Se
+algum dia precisar voltar a importar eventos de uma planilha, o script ainda
+pode ser executado manualmente, mas não faz parte do fluxo automático.

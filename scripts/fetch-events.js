@@ -1,6 +1,9 @@
 /**
- * Script para buscar eventos de uma planilha Google Sheets privada
- * 
+ * [LEGADO/OPCIONAL] Script para buscar eventos de uma planilha Google Sheets privada.
+ *
+ * O fluxo atual do site usa apenas a lista de perfis do Instagram; não há
+ * planilha de eventos configurada. Mantido para uso manual eventual.
+ *
  * Estrutura esperada da planilha (colunas):
  * A: id
  * B: title
