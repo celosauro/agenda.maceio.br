@@ -1,0 +1,190 @@
+/**
+ * Valida o SEO técnico do build estático:
+ *  - todas as URLs do sitemap existem no dist e têm canonical próprio;
+ *  - URLs de evento usam a barra final (a URL que o GitHub Pages serve);
+ *  - nenhum evento passado ou lastmod futuro no sitemap;
+ *  - páginas indexáveis têm title, description, robots e um único H1;
+ *  - páginas de evento futuras têm JSON-LD de Event.
+ *
+ * Roda depois de generate-static-pages.mjs no `npm run build`.
+ */
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+import { todayISO } from './lib/events.mjs';
+
+const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const DIST = path.join(ROOT, 'dist');
+const SITE_URL = (process.env.SITE_URL || 'https://agenda.maceio.br').replace(/\/+$/, '');
+const TODAY = todayISO();
+
+const errors = [];
+const warnings = [];
+
+function fail(message) {
+  errors.push(message);
+}
+
+function warn(message) {
+  warnings.push(message);
+}
+
+function read(relativePath) {
+  return fs.readFileSync(path.join(DIST, relativePath), 'utf8');
+}
+
+function urlToDistFile(url) {
+  const parsed = new URL(url);
+  const pathname = decodeURIComponent(parsed.pathname);
+
+  if (pathname === '/') return 'index.html';
+  if (pathname.endsWith('/')) return `${pathname.slice(1)}index.html`;
+  return pathname.slice(1);
+}
+
+function metaContent(html, attribute, value) {
+  const pattern = new RegExp(
+    `<meta\\s+[^>]*${attribute}="${value}"[^>]*content="([^"]*)"[^>]*>`,
+    'i',
+  );
+  return html.match(pattern)?.[1] || null;
+}
+
+function canonicalOf(html) {
+  return html.match(/<link\s+rel="canonical"\s+href="([^"]+)"/i)?.[1] || null;
+}
+
+function titleOf(html) {
+  return html.match(/<title>([\s\S]*?)<\/title>/i)?.[1]?.trim() || null;
+}
+
+function descriptionOf(html) {
+  return metaContent(html, 'name', 'description');
+}
+
+function robotsOf(html) {
+  return metaContent(html, 'name', 'robots');
+}
+
+function h1Count(html) {
+  return (html.match(/<h1\b/gi) || []).length;
+}
+
+function eventDateFromUrl(url) {
+  const match = url.match(/\/evento\/(\d{2})-(\d{2})-(\d{4})-/);
+  if (!match) return null;
+  return `${match[3]}-${match[2]}-${match[1]}`;
+}
+
+function extractUrlBlocks(xml) {
+  return [...xml.matchAll(/<url>([\s\S]*?)<\/url>/gi)].map((match) => match[1]);
+}
+
+function tagValue(block, tag) {
+  return block.match(new RegExp(`<${tag}>([\\s\\S]*?)</${tag}>`, 'i'))?.[1]?.trim() || null;
+}
+
+function main() {
+  const sitemapPath = path.join(DIST, 'sitemap.xml');
+  if (!fs.existsSync(sitemapPath)) {
+    console.error('dist/sitemap.xml não encontrado. Rode generate-static-pages.mjs antes.');
+    process.exit(1);
+  }
+
+  const sitemap = fs.readFileSync(sitemapPath, 'utf8');
+  const blocks = extractUrlBlocks(sitemap);
+  const urls = [];
+
+  if (blocks.length === 0) fail('sitemap.xml não tem nenhuma URL');
+
+  for (const block of blocks) {
+    const loc = tagValue(block, 'loc');
+    const lastmod = tagValue(block, 'lastmod');
+
+    if (!loc) {
+      fail('sitemap.xml tem um <url> sem <loc>');
+      continue;
+    }
+
+    urls.push(loc);
+
+    if (!loc.startsWith(`${SITE_URL}/`)) {
+      fail(`sitemap: URL fora de SITE_URL: ${loc}`);
+    }
+
+    if (loc.includes('?') || loc.includes('#')) {
+      fail(`sitemap: URL não canônica (query/hash): ${loc}`);
+    }
+
+    const isEvent = loc.includes('/evento/');
+    if (isEvent && !loc.endsWith('/')) {
+      fail(`sitemap: evento sem barra final (seria 301 no GitHub Pages): ${loc}`);
+    }
+
+    if (lastmod) {
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(lastmod)) {
+        fail(`sitemap: lastmod inválido em ${loc}: ${lastmod}`);
+      } else if (lastmod > TODAY) {
+        fail(`sitemap: lastmod futuro em ${loc}: ${lastmod}`);
+      }
+    }
+
+    const eventDate = isEvent ? eventDateFromUrl(loc) : null;
+    if (isEvent && !eventDate) {
+      fail(`sitemap: não foi possível ler a data do evento em ${loc}`);
+    } else if (eventDate && eventDate < TODAY) {
+      fail(`sitemap: evento passado ainda publicado: ${loc}`);
+    }
+
+    const file = urlToDistFile(loc);
+    if (!fs.existsSync(path.join(DIST, file))) {
+      fail(`sitemap: arquivo ausente para ${loc} (${file})`);
+      continue;
+    }
+
+    const html = read(file);
+    const canonical = canonicalOf(html);
+    const title = titleOf(html);
+    const description = descriptionOf(html);
+    const robots = robotsOf(html);
+    const h1s = h1Count(html);
+
+    if (canonical !== loc) {
+      fail(`canonical diferente do sitemap em ${loc}: ${canonical || 'ausente'}`);
+    }
+
+    if (!title) fail(`title ausente em ${loc}`);
+    if (!description) fail(`description ausente em ${loc}`);
+    if (h1s !== 1) fail(`${h1s} H1(s) em ${loc}; esperado exatamente 1`);
+
+    if (!robots) {
+      warn(`robots ausente em ${loc}`);
+    } else if (/\bnoindex\b/i.test(robots)) {
+      fail(`página do sitemap com noindex: ${loc}`);
+    }
+
+    if (isEvent && !/"@type"\s*:\s*"Event"/.test(html)) {
+      fail(`JSON-LD de Event ausente em ${loc}`);
+    }
+  }
+
+  const duplicates = urls.filter((url, index) => urls.indexOf(url) !== index);
+  for (const duplicate of new Set(duplicates)) {
+    fail(`sitemap: URL duplicada: ${duplicate}`);
+  }
+
+  if (warnings.length > 0) {
+    for (const warning of warnings) console.warn(`  ⚠️ ${warning}`);
+  }
+
+  if (errors.length > 0) {
+    console.error(`\n  ✗ ${errors.length} problema(s) de SEO encontrados:`);
+    for (const error of errors) console.error(`    - ${error}`);
+    process.exit(1);
+  }
+
+  console.log(`  ✓ SEO verificado: ${urls.length} URLs do sitemap com canonical próprio`);
+}
+
+main();

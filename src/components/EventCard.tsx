@@ -36,7 +36,9 @@ function rememberCard(eventSlug: string, search: string): void {
 
 export function EventCard({ event, variant = 'default', priority = false }: EventCardProps) {
   const eventSlug = generateEventSlug(event.date, event.title);
-  const eventUrl = `/evento/${eventSlug}`;
+  // O GitHub Pages serve cada evento como diretório (index.html); a barra
+  // final evita um 301 em todo clique/compartilhamento.
+  const eventUrl = `/evento/${eventSlug}/`;
 
   // Query da lista atual (não `window.location`: o Link já navegou quando o
   // clique borbulha até o card). Usada para restaurar só a mesma lista.

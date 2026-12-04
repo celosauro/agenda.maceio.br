@@ -12,6 +12,27 @@ export const CATEGORY_LABELS = {
   BARZINHO: 'Barzinho',
 };
 
+/**
+ * Data de "hoje" no fuso de Maceió (UTC-3), no formato YYYY-MM-DD.
+ * Evita que o build em UTC considere um evento desta noite como passado.
+ */
+export function todayISO(now = new Date()) {
+  const parts = new Intl.DateTimeFormat('en-CA', {
+    timeZone: 'America/Maceio',
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+  }).formatToParts(now);
+
+  const value = (type) => parts.find((part) => part.type === type)?.value;
+  return `${value('year')}-${value('month')}-${value('day')}`;
+}
+
+/** Compara apenas a parte da data (YYYY-MM-DD), sem horário/fuso. */
+export function isUpcomingDate(value, today = todayISO()) {
+  return String(value || '').slice(0, 10) >= today;
+}
+
 function readJson(root, relativePath) {
   return JSON.parse(fs.readFileSync(path.join(root, relativePath), 'utf8'));
 }

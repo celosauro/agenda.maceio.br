@@ -342,7 +342,7 @@ export function FeaturedCarousel({ events }: FeaturedCarouselProps) {
                   style={{ width: `${Math.round(width)}px`, height: `${Math.round(height)}px` }}
                 >
                   <Link
-                    to={`/evento/${slug}`}
+                    to={`/evento/${slug}/`}
                     aria-label={`Ver detalhes de ${event.title}`}
                     tabIndex={isClone ? -1 : undefined}
                     onClick={(click: MouseEvent<HTMLAnchorElement>) => {
@@ -455,7 +455,7 @@ export function FeaturedCarousel({ events }: FeaturedCarouselProps) {
             <span className="not-italic">{activeEvent.location}</span>
           </p>
           <Link
-            to={`/evento/${eventSlug}`}
+            to={`/evento/${eventSlug}/`}
             onClick={(click) => {
               if (
                 click.button !== 0 ||
