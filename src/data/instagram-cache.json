@@ -654,5 +654,125 @@
     "eventIds": [
       "ig-artepajucara-4044131795995038237-0"
     ]
+  },
+  "4044823113973632054": {
+    "processedAt": "2026-12-04T18:26:50.566Z",
+    "method": "heuristic",
+    "reason": null,
+    "eventIds": [
+      "ig-maikaimaceio-4044823113973632054-0"
+    ]
+  },
+  "4044774128578031918": {
+    "processedAt": "2026-12-04T18:26:51.404Z",
+    "method": "heuristic",
+    "reason": null,
+    "eventIds": [
+      "ig-botecolugarnenhum-4044774128578031918-0"
+    ]
+  },
+  "4044637814745648982": {
+    "processedAt": "2026-12-04T18:26:55.144Z",
+    "method": "gemini",
+    "reason": null,
+    "eventIds": [
+      "ig-botecolugarnenhum-4044637814745648982-0"
+    ]
+  },
+  "4044286013549022603": {
+    "processedAt": "2026-12-04T18:27:05.427Z",
+    "method": "gemini",
+    "reason": null,
+    "eventIds": [
+      "ig-hypehousemaceio-4044286013549022603-0"
+    ]
+  },
+  "4044724356356798641": {
+    "processedAt": "2026-12-04T18:27:06.920Z",
+    "method": "heuristic",
+    "reason": null,
+    "eventIds": [
+      "ig-hypehousemaceio-4044724356356798641-0"
+    ]
+  },
+  "4044210366775838891": {
+    "processedAt": "2026-12-04T18:27:05.391Z",
+    "method": "skipped",
+    "reason": "not-a-cultural-event",
+    "eventIds": []
+  },
+  "4044317323332709226": {
+    "processedAt": "2026-12-04T18:27:09.329Z",
+    "method": "skipped",
+    "reason": "not-a-cultural-event",
+    "eventIds": []
+  },
+  "4044737019257373535": {
+    "processedAt": "2026-12-04T18:27:20.612Z",
+    "method": "gemini",
+    "reason": null,
+    "eventIds": [
+      "ig-kanoa_bar-4044737019257373535-0",
+      "ig-kanoa_bar-4044737019257373535-1",
+      "ig-kanoa_bar-4044737019257373535-2"
+    ]
+  },
+  "4044865705804568074": {
+    "processedAt": "2026-12-04T18:27:21.979Z",
+    "method": "heuristic",
+    "reason": null,
+    "eventIds": [
+      "ig-rexjazzbar-4044865705804568074-0"
+    ]
+  },
+  "4044808295413021168": {
+    "processedAt": "2026-12-04T18:27:23.196Z",
+    "method": "heuristic",
+    "reason": null,
+    "eventIds": [
+      "ig-rexjazzbar-4044808295413021168-0"
+    ]
+  },
+  "4044452419277455262": {
+    "processedAt": "2026-12-04T18:27:25.757Z",
+    "method": "skipped",
+    "reason": "not-a-cultural-event",
+    "eventIds": []
+  },
+  "4044861145088417211": {
+    "processedAt": "2026-12-04T18:27:28.854Z",
+    "method": "skipped",
+    "reason": "not-a-cultural-event",
+    "eventIds": []
+  },
+  "4044775302432732981": {
+    "processedAt": "2026-12-04T18:26:35.390Z",
+    "method": "heuristic",
+    "reason": null,
+    "eventIds": [
+      "ig-artepajucara-4044775302432732981-0"
+    ]
+  },
+  "4044832636863380443": {
+    "processedAt": "2026-12-04T18:26:36.606Z",
+    "method": "heuristic",
+    "reason": null,
+    "eventIds": [
+      "ig-artepajucara-4044832636863380443-0"
+    ]
+  },
+  "4044808549266974473": {
+    "processedAt": "2026-12-04T18:26:37.965Z",
+    "method": "heuristic",
+    "reason": null,
+    "eventIds": [
+      "ig-artepajucara-4044808549266974473-0"
+    ]
+  },
+  "4044668293453956540": {
+    "processedAt": "2026-12-04T18:26:43.144Z",
+    "method": "skipped",
+    "reason": "not-a-cultural-event",
+    "eventIds": []
   }
 }
