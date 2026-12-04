@@ -67,11 +67,11 @@ export function EventCard({ event, variant = 'default', priority = false }: Even
         id={`evento-${eventSlug}`}
         tabIndex={-1}
         onClick={handleCardClick}
-        className="group bg-white rounded-2xl shadow-sm hover:shadow-xl transition-all duration-300 overflow-hidden border border-gray-100 hover:border-sky-200 focus:outline-none"
+        className="group bg-white rounded-2xl shadow-sm hover:shadow-xl transition-all duration-300 overflow-hidden border border-gray-100 hover:border-sky-200 focus:outline-none dark:border-slate-800 dark:bg-slate-900 dark:hover:border-sky-700"
       >
         <div className="flex flex-col sm:flex-row">
           {/* Imagem lateral */}
-          <div className="relative sm:w-48 aspect-[3/4] sm:aspect-auto overflow-hidden bg-gradient-to-br from-sky-100 to-sky-50 flex-shrink-0">
+          <div className="relative sm:w-48 aspect-[3/4] sm:aspect-auto overflow-hidden bg-gradient-to-br from-sky-100 to-sky-50 flex-shrink-0 dark:from-sky-900/40 dark:to-slate-900">
             <Link to={eventUrl} className="block w-full h-full">
               <EventImage
                 src={event.thumbnail}
@@ -85,28 +85,28 @@ export function EventCard({ event, variant = 'default', priority = false }: Even
           <div className="flex-1 p-5 flex flex-col justify-between">
             <div>
               <Link to={eventUrl} className="block group/link">
-                <h3 className="text-lg font-bold text-gray-900 group-hover/link:text-sky-600 transition-colors line-clamp-2 mb-2">
+                <h3 className="text-lg font-bold text-gray-900 group-hover/link:text-sky-600 transition-colors line-clamp-2 mb-2 dark:text-slate-100 dark:group-hover/link:text-sky-400">
                   {event.title}
                 </h3>
               </Link>
               
-              <div className="flex items-center gap-2 text-gray-600 mb-2">
+              <div className="flex items-center gap-2 text-gray-600 mb-2 dark:text-slate-300">
                 <CalendarDays className="w-4 h-4 text-sky-600" />
                 <time dateTime={getISODate(event.date)} className="text-sm font-medium">
                   {formatShortDate(event.date)} às {formatEventTime(event)}
                 </time>
               </div>
 
-              <div className="flex items-center gap-2 text-gray-500 mb-3">
-                <MapPin className="w-4 h-4 text-sky-600" />
+              <div className="flex items-center gap-2 text-gray-500 mb-3 dark:text-slate-400">
+                <MapPin className="w-4 h-4 text-sky-600 dark:text-sky-400" />
                 <address className="text-sm not-italic truncate">{event.location}</address>
               </div>
             </div>
 
-            <div className="flex items-center justify-between pt-3 border-t border-gray-100">
+            <div className="flex items-center justify-between pt-3 border-t border-gray-100 dark:border-slate-800">
               <div className="flex items-center gap-3">
                 <CategoryBadge category={event.category} size="sm" />
-                <span className={`text-sm font-bold ${event.price === null && !event.priceNote ? 'text-emerald-600' : 'text-gray-800'}`}>
+                <span className={`text-sm font-bold ${event.price === null && !event.priceNote ? 'text-emerald-600 dark:text-emerald-400' : 'text-gray-800 dark:text-slate-100'}`}>
                   {formatEventPrice(event)}
                 </span>
               </div>
@@ -121,14 +121,14 @@ export function EventCard({ event, variant = 'default', priority = false }: Even
                       imageUrl: eventShareImageUrl(eventSlug),
                     });
                   }}
-                  className="tap-zone rounded-full text-gray-400 hover:text-sky-500 hover:bg-sky-50 transition-colors cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-sky-400"
+                  className="tap-zone rounded-full text-gray-400 hover:text-sky-500 hover:bg-sky-50 transition-colors cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-sky-400 dark:text-slate-400 dark:hover:text-sky-400 dark:hover:bg-sky-900/20"
                   aria-label="Compartilhar evento"
                 >
                   <Share2 className="w-5 h-5" aria-hidden="true" />
                 </button>
                 <Link
                   to={eventUrl}
-                  className="flex min-h-11 items-center px-4 bg-sky-500 hover:bg-sky-600 text-white text-sm font-medium rounded-xl transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-sky-400 focus-visible:ring-offset-2"
+                  className="flex min-h-11 items-center px-4 bg-sky-500 hover:bg-sky-600 text-white text-sm font-medium rounded-xl transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-sky-400 focus-visible:ring-offset-2 dark:focus-visible:ring-offset-slate-950"
                 >
                   Ver detalhes
                 </Link>
@@ -146,12 +146,12 @@ export function EventCard({ event, variant = 'default', priority = false }: Even
       id={`evento-${eventSlug}`}
       tabIndex={-1}
       onClick={handleCardClick}
-      className="group bg-white rounded-2xl shadow-sm hover:shadow-lg transition-all duration-300 overflow-hidden border border-gray-100 hover:border-sky-200 flex flex-col h-full focus:outline-none"
+      className="group bg-white rounded-2xl shadow-sm hover:shadow-lg transition-all duration-300 overflow-hidden border border-gray-100 hover:border-sky-200 flex flex-col h-full focus:outline-none dark:border-slate-800 dark:bg-slate-900 dark:hover:border-sky-700"
     >
       <Link to={eventUrl} className="block flex-1 flex flex-col">
         {/* Imagem — moldura acompanha a proporção real do flyer (sem corte) */}
         <div
-          className="relative w-full overflow-hidden bg-gradient-to-br from-sky-100 to-sky-50"
+          className="relative w-full overflow-hidden bg-gradient-to-br from-sky-100 to-sky-50 dark:from-sky-900/40 dark:to-slate-900"
           style={{ aspectRatio: imageAspect }}
         >
           <EventImage
@@ -175,7 +175,7 @@ export function EventCard({ event, variant = 'default', priority = false }: Even
             <span className={`px-3 py-1 rounded-full text-sm font-bold shadow-lg ${
               event.price === null && !event.priceNote
                 ? 'bg-emerald-500 text-white' 
-                : 'bg-white text-gray-900'
+                : 'bg-white text-gray-900 dark:bg-slate-800 dark:text-slate-100'
             }`}>
               {formatEventPrice(event)}
             </span>
@@ -184,20 +184,20 @@ export function EventCard({ event, variant = 'default', priority = false }: Even
 
         {/* Conteúdo */}
         <div className="p-4 flex-1 flex flex-col">
-          <h3 className="text-base font-bold text-gray-900 group-hover:text-sky-600 transition-colors line-clamp-2 min-h-[2.6em] mb-3">
+          <h3 className="text-base font-bold text-gray-900 group-hover:text-sky-600 transition-colors line-clamp-2 min-h-[2.6em] mb-3 dark:text-slate-100 dark:group-hover:text-sky-400">
             {event.title}
           </h3>
 
           <div className="space-y-2 mt-auto">
-            <div className="flex items-center gap-2 text-gray-600">
-              <CalendarDays className="w-4 h-4 text-sky-600 flex-shrink-0" />
+            <div className="flex items-center gap-2 text-gray-600 dark:text-slate-300">
+              <CalendarDays className="w-4 h-4 text-sky-600 dark:text-sky-400 flex-shrink-0" />
               <time dateTime={getISODate(event.date)} className="text-sm">
                 {formatShortDate(event.date)} • {formatEventTime(event)}
               </time>
             </div>
 
-            <div className="flex items-center gap-2 text-gray-500">
-              <MapPin className="w-4 h-4 text-sky-600 flex-shrink-0" />
+            <div className="flex items-center gap-2 text-gray-500 dark:text-slate-400">
+              <MapPin className="w-4 h-4 text-sky-600 dark:text-sky-400 flex-shrink-0" />
               <address className="text-sm not-italic truncate">{event.location}</address>
             </div>
           </div>
@@ -205,7 +205,7 @@ export function EventCard({ event, variant = 'default', priority = false }: Even
       </Link>
 
       {/* Footer com ações */}
-      <div className="px-4 py-3 border-t border-gray-100 flex items-center justify-between bg-gray-50/50">
+      <div className="px-4 py-3 border-t border-gray-100 flex items-center justify-between bg-gray-50/50 dark:border-slate-800 dark:bg-slate-900/50">
         <button
           type="button"
           onClick={(e) => {
@@ -216,14 +216,14 @@ export function EventCard({ event, variant = 'default', priority = false }: Even
               imageUrl: eventShareImageUrl(eventSlug),
             });
           }}
-          className="tap-zone -my-3 -ml-4 rounded-full text-gray-400 hover:text-sky-500 hover:bg-white transition-colors cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-sky-400"
+          className="tap-zone -my-3 -ml-4 rounded-full text-gray-400 hover:text-sky-500 hover:bg-white transition-colors cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-sky-400 dark:text-slate-400 dark:hover:text-sky-400 dark:hover:bg-slate-800"
           aria-label="Compartilhar evento"
         >
           <Share2 className="w-5 h-5" aria-hidden="true" />
         </button>
         <Link
           to={eventUrl}
-          className="flex min-h-11 items-center px-2 text-sky-600 hover:text-sky-700 text-sm font-semibold transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-sky-400 focus-visible:ring-offset-2 rounded-lg"
+          className="flex min-h-11 items-center px-2 text-sky-600 hover:text-sky-700 text-sm font-semibold transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-sky-400 focus-visible:ring-offset-2 rounded-lg dark:text-sky-400 dark:hover:text-sky-300 dark:focus-visible:ring-offset-slate-950"
         >
           Ver detalhes →
         </Link>

@@ -14,9 +14,9 @@ const PROMPT_COOLDOWN_MS = 30 * 24 * 60 * 60 * 1000;
 const OPENED_COOLDOWN_MS = 90 * 24 * 60 * 60 * 1000;
 
 const PRIMARY_BUTTON =
-  'inline-flex min-h-11 items-center justify-center rounded-full bg-sky-600 px-5 text-sm font-semibold text-white transition-colors hover:bg-sky-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-sky-400 focus-visible:ring-offset-2';
+  'inline-flex min-h-11 items-center justify-center rounded-full bg-sky-600 px-5 text-sm font-semibold text-white transition-colors hover:bg-sky-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-sky-400 focus-visible:ring-offset-2 dark:focus-visible:ring-offset-slate-900';
 const SECONDARY_BUTTON =
-  'inline-flex min-h-11 items-center justify-center rounded-full border border-gray-300 bg-white px-5 text-sm font-semibold text-gray-700 transition-colors hover:border-sky-300 hover:bg-sky-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-sky-400 focus-visible:ring-offset-2';
+  'inline-flex min-h-11 items-center justify-center rounded-full border border-gray-300 bg-white px-5 text-sm font-semibold text-gray-700 transition-colors hover:border-sky-300 hover:bg-sky-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-sky-400 focus-visible:ring-offset-2 dark:border-slate-600 dark:bg-slate-800 dark:text-slate-200 dark:hover:border-sky-600 dark:hover:bg-sky-900/20 dark:focus-visible:ring-offset-slate-900';
 
 const FORM_EMBED_URL =
   (import.meta.env.VITE_FEEDBACK_FORM_URL as string | undefined)?.trim() ||
@@ -195,7 +195,7 @@ export function FeedbackWidget() {
           aria-label="Enviar sugestão ou reclamação"
           aria-haspopup="dialog"
           aria-expanded={open}
-          className="fixed right-4 bottom-[calc(5.5rem+env(safe-area-inset-bottom,0px))] z-40 inline-flex min-h-12 min-w-12 items-center justify-center gap-2 rounded-full bg-gray-900 px-0 text-sm font-semibold text-white shadow-lg transition-colors hover:bg-gray-800 focus:outline-none focus-visible:ring-2 focus-visible:ring-sky-400 focus-visible:ring-offset-2 sm:px-5 lg:bottom-6"
+          className="fixed right-4 bottom-[calc(5.5rem+env(safe-area-inset-bottom,0px))] z-40 inline-flex min-h-12 min-w-12 items-center justify-center gap-2 rounded-full bg-gray-900 px-0 text-sm font-semibold text-white shadow-lg transition-colors hover:bg-gray-800 focus:outline-none focus-visible:ring-2 focus-visible:ring-sky-400 focus-visible:ring-offset-2 dark:bg-slate-700 dark:hover:bg-slate-600 dark:focus-visible:ring-offset-slate-950 sm:px-5 lg:bottom-6"
         >
           <MessageSquarePlus className="h-5 w-5" aria-hidden="true" />
           <span className="hidden sm:inline">Feedback</span>
@@ -206,13 +206,13 @@ export function FeedbackWidget() {
         <section
           role="region"
           aria-label="Convite para enviar feedback"
-          className="fixed right-4 bottom-[calc(9.5rem+env(safe-area-inset-bottom,0px))] z-40 w-[calc(100%-2rem)] max-w-sm rounded-2xl border border-gray-200 bg-white p-4 shadow-2xl lg:bottom-24"
+          className="fixed right-4 bottom-[calc(9.5rem+env(safe-area-inset-bottom,0px))] z-40 w-[calc(100%-2rem)] max-w-sm rounded-2xl border border-gray-200 bg-white p-4 shadow-2xl lg:bottom-24 dark:border-slate-700 dark:bg-slate-900"
         >
-          <p className="text-xs font-semibold uppercase tracking-wider text-sky-700">Feedback</p>
-          <h2 className="mt-1 text-base font-bold text-gray-900">
+          <p className="text-xs font-semibold uppercase tracking-wider text-sky-700 dark:text-sky-300">Feedback</p>
+          <h2 className="mt-1 text-base font-bold text-gray-900 dark:text-slate-100">
             Sua opinião melhora a agenda
           </h2>
-          <p className="mt-1 text-sm leading-relaxed text-gray-600">
+          <p className="mt-1 text-sm leading-relaxed text-gray-600 dark:text-slate-300">
             Encontrou um erro ou tem uma sugestão? Conte para a gente.
           </p>
           <div className="mt-3 flex flex-wrap gap-2">
@@ -229,7 +229,7 @@ export function FeedbackWidget() {
       {open &&
         createPortal(
           <div
-            className="fixed inset-0 z-[80] flex items-end justify-center bg-gray-900/60 p-3 sm:items-center sm:p-4"
+            className="fixed inset-0 z-[80] flex items-end justify-center bg-gray-900/60 p-3 sm:items-center sm:p-4 dark:bg-black/70"
             role="presentation"
           >
             <div
@@ -239,16 +239,16 @@ export function FeedbackWidget() {
               aria-labelledby="feedback-dialog-title"
               aria-describedby="feedback-dialog-description"
               tabIndex={-1}
-              className="flex h-[92dvh] w-full max-w-2xl flex-col overflow-hidden rounded-t-2xl bg-white shadow-2xl focus:outline-none sm:rounded-2xl"
+              className="flex h-[92dvh] w-full max-w-2xl flex-col overflow-hidden rounded-t-2xl bg-white shadow-2xl focus:outline-none dark:bg-slate-900 sm:rounded-2xl"
             >
-              <header className="flex flex-none items-start justify-between gap-4 border-b border-gray-100 px-4 py-4 sm:px-5">
+              <header className="flex flex-none items-start justify-between gap-4 border-b border-gray-100 px-4 py-4 sm:px-5 dark:border-slate-800">
                 <div>
-                  <h2 id="feedback-dialog-title" className="text-lg font-bold text-gray-900">
+                  <h2 id="feedback-dialog-title" className="text-lg font-bold text-gray-900 dark:text-slate-100">
                     Sugestões e reclamações
                   </h2>
                   <p
                     id="feedback-dialog-description"
-                    className="mt-1 text-sm leading-relaxed text-gray-600"
+                    className="mt-1 text-sm leading-relaxed text-gray-600 dark:text-slate-300"
                   >
                     Conte o que podemos melhorar. O formulário é hospedado pelo Google Forms.
                   </p>
@@ -257,15 +257,15 @@ export function FeedbackWidget() {
                   type="button"
                   onClick={closeDialog}
                   aria-label="Fechar formulário de feedback"
-                  className="-mr-1 -mt-1 inline-flex min-h-11 min-w-11 shrink-0 items-center justify-center rounded-full text-gray-500 transition-colors hover:bg-gray-100 hover:text-gray-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-sky-400"
+                  className="-mr-1 -mt-1 inline-flex min-h-11 min-w-11 shrink-0 items-center justify-center rounded-full text-gray-500 transition-colors hover:bg-gray-100 hover:text-gray-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-sky-400 dark:text-slate-400 dark:hover:bg-slate-800 dark:hover:text-slate-200"
                 >
                   <X className="h-5 w-5" aria-hidden="true" />
                 </button>
               </header>
 
-              <div className="relative min-h-0 flex-1 bg-gray-50">
+              <div className="relative min-h-0 flex-1 bg-gray-50 dark:bg-slate-950">
                 <div className="h-full overflow-y-auto overscroll-contain px-4 py-4 sm:px-5">
-                  <div className="overflow-hidden rounded-xl border border-gray-200 bg-white">
+                  <div className="overflow-hidden rounded-xl border border-gray-200 bg-white dark:border-slate-700 dark:bg-slate-900">
                     <iframe
                       title="Formulário de sugestões e reclamações"
                       src={FORM_EMBED_URL}
@@ -281,7 +281,7 @@ export function FeedbackWidget() {
                   <div
                     role="status"
                     aria-live="polite"
-                    className="absolute inset-0 z-10 flex items-center justify-center gap-2 bg-gray-50 text-sm text-gray-500"
+                    className="absolute inset-0 z-10 flex items-center justify-center gap-2 bg-gray-50 text-sm text-gray-500 dark:bg-slate-950 dark:text-slate-400"
                   >
                     <span
                       className="h-4 w-4 animate-spin rounded-full border-2 border-sky-200 border-t-sky-500"
@@ -292,12 +292,12 @@ export function FeedbackWidget() {
                 )}
               </div>
 
-              <footer className="flex-none border-t border-gray-100 px-4 pt-3 pb-[calc(0.75rem+env(safe-area-inset-bottom,0px))] sm:px-5 sm:pb-4">
-                <p className="text-xs leading-relaxed text-gray-500">
+              <footer className="flex-none border-t border-gray-100 px-4 pt-3 pb-[calc(0.75rem+env(safe-area-inset-bottom,0px))] sm:px-5 sm:pb-4 dark:border-slate-800">
+                <p className="text-xs leading-relaxed text-gray-500 dark:text-slate-400">
                   O formulário é hospedado pelo Google. Consulte a{' '}
                   <a
                     href="/privacy-policy.html"
-                    className="font-medium text-sky-700 underline underline-offset-2"
+                    className="font-medium text-sky-700 underline underline-offset-2 dark:text-sky-300"
                   >
                     Política de Privacidade
                   </a>

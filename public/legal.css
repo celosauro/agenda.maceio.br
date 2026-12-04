@@ -1,5 +1,5 @@
 :root {
-  color-scheme: light;
+  color-scheme: light dark;
 }
 
 * {
@@ -166,5 +166,62 @@ footer a {
 
   h1 {
     font-size: 1.6rem;
+  }
+}
+
+/* Páginas estáticas seguem apenas a preferência do sistema (sem JS). */
+@media (prefers-color-scheme: dark) {
+  body {
+    background: #0b1120;
+    color: #cbd5e1;
+  }
+
+  a {
+    color: #7dd3fc;
+  }
+
+  a:hover {
+    color: #bae6fd;
+  }
+
+  .site-header {
+    background: #020617;
+    border-bottom: 1px solid #1e293b;
+  }
+
+  .brand span {
+    color: #fb7185;
+  }
+
+  .site-nav a {
+    color: #cbd5e1;
+  }
+
+  .site-nav a:hover,
+  .site-nav a[aria-current="page"] {
+    color: #7dd3fc;
+  }
+
+  .card {
+    background: #0f172a;
+    border-color: #1e293b;
+    box-shadow: 0 10px 30px -18px rgba(0, 0, 0, 0.8);
+  }
+
+  .updated {
+    color: #94a3b8;
+  }
+
+  .note {
+    background: #082f49;
+    border-left-color: #38bdf8;
+  }
+
+  footer {
+    color: #94a3b8;
+  }
+
+  footer a {
+    color: #cbd5e1;
   }
 }

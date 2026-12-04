@@ -1,6 +1,7 @@
 import { useState, useEffect, useRef } from 'react';
 import { Link } from 'react-router-dom';
 import { Search, X } from 'lucide-react';
+import { ThemeToggle } from './ThemeToggle';
 import { Wordmark } from './Wordmark';
 
 interface HeaderProps {
@@ -52,14 +53,14 @@ export function Header({ searchValue, onSearchChange }: HeaderProps) {
   };
 
   return (
-    <header className="bg-white border-b border-gray-100 sticky top-0 z-40 shadow-sm">
+    <header className="bg-white dark:bg-slate-900 border-b border-gray-100 dark:border-slate-800 sticky top-0 z-40 shadow-sm">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex items-center justify-between h-16 sm:h-20 gap-3 sm:gap-6">
           {/* Assinatura da marca */}
           <Link
             to="/"
             aria-label="Agenda Maceió — página inicial"
-            className="tap-zone rounded-lg focus:outline-none focus:ring-2 focus:ring-sky-400 focus:ring-offset-2"
+            className="tap-zone rounded-lg focus:outline-none focus:ring-2 focus:ring-sky-400 focus:ring-offset-2 dark:focus:ring-offset-slate-950"
           >
             {/* Mobile: empilhado, para preservar espaço da busca */}
             <span className="sm:hidden">
@@ -74,7 +75,7 @@ export function Header({ searchValue, onSearchChange }: HeaderProps) {
           {/* Campo de busca - mais evidente */}
           <form 
             onSubmit={handleSubmit}
-            className="flex-1 max-w-2xl"
+            className="flex-1 min-w-0 max-w-2xl"
             role="search"
           >
             <label htmlFor="search-events" className="sr-only">
@@ -88,7 +89,7 @@ export function Header({ searchValue, onSearchChange }: HeaderProps) {
                 value={inputValue}
                 onChange={handleInputChange}
                 placeholder="Buscar em Maceió"
-                className="block w-full appearance-none pl-5 pr-14 py-3 sm:py-3.5 border-2 border-gray-200 rounded-full bg-white text-gray-800 placeholder-gray-500 focus:outline-none focus:border-sky-400 transition-colors hover:border-sky-300 shadow-sm text-base"
+                className="block w-full appearance-none pl-5 pr-14 py-3 sm:py-3.5 border-2 border-gray-200 rounded-full bg-white text-gray-800 placeholder-gray-500 focus:outline-none focus:border-sky-400 transition-colors hover:border-sky-300 shadow-sm text-base dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 dark:placeholder-slate-400 dark:hover:border-sky-700"
                 autoComplete="off"
               />
               {inputValue ? (
@@ -101,7 +102,7 @@ export function Header({ searchValue, onSearchChange }: HeaderProps) {
                   className="tap-zone absolute inset-y-0 right-14 rounded-full"
                   aria-label="Limpar busca"
                 >
-                  <X className="h-5 w-5 text-gray-400 hover:text-gray-600" />
+                  <X className="h-5 w-5 text-gray-400 hover:text-gray-600 dark:text-slate-400 dark:hover:text-slate-200" />
                 </button>
               ) : null}
               <button
@@ -115,6 +116,8 @@ export function Header({ searchValue, onSearchChange }: HeaderProps) {
               </button>
             </div>
           </form>
+
+          <ThemeToggle />
         </div>
       </div>
     </header>

@@ -1,17 +1,36 @@
 @import 'tailwindcss';
 
+/* Modo escuro por atributo: o ThemeProvider alterna [data-theme] no <html>. */
+@custom-variant dark (&:where([data-theme='dark'], [data-theme='dark'] *));
+
 /* Custom Color Variables - Paleta Sky */
 :root {
+  color-scheme: light;
   --color-primary: #E11D48;
   --color-primary-light: #FDA4AF;
   --color-primary-dark: #9F1239;
   --color-accent: #F59E0B;
-  --color-bg-main: #ffffff;
+  --color-bg-main: #f9fafb;
   --color-bg-card: #ffffff;
   --color-bg-section: #FFF1F2;
   --color-text-primary: #0f172a;
   --color-text-secondary: #475569;
   --color-border: #FECDD3;
+}
+
+/* ==========================================================================
+   Modo escuro
+   As superfícies usam a escala "sky" da paleta ativa como tinta: o fundo
+   escuro herda o matiz de cada paleta sem perder o contraste do texto.
+   ========================================================================== */
+[data-theme='dark'] {
+  color-scheme: dark;
+  --color-bg-main: color-mix(in oklab, var(--color-sky-900) 12%, #05070c);
+  --color-bg-card: color-mix(in oklab, var(--color-sky-900) 18%, #0b1120);
+  --color-bg-section: color-mix(in oklab, var(--color-sky-900) 24%, #0f172a);
+  --color-text-primary: #f8fafc;
+  --color-text-secondary: #cbd5e1;
+  --color-border: color-mix(in oklab, var(--color-sky-700) 32%, #1e293b);
 }
 
 /* Skip Link Styles */
@@ -59,6 +78,18 @@
   background: #94a3b8;
 }
 
+[data-theme='dark'] ::-webkit-scrollbar-track {
+  background: #0b1120;
+}
+
+[data-theme='dark'] ::-webkit-scrollbar-thumb {
+  background: #334155;
+}
+
+[data-theme='dark'] ::-webkit-scrollbar-thumb:hover {
+  background: #475569;
+}
+
 /* Focus visible styles */
 *:focus-visible {
   outline: 2px solid var(--color-sky-400);
@@ -93,7 +124,7 @@ html {
 
 body {
   font-family: 'Inter', system-ui, -apple-system, sans-serif;
-  background-color: #ffffff;
+  background-color: var(--color-bg-main);
   color: var(--color-text-primary);
   min-height: 100vh;
   min-height: 100dvh;

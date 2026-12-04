@@ -80,7 +80,7 @@ export function Footer({ backLink = false, mobileBar = 'lg', shareAgenda = false
   };
 
   return (
-    <footer className="mt-auto bg-gray-900 text-gray-300">
+    <footer className="mt-auto bg-gray-900 text-gray-300 dark:border-t dark:border-slate-800 dark:bg-slate-950">
       <div
         className={`mx-auto w-full max-w-7xl px-4 pt-12 sm:px-6 lg:px-8 ${MOBILE_BAR_SPACE[mobileBar]}`}
       >

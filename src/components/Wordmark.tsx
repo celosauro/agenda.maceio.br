@@ -7,8 +7,8 @@ interface WordmarkProps {
 
 const TONES = {
   default: {
-    agenda: 'text-slate-900',
-    maceio: 'text-sky-500',
+    agenda: 'text-slate-900 dark:text-white',
+    maceio: 'text-sky-500 dark:text-sky-400',
     dot: 'bg-amber-500',
   },
   inverse: {

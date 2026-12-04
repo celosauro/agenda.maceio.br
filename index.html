@@ -17,9 +17,30 @@
     <meta name="geo.placename" content="Maceió" />
 
     <!-- Theme Color -->
-    <meta name="theme-color" media="(prefers-color-scheme: light)" content="#E11D48" />
-    <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#12060a" />
+    <meta name="theme-color" content="#E11D48" />
     <meta name="msapplication-TileColor" content="#E11D48" />
+
+    <!-- Aplica o tema antes da primeira pintura para evitar flash de tela clara -->
+    <script>
+      (function () {
+        try {
+          var stored = localStorage.getItem('agenda-theme-v1');
+          var preference = stored === 'light' || stored === 'dark' ? stored : 'system';
+          var dark =
+            preference === 'dark' ||
+            (preference === 'system' &&
+              window.matchMedia('(prefers-color-scheme: dark)').matches);
+
+          document.documentElement.dataset.theme = dark ? 'dark' : 'light';
+          document.documentElement.style.colorScheme = dark ? 'dark' : 'light';
+
+          var meta = document.querySelector('meta[name="theme-color"]');
+          if (meta) meta.setAttribute('content', dark ? '#12060a' : '#E11D48');
+        } catch (error) {
+          // Storage bloqueado: o ThemeProvider resolve o tema ao montar.
+        }
+      })();
+    </script>
 
     <!-- Favicons -->
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />

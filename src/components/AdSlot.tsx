@@ -108,30 +108,30 @@ function AdPreview({
         <span className="text-[11px] font-medium uppercase tracking-wider text-gray-400">
           Publicidade
         </span>
-        <span className="rounded-full bg-amber-100 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-amber-800">
+        <span className="rounded-full bg-amber-100 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-amber-800 dark:bg-amber-900/40 dark:text-amber-200">
           Prévia local
         </span>
       </div>
 
       <div
         data-ad-preview="true"
-        className="flex min-h-[90px] w-full flex-col items-center justify-center gap-1 rounded-xl border-2 border-dashed border-sky-300 bg-gradient-to-br from-sky-50 to-white px-4 py-5 text-center"
+        className="flex min-h-[90px] w-full flex-col items-center justify-center gap-1 rounded-xl border-2 border-dashed border-sky-300 bg-gradient-to-br from-sky-50 to-white px-4 py-5 text-center dark:border-sky-700 dark:from-slate-900 dark:to-slate-800"
       >
-        <span className="text-sm font-semibold text-sky-900">
+        <span className="text-sm font-semibold text-sky-900 dark:text-sky-100">
           Espaço reservado para anúncio
         </span>
-        <span className="text-xs text-sky-700">
+        <span className="text-xs text-sky-700 dark:text-sky-300">
           Bloco responsivo · altura mínima de 90 px · largura máxima de 768 px
         </span>
-        <span className="mt-1 text-[11px] text-gray-500">
+        <span className="mt-1 text-[11px] text-gray-500 dark:text-slate-400">
           slot:{' '}
-          <code className="rounded bg-white px-1 py-0.5 font-mono">
+          <code className="rounded bg-white px-1 py-0.5 font-mono dark:bg-slate-900">
             {slot || 'não configurado'}
           </code>
           {' · '}formato:{' '}
-          <code className="rounded bg-white px-1 py-0.5 font-mono">{format}</code>
+          <code className="rounded bg-white px-1 py-0.5 font-mono dark:bg-slate-900">{format}</code>
         </span>
-        <span className="text-[11px] text-gray-400">
+        <span className="text-[11px] text-gray-400 dark:text-slate-500">
           {hasClient ? 'client configurado' : 'VITE_ADSENSE_CLIENT não configurado'} ·{' '}
           {consentGranted ? 'consentimento concedido' : 'aguardando consentimento'}
         </span>

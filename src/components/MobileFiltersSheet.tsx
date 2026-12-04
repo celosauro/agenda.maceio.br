@@ -102,7 +102,7 @@ export function MobileFiltersSheet({
   return createPortal(
     <div className="fixed inset-0 z-50 lg:hidden">
       <div
-        className="sheet-backdrop absolute inset-0 bg-black/40"
+        className="sheet-backdrop absolute inset-0 bg-black/40 dark:bg-black/60"
         onClick={onClose}
         aria-hidden="true"
       />
@@ -117,7 +117,7 @@ export function MobileFiltersSheet({
           transform: drag.y ? `translateY(${drag.y}px)` : undefined,
           transition: drag.active ? 'none' : 'transform 0.22s ease-out',
         }}
-        className="sheet-panel absolute inset-x-0 bottom-0 flex max-h-[85vh] flex-col rounded-t-2xl bg-white shadow-2xl focus:outline-none supports-[height:100dvh]:max-h-[85dvh]"
+        className="sheet-panel absolute inset-x-0 bottom-0 flex max-h-[85vh] flex-col rounded-t-2xl bg-white shadow-2xl focus:outline-none dark:bg-slate-900 supports-[height:100dvh]:max-h-[85dvh]"
       >
         <button
           type="button"
@@ -129,18 +129,18 @@ export function MobileFiltersSheet({
           onPointerCancel={handlePointerUp}
           className="mx-auto mt-1 flex h-11 w-24 flex-none cursor-grab touch-none items-center justify-center rounded-full focus:outline-none focus-visible:ring-2 focus-visible:ring-sky-400"
         >
-          <span className="h-1.5 w-10 rounded-full bg-gray-300" aria-hidden="true" />
+          <span className="h-1.5 w-10 rounded-full bg-gray-300 dark:bg-slate-600" aria-hidden="true" />
         </button>
 
-        <div className="flex flex-none items-center justify-between border-b border-gray-100 px-4 py-2">
-          <h2 id="mobile-filters-title" className="text-base font-semibold text-gray-800">
+        <div className="flex flex-none items-center justify-between border-b border-gray-100 px-4 py-2 dark:border-slate-800">
+          <h2 id="mobile-filters-title" className="text-base font-semibold text-gray-800 dark:text-slate-100">
             Filtros
           </h2>
           <button
             type="button"
             onClick={onClose}
             aria-label="Fechar filtros"
-            className="-mr-2 rounded-full p-3 text-gray-500 transition-colors hover:bg-gray-100 hover:text-gray-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-sky-400"
+            className="-mr-2 rounded-full p-3 text-gray-500 transition-colors hover:bg-gray-100 hover:text-gray-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-sky-400 dark:text-slate-400 dark:hover:bg-slate-800 dark:hover:text-slate-200"
           >
             <X className="h-5 w-5" aria-hidden="true" />
           </button>
@@ -150,19 +150,19 @@ export function MobileFiltersSheet({
           {children}
         </div>
 
-        <div className="flex flex-none gap-3 border-t border-gray-100 px-4 pt-4 pb-[calc(1rem+env(safe-area-inset-bottom,0px))]">
+        <div className="flex flex-none gap-3 border-t border-gray-100 px-4 pt-4 pb-[calc(1rem+env(safe-area-inset-bottom,0px))] dark:border-slate-800">
           <button
             type="button"
             onClick={onClear}
             disabled={activeFilterCount === 0}
-            className="flex-1 rounded-xl border border-gray-200 py-3 font-semibold text-gray-700 transition-colors hover:border-sky-300 hover:bg-sky-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-sky-400 disabled:cursor-not-allowed disabled:opacity-40"
+            className="flex-1 rounded-xl border border-gray-200 py-3 font-semibold text-gray-700 transition-colors hover:border-sky-300 hover:bg-sky-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-sky-400 disabled:cursor-not-allowed disabled:opacity-40 dark:border-slate-700 dark:text-slate-300 dark:hover:border-sky-600 dark:hover:bg-sky-900/20"
           >
             Limpar
           </button>
           <button
             type="button"
             onClick={onClose}
-            className="flex-[1.6] rounded-xl bg-sky-500 py-3 font-semibold text-white shadow-md transition-colors hover:bg-sky-600 focus:outline-none focus-visible:ring-2 focus-visible:ring-sky-400 focus-visible:ring-offset-2"
+            className="flex-[1.6] rounded-xl bg-sky-500 py-3 font-semibold text-white shadow-md transition-colors hover:bg-sky-600 focus:outline-none focus-visible:ring-2 focus-visible:ring-sky-400 focus-visible:ring-offset-2 dark:focus-visible:ring-offset-slate-900"
           >
             Ver {resultCount} {resultCount === 1 ? 'evento' : 'eventos'}
           </button>

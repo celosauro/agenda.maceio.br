@@ -26,9 +26,9 @@ export function EventList({ events, isFiltered, hasFeaturedEvent = false, onClea
   if (events.length === 0 && !hasFeaturedEvent) {
     return (
       <div className="text-center py-20 px-4">
-        <div className="inline-flex items-center justify-center w-20 h-20 rounded-full bg-gradient-to-br from-sky-100 to-sky-200 mb-6">
+        <div className="inline-flex items-center justify-center w-20 h-20 rounded-full bg-gradient-to-br from-sky-100 to-sky-200 mb-6 dark:from-sky-900/50 dark:to-sky-900/20">
           <svg
-            className="w-10 h-10 text-sky-500"
+            className="w-10 h-10 text-sky-500 dark:text-sky-400"
             fill="none"
             stroke="currentColor"
             viewBox="0 0 24 24"
@@ -42,10 +42,10 @@ export function EventList({ events, isFiltered, hasFeaturedEvent = false, onClea
             />
           </svg>
         </div>
-        <h3 className="text-xl font-bold text-gray-800 mb-2">
+        <h3 className="text-xl font-bold text-gray-800 mb-2 dark:text-slate-100">
           Nenhum evento encontrado
         </h3>
-        <p className="text-gray-500 max-w-md mx-auto">
+        <p className="text-gray-500 max-w-md mx-auto dark:text-slate-400">
           {isFiltered
             ? 'Tente ajustar os filtros ou buscar por outro termo para encontrar mais eventos.'
             : 'Não há eventos cadastrados no momento. Volte em breve!'}
@@ -54,7 +54,7 @@ export function EventList({ events, isFiltered, hasFeaturedEvent = false, onClea
           <button
             type="button"
             onClick={onClearFilters}
-            className="mt-6 flex min-h-11 w-full max-w-xs items-center justify-center gap-2 rounded-full bg-sky-500 px-6 font-semibold text-white shadow-md transition-colors hover:bg-sky-600 focus:outline-none focus-visible:ring-2 focus-visible:ring-sky-400 focus-visible:ring-offset-2"
+            className="mt-6 flex min-h-11 w-full max-w-xs items-center justify-center gap-2 rounded-full bg-sky-500 px-6 font-semibold text-white shadow-md transition-colors hover:bg-sky-600 focus:outline-none focus-visible:ring-2 focus-visible:ring-sky-400 focus-visible:ring-offset-2 dark:focus-visible:ring-offset-slate-950"
           >
             Ver todos os eventos
           </button>
@@ -68,7 +68,7 @@ export function EventList({ events, isFiltered, hasFeaturedEvent = false, onClea
       {/* Próximos eventos — compacto no mobile (< sm), grid no desktop */}
       {events.length > 0 && (
         <div>
-          <h2 className="text-lg font-bold text-gray-900 mb-3 flex items-center gap-2">
+          <h2 className="text-lg font-bold text-gray-900 mb-3 flex items-center gap-2 dark:text-slate-100">
             <span className="w-1 h-6 bg-gradient-to-b from-sky-400 to-sky-600 rounded-full"></span>
             Próximos Eventos
           </h2>
@@ -83,7 +83,7 @@ export function EventList({ events, isFiltered, hasFeaturedEvent = false, onClea
               <button
                 type="button"
                 onClick={() => setVisibleCount((c: number) => c + PAGE_SIZE)}
-                className="flex min-h-11 w-full max-w-xs items-center justify-center rounded-full border border-gray-200 bg-white px-6 text-sm font-semibold text-sky-600 shadow-sm transition-colors hover:border-sky-300 hover:bg-sky-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-sky-400 focus-visible:ring-offset-2"
+                className="flex min-h-11 w-full max-w-xs items-center justify-center rounded-full border border-gray-200 bg-white px-6 text-sm font-semibold text-sky-600 shadow-sm transition-colors hover:border-sky-300 hover:bg-sky-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-sky-400 focus-visible:ring-offset-2 dark:border-slate-700 dark:bg-slate-900 dark:text-sky-400 dark:hover:border-sky-600 dark:hover:bg-sky-900/20 dark:focus-visible:ring-offset-slate-950"
               >
                 Carregar mais ({events.length - visibleCount} restantes)
               </button>
@@ -94,7 +94,7 @@ export function EventList({ events, isFiltered, hasFeaturedEvent = false, onClea
 
       {/* Se não há mais eventos além do destaque */}
       {events.length === 0 && hasFeaturedEvent && (
-        <div className="text-center py-8 text-gray-500">
+        <div className="text-center py-8 text-gray-500 dark:text-slate-400">
           <p>Mais eventos em breve!</p>
         </div>
       )}

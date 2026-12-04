@@ -8,6 +8,7 @@ export { FeaturedCarousel } from './FeaturedCarousel';
 export { EventList, PAGE_SIZE } from './EventList';
 export { CategoryBadge } from './CategoryBadge';
 export { PaletteSwitcher } from './PaletteSwitcher';
+export { ThemeToggle } from './ThemeToggle';
 export { EventImage } from './EventImage';
 export { ToastHost } from './Toast';
 export { AdSlot } from './AdSlot';

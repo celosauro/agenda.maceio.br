@@ -311,7 +311,7 @@ export function FeaturedCarousel({ events }: FeaturedCarouselProps) {
         <div className="relative">
           <div
             ref={railRef}
-            className="scrollbar-hide flex h-[370px] snap-x snap-mandatory items-center gap-[18px] overflow-x-auto overflow-y-hidden overscroll-x-contain px-[50%] scroll-smooth focus:outline-none focus-visible:ring-2 focus-visible:ring-sky-400 focus-visible:ring-offset-2 sm:h-[520px] sm:gap-[26px]"
+            className="scrollbar-hide flex h-[370px] snap-x snap-mandatory items-center gap-[18px] overflow-x-auto overflow-y-hidden overscroll-x-contain px-[50%] scroll-smooth focus:outline-none focus-visible:ring-2 focus-visible:ring-sky-400 focus-visible:ring-offset-2 dark:focus-visible:ring-offset-slate-950 sm:h-[520px] sm:gap-[26px]"
             tabIndex={0}
             onKeyDown={handleKeyDown}
             onScroll={handleScroll}
@@ -363,7 +363,7 @@ export function FeaturedCarousel({ events }: FeaturedCarouselProps) {
                       }
                       saveLastVisited(slug, listSearch);
                     }}
-                    className="block h-full w-full rounded-2xl bg-gradient-to-br from-sky-50 to-sky-100 shadow-[0_22px_45px_-28px_rgba(15,23,42,0.55)] focus:outline-none focus-visible:ring-2 focus-visible:ring-sky-400 focus-visible:ring-offset-2"
+                    className="block h-full w-full rounded-2xl bg-gradient-to-br from-sky-50 to-sky-100 shadow-[0_22px_45px_-28px_rgba(15,23,42,0.55)] focus:outline-none focus-visible:ring-2 focus-visible:ring-sky-400 focus-visible:ring-offset-2 dark:from-slate-900 dark:to-sky-900/30 dark:shadow-[0_22px_45px_-28px_rgba(0,0,0,0.85)] dark:focus-visible:ring-offset-slate-950"
                   >
                     <EventImage
                       src={event.thumbnail}
@@ -399,7 +399,7 @@ export function FeaturedCarousel({ events }: FeaturedCarouselProps) {
                 type="button"
                 onClick={() => goToPosition(positionRef.current - 1)}
                 aria-label="Destaque anterior"
-                className="absolute left-0 top-1/2 z-20 flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full border border-gray-200 bg-white text-sky-600 shadow-[0_8px_20px_-12px_rgba(15,23,42,0.45)] transition-colors hover:border-sky-300 hover:bg-sky-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-sky-400 focus-visible:ring-offset-2"
+                className="absolute left-0 top-1/2 z-20 flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full border border-gray-200 bg-white text-sky-600 shadow-[0_8px_20px_-12px_rgba(15,23,42,0.45)] transition-colors hover:border-sky-300 hover:bg-sky-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-sky-400 focus-visible:ring-offset-2 dark:border-slate-700 dark:bg-slate-900 dark:text-sky-400 dark:hover:border-sky-600 dark:hover:bg-sky-900/20 dark:focus-visible:ring-offset-slate-950"
               >
                 <ChevronLeft className="h-5 w-5" aria-hidden="true" />
               </button>
@@ -407,7 +407,7 @@ export function FeaturedCarousel({ events }: FeaturedCarouselProps) {
                 type="button"
                 onClick={() => goToPosition(positionRef.current + 1)}
                 aria-label="Próximo destaque"
-                className="absolute right-0 top-1/2 z-20 flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full border border-gray-200 bg-white text-sky-600 shadow-[0_8px_20px_-12px_rgba(15,23,42,0.45)] transition-colors hover:border-sky-300 hover:bg-sky-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-sky-400 focus-visible:ring-offset-2"
+                className="absolute right-0 top-1/2 z-20 flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full border border-gray-200 bg-white text-sky-600 shadow-[0_8px_20px_-12px_rgba(15,23,42,0.45)] transition-colors hover:border-sky-300 hover:bg-sky-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-sky-400 focus-visible:ring-offset-2 dark:border-slate-700 dark:bg-slate-900 dark:text-sky-400 dark:hover:border-sky-600 dark:hover:bg-sky-900/20 dark:focus-visible:ring-offset-slate-950"
               >
                 <ChevronRight className="h-5 w-5" aria-hidden="true" />
               </button>
@@ -433,7 +433,7 @@ export function FeaturedCarousel({ events }: FeaturedCarouselProps) {
                 <span
                   className={[
                     'block h-2 rounded-full transition-all duration-200',
-                    index === active ? 'w-5 bg-sky-500' : 'w-2 bg-gray-300',
+                    index === active ? 'w-5 bg-sky-500' : 'w-2 bg-gray-300 dark:bg-slate-600',
                   ].join(' ')}
                   aria-hidden="true"
                 />
@@ -444,10 +444,10 @@ export function FeaturedCarousel({ events }: FeaturedCarouselProps) {
 
         <div className="flex min-h-[132px] flex-col items-center pt-1 text-center">
           <CategoryBadge category={activeEvent.category} />
-          <h3 className="mb-1 mt-2 line-clamp-2 min-h-[2.3em] max-w-xl text-lg font-bold leading-tight tracking-tight text-gray-900 sm:text-2xl">
+          <h3 className="mb-1 mt-2 line-clamp-2 min-h-[2.3em] max-w-xl text-lg font-bold leading-tight tracking-tight text-gray-900 sm:text-2xl dark:text-slate-100">
             {activeEvent.title}
           </h3>
-          <p className="mb-3 max-w-xl truncate text-xs text-gray-500">
+          <p className="mb-3 max-w-xl truncate text-xs text-gray-500 dark:text-slate-400">
             <time dateTime={activeEvent.date}>{formatShortDate(activeEvent.date)}</time>
             {' · '}
             {formatEventTime(activeEvent)}
@@ -468,7 +468,7 @@ export function FeaturedCarousel({ events }: FeaturedCarouselProps) {
               }
               saveLastVisited(eventSlug, listSearch);
             }}
-            className="flex min-h-11 items-center rounded-full bg-sky-500 px-5 text-sm font-semibold text-white shadow-md transition-colors hover:bg-sky-600 focus:outline-none focus-visible:ring-2 focus-visible:ring-sky-400 focus-visible:ring-offset-2"
+            className="flex min-h-11 items-center rounded-full bg-sky-500 px-5 text-sm font-semibold text-white shadow-md transition-colors hover:bg-sky-600 focus:outline-none focus-visible:ring-2 focus-visible:ring-sky-400 focus-visible:ring-offset-2 dark:focus-visible:ring-offset-slate-950"
           >
             Ver detalhes do evento
           </Link>

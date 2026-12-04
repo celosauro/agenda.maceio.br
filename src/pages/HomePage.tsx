@@ -142,7 +142,7 @@ export function HomePage() {
         Ir para os filtros
       </a>
 
-      <div className="min-h-screen bg-gray-50 flex flex-col">
+      <div className="min-h-screen bg-gray-50 dark:bg-slate-950 flex flex-col">
         <Header searchValue={search} onSearchChange={setSearch} />
 
         <main
@@ -159,7 +159,7 @@ export function HomePage() {
           {/* Filtros em card único (desktop) */}
           <div
             id="event-filters"
-            className="mb-8 hidden bg-white p-6 rounded-2xl shadow-sm border border-gray-100 lg:block"
+            className="mb-8 hidden bg-white p-6 rounded-2xl shadow-sm border border-gray-100 lg:block dark:border-slate-800 dark:bg-slate-900"
           >
             <div className="space-y-6">
               {/* Filtro de Categorias */}
@@ -169,7 +169,7 @@ export function HomePage() {
               />
 
               {/* Divider */}
-              <div className="border-t border-gray-100" />
+              <div className="border-t border-gray-100 dark:border-slate-800" />
 
               {/* Filtro de Data */}
               <DateFilterBar
@@ -196,7 +196,7 @@ export function HomePage() {
                 onCategoryToggle={toggleCategory}
               />
 
-              <div className="border-t border-gray-100" />
+              <div className="border-t border-gray-100 dark:border-slate-800" />
 
               <DateFilterBar
                 selectedDateFilter={dateFilter}
@@ -228,14 +228,14 @@ export function HomePage() {
         </main>
 
         {/* Gatilho fixo dos filtros no mobile */}
-        <div className="fixed inset-x-0 bottom-0 z-30 border-t border-gray-100 bg-white/95 px-4 pt-3 pb-[calc(0.75rem+env(safe-area-inset-bottom,0px))] shadow-[0_-8px_30px_-12px_rgba(15,23,42,0.25)] backdrop-blur lg:hidden">
+        <div className="fixed inset-x-0 bottom-0 z-30 border-t border-gray-100 bg-white/95 px-4 pt-3 pb-[calc(0.75rem+env(safe-area-inset-bottom,0px))] shadow-[0_-8px_30px_-12px_rgba(15,23,42,0.25)] backdrop-blur lg:hidden dark:border-slate-800 dark:bg-slate-900/95 dark:shadow-[0_-8px_30px_-12px_rgba(0,0,0,0.7)]">
           <button
             type="button"
             ref={mobileTriggerRef}
             onClick={() => setFiltersOpen(true)}
             aria-haspopup="dialog"
             aria-expanded={filtersOpen}
-            className="flex min-h-12 w-full items-center justify-center gap-2 rounded-full bg-sky-500 px-5 py-3 font-semibold text-white shadow-md transition-colors hover:bg-sky-600 focus:outline-none focus-visible:ring-2 focus-visible:ring-sky-400 focus-visible:ring-offset-2"
+            className="flex min-h-12 w-full items-center justify-center gap-2 rounded-full bg-sky-500 px-5 py-3 font-semibold text-white shadow-md transition-colors hover:bg-sky-600 focus:outline-none focus-visible:ring-2 focus-visible:ring-sky-400 focus-visible:ring-offset-2 dark:focus-visible:ring-offset-slate-950"
           >
             <SlidersHorizontal className="h-5 w-5" aria-hidden="true" />
             Filtros

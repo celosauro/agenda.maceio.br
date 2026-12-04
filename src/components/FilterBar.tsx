@@ -32,7 +32,7 @@ export function CategoryFilter({
 
   return (
     <fieldset>
-      <legend className="text-sm font-semibold text-gray-700 mb-3">
+      <legend className="text-sm font-semibold text-gray-700 dark:text-slate-300 mb-3">
         Explore por categoria
       </legend>
       
@@ -53,11 +53,11 @@ export function CategoryFilter({
               onClick={() => onCategoryToggle(category)}
               className={`
                 flex flex-col items-center justify-center gap-1.5 p-2 sm:p-3 rounded-xl border transition-colors duration-200
-                focus:outline-none focus-visible:ring-2 focus-visible:ring-sky-400 focus-visible:ring-offset-2
+                focus:outline-none focus-visible:ring-2 focus-visible:ring-sky-400 focus-visible:ring-offset-2 dark:focus-visible:ring-offset-slate-950
                 aspect-square
                 ${isSelected
-                  ? 'border-sky-400 bg-gradient-to-br from-sky-100 to-sky-200'
-                  : 'border-gray-200 bg-white hover:border-sky-300 hover:bg-sky-50'
+                  ? 'border-sky-400 bg-gradient-to-br from-sky-100 to-sky-200 dark:border-sky-500 dark:from-sky-900/50 dark:to-sky-900/30'
+                  : 'border-gray-200 bg-white hover:border-sky-300 hover:bg-sky-50 dark:border-slate-700 dark:bg-slate-900 dark:hover:border-sky-600 dark:hover:bg-sky-900/20'
                 }
               `}
               aria-pressed={isSelected}
@@ -65,10 +65,10 @@ export function CategoryFilter({
               {/* Ícone SVG com fundo colorido */}
               <div className={`
                 w-8 h-8 sm:w-10 sm:h-10 rounded-lg flex items-center justify-center transition-colors duration-200
-                ${isSelected ? 'bg-sky-500' : 'bg-gray-100'}
+                ${isSelected ? 'bg-sky-500' : 'bg-gray-100 dark:bg-slate-800'}
               `}>
                 <svg
-                  className={`w-4 h-4 sm:w-5 sm:h-5 ${isSelected ? 'text-white' : 'text-sky-600'}`}
+                  className={`w-4 h-4 sm:w-5 sm:h-5 ${isSelected ? 'text-white' : 'text-sky-600 dark:text-sky-400'}`}
                   fill="none"
                   stroke="currentColor"
                   viewBox="0 0 24 24"
@@ -86,7 +86,7 @@ export function CategoryFilter({
               {/* Label */}
               <span className={`
                 text-[11px] sm:text-xs font-medium text-center leading-tight
-                ${isSelected ? 'text-gray-800' : 'text-gray-600'}
+                ${isSelected ? 'text-gray-800 dark:text-slate-100' : 'text-gray-600 dark:text-slate-300'}
               `}>
                 {config.label}
               </span>
@@ -107,7 +107,7 @@ export function DateFilterBar({
   return (
     <fieldset className="flex flex-col gap-3">
       <div className="flex items-center justify-between">
-        <legend className="text-sm font-semibold text-gray-700">
+        <legend className="text-sm font-semibold text-gray-700 dark:text-slate-300">
           Quando
         </legend>
         
@@ -115,7 +115,7 @@ export function DateFilterBar({
         {hasActiveFilters && (
           <button
             onClick={onClearFilters}
-            className="inline-flex min-h-11 items-center gap-1 rounded-lg px-3 text-sm text-sky-600 font-medium hover:text-sky-700 hover:bg-sky-50 focus:outline-none focus:underline transition-colors"
+            className="inline-flex min-h-11 items-center gap-1 rounded-lg px-3 text-sm text-sky-600 font-medium hover:text-sky-700 hover:bg-sky-50 focus:outline-none focus:underline transition-colors dark:text-sky-400 dark:hover:text-sky-300 dark:hover:bg-sky-900/20"
           >
             <svg
               className="w-3.5 h-3.5"
@@ -154,10 +154,10 @@ export function DateFilterBar({
               onClick={() => onDateFilterChange(filter.value)}
               className={`
                 flex min-h-11 items-center px-4 rounded-xl text-sm font-medium transition-all duration-200
-                focus:outline-none focus:ring-2 focus:ring-sky-400 focus:ring-offset-1
+                focus:outline-none focus:ring-2 focus:ring-sky-400 focus:ring-offset-1 dark:focus:ring-offset-slate-950
                 ${isSelected 
                   ? 'bg-sky-500 text-white shadow-md' 
-                  : 'bg-white text-gray-600 border border-gray-200 hover:border-sky-300 hover:bg-sky-50'
+                  : 'bg-white text-gray-600 border border-gray-200 hover:border-sky-300 hover:bg-sky-50 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-300 dark:hover:border-sky-600 dark:hover:bg-sky-900/20'
                 }
               `}
             >

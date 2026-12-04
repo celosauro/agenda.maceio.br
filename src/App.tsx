@@ -2,6 +2,7 @@ import { lazy, Suspense, useEffect, useLayoutEffect } from 'react';
 import { BrowserRouter, Routes, Route, useLocation } from 'react-router-dom';
 import { CookieConsent, FeedbackWidget, ToastHost } from './components';
 import { ConsentProvider } from './context/ConsentProvider';
+import { ThemeProvider } from './context/ThemeProvider';
 import { NotFoundPage } from './pages/NotFoundPage';
 
 // Code-splitting por rota: o bundle do detalhe só baixa quando necessário.
@@ -38,26 +39,28 @@ function App() {
   }, []);
 
   return (
-    <ConsentProvider>
-      <BrowserRouter>
-        <ScrollToTopOnNavigate />
-        <Suspense fallback={
-          <div className="min-h-[100dvh] flex items-center justify-center bg-gray-50" role="status" aria-live="polite">
-            <span className="sr-only">Carregando…</span>
-            <span className="h-8 w-8 animate-spin rounded-full border-2 border-sky-200 border-t-sky-500" aria-hidden="true" />
-          </div>
-        }>
-          <Routes>
-            <Route path="/" element={<HomePage />} />
-            <Route path="/evento/:slug" element={<EventDetailsPage />} />
-            <Route path="*" element={<NotFoundPage />} />
-          </Routes>
-        </Suspense>
-        <ToastHost />
-        <FeedbackWidget />
-      </BrowserRouter>
-      <CookieConsent />
-    </ConsentProvider>
+    <ThemeProvider>
+      <ConsentProvider>
+        <BrowserRouter>
+          <ScrollToTopOnNavigate />
+          <Suspense fallback={
+            <div className="min-h-[100dvh] flex items-center justify-center bg-gray-50 dark:bg-slate-950" role="status" aria-live="polite">
+              <span className="sr-only">Carregando…</span>
+              <span className="h-8 w-8 animate-spin rounded-full border-2 border-sky-200 border-t-sky-500 dark:border-sky-900" aria-hidden="true" />
+            </div>
+          }>
+            <Routes>
+              <Route path="/" element={<HomePage />} />
+              <Route path="/evento/:slug" element={<EventDetailsPage />} />
+              <Route path="*" element={<NotFoundPage />} />
+            </Routes>
+          </Suspense>
+          <ToastHost />
+          <FeedbackWidget />
+        </BrowserRouter>
+        <CookieConsent />
+      </ConsentProvider>
+    </ThemeProvider>
   );
 }
 
