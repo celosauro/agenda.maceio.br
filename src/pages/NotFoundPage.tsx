@@ -1,12 +1,19 @@
 import { Link } from 'react-router-dom';
 import { AlertCircle } from 'lucide-react';
 import { Footer, ThemeToggle, Wordmark } from '../components';
+import { usePageMeta } from '../hooks/usePageMeta';
 
 /**
  * Rota catch-all: qualquer path desconhecido cai aqui.
  * Antes, URLs inválidas renderizavam uma página em branco.
  */
 export function NotFoundPage() {
+  usePageMeta({
+    title: 'Página não encontrada — Agenda Maceió',
+    description: 'O endereço acessado não existe ou foi movido. Volte para a agenda de eventos de Maceió.',
+    robots: 'noindex, follow',
+  });
+
   return (
     <div className="min-h-[100dvh] bg-gray-50 flex flex-col dark:bg-slate-950">
       <header className="bg-white border-b border-gray-100 dark:border-slate-800 dark:bg-slate-900">

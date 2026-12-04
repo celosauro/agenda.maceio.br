@@ -13,10 +13,23 @@ import {
   PAGE_SIZE,
 } from '../components';
 import { useEventFilters } from '../hooks/useEventFilters';
+import { usePageMeta } from '../hooks/usePageMeta';
 import { generateEventSlug } from '../utils/date';
 import { readLastVisited, clearLastVisited } from '../utils/lastVisited';
 
+export const HOME_TITLE = 'Agenda Maceió - Eventos, Shows e Cultura';
+export const HOME_DESCRIPTION =
+  'Descubra os melhores eventos de Maceió: shows, teatro, festivais, stand-up, exposições e muito mais na capital alagoana.';
+
 export function HomePage() {
+  usePageMeta({
+    title: HOME_TITLE,
+    description: HOME_DESCRIPTION,
+    canonical: `${window.location.origin}/`,
+    image: `${window.location.origin}/share/home.jpg`,
+    robots: 'index, follow, max-image-preview:large, max-snippet:-1',
+  });
+
   const {
     filteredEvents,
     upcomingEvents,
@@ -150,8 +163,16 @@ export function HomePage() {
           tabIndex={-1}
           className="flex-1 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-3 pb-28 lg:pb-8 w-full focus:outline-none"
         >
-          {/* Título mantido apenas para leitores de tela (sem bloco visual no topo) */}
-          <h1 className="sr-only">Eventos em Maceió</h1>
+          {/* H1 visível: reforça a intenção principal da home. */}
+          <div className="mb-6">
+            <h1 className="text-2xl font-bold tracking-tight text-gray-900 sm:text-3xl dark:text-slate-100">
+              Eventos em Maceió
+            </h1>
+            <p className="mt-2 max-w-3xl text-sm leading-relaxed text-gray-600 sm:text-base dark:text-slate-300">
+              Shows, teatro, festivais, stand-up, exposições e cultura na capital alagoana.
+              Encontre o próximo evento e veja horário, local e como chegar.
+            </p>
+          </div>
 
           {/* Carrossel de destaques no formato Sympla */}
           {featuredEvents.length > 0 && <FeaturedCarousel events={featuredEvents} />}

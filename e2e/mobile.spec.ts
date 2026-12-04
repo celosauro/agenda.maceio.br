@@ -224,6 +224,25 @@ test('estado vazio oferece recuperação ("Ver todos os eventos")', async ({ pag
   await expect(page).toHaveURL(/^[^?]*\/$/);
 });
 
+test('navegação SPA atualiza title/canonical e mostra links internos no detalhe', async ({ page }) => {
+  await page.goto('/');
+  await expect(page).toHaveTitle(/Agenda Maceió/);
+
+  await page.locator('article a[href^="/evento/"]:visible').first().click();
+  await page.waitForURL(/\/evento\//);
+  await expect(page.locator('#detalhe-evento')).toBeVisible();
+
+  await expect(page).toHaveTitle(/— Agenda Maceió/);
+  await expect(page.locator('link[rel="canonical"]')).toHaveAttribute(
+    'href',
+    /\/evento\/[^/]+\/$/,
+  );
+  await expect(page.getByRole('navigation', { name: 'Breadcrumb' })).toBeVisible();
+  await expect(
+    page.getByRole('heading', { name: /Eventos relacionados|Próximos eventos/ }),
+  ).toBeVisible();
+});
+
 test('detalhes abre no topo e a volta retorna ao card de origem (header e rodapé)', async ({ page }) => {
   await page.goto('/');
   const firstLink = page.locator('article a[href^="/evento/"]:visible').first();

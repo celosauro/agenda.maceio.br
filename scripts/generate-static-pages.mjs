@@ -398,6 +398,103 @@ async function generateEventPages(events, baseHtml) {
   return generated;
 }
 
+/**
+ * Pré-renderiza a home com os próximos eventos e links internos. Crawlers que
+ * não executam JavaScript (e o primeiro paint) passam a ver conteúdo real em
+ * vez de uma `div#root` vazia. O React substitui o bloco ao montar.
+ */
+function renderHomeContent(events) {
+  const upcoming = events.filter((event) => isUpcomingDate(event.date, TODAY));
+  const highlights = upcoming.slice(0, 12);
+
+  const categoryLinks = Object.entries(CATEGORY_LABELS)
+    .map(
+      ([key, label]) =>
+        `<a href="/?categories=${encodeURIComponent(key)}&date=all" style="color:#0369a1;text-decoration:none">${escapeHtml(label)}</a>`,
+    )
+    .join(' · ');
+
+  const eventItems = highlights
+    .map((event) => {
+      const slug = generateEventSlug(event.date, event.title);
+      const time = eventTime(event);
+      return `<li style="padding:14px 0;border-bottom:1px solid #e2e8f0">
+        <a href="/evento/${escapeHtml(slug)}/" style="color:#0f172a;text-decoration:none;font-weight:700">${escapeHtml(event.title)}</a>
+        <p style="margin:4px 0 0;color:#475569;font-size:0.9rem">${escapeHtml(formatDate(event.date))}${time ? `, às ${escapeHtml(time)}` : ''} · ${escapeHtml(event.location)} · ${escapeHtml(priceLabel(event))}</p>
+      </li>`;
+    })
+    .join('');
+
+  return `<div style="max-width:1100px;margin:0 auto;padding:24px 20px;font-family:system-ui,-apple-system,'Segoe UI',sans-serif;color:#0f172a;line-height:1.6">
+  <header style="display:flex;align-items:center;justify-content:space-between;gap:16px;padding-bottom:20px;border-bottom:1px solid #e2e8f0">
+    <a href="/" style="color:#e11d48;text-decoration:none;font-weight:800;font-size:1.2rem">Agenda Maceió</a>
+    <a href="/?date=all" style="color:#0369a1;text-decoration:none;font-size:0.9rem">Ver todos os eventos</a>
+  </header>
+  <main style="padding:32px 0">
+    <h1 style="margin:0 0 12px;font-size:2rem;line-height:1.2">Eventos em Maceió</h1>
+    <p style="margin:0 0 16px;max-width:780px;color:#475569">Shows, teatro, festivais, stand-up, exposições e cultura na capital alagoana. Encontre o próximo evento e veja horário, local e como chegar.</p>
+    <nav aria-label="Categorias de eventos" style="margin:0 0 8px;font-size:0.95rem"><strong>Categorias:</strong> ${categoryLinks}</nav>
+    <p style="margin:0 0 28px;font-size:0.95rem"><strong>Atalhos:</strong> <a href="/?date=today" style="color:#0369a1">Eventos de hoje</a> · <a href="/?date=weekend" style="color:#0369a1">Fim de semana</a> · <a href="/?date=all" style="color:#0369a1">Todos os eventos</a></p>
+    <h2 style="margin:0 0 8px;font-size:1.35rem">Próximos eventos</h2>
+    ${
+      eventItems
+        ? `<ul style="list-style:none;margin:0;padding:0">${eventItems}</ul>`
+        : '<p>Nenhum evento cadastrado no momento. Volte em breve!</p>'
+    }
+    <p style="margin:24px 0 0"><a href="/?date=all" style="color:#0369a1;font-weight:600">Ver todos os eventos em Maceió</a></p>
+  </main>
+  <footer style="padding-top:20px;border-top:1px solid #e2e8f0;color:#64748b;font-size:0.85rem">
+    <p style="margin:0">Agenda Maceió · <a href="/about.html" style="color:#0369a1">Sobre</a> · <a href="/contact.html" style="color:#0369a1">Contato</a> · <a href="/privacy-policy.html" style="color:#0369a1">Privacidade</a></p>
+  </footer>
+</div>`;
+}
+
+function buildHomeJsonLd(events) {
+  const upcoming = events.filter((event) => isUpcomingDate(event.date, TODAY));
+  const items = upcoming.slice(0, 12).map((event, index) => ({
+    '@type': 'ListItem',
+    position: index + 1,
+    url: `${SITE_URL}/evento/${generateEventSlug(event.date, event.title)}/`,
+    name: event.title,
+  }));
+
+  return JSON.stringify({
+    '@context': 'https://schema.org',
+    '@type': 'CollectionPage',
+    name: 'Eventos em Maceió',
+    url: `${SITE_URL}/`,
+    description:
+      'Agenda cultural de Maceió com shows, teatro, festivais, stand-up, exposições, cinema, dança e barzinhos.',
+    inLanguage: 'pt-BR',
+    mainEntity: {
+      '@type': 'ItemList',
+      itemListElement: items,
+    },
+  }).replace(/</g, '\\u003c');
+}
+
+function injectHomeContent(baseHtml, events) {
+  // A home pré-renderizada substitui o fallback <noscript> genérico: manter os
+  // dois criaria dois H1s e conteúdo duplicado no HTML inicial.
+  let html = baseHtml.replace(/<noscript>[\s\S]*?<\/noscript>/, '');
+  const content = renderHomeContent(events);
+
+  if (/<div id="root"><\/div>/.test(html)) {
+    html = html.replace(/<div id="root"><\/div>/, `<div id="root">${content}</div>`);
+  } else {
+    html = html.replace('<div id="root">', `<div id="root">${content}`);
+  }
+
+  if (html.includes('</head>')) {
+    html = html.replace(
+      '</head>',
+      `  <script type="application/ld+json">${buildHomeJsonLd(events)}</script>\n  </head>`,
+    );
+  }
+
+  return html;
+}
+
 function generateSitemap(events) {
   // Só eventos futuros entram no sitemap. Páginas de eventos passados
   // continuam acessíveis por links/backlinks, mas não devem ser anunciadas
@@ -491,9 +588,11 @@ async function main() {
   });
   const homeAlt = 'Agenda Maceió — eventos, shows e cultura na capital alagoana';
   baseHtml = applyShareMeta(baseHtml, homeShare, homeAlt);
-  fs.writeFileSync(baseHtmlPath, baseHtml, 'utf8');
 
+  // As páginas de evento usam o HTML-base limpo; a home recebe o conteúdo
+  // pré-renderizado só no final, para não vazar para as páginas de evento.
   const generated = await generateEventPages(events, baseHtml);
+  fs.writeFileSync(baseHtmlPath, injectHomeContent(baseHtml, events), 'utf8');
 
   const sitemap = generateSitemap(generated);
   generateAdsTxt();
