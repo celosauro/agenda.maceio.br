@@ -416,6 +416,117 @@
       "scrapeStories": false,
       "maxPosts": 5,
       "autoAdded": true
+    },
+    {
+      "username": "cervejariadeodora",
+      "category": "BARZINHO",
+      "name": "Cervejaria Deodora",
+      "defaultLocation": "Cervejaria Deodora",
+      "defaultAddress": "Maceió - AL",
+      "enabled": true,
+      "scrapeStories": false,
+      "maxPosts": 5,
+      "autoAdded": true
+    },
+    {
+      "username": "confraria_do_rei_",
+      "category": "BARZINHO",
+      "name": "Confraria do Rei - O Boteco",
+      "defaultLocation": "Confraria do Rei - O Boteco",
+      "defaultAddress": "Poço – Av. Brasil, 1342 - Maceió - AL",
+      "enabled": true,
+      "scrapeStories": false,
+      "maxPosts": 5,
+      "autoAdded": true
+    },
+    {
+      "username": "elportenopub",
+      "category": "BARZINHO",
+      "name": "El Porteño Pub",
+      "defaultLocation": "El Porteño Pub",
+      "defaultAddress": "Maceió - AL",
+      "enabled": true,
+      "scrapeStories": false,
+      "maxPosts": 5,
+      "autoAdded": true
+    },
+    {
+      "username": "estacaojatiuca",
+      "category": "SHOW",
+      "name": "Estação Jatiúca",
+      "defaultLocation": "Estação Jatiúca",
+      "defaultAddress": "Maceió - AL",
+      "enabled": true,
+      "scrapeStories": false,
+      "maxPosts": 5,
+      "autoAdded": true,
+      "needsReview": true
+    },
+    {
+      "username": "estaiadachoperia",
+      "category": "BARZINHO",
+      "name": "CHOPERIA",
+      "defaultLocation": "CHOPERIA",
+      "defaultAddress": "Maceió - AL",
+      "enabled": true,
+      "scrapeStories": false,
+      "maxPosts": 5,
+      "autoAdded": true
+    },
+    {
+      "username": "giramundocitybar",
+      "category": "BARZINHO",
+      "name": "Gira Mundo City",
+      "defaultLocation": "Gira Mundo City",
+      "defaultAddress": "Maceió - AL",
+      "enabled": true,
+      "scrapeStories": false,
+      "maxPosts": 5,
+      "autoAdded": true
+    },
+    {
+      "username": "hopbroscervejaria",
+      "category": "BARZINHO",
+      "name": "Hop Bros Cervejaria Artesanal",
+      "defaultLocation": "Hop Bros Cervejaria Artesanal",
+      "defaultAddress": "Maceió - AL",
+      "enabled": true,
+      "scrapeStories": false,
+      "maxPosts": 5,
+      "autoAdded": true
+    },
+    {
+      "username": "jardimsecretomaceio",
+      "category": "BARZINHO",
+      "name": "Jardim Secreto Atlantis",
+      "defaultLocation": "Jardim Secreto Atlantis",
+      "defaultAddress": "Maceió - AL",
+      "enabled": true,
+      "scrapeStories": false,
+      "maxPosts": 5,
+      "autoAdded": true
+    },
+    {
+      "username": "lordenelson",
+      "category": "BARZINHO",
+      "name": "Lorde Nelson Pub",
+      "defaultLocation": "Lorde Nelson Pub",
+      "defaultAddress": "Rua Silvério Jorge, nº 241, Jaraguá, Maceió-Al",
+      "enabled": true,
+      "scrapeStories": false,
+      "maxPosts": 5,
+      "autoAdded": true
+    },
+    {
+      "username": "riachodocebeachbar",
+      "category": "BARZINHO",
+      "name": "Riacho Doce Beach Bar",
+      "defaultLocation": "Riacho Doce Beach Bar",
+      "defaultAddress": "Maceió - AL",
+      "enabled": true,
+      "scrapeStories": false,
+      "maxPosts": 5,
+      "autoAdded": true
     }
   ]
 }
