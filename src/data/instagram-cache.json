@@ -1085,5 +1085,223 @@
     "method": "skipped",
     "reason": "not-a-cultural-event",
     "eventIds": []
+  },
+  "4045523037268153843": {
+    "processedAt": "2026-12-05T20:01:45.975Z",
+    "method": "heuristic",
+    "reason": null,
+    "eventIds": [
+      "ig-botecolugarnenhum-4045523037268153843-0"
+    ]
+  },
+  "4045652210708904032": {
+    "processedAt": "2026-12-05T20:01:46.646Z",
+    "method": "heuristic",
+    "reason": null,
+    "eventIds": [
+      "ig-fmacmaceio-4045652210708904032-0"
+    ]
+  },
+  "4045483419436403424": {
+    "processedAt": "2026-12-05T20:01:48.725Z",
+    "method": "skipped",
+    "reason": "not-a-cultural-event",
+    "eventIds": []
+  },
+  "4045423219443401231": {
+    "processedAt": "2026-12-05T20:01:49.370Z",
+    "method": "heuristic",
+    "reason": null,
+    "eventIds": [
+      "ig-botecodocervejeiro_-4045423219443401231-0"
+    ]
+  },
+  "4045463790639408995": {
+    "processedAt": "2026-12-05T20:01:49.997Z",
+    "method": "heuristic",
+    "reason": null,
+    "eventIds": [
+      "ig-botecodabola77-4045463790639408995-0"
+    ]
+  },
+  "4045657874028582051": {
+    "processedAt": "2026-12-05T20:01:54.570Z",
+    "method": "gemini",
+    "reason": null,
+    "eventIds": [
+      "ig-ellugar-bar-4045657874028582051-0",
+      "ig-ellugar-bar-4045657874028582051-1",
+      "ig-ellugar-bar-4045657874028582051-2",
+      "ig-ellugar-bar-4045657874028582051-3"
+    ]
+  },
+  "4045447408464095882": {
+    "processedAt": "2026-12-05T20:01:55.401Z",
+    "method": "heuristic",
+    "reason": null,
+    "eventIds": [
+      "ig-hypehousemaceio-4045447408464095882-0"
+    ]
+  },
+  "4045475388636027214": {
+    "processedAt": "2026-12-05T20:01:32.668Z",
+    "method": "skipped",
+    "reason": "not-a-cultural-event",
+    "eventIds": []
+  },
+  "4045393179304111707": {
+    "processedAt": "2026-12-05T20:01:35.635Z",
+    "method": "skipped",
+    "reason": "not-a-cultural-event",
+    "eventIds": []
+  },
+  "4045559208320064701": {
+    "processedAt": "2026-12-05T20:01:36.538Z",
+    "method": "heuristic",
+    "reason": null,
+    "eventIds": [
+      "ig-orakulochopperia-4045559208320064701-0"
+    ]
+  },
+  "4045513658670024391": {
+    "processedAt": "2026-12-05T20:01:38.907Z",
+    "method": "gemini",
+    "reason": null,
+    "eventIds": [
+      "ig-rexjazzbar-4045513658670024391-0"
+    ]
+  },
+  "4045432554018556243": {
+    "processedAt": "2026-12-05T20:01:40.295Z",
+    "method": "heuristic",
+    "reason": null,
+    "eventIds": [
+      "ig-rexjazzbar-4045432554018556243-0"
+    ]
+  },
+  "4045479727272537174": {
+    "processedAt": "2026-12-05T20:01:43.266Z",
+    "method": "skipped",
+    "reason": "not-a-cultural-event",
+    "eventIds": []
+  },
+  "4045501260442739321": {
+    "processedAt": "2026-12-05T20:01:45.606Z",
+    "method": "skipped",
+    "reason": "not-a-cultural-event",
+    "eventIds": []
+  },
+  "4044970210914288385": {
+    "processedAt": "2026-12-05T20:01:47.927Z",
+    "method": "gemini",
+    "reason": null,
+    "eventIds": [
+      "ig-cafedelamusiquemaceio-4044970210914288385-0"
+    ]
+  },
+  "4044983705163556273": {
+    "processedAt": "2026-12-05T20:01:54.549Z",
+    "method": "heuristic",
+    "reason": null,
+    "eventIds": [
+      "ig-centrodeconvencoesmaceio-4044983705163556273-0"
+    ]
+  },
+  "4045502147620994924": {
+    "processedAt": "2026-12-05T20:01:55.462Z",
+    "method": "heuristic",
+    "reason": null,
+    "eventIds": [
+      "ig-artepajucara-4045502147620994924-0"
+    ]
+  },
+  "4045500958536437477": {
+    "processedAt": "2026-12-05T20:01:56.194Z",
+    "method": "heuristic",
+    "reason": null,
+    "eventIds": [
+      "ig-artepajucara-4045500958536437477-0"
+    ]
+  },
+  "4045529188097569740": {
+    "processedAt": "2026-12-05T20:02:00.961Z",
+    "method": "gemini",
+    "reason": null,
+    "eventIds": [
+      "ig-artepajucara-4045529188097569740-0",
+      "ig-artepajucara-4045529188097569740-1",
+      "ig-artepajucara-4045529188097569740-2",
+      "ig-artepajucara-4045529188097569740-3"
+    ]
+  },
+  "4045578963106368594": {
+    "processedAt": "2026-12-05T20:02:01.770Z",
+    "method": "heuristic",
+    "reason": null,
+    "eventIds": [
+      "ig-galeriakarandash-4045578963106368594-0"
+    ]
+  },
+  "4044955953336432329": {
+    "processedAt": "2026-12-05T20:02:04.823Z",
+    "method": "gemini",
+    "reason": null,
+    "eventIds": [
+      "ig-tocadocalangogastrobar-4044955953336432329-0"
+    ]
+  },
+  "4045538384834499399": {
+    "processedAt": "2026-12-05T20:02:05.938Z",
+    "method": "heuristic",
+    "reason": null,
+    "eventIds": [
+      "ig-tocadocalangogastrobar-4045538384834499399-0"
+    ]
+  },
+  "4045480075290841814": {
+    "processedAt": "2026-12-05T20:01:31.162Z",
+    "method": "heuristic",
+    "reason": null,
+    "eventIds": [
+      "ig-elportenopub-4045480075290841814-0"
+    ]
+  },
+  "4045544735765739843": {
+    "processedAt": "2026-12-05T20:01:32.365Z",
+    "method": "heuristic",
+    "reason": null,
+    "eventIds": [
+      "ig-giramundocitybar-4045544735765739843-0"
+    ]
+  },
+  "4045079485763420946": {
+    "processedAt": "2026-12-05T20:01:33.877Z",
+    "method": "heuristic",
+    "reason": null,
+    "eventIds": [
+      "ig-giramundocitybar-4045079485763420946-0"
+    ]
+  },
+  "4045531841078691179": {
+    "processedAt": "2026-12-05T20:01:35.137Z",
+    "method": "heuristic",
+    "reason": null,
+    "eventIds": [
+      "ig-lordenelson-4045531841078691179-0"
+    ]
+  },
+  "4029792373098222375": {
+    "processedAt": "2026-12-05T20:01:36.195Z",
+    "method": "heuristic",
+    "reason": null,
+    "eventIds": [
+      "ig-tapanacebeertruck-4029792373098222375-0"
+    ]
+  },
+  "4039874761698774548": {
+    "processedAt": "2026-12-05T20:01:38.391Z",
+    "method": "skipped",
+    "reason": "not-a-cultural-event",
+    "eventIds": []
   }
 }
