@@ -527,6 +527,123 @@
       "scrapeStories": false,
       "maxPosts": 5,
       "autoAdded": true
+    },
+    {
+      "username": "tapanacebeertruck",
+      "category": "SHOW",
+      "name": "Tapanacê Beer Truck",
+      "defaultLocation": "Tapanacê Beer Truck",
+      "defaultAddress": "Praça do Santo Eduardo - Maceió - AL",
+      "enabled": true,
+      "scrapeStories": false,
+      "maxPosts": 5,
+      "autoAdded": true,
+      "needsReview": true
+    },
+    {
+      "username": "terrinhacozinhacultural",
+      "category": "SHOW",
+      "name": "TERRINHA",
+      "defaultLocation": "TERRINHA",
+      "defaultAddress": "Maceió - AL",
+      "enabled": true,
+      "scrapeStories": false,
+      "maxPosts": 5,
+      "autoAdded": true,
+      "needsReview": true
+    },
+    {
+      "username": "torresmosmcz",
+      "category": "BARZINHO",
+      "name": "Torresmo's Bar & Petiscaria",
+      "defaultLocation": "Torresmo's Bar & Petiscaria",
+      "defaultAddress": "Av. Pio XII, 730/Jatiúca - Maceió - AL",
+      "enabled": true,
+      "scrapeStories": false,
+      "maxPosts": 5,
+      "autoAdded": true
+    },
+    {
+      "username": "villafarol",
+      "category": "BARZINHO",
+      "name": "Villa Farol",
+      "defaultLocation": "Villa Farol",
+      "defaultAddress": "Maceió - AL",
+      "enabled": true,
+      "scrapeStories": false,
+      "maxPosts": 5,
+      "autoAdded": true
+    },
+    {
+      "username": "bandamemorias",
+      "category": "SHOW",
+      "name": "Banda Memórias",
+      "defaultLocation": "Banda Memórias",
+      "defaultAddress": "Maceió - AL",
+      "enabled": true,
+      "scrapeStories": false,
+      "maxPosts": 5,
+      "autoAdded": true,
+      "needsReview": true
+    },
+    {
+      "username": "bandamofio",
+      "category": "SHOW",
+      "name": "BANDA MÔ FIO",
+      "defaultLocation": "BANDA MÔ FIO",
+      "defaultAddress": "Maceió - AL",
+      "enabled": true,
+      "scrapeStories": false,
+      "maxPosts": 5,
+      "autoAdded": true,
+      "needsReview": true
+    },
+    {
+      "username": "bandaroyalgarden",
+      "category": "SHOW",
+      "name": "Royal Garden",
+      "defaultLocation": "Royal Garden",
+      "defaultAddress": "MACEIÓ - AL",
+      "enabled": true,
+      "scrapeStories": false,
+      "maxPosts": 5,
+      "autoAdded": true,
+      "needsReview": true
+    },
+    {
+      "username": "casablanca.mcz",
+      "category": "DANCA",
+      "name": "Casablanca Experience",
+      "defaultLocation": "Casablanca Experience",
+      "defaultAddress": "Maceió - AL",
+      "enabled": true,
+      "scrapeStories": false,
+      "maxPosts": 5,
+      "autoAdded": true
+    },
+    {
+      "username": "coletivoafrocaete_al",
+      "category": "SHOW",
+      "name": "Coletivo AfroCaeté",
+      "defaultLocation": "Coletivo AfroCaeté",
+      "defaultAddress": "Rua Rocha Cavalcante, 142, Jaraguá - Maceió - AL",
+      "enabled": true,
+      "scrapeStories": false,
+      "maxPosts": 5,
+      "autoAdded": true,
+      "needsReview": true
+    },
+    {
+      "username": "filarmonicadealagoas",
+      "category": "SHOW",
+      "name": "Orquestra Filarmônica de Alagoas",
+      "defaultLocation": "Orquestra Filarmônica de Alagoas",
+      "defaultAddress": "Maceió - AL",
+      "enabled": true,
+      "scrapeStories": false,
+      "maxPosts": 5,
+      "autoAdded": true,
+      "needsReview": true
     }
   ]
 }
