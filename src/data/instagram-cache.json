@@ -796,5 +796,294 @@
     "method": "skipped",
     "reason": "not-a-cultural-event",
     "eventIds": []
+  },
+  "4045062372870090165": {
+    "processedAt": "2026-12-05T06:38:25.065Z",
+    "method": "gemini",
+    "reason": null,
+    "eventIds": [
+      "ig-maikaimaceio-4045062372870090165-0"
+    ]
+  },
+  "4045073105277030397": {
+    "processedAt": "2026-12-05T06:38:32.351Z",
+    "method": "gemini",
+    "reason": null,
+    "eventIds": [
+      "ig-botecolugarnenhum-4045073105277030397-0",
+      "ig-botecolugarnenhum-4045073105277030397-1"
+    ]
+  },
+  "4044970185533114658": {
+    "processedAt": "2026-12-05T06:38:33.156Z",
+    "method": "heuristic",
+    "reason": null,
+    "eventIds": [
+      "ig-escritoriobotequimmcz-4044970185533114658-0"
+    ]
+  },
+  "4045114502940281609": {
+    "processedAt": "2026-12-05T06:38:34.073Z",
+    "method": "heuristic",
+    "reason": null,
+    "eventIds": [
+      "ig-botecodocervejeiro_-4045114502940281609-0"
+    ]
+  },
+  "4045017656020253249": {
+    "processedAt": "2026-12-05T06:38:28.536Z",
+    "method": "skipped",
+    "reason": "not-a-cultural-event",
+    "eventIds": []
+  },
+  "4045211708630058177": {
+    "processedAt": "2026-12-05T06:38:29.729Z",
+    "method": "skipped",
+    "reason": "no-event-signal",
+    "eventIds": []
+  },
+  "4045013697710008622": {
+    "processedAt": "2026-12-05T06:38:35.467Z",
+    "method": "gemini",
+    "reason": null,
+    "eventIds": [
+      "ig-rexjazzbar-4045013697710008622-0"
+    ]
+  },
+  "4044993755999510460": {
+    "processedAt": "2026-12-05T06:38:36.659Z",
+    "method": "heuristic",
+    "reason": null,
+    "eventIds": [
+      "ig-hookahloungemaceio-4044993755999510460-0"
+    ]
+  },
+  "4045060534843068470": {
+    "processedAt": "2026-12-05T06:38:45.448Z",
+    "method": "skipped",
+    "reason": "not-a-cultural-event",
+    "eventIds": []
+  },
+  "4040699453462299880": {
+    "processedAt": "2026-12-05T06:38:48.238Z",
+    "method": "heuristic",
+    "reason": null,
+    "eventIds": [
+      "ig-maceioreggaefestival-4040699453462299880-0"
+    ]
+  },
+  "4044703321389621869": {
+    "processedAt": "2026-12-05T06:38:48.911Z",
+    "method": "heuristic",
+    "reason": null,
+    "eventIds": [
+      "ig-maceioreggaefestival-4044703321389621869-0"
+    ]
+  },
+  "4034097468269698194": {
+    "processedAt": "2026-12-05T06:38:49.484Z",
+    "method": "heuristic",
+    "reason": null,
+    "eventIds": [
+      "ig-maceioreggaefestival-4034097468269698194-0"
+    ]
+  },
+  "4044093567013275780": {
+    "processedAt": "2026-12-05T06:38:50.085Z",
+    "method": "heuristic",
+    "reason": null,
+    "eventIds": [
+      "ig-maceioreggaefestival-4044093567013275780-0"
+    ]
+  },
+  "4044824071874563361": {
+    "processedAt": "2026-12-05T06:38:50.685Z",
+    "method": "heuristic",
+    "reason": null,
+    "eventIds": [
+      "ig-mutum-br-4044824071874563361-0"
+    ]
+  },
+  "4044970093804489283": {
+    "processedAt": "2026-12-05T06:38:51.601Z",
+    "method": "heuristic",
+    "reason": null,
+    "eventIds": [
+      "ig-mutum-br-4044970093804489283-0"
+    ]
+  },
+  "4044843453183515698": {
+    "processedAt": "2026-12-05T06:38:52.104Z",
+    "method": "heuristic",
+    "reason": null,
+    "eventIds": [
+      "ig-babasomrockbar-4044843453183515698-0"
+    ]
+  },
+  "3836215383192329388": {
+    "processedAt": "2026-12-05T06:38:57.788Z",
+    "method": "skipped",
+    "reason": "not-a-cultural-event",
+    "eventIds": []
+  },
+  "3733928865782665941": {
+    "processedAt": "2026-12-05T06:38:58.083Z",
+    "method": "heuristic",
+    "reason": null,
+    "eventIds": [
+      "ig-babasomrockbar-3733928865782665941-0"
+    ]
+  },
+  "4044333925827871680": {
+    "processedAt": "2026-12-05T06:38:59.115Z",
+    "method": "heuristic",
+    "reason": null,
+    "eventIds": [
+      "ig-baile_charme_mcz-4044333925827871680-0"
+    ]
+  },
+  "4042147609057107108": {
+    "processedAt": "2026-12-05T06:38:59.923Z",
+    "method": "heuristic",
+    "reason": null,
+    "eventIds": [
+      "ig-baile_charme_mcz-4042147609057107108-0"
+    ]
+  },
+  "4034878076227347061": {
+    "processedAt": "2026-12-05T06:39:00.829Z",
+    "method": "heuristic",
+    "reason": null,
+    "eventIds": [
+      "ig-baile_charme_mcz-4034878076227347061-0"
+    ]
+  },
+  "4037080690662824411": {
+    "processedAt": "2026-12-05T06:39:02.467Z",
+    "method": "heuristic",
+    "reason": null,
+    "eventIds": [
+      "ig-baile_charme_mcz-4037080690662824411-0"
+    ]
+  },
+  "4013647606596369462": {
+    "processedAt": "2026-12-05T06:39:03.206Z",
+    "method": "heuristic",
+    "reason": null,
+    "eventIds": [
+      "ig-amoresabor-cafebistro-4013647606596369462-0"
+    ]
+  },
+  "3769370226073923357": {
+    "processedAt": "2026-12-05T06:39:10.483Z",
+    "method": "skipped",
+    "reason": "not-a-cultural-event",
+    "eventIds": []
+  },
+  "4044405208938603511": {
+    "processedAt": "2026-12-05T06:39:11.507Z",
+    "method": "heuristic",
+    "reason": null,
+    "eventIds": [
+      "ig-confraria_do_rei_-4044405208938603511-0"
+    ]
+  },
+  "4044833822284733416": {
+    "processedAt": "2026-12-05T06:39:12.218Z",
+    "method": "heuristic",
+    "reason": null,
+    "eventIds": [
+      "ig-confraria_do_rei_-4044833822284733416-0"
+    ]
+  },
+  "4037476531408336727": {
+    "processedAt": "2026-12-05T06:39:18.801Z",
+    "method": "skipped",
+    "reason": "not-a-cultural-event",
+    "eventIds": []
+  },
+  "4044020014406691152": {
+    "processedAt": "2026-12-05T06:38:34.920Z",
+    "method": "heuristic",
+    "reason": null,
+    "eventIds": [
+      "ig-elportenopub-4044020014406691152-0"
+    ]
+  },
+  "4044857758093282130": {
+    "processedAt": "2026-12-05T06:38:35.225Z",
+    "method": "heuristic",
+    "reason": null,
+    "eventIds": [
+      "ig-elportenopub-4044857758093282130-0"
+    ]
+  },
+  "4044063854668766851": {
+    "processedAt": "2026-12-05T06:38:40.750Z",
+    "method": "skipped",
+    "reason": "not-a-cultural-event",
+    "eventIds": []
+  },
+  "3948370727962804822": {
+    "processedAt": "2026-12-05T06:38:41.212Z",
+    "method": "heuristic",
+    "reason": null,
+    "eventIds": [
+      "ig-giramundocitybar-3948370727962804822-0"
+    ]
+  },
+  "3955800700282444358": {
+    "processedAt": "2026-12-05T06:38:42.494Z",
+    "method": "heuristic",
+    "reason": null,
+    "eventIds": [
+      "ig-jardimsecretomaceio-3955800700282444358-0"
+    ]
+  },
+  "4044812092002735296": {
+    "processedAt": "2026-12-05T06:38:44.020Z",
+    "method": "heuristic",
+    "reason": null,
+    "eventIds": [
+      "ig-lordenelson-4044812092002735296-0"
+    ]
+  },
+  "4045070261807427255": {
+    "processedAt": "2026-12-05T06:38:45.903Z",
+    "method": "heuristic",
+    "reason": null,
+    "eventIds": [
+      "ig-lordenelson-4045070261807427255-0"
+    ]
+  },
+  "4045098256731225193": {
+    "processedAt": "2026-12-05T06:38:46.398Z",
+    "method": "heuristic",
+    "reason": null,
+    "eventIds": [
+      "ig-lordenelson-4045098256731225193-0"
+    ]
+  },
+  "4044365222956672942": {
+    "processedAt": "2026-12-05T06:38:47.518Z",
+    "method": "heuristic",
+    "reason": null,
+    "eventIds": [
+      "ig-lordenelson-4044365222956672942-0"
+    ]
+  },
+  "4044790602146276354": {
+    "processedAt": "2026-12-05T06:38:48.475Z",
+    "method": "heuristic",
+    "reason": null,
+    "eventIds": [
+      "ig-lordenelson-4044790602146276354-0"
+    ]
+  },
+  "3849327952731907997": {
+    "processedAt": "2026-12-05T06:38:54.700Z",
+    "method": "skipped",
+    "reason": "not-a-cultural-event",
+    "eventIds": []
   }
 }
