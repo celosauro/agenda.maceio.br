@@ -644,6 +644,124 @@
       "maxPosts": 5,
       "autoAdded": true,
       "needsReview": true
+    },
+    {
+      "username": "linkinparkmcz",
+      "category": "SHOW",
+      "name": "Linkin Park Cover Maceió",
+      "defaultLocation": "Linkin Park Cover Maceió",
+      "defaultAddress": "Maceió - AL",
+      "enabled": true,
+      "scrapeStories": false,
+      "maxPosts": 5,
+      "autoAdded": true,
+      "needsReview": true
+    },
+    {
+      "username": "nakan.pub",
+      "category": "BARZINHO",
+      "name": "NAKAN Pub - Música Eletrônica em Maceió",
+      "defaultLocation": "NAKAN Pub - Música Eletrônica em Maceió",
+      "defaultAddress": "Maceió - AL",
+      "enabled": true,
+      "scrapeStories": false,
+      "maxPosts": 5,
+      "autoAdded": true
+    },
+    {
+      "username": "pagodeiras.oficial",
+      "category": "SHOW",
+      "name": "Pagodeiras",
+      "defaultLocation": "Pagodeiras",
+      "defaultAddress": "Maceió - AL",
+      "enabled": true,
+      "scrapeStories": false,
+      "maxPosts": 5,
+      "autoAdded": true,
+      "needsReview": true
+    },
+    {
+      "username": "rockemdobrofc",
+      "category": "SHOW",
+      "name": "FC oficial Rock em Dobro",
+      "defaultLocation": "FC oficial Rock em Dobro",
+      "defaultAddress": "Maceió - AL",
+      "enabled": true,
+      "scrapeStories": false,
+      "maxPosts": 5,
+      "autoAdded": true,
+      "needsReview": true
+    },
+    {
+      "username": "rockmaceio",
+      "category": "SHOW",
+      "name": "ROCK MACEIÓ",
+      "defaultLocation": "ROCK MACEIÓ",
+      "defaultAddress": "Maceió - AL",
+      "enabled": true,
+      "scrapeStories": false,
+      "maxPosts": 5,
+      "autoAdded": true,
+      "needsReview": true
+    },
+    {
+      "username": "rocknrootsal",
+      "category": "SHOW",
+      "name": "Rock'n Roots",
+      "defaultLocation": "Rock'n Roots",
+      "defaultAddress": "Maceió - AL",
+      "enabled": true,
+      "scrapeStories": false,
+      "maxPosts": 5,
+      "autoAdded": true,
+      "needsReview": true
+    },
+    {
+      "username": "rolezinhodosambamcz",
+      "category": "SHOW",
+      "name": "Rolezinho do Samba Mcz",
+      "defaultLocation": "Rolezinho do Samba Mcz",
+      "defaultAddress": "Maceió - AL",
+      "enabled": true,
+      "scrapeStories": false,
+      "maxPosts": 5,
+      "autoAdded": true,
+      "needsReview": true
+    },
+    {
+      "username": "sambadaperiferia.al",
+      "category": "SHOW",
+      "name": "SAMBA DA PERIFERIA",
+      "defaultLocation": "SAMBA DA PERIFERIA",
+      "defaultAddress": "Maceió - AL",
+      "enabled": true,
+      "scrapeStories": false,
+      "maxPosts": 5,
+      "autoAdded": true,
+      "needsReview": true
+    },
+    {
+      "username": "saputibanda",
+      "category": "BARZINHO",
+      "name": "Banda Saputi",
+      "defaultLocation": "Banda Saputi",
+      "defaultAddress": "Maceió - AL",
+      "enabled": true,
+      "scrapeStories": false,
+      "maxPosts": 5,
+      "autoAdded": true
+    },
+    {
+      "username": "espacodedancaitalomiguel",
+      "category": "SHOW",
+      "name": "EDIM",
+      "defaultLocation": "EDIM",
+      "defaultAddress": "Maceió - AL",
+      "enabled": true,
+      "scrapeStories": false,
+      "maxPosts": 5,
+      "autoAdded": true,
+      "needsReview": true
     }
   ]
 }
