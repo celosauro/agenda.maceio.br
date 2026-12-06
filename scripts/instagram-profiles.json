@@ -762,6 +762,119 @@
       "maxPosts": 5,
       "autoAdded": true,
       "needsReview": true
+    },
+    {
+      "username": "forrozinho_mcz",
+      "category": "SHOW",
+      "name": "ForróZinho",
+      "defaultLocation": "ForróZinho",
+      "defaultAddress": "Maceió - AL",
+      "enabled": true,
+      "scrapeStories": false,
+      "maxPosts": 5,
+      "autoAdded": true,
+      "needsReview": true
+    },
+    {
+      "username": "simbora_dancar_mcz",
+      "category": "DANCA",
+      "name": "Simbora Dançar MCZ",
+      "defaultLocation": "Simbora Dançar MCZ",
+      "defaultAddress": "Maceió - AL",
+      "enabled": true,
+      "scrapeStories": false,
+      "maxPosts": 5,
+      "autoAdded": true
+    },
+    {
+      "username": "studiomineirinho",
+      "category": "TEATRO",
+      "name": "studio mineirinho escola de artes",
+      "defaultLocation": "studio mineirinho escola de artes",
+      "defaultAddress": "Maceió - AL",
+      "enabled": true,
+      "scrapeStories": false,
+      "maxPosts": 5,
+      "autoAdded": true
+    },
+    {
+      "username": "teatrodeodoro",
+      "category": "TEATRO",
+      "name": "DITEAL",
+      "defaultLocation": "DITEAL",
+      "defaultAddress": "Maceió - AL",
+      "enabled": true,
+      "scrapeStories": false,
+      "maxPosts": 5,
+      "autoAdded": true
+    },
+    {
+      "username": "mostrasururu",
+      "category": "CINEMA",
+      "name": "17ª Mostra Sururu de Cinema Alagoano",
+      "defaultLocation": "17ª Mostra Sururu de Cinema Alagoano",
+      "defaultAddress": "Maceió - AL",
+      "enabled": true,
+      "scrapeStories": false,
+      "maxPosts": 5,
+      "autoAdded": true
+    },
+    {
+      "username": "gajuru_",
+      "category": "SHOW",
+      "name": "Associação Cultural Gajuru",
+      "defaultLocation": "Associação Cultural Gajuru",
+      "defaultAddress": "Maceió - AL",
+      "enabled": true,
+      "scrapeStories": false,
+      "maxPosts": 5,
+      "autoAdded": true
+    },
+    {
+      "username": "mercadodasartes31",
+      "category": "SHOW",
+      "name": "Mercado das Artes 31",
+      "defaultLocation": "Mercado das Artes 31",
+      "defaultAddress": "Av. Cícero Toledo 31, Jaraguá. Maceió - AL",
+      "enabled": true,
+      "scrapeStories": false,
+      "maxPosts": 5,
+      "autoAdded": true,
+      "needsReview": true
+    },
+    {
+      "username": "mhnufal",
+      "category": "EXPOSICAO",
+      "name": "Museu de História Natural",
+      "defaultLocation": "Museu de História Natural",
+      "defaultAddress": "praça Afrânio Jorge s/n Prado, Maceió, AL",
+      "enabled": true,
+      "scrapeStories": false,
+      "maxPosts": 5,
+      "autoAdded": true
+    },
+    {
+      "username": "sistemaalagoanodemuseus",
+      "category": "SHOW",
+      "name": "Sistema Alagoano de Museus",
+      "defaultLocation": "Sistema Alagoano de Museus",
+      "defaultAddress": "Maceió - AL",
+      "enabled": true,
+      "scrapeStories": false,
+      "maxPosts": 5,
+      "autoAdded": true,
+      "needsReview": true
+    },
+    {
+      "username": "fcn_al",
+      "category": "FESTIVAL",
+      "name": "Festival da Cultura Nerd",
+      "defaultLocation": "Festival da Cultura Nerd",
+      "defaultAddress": "Maceió - AL",
+      "enabled": true,
+      "scrapeStories": false,
+      "maxPosts": 5,
+      "autoAdded": true
     }
   ]
 }
