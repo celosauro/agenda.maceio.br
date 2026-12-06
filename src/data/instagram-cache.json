@@ -1728,5 +1728,159 @@
     "eventIds": [
       "ig-mhnufal-3625253307959607062-0"
     ]
+  },
+  "4046231586482912560": {
+    "processedAt": "2026-12-06T23:31:27.073Z",
+    "method": "heuristic",
+    "reason": null,
+    "eventIds": [
+      "ig-botecolugarnenhum-4046231586482912560-0"
+    ]
+  },
+  "4046389615623654624": {
+    "processedAt": "2026-12-06T23:31:28.822Z",
+    "method": "heuristic",
+    "reason": null,
+    "eventIds": [
+      "ig-fmacmaceio-4046389615623654624-0"
+    ]
+  },
+  "4046208066306595175": {
+    "processedAt": "2026-12-06T23:31:29.397Z",
+    "method": "heuristic",
+    "reason": null,
+    "eventIds": [
+      "ig-dicordeiro_-4046208066306595175-0"
+    ]
+  },
+  "4045840740069487279": {
+    "processedAt": "2026-12-06T23:31:51.882Z",
+    "method": "skipped",
+    "reason": "no-event-signal",
+    "eventIds": []
+  },
+  "4046440179907405582": {
+    "processedAt": "2026-12-06T23:31:54.811Z",
+    "method": "heuristic",
+    "reason": null,
+    "eventIds": [
+      "ig-rexjazzbar-4046440179907405582-0"
+    ]
+  },
+  "4046312896252228537": {
+    "processedAt": "2026-12-06T23:31:55.764Z",
+    "method": "heuristic",
+    "reason": null,
+    "eventIds": [
+      "ig-rexjazzbar-4046312896252228537-0"
+    ]
+  },
+  "4046134124520784538": {
+    "processedAt": "2026-12-06T23:31:38.618Z",
+    "method": "heuristic",
+    "reason": null,
+    "eventIds": [
+      "ig-artepajucara-4046134124520784538-0"
+    ]
+  },
+  "4046375626069301558": {
+    "processedAt": "2026-12-06T23:31:39.504Z",
+    "method": "heuristic",
+    "reason": null,
+    "eventIds": [
+      "ig-festanoitesbrasileiras-4046375626069301558-0"
+    ]
+  },
+  "4046342058905282458": {
+    "processedAt": "2026-12-06T23:31:40.364Z",
+    "method": "heuristic",
+    "reason": null,
+    "eventIds": [
+      "ig-tocadocalangogastrobar-4046342058905282458-0"
+    ]
+  },
+  "4046459979596954896": {
+    "processedAt": "2026-12-06T23:31:50.269Z",
+    "method": "heuristic",
+    "reason": null,
+    "eventIds": [
+      "ig-baile_charme_mcz-4046459979596954896-0"
+    ]
+  },
+  "4046421038721078116": {
+    "processedAt": "2026-12-06T23:32:28.921Z",
+    "method": "heuristic",
+    "reason": null,
+    "eventIds": [
+      "ig-elportenopub-4046421038721078116-0"
+    ]
+  },
+  "4046465572618646514": {
+    "processedAt": "2026-12-06T23:32:33.830Z",
+    "method": "heuristic",
+    "reason": null,
+    "eventIds": [
+      "ig-villafarol-4046465572618646514-0"
+    ]
+  },
+  "4046419600408594534": {
+    "processedAt": "2026-12-06T23:32:35.675Z",
+    "method": "skipped",
+    "reason": "not-a-cultural-event",
+    "eventIds": []
+  },
+  "4046363948055508849": {
+    "processedAt": "2026-12-06T23:33:35.720Z",
+    "method": "skipped",
+    "reason": "not-a-cultural-event",
+    "eventIds": []
+  },
+  "4045539572070836866": {
+    "processedAt": "2026-12-06T23:33:20.015Z",
+    "method": "heuristic",
+    "reason": null,
+    "eventIds": [
+      "ig-rcrockmaracatu-4045539572070836866-0"
+    ]
+  },
+  "4046367963757631673": {
+    "processedAt": "2026-12-06T23:33:21.832Z",
+    "method": "heuristic",
+    "reason": null,
+    "eventIds": [
+      "ig-rcrockmaracatu-4046367963757631673-0"
+    ]
+  },
+  "4046244207156856506": {
+    "processedAt": "2026-12-06T23:33:22.357Z",
+    "method": "heuristic",
+    "reason": null,
+    "eventIds": [
+      "ig-museutheobrandao-4046244207156856506-0"
+    ]
+  },
+  "4045513545240096549": {
+    "processedAt": "2026-12-06T23:33:22.811Z",
+    "method": "heuristic",
+    "reason": null,
+    "eventIds": [
+      "ig-museutheobrandao-4045513545240096549-0"
+    ]
+  },
+  "4046187814382260314": {
+    "processedAt": "2026-12-06T23:33:24.054Z",
+    "method": "heuristic",
+    "reason": null,
+    "eventIds": [
+      "ig-museutheobrandao-4046187814382260314-0"
+    ]
+  },
+  "4046448095336689259": {
+    "processedAt": "2026-12-06T23:33:25.718Z",
+    "method": "heuristic",
+    "reason": null,
+    "eventIds": [
+      "ig-museutheobrandao-4046448095336689259-0"
+    ]
   }
 }
