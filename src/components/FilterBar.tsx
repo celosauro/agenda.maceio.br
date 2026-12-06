@@ -1,5 +1,6 @@
 import { EventCategory, CATEGORY_CONFIG } from '../types/event';
 import type { DateFilter } from '../types/event';
+import { DATE_FILTERS } from '../utils/dateFilters';
 
 interface CategoryFilterProps {
   selectedCategories: EventCategory[];
@@ -12,17 +13,6 @@ interface DateFilterBarProps {
   onClearFilters: () => void;
   hasActiveFilters: boolean;
 }
-
-const DATE_FILTERS: { value: DateFilter; label: string }[] = [
-  { value: 'next-days', label: 'Próximos dias' },
-  { value: 'today', label: 'Hoje' },
-  { value: 'tomorrow', label: 'Amanhã' },
-  { value: 'weekend', label: 'Este fim de semana' },
-  { value: 'next-week', label: 'Semana que vem' },
-  { value: 'all', label: 'Qualquer data' },
-];
-
-export { DATE_FILTERS };
 
 export function CategoryFilter({
   selectedCategories,
@@ -170,20 +160,3 @@ export function DateFilterBar({
   );
 }
 
-// Mantém export legado para compatibilidade
-export function FilterBar(props: CategoryFilterProps & DateFilterBarProps) {
-  return (
-    <nav className="flex flex-col gap-4" aria-label="Filtros de eventos">
-      <CategoryFilter 
-        selectedCategories={props.selectedCategories} 
-        onCategoryToggle={props.onCategoryToggle} 
-      />
-      <DateFilterBar 
-        selectedDateFilter={props.selectedDateFilter}
-        onDateFilterChange={props.onDateFilterChange}
-        onClearFilters={props.onClearFilters}
-        hasActiveFilters={props.hasActiveFilters}
-      />
-    </nav>
-  );
-}

@@ -1,7 +1,7 @@
 export { Header } from './Header';
 export { Footer } from './Footer';
 export { Wordmark, BrandMark } from './Wordmark';
-export { FilterBar, CategoryFilter, DateFilterBar } from './FilterBar';
+export { CategoryFilter, DateFilterBar } from './FilterBar';
 export { MobileFiltersSheet } from './MobileFiltersSheet';
 export { EventCard } from './EventCard';
 export { FeaturedCarousel } from './FeaturedCarousel';
@@ -14,4 +14,4 @@ export { ToastHost } from './Toast';
 export { AdSlot } from './AdSlot';
 export { CookieConsent } from './CookieConsent';
 export { FeedbackWidget } from './FeedbackWidget';
-export { DATE_FILTERS } from './FilterBar';
+export { DATE_FILTERS } from '../utils/dateFilters';

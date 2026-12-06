@@ -75,16 +75,6 @@
   ],
   "dates": [
     {
-      "key": "all",
-      "slug": "eventos",
-      "path": "/eventos/",
-      "shortLabel": "Todos",
-      "h1": "Todos os eventos em Maceió",
-      "title": "Eventos em Maceió: agenda completa — Agenda Maceió",
-      "description": "Agenda completa de eventos em Maceió: shows, teatro, festivais, stand-up, exposições, cinema, dança e barzinhos.",
-      "intro": "A agenda cultural de Maceió reunida em um só lugar. Veja todos os próximos eventos e encontre o que fazer na cidade."
-    },
-    {
       "key": "today",
       "slug": "eventos-hoje",
       "path": "/eventos-hoje/",
@@ -113,6 +103,16 @@
       "title": "Próximos eventos em Maceió: 7 dias — Agenda Maceió",
       "description": "Próximos eventos em Maceió nos próximos 7 dias: shows, teatro, festivais, stand-up e barzinhos.",
       "intro": "Os eventos que acontecem nos próximos sete dias em Maceió, com datas, horários e locais."
+    },
+    {
+      "key": "all",
+      "slug": "eventos",
+      "path": "/eventos/",
+      "shortLabel": "Todos",
+      "h1": "Todos os eventos em Maceió",
+      "title": "Eventos em Maceió: agenda completa — Agenda Maceió",
+      "description": "Agenda completa de eventos em Maceió: shows, teatro, festivais, stand-up, exposições, cinema, dança e barzinhos.",
+      "intro": "A agenda cultural de Maceió reunida em um só lugar. Veja todos os próximos eventos e encontre o que fazer na cidade."
     }
   ]
 }

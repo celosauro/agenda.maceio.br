@@ -148,7 +148,7 @@ export function useEventFilters(): UseEventFiltersReturn {
     navigate({ search: '' }, { replace: true });
   }, [navigate]);
 
-  // O default "Próximos dias" não conta como filtro ativo na UI:
+  // O default "Próximos 7 dias" não conta como filtro ativo na UI:
   // evita a mensagem "filtrado" sem que o usuário tenha filtrado algo.
   const hasActiveFilters =
     search !== '' || categories.length > 0 || (dateFilter !== 'all' && dateFilter !== 'next-days');
@@ -157,7 +157,7 @@ export function useEventFilters(): UseEventFiltersReturn {
   // continua sendo a home, mas não queremos indexar combinações de filtros.
   const isFilteredView = searchParams.toString().length > 0;
 
-  // Contagem exibida no gatilho mobile: ignora o filtro padrão "Próximos dias"
+  // Contagem exibida no gatilho mobile: ignora o filtro padrão "Próximos 7 dias"
   const activeFilterCount =
     categories.length +
     (dateFilter !== 'next-days' ? 1 : 0) +

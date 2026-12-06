@@ -26,6 +26,7 @@ const EXPLORE_LINKS = [
   { label: 'Todos os eventos', to: datePath('all') },
   { label: 'Eventos de hoje', to: datePath('today') },
   { label: 'Fim de semana', to: datePath('weekend') },
+  { label: 'Próximos 7 dias', to: datePath('next-days') },
 ] as const;
 
 // Categorias saem do enum central: incluir uma nova no tipo já a publica aqui.
@@ -111,7 +112,8 @@ export function Footer({ backLink = false, mobileBar = 'lg', shareAgenda = false
             </Link>
             <p className="mt-4 max-w-sm text-sm leading-relaxed text-gray-300">
               Conectando você aos melhores eventos de entretenimento e cultura da capital
-              alagoana.
+              alagoana: shows, teatro, festivais, stand-up, exposições e muito mais.
+              Encontre o próximo evento e veja horário, local e como chegar.
             </p>
             <p className="mt-3 max-w-sm text-sm leading-relaxed text-gray-400">
               Um projeto aberto, feito com carinho para a comunidade maceioense.

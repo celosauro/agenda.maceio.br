@@ -48,7 +48,6 @@ function CollectionPage({ page, events, venueAddress }: CollectionPageProps) {
     robots: 'index, follow, max-image-preview:large, max-snippet:-1',
   });
 
-  const otherDates = LANDING_PAGES.dates.filter((item) => item.path !== page.path);
   const otherCategories = LANDING_PAGES.categories.filter(
     (item) => item.path !== page.path,
   );
@@ -91,7 +90,7 @@ function CollectionPage({ page, events, venueAddress }: CollectionPageProps) {
             </li>
             <li aria-hidden="true">›</li>
             <li aria-current="page" className="text-gray-700 dark:text-slate-200">
-              {page.h1}
+              {page.shortLabel ?? page.h1}
             </li>
           </ol>
         </nav>
@@ -160,21 +159,6 @@ function CollectionPage({ page, events, venueAddress }: CollectionPageProps) {
           </h2>
           <nav aria-label="Categorias de eventos" className="mt-3 flex flex-wrap gap-2">
             {otherCategories.map((item) => (
-              <Link
-                key={item.path}
-                to={item.path}
-                className="inline-flex min-h-11 items-center rounded-lg border border-gray-200 bg-white px-3 text-sm text-gray-700 hover:border-sky-300 hover:text-sky-700 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-300 dark:hover:border-sky-600 dark:hover:text-sky-300"
-              >
-                {item.h1}
-              </Link>
-            ))}
-          </nav>
-
-          <h2 className="mt-6 text-sm font-semibold uppercase tracking-wide text-gray-500 dark:text-slate-400">
-            Outras datas
-          </h2>
-          <nav aria-label="Outras datas" className="mt-3 flex flex-wrap gap-2">
-            {otherDates.map((item) => (
               <Link
                 key={item.path}
                 to={item.path}

@@ -1,6 +1,5 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import type { MouseEvent } from 'react';
-import { Link } from 'react-router-dom';
 import { SlidersHorizontal } from 'lucide-react';
 import {
   Header,
@@ -16,7 +15,6 @@ import {
 import { useEventFilters } from '../hooks/useEventFilters';
 import { usePageMeta } from '../hooks/usePageMeta';
 import { generateEventSlug } from '../utils/date';
-import { datePath } from '../utils/landingPages';
 import { readLastVisited, clearLastVisited } from '../utils/lastVisited';
 
 export const HOME_TITLE = 'Agenda Maceió - Eventos, Shows e Cultura';
@@ -170,32 +168,11 @@ export function HomePage() {
           tabIndex={-1}
           className="flex-1 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-3 pb-28 lg:pb-8 w-full focus:outline-none"
         >
-          {/* H1 visível: reforça a intenção principal da home. */}
-          <div className="mb-6">
-            <h1 className="text-2xl font-bold tracking-tight text-gray-900 sm:text-3xl dark:text-slate-100">
-              Eventos em Maceió
-            </h1>
-            <p className="mt-2 max-w-3xl text-sm leading-relaxed text-gray-600 sm:text-base dark:text-slate-300">
-              Shows, teatro, festivais, stand-up, exposições e cultura na capital alagoana.
-              Encontre o próximo evento e veja horário, local e como chegar.
-            </p>
-            <nav aria-label="Explorar a agenda" className="mt-4 flex flex-wrap gap-2 text-sm">
-              {[
-                { label: 'Hoje', to: datePath('today') },
-                { label: 'Fim de semana', to: datePath('weekend') },
-                { label: 'Próximos 7 dias', to: datePath('next-days') },
-                { label: 'Todos os eventos', to: datePath('all') },
-              ].map((link) => (
-                <Link
-                  key={link.to}
-                  to={link.to}
-                  className="inline-flex min-h-11 items-center rounded-full border border-gray-200 bg-white px-4 font-medium text-sky-700 transition-colors hover:border-sky-300 hover:bg-sky-50 dark:border-slate-700 dark:bg-slate-900 dark:text-sky-300 dark:hover:border-sky-600 dark:hover:bg-sky-900/20"
-                >
-                  {link.label}
-                </Link>
-              ))}
-            </nav>
-          </div>
+          {/* H1 apenas para leitores de tela e crawlers: o topo visual da home
+              começa no carrossel (padrão Sympla). O texto de apoio vive no
+              rodapé; manter o H1 no DOM preserva a âncora de SEO da home e a
+              regra de 1 H1 por página do verify-seo. */}
+          <h1 className="sr-only">Eventos em Maceió</h1>
 
           {/* Carrossel de destaques no formato Sympla */}
           {featuredEvents.length > 0 && <FeaturedCarousel events={featuredEvents} />}
@@ -206,21 +183,21 @@ export function HomePage() {
             className="mb-8 hidden bg-white p-6 rounded-2xl shadow-sm border border-gray-100 lg:block dark:border-slate-800 dark:bg-slate-900"
           >
             <div className="space-y-6">
-              {/* Filtro de Categorias */}
-              <CategoryFilter
-                selectedCategories={categories}
-                onCategoryToggle={toggleCategory}
-              />
-
-              {/* Divider */}
-              <div className="border-t border-gray-100 dark:border-slate-800" />
-
-              {/* Filtro de Data */}
+              {/* Filtro de Data — intenção primária, vem primeiro */}
               <DateFilterBar
                 selectedDateFilter={dateFilter}
                 onDateFilterChange={setDateFilter}
                 onClearFilters={clearFilters}
                 hasActiveFilters={hasActiveFilters}
+              />
+
+              {/* Divider */}
+              <div className="border-t border-gray-100 dark:border-slate-800" />
+
+              {/* Filtro de Categorias */}
+              <CategoryFilter
+                selectedCategories={categories}
+                onCategoryToggle={toggleCategory}
               />
             </div>
           </div>
@@ -235,18 +212,18 @@ export function HomePage() {
             returnFocusTo={mobileTriggerRef}
           >
             <div className="space-y-6">
-              <CategoryFilter
-                selectedCategories={categories}
-                onCategoryToggle={toggleCategory}
-              />
-
-              <div className="border-t border-gray-100 dark:border-slate-800" />
-
               <DateFilterBar
                 selectedDateFilter={dateFilter}
                 onDateFilterChange={setDateFilter}
                 onClearFilters={clearFilters}
                 hasActiveFilters={false}
+              />
+
+              <div className="border-t border-gray-100 dark:border-slate-800" />
+
+              <CategoryFilter
+                selectedCategories={categories}
+                onCategoryToggle={toggleCategory}
               />
             </div>
           </MobileFiltersSheet>

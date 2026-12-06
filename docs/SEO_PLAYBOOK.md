@@ -24,6 +24,11 @@ Regra: cada intenção deve ter **uma URL estável**, com canonical próprio e
 conteúdo único. Filtros por query string (`?categories=`, `?date=`) continuam
 sendo atalhos de interface, não páginas de SEO.
 
+Nota: o H1 da home (`Eventos em Maceió`) é `sr-only` — o topo visual começa no
+carrossel, como na Sympla — e o texto de apoio vive no rodapé. Não remova o H1
+do DOM: ele é a âncora da intenção principal da home, e o `verify-seo` exige
+exatamente 1 H1 por página, inclusive no HTML pré-renderizado.
+
 ---
 
 ## 2. Rotina semanal

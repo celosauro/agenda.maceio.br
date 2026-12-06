@@ -498,8 +498,7 @@ function renderHomeContent(events) {
     <a href="${escapeHtml(DATE_PATHS.get('all') || '/eventos/')}" style="color:#0369a1;text-decoration:none;font-size:0.9rem">Ver todos os eventos</a>
   </header>
   <main style="padding:32px 0">
-    <h1 style="margin:0 0 12px;font-size:2rem;line-height:1.2">Eventos em Maceió</h1>
-    <p style="margin:0 0 16px;max-width:780px;color:#475569">Shows, teatro, festivais, stand-up, exposições e cultura na capital alagoana. Encontre o próximo evento e veja horário, local e como chegar.</p>
+    <h1 style="position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0">Eventos em Maceió</h1>
     <nav aria-label="Categorias de eventos" style="margin:0 0 8px;font-size:0.95rem"><strong>Categorias:</strong> ${categoryLinks}</nav>
     <p style="margin:0 0 28px;font-size:0.95rem"><strong>Atalhos:</strong> <a href="${escapeHtml(DATE_PATHS.get('today') || '/eventos-hoje/')}" style="color:#0369a1">Eventos de hoje</a> · <a href="${escapeHtml(DATE_PATHS.get('weekend') || '/eventos/fim-de-semana/')}" style="color:#0369a1">Fim de semana</a> · <a href="${escapeHtml(DATE_PATHS.get('all') || '/eventos/')}" style="color:#0369a1">Todos os eventos</a></p>
     <h2 style="margin:0 0 8px;font-size:1.35rem">Próximos eventos</h2>
@@ -511,6 +510,7 @@ function renderHomeContent(events) {
     <p style="margin:24px 0 0"><a href="${escapeHtml(DATE_PATHS.get('all') || '/eventos/')}" style="color:#0369a1;font-weight:600">Ver todos os eventos em Maceió</a></p>
   </main>
   <footer style="padding-top:20px;border-top:1px solid #e2e8f0;color:#64748b;font-size:0.85rem">
+    <p style="margin:0 0 8px">Conectando você aos melhores eventos de entretenimento e cultura da capital alagoana: shows, teatro, festivais, stand-up, exposições e muito mais. Encontre o próximo evento e veja horário, local e como chegar.</p>
     <p style="margin:0">Agenda Maceió · <a href="/about.html" style="color:#0369a1">Sobre</a> · <a href="/contact.html" style="color:#0369a1">Contato</a> · <a href="/privacy-policy.html" style="color:#0369a1">Privacidade</a></p>
   </footer>
 </div>`;
