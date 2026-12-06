@@ -1303,5 +1303,174 @@
     "method": "skipped",
     "reason": "not-a-cultural-event",
     "eventIds": []
+  },
+  "4045804768351936652": {
+    "processedAt": "2026-12-06T06:24:47.841Z",
+    "method": "heuristic",
+    "reason": null,
+    "eventIds": [
+      "ig-botecolugarnenhum-4045804768351936652-0"
+    ]
+  },
+  "4045785532247715600": {
+    "processedAt": "2026-12-06T06:24:49.216Z",
+    "method": "heuristic",
+    "reason": null,
+    "eventIds": [
+      "ig-botecodocervejeiro_-4045785532247715600-0"
+    ]
+  },
+  "4045811534566909378": {
+    "processedAt": "2026-12-06T06:24:49.534Z",
+    "method": "heuristic",
+    "reason": null,
+    "eventIds": [
+      "ig-botecodocervejeiro_-4045811534566909378-0"
+    ]
+  },
+  "4045749211824954056": {
+    "processedAt": "2026-12-06T06:25:07.382Z",
+    "method": "heuristic",
+    "reason": null,
+    "eventIds": [
+      "ig-rexjazzbar-4045749211824954056-0"
+    ]
+  },
+  "4045673848452889979": {
+    "processedAt": "2026-12-06T06:25:11.051Z",
+    "method": "skipped",
+    "reason": "not-a-cultural-event",
+    "eventIds": []
+  },
+  "4045695664453145198": {
+    "processedAt": "2026-12-06T06:25:14.825Z",
+    "method": "gemini",
+    "reason": null,
+    "eventIds": [
+      "ig-rexjazzbar-4045695664453145198-0"
+    ]
+  },
+  "4045515567149636206": {
+    "processedAt": "2026-12-06T06:25:15.917Z",
+    "method": "heuristic",
+    "reason": null,
+    "eventIds": [
+      "ig-popfuzzpub-4045515567149636206-0"
+    ]
+  },
+  "4045785619132570015": {
+    "processedAt": "2026-12-06T06:25:18.742Z",
+    "method": "skipped",
+    "reason": "not-a-cultural-event",
+    "eventIds": []
+  },
+  "4045832891075696275": {
+    "processedAt": "2026-12-06T06:25:16.560Z",
+    "method": "gemini",
+    "reason": null,
+    "eventIds": [
+      "ig-estaiadachoperia-4045832891075696275-0"
+    ]
+  },
+  "4045881077255208738": {
+    "processedAt": "2026-12-06T06:25:20.506Z",
+    "method": "skipped",
+    "reason": "not-a-cultural-event",
+    "eventIds": []
+  },
+  "4045520138710028900": {
+    "processedAt": "2026-12-06T06:24:43.941Z",
+    "method": "heuristic",
+    "reason": null,
+    "eventIds": [
+      "ig-torresmosmcz-4045520138710028900-0"
+    ]
+  },
+  "4010708863938577778": {
+    "processedAt": "2026-12-06T06:24:44.017Z",
+    "method": "heuristic",
+    "reason": null,
+    "eventIds": [
+      "ig-villafarol-4010708863938577778-0"
+    ]
+  },
+  "4045749905494798977": {
+    "processedAt": "2026-12-06T06:24:46.497Z",
+    "method": "skipped",
+    "reason": "not-a-cultural-event",
+    "eventIds": []
+  },
+  "4044680333479108425": {
+    "processedAt": "2026-12-06T06:24:50.153Z",
+    "method": "gemini",
+    "reason": null,
+    "eventIds": [
+      "ig-bandamofio-4044680333479108425-0",
+      "ig-bandamofio-4044680333479108425-1",
+      "ig-bandamofio-4044680333479108425-2",
+      "ig-bandamofio-4044680333479108425-3"
+    ]
+  },
+  "4044805379774809105": {
+    "processedAt": "2026-12-06T06:24:53.952Z",
+    "method": "skipped",
+    "reason": "not-a-cultural-event",
+    "eventIds": []
+  },
+  "3963166119636131164": {
+    "processedAt": "2026-12-06T06:24:54.700Z",
+    "method": "heuristic",
+    "reason": null,
+    "eventIds": [
+      "ig-coletivoafrocaete_al-3963166119636131164-0"
+    ]
+  },
+  "3965908962948267875": {
+    "processedAt": "2026-12-06T06:24:56.291Z",
+    "method": "heuristic",
+    "reason": null,
+    "eventIds": [
+      "ig-coletivoafrocaete_al-3965908962948267875-0"
+    ]
+  },
+  "3959992494939274042": {
+    "processedAt": "2026-12-06T06:24:59.730Z",
+    "method": "skipped",
+    "reason": "not-a-cultural-event",
+    "eventIds": []
+  },
+  "4045565456965464124": {
+    "processedAt": "2026-12-06T06:25:00.639Z",
+    "method": "heuristic",
+    "reason": null,
+    "eventIds": [
+      "ig-nakan-pub-4045565456965464124-0"
+    ]
+  },
+  "4045526546084606899": {
+    "processedAt": "2026-12-06T06:25:01.328Z",
+    "method": "heuristic",
+    "reason": null,
+    "eventIds": [
+      "ig-nakan-pub-4045526546084606899-0"
+    ]
+  },
+  "4045064129570402461": {
+    "processedAt": "2026-12-06T06:25:02.923Z",
+    "method": "skipped",
+    "reason": "no-event-signal",
+    "eventIds": []
+  },
+  "3845717613700063714": {
+    "processedAt": "2026-12-06T06:25:05.033Z",
+    "method": "skipped",
+    "reason": "not-a-cultural-event",
+    "eventIds": []
+  },
+  "3958011565105918302": {
+    "processedAt": "2026-12-06T06:25:08.133Z",
+    "method": "skipped",
+    "reason": "not-a-cultural-event",
+    "eventIds": []
   }
 }
