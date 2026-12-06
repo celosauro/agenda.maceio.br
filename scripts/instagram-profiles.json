@@ -875,6 +875,83 @@
       "scrapeStories": false,
       "maxPosts": 5,
       "autoAdded": true
+    },
+    {
+      "username": "festadesaopedromaceio",
+      "category": "SHOW",
+      "name": "Festa de São Pedro - Ponta Verde",
+      "defaultLocation": "Festa de São Pedro - Ponta Verde",
+      "defaultAddress": "Maceió - AL",
+      "enabled": true,
+      "scrapeStories": false,
+      "maxPosts": 5,
+      "autoAdded": true
+    },
+    {
+      "username": "festivalficpop",
+      "category": "FESTIVAL",
+      "name": "FICPOP",
+      "defaultLocation": "FICPOP",
+      "defaultAddress": "Maceió - AL",
+      "enabled": true,
+      "scrapeStories": false,
+      "maxPosts": 5,
+      "autoAdded": true
+    },
+    {
+      "username": "festivalvivarock",
+      "category": "FESTIVAL",
+      "name": "Viva Rock",
+      "defaultLocation": "Viva Rock",
+      "defaultAddress": "Maceió - AL",
+      "enabled": true,
+      "scrapeStories": false,
+      "maxPosts": 5,
+      "autoAdded": true
+    },
+    {
+      "username": "negritudefestival",
+      "category": "FESTIVAL",
+      "name": "negritudefestival",
+      "defaultLocation": "negritudefestival",
+      "defaultAddress": "Maceió - AL",
+      "enabled": true,
+      "scrapeStories": false,
+      "maxPosts": 5,
+      "autoAdded": true
+    },
+    {
+      "username": "oxetoberfest",
+      "category": "FESTIVAL",
+      "name": "Ôxetoberfest Maceió",
+      "defaultLocation": "Ôxetoberfest Maceió",
+      "defaultAddress": "Maceió - AL",
+      "enabled": true,
+      "scrapeStories": false,
+      "maxPosts": 5,
+      "autoAdded": true
+    },
+    {
+      "username": "rcrockmaracatu",
+      "category": "SHOW",
+      "name": "Rock Maracatu",
+      "defaultLocation": "Rock Maracatu",
+      "defaultAddress": "Maceió - AL",
+      "enabled": true,
+      "scrapeStories": false,
+      "maxPosts": 5,
+      "autoAdded": true
+    },
+    {
+      "username": "museutheobrandao",
+      "category": "EXPOSICAO",
+      "name": "Museu Théo Brandão",
+      "defaultLocation": "Museu Théo Brandão",
+      "defaultAddress": "Maceió - AL",
+      "enabled": true,
+      "scrapeStories": false,
+      "maxPosts": 5,
+      "autoAdded": true
     }
   ]
 }
