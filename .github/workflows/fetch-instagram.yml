@@ -26,7 +26,7 @@ concurrency:
 
 env:
   APIFY_ACTOR_ID: ${{ vars.APIFY_ACTOR_ID || 'shu8hvrXbJbY3Eb9W' }}
-  APIFY_POSTS_NEWER_THAN: ${{ vars.APIFY_POSTS_NEWER_THAN || '2 days' }}
+  APIFY_POSTS_NEWER_THAN: ${{ vars.APIFY_POSTS_NEWER_THAN || '1 day' }}
   GEMINI_MODEL: ${{ vars.GEMINI_MODEL || 'gemini-3.5-flash-lite' }}
   APIFY_PROFILE_CHUNK_SIZE: ${{ vars.APIFY_PROFILE_CHUNK_SIZE || '10' }}
   MAX_PROFILES: ${{ vars.MAX_PROFILES || '200' }}

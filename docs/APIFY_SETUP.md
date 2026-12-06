@@ -55,7 +55,7 @@ Payload enviado pelo pipeline:
   "directUrls": ["https://www.instagram.com/maikaimaceio"],
   "resultsType": "posts",
   "resultsLimit": 5,
-  "onlyPostsNewerThan": "2 days"
+  "onlyPostsNewerThan": "1 day"
 }
 ```
 
@@ -98,7 +98,7 @@ curl -s -X POST \
     "directUrls": ["https://www.instagram.com/maikaimaceio"],
     "resultsType": "posts",
     "resultsLimit": 1,
-    "onlyPostsNewerThan": "2 days"
+    "onlyPostsNewerThan": "1 day"
   }'
 ```
 
@@ -207,7 +207,7 @@ Conteúdo:
 # Apify (obrigatório)
 APIFY_TOKEN=apify_api_xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
 APIFY_ACTOR_ID=shu8hvrXbJbY3Eb9W
-APIFY_POSTS_NEWER_THAN=2 days
+APIFY_POSTS_NEWER_THAN=1 day
 
 # Gemini (opcional)
 GEMINI_API_KEY=AIzaSyXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX
@@ -233,7 +233,7 @@ GOOGLE_PROFILES_SHEET_NAME=Perfis
 |---|---|---|---|
 | `APIFY_TOKEN` | Sim | — | Apify |
 | `APIFY_ACTOR_ID` | Não | `shu8hvrXbJbY3Eb9W` | Apify |
-| `APIFY_POSTS_NEWER_THAN` | Não | `2 days` | Janela de coleta |
+| `APIFY_POSTS_NEWER_THAN` | Não | `1 day` | Janela de coleta (24h) |
 | `APIFY_PROFILE_CHUNK_SIZE` | Não | `10` | Perfis por job da matrix no GitHub Actions |
 | `GEMINI_API_KEY` | Só para o fallback | — | Gemini |
 | `GEMINI_MODEL` | Não | `gemini-3.5-flash-lite` | Gemini |
@@ -407,7 +407,7 @@ https://github.com/<OWNER>/<REPO>/settings/variables/actions
 | Variável | Valor |
 |---|---|
 | `APIFY_ACTOR_ID` | `shu8hvrXbJbY3Eb9W` |
-| `APIFY_POSTS_NEWER_THAN` | `2 days` |
+| `APIFY_POSTS_NEWER_THAN` | `1 day` |
 | `GEMINI_MODEL` | `gemini-3.5-flash-lite` |
 
 ### 5.3 Via GitHub CLI
@@ -438,7 +438,7 @@ env:
   APIFY_TOKEN: ${{ secrets.APIFY_TOKEN }}
   GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
   APIFY_ACTOR_ID: ${{ vars.APIFY_ACTOR_ID || 'shu8hvrXbJbY3Eb9W' }}
-  APIFY_POSTS_NEWER_THAN: ${{ vars.APIFY_POSTS_NEWER_THAN || '2 days' }}
+  APIFY_POSTS_NEWER_THAN: ${{ vars.APIFY_POSTS_NEWER_THAN || '1 day' }}
   APIFY_PROFILE_CHUNK_SIZE: ${{ vars.APIFY_PROFILE_CHUNK_SIZE || '10' }}
   MAX_PROFILES: ${{ vars.MAX_PROFILES || '200' }}
   MAX_NEW_PER_RUN: ${{ vars.MAX_NEW_PER_RUN || '10' }}

@@ -353,7 +353,7 @@ export async function runPipeline(options = {}) {
 
   const apifyToken = process.env.APIFY_TOKEN;
   const actorId = process.env.APIFY_ACTOR_ID || DEFAULT_ACTOR_ID;
-  const postsNewerThan = process.env.APIFY_POSTS_NEWER_THAN || '2 days';
+  const postsNewerThan = process.env.APIFY_POSTS_NEWER_THAN || '1 day';
   const geminiKey = process.env.GEMINI_API_KEY;
   const geminiModel = process.env.GEMINI_MODEL || 'gemini-3.5-flash-lite';
 
