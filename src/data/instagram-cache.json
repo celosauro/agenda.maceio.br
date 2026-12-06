@@ -1472,5 +1472,261 @@
     "method": "skipped",
     "reason": "not-a-cultural-event",
     "eventIds": []
+  },
+  "4029007846201434045": {
+    "processedAt": "2026-12-06T20:01:25.974Z",
+    "method": "heuristic",
+    "reason": null,
+    "eventIds": [
+      "ig-maceioreggaefestival-4029007846201434045-0"
+    ]
+  },
+  "4045675946502727412": {
+    "processedAt": "2026-12-06T20:01:26.166Z",
+    "method": "heuristic",
+    "reason": null,
+    "eventIds": [
+      "ig-mutum-br-4045675946502727412-0"
+    ]
+  },
+  "4045484960457943335": {
+    "processedAt": "2026-12-06T20:01:28.350Z",
+    "method": "skipped",
+    "reason": "not-a-cultural-event",
+    "eventIds": []
+  },
+  "4046183195581280119": {
+    "processedAt": "2026-12-06T20:01:29.506Z",
+    "method": "heuristic",
+    "reason": null,
+    "eventIds": [
+      "ig-baile_charme_mcz-4046183195581280119-0"
+    ]
+  },
+  "4045462776623584508": {
+    "processedAt": "2026-12-06T20:01:30.705Z",
+    "method": "heuristic",
+    "reason": null,
+    "eventIds": [
+      "ig-confraria_do_rei_-4045462776623584508-0"
+    ]
+  },
+  "4045694966310573085": {
+    "processedAt": "2026-12-06T20:01:33.778Z",
+    "method": "gemini",
+    "reason": null,
+    "eventIds": [
+      "ig-confraria_do_rei_-4045694966310573085-0"
+    ]
+  },
+  "4046193601905378551": {
+    "processedAt": "2026-12-06T20:01:34.971Z",
+    "method": "heuristic",
+    "reason": null,
+    "eventIds": [
+      "ig-confraria_do_rei_-4046193601905378551-0"
+    ]
+  },
+  "4046169595422825522": {
+    "processedAt": "2026-12-06T20:01:00.584Z",
+    "method": "heuristic",
+    "reason": null,
+    "eventIds": [
+      "ig-estaiadachoperia-4046169595422825522-0"
+    ]
+  },
+  "4042146899381767180": {
+    "processedAt": "2026-12-06T20:01:04.842Z",
+    "method": "gemini",
+    "reason": null,
+    "eventIds": [
+      "ig-lordenelson-4042146899381767180-0",
+      "ig-lordenelson-4042146899381767180-1",
+      "ig-lordenelson-4042146899381767180-2"
+    ]
+  },
+  "4036802746417106428": {
+    "processedAt": "2026-12-06T20:00:52.338Z",
+    "method": "heuristic",
+    "reason": null,
+    "eventIds": [
+      "ig-rockemdobrofc-4036802746417106428-0"
+    ]
+  },
+  "4023030320667509765": {
+    "processedAt": "2026-12-06T20:00:52.955Z",
+    "method": "heuristic",
+    "reason": null,
+    "eventIds": [
+      "ig-rockemdobrofc-4023030320667509765-0"
+    ]
+  },
+  "4039718154807772812": {
+    "processedAt": "2026-12-06T20:00:54.495Z",
+    "method": "heuristic",
+    "reason": null,
+    "eventIds": [
+      "ig-rockemdobrofc-4039718154807772812-0"
+    ]
+  },
+  "4044984622063806101": {
+    "processedAt": "2026-12-06T20:00:56.813Z",
+    "method": "gemini",
+    "reason": null,
+    "eventIds": [
+      "ig-rockmaceio-4044984622063806101-0"
+    ]
+  },
+  "3247715438422791641": {
+    "processedAt": "2026-12-06T20:00:59.517Z",
+    "method": "skipped",
+    "reason": "not-a-cultural-event",
+    "eventIds": []
+  },
+  "3262953671271232947": {
+    "processedAt": "2026-12-06T20:01:02.426Z",
+    "method": "skipped",
+    "reason": "not-a-cultural-event",
+    "eventIds": []
+  },
+  "4017254812541642767": {
+    "processedAt": "2026-12-06T20:01:03.402Z",
+    "method": "heuristic",
+    "reason": null,
+    "eventIds": [
+      "ig-rolezinhodosambamcz-4017254812541642767-0"
+    ]
+  },
+  "4045488369454248233": {
+    "processedAt": "2026-12-06T20:01:04.629Z",
+    "method": "heuristic",
+    "reason": null,
+    "eventIds": [
+      "ig-forrozinho_mcz-4045488369454248233-0"
+    ]
+  },
+  "4042686645601505028": {
+    "processedAt": "2026-12-06T20:01:05.550Z",
+    "method": "heuristic",
+    "reason": null,
+    "eventIds": [
+      "ig-forrozinho_mcz-4042686645601505028-0"
+    ]
+  },
+  "3961024367394426139": {
+    "processedAt": "2026-12-06T20:01:10.878Z",
+    "method": "gemini",
+    "reason": null,
+    "eventIds": [
+      "ig-simbora_dancar_mcz-3961024367394426139-0",
+      "ig-simbora_dancar_mcz-3961024367394426139-1",
+      "ig-simbora_dancar_mcz-3961024367394426139-2",
+      "ig-simbora_dancar_mcz-3961024367394426139-3",
+      "ig-simbora_dancar_mcz-3961024367394426139-4",
+      "ig-simbora_dancar_mcz-3961024367394426139-5",
+      "ig-simbora_dancar_mcz-3961024367394426139-6",
+      "ig-simbora_dancar_mcz-3961024367394426139-7",
+      "ig-simbora_dancar_mcz-3961024367394426139-8",
+      "ig-simbora_dancar_mcz-3961024367394426139-9"
+    ]
+  },
+  "4046368324987713215": {
+    "processedAt": "2026-12-06T20:01:10.507Z",
+    "method": "skipped",
+    "reason": "not-a-cultural-event",
+    "eventIds": []
+  },
+  "4039734518406731614": {
+    "processedAt": "2026-12-06T20:01:12.339Z",
+    "method": "heuristic",
+    "reason": null,
+    "eventIds": [
+      "ig-teatrodeodoro-4039734518406731614-0"
+    ]
+  },
+  "4042523830209017989": {
+    "processedAt": "2026-12-06T20:01:14.728Z",
+    "method": "skipped",
+    "reason": "not-a-cultural-event",
+    "eventIds": []
+  },
+  "4046370904039973783": {
+    "processedAt": "2026-12-06T20:01:15.496Z",
+    "method": "heuristic",
+    "reason": null,
+    "eventIds": [
+      "ig-mostrasururu-4046370904039973783-0"
+    ]
+  },
+  "4031177706847155945": {
+    "processedAt": "2026-12-06T20:01:17.840Z",
+    "method": "skipped",
+    "reason": "not-a-cultural-event",
+    "eventIds": []
+  },
+  "4028306997707879004": {
+    "processedAt": "2026-12-06T20:01:18.888Z",
+    "method": "heuristic",
+    "reason": null,
+    "eventIds": [
+      "ig-mostrasururu-4028306997707879004-0"
+    ]
+  },
+  "4044244135444808734": {
+    "processedAt": "2026-12-06T20:01:20.007Z",
+    "method": "heuristic",
+    "reason": null,
+    "eventIds": [
+      "ig-gajuru_-4044244135444808734-0"
+    ]
+  },
+  "4041885517078817336": {
+    "processedAt": "2026-12-06T20:01:20.962Z",
+    "method": "heuristic",
+    "reason": null,
+    "eventIds": [
+      "ig-gajuru_-4041885517078817336-0"
+    ]
+  },
+  "4033373374374317605": {
+    "processedAt": "2026-12-06T20:01:22.874Z",
+    "method": "heuristic",
+    "reason": null,
+    "eventIds": [
+      "ig-gajuru_-4033373374374317605-0"
+    ]
+  },
+  "4045617217187407285": {
+    "processedAt": "2026-12-06T20:01:25.858Z",
+    "method": "skipped",
+    "reason": "not-a-cultural-event",
+    "eventIds": []
+  },
+  "4041891715855021258": {
+    "processedAt": "2026-12-06T20:01:29.235Z",
+    "method": "gemini",
+    "reason": null,
+    "eventIds": [
+      "ig-mercadodasartes31-4041891715855021258-0",
+      "ig-mercadodasartes31-4041891715855021258-1",
+      "ig-mercadodasartes31-4041891715855021258-2",
+      "ig-mercadodasartes31-4041891715855021258-3"
+    ]
+  },
+  "4045537380549902999": {
+    "processedAt": "2026-12-06T20:01:29.484Z",
+    "method": "heuristic",
+    "reason": null,
+    "eventIds": [
+      "ig-mercadodasartes31-4045537380549902999-0"
+    ]
+  },
+  "3625253307959607062": {
+    "processedAt": "2026-12-06T20:01:30.155Z",
+    "method": "heuristic",
+    "reason": null,
+    "eventIds": [
+      "ig-mhnufal-3625253307959607062-0"
+    ]
   }
 }
