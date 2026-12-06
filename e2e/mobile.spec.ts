@@ -12,7 +12,7 @@ test.beforeEach(async ({ page }) => {
     localStorage.setItem(
       'agenda-consent-v1',
       JSON.stringify({
-        version: 1,
+        version: 2,
         analytics: false,
         advertising: false,
         timestamp: new Date().toISOString(),

@@ -18,6 +18,11 @@ export default defineConfig({
     port: 5173,
     reuseExistingServer: true,
     timeout: 60_000,
+    // Garante o snippet GTM nos testes mesmo sem .env.local (ex.: CI).
+    // O spec de analytics intercepta o gtm.js — nenhum container real roda.
+    env: {
+      VITE_GTM_ID: process.env.VITE_GTM_ID || 'GTM-E2E00000',
+    },
   },
   projects: [
     // browserName fixado em chromium: o WSL local não tem as libs do WebKit

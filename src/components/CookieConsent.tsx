@@ -27,8 +27,9 @@ export function CookieConsent() {
               <p className="text-sm font-semibold text-gray-900 dark:text-slate-100">Cookies e privacidade</p>
               <p className="mt-1 text-sm leading-relaxed text-gray-600 dark:text-slate-300">
                 Usamos cookies essenciais para o site funcionar e, com seu consentimento,
-                cookies de publicidade para exibir anúncios. Você pode aceitar, recusar os não
-                essenciais ou escolher. Saiba mais na{' '}
+                cookies de análise para medir a audiência e de publicidade para exibir
+                anúncios. Você pode aceitar, recusar os não essenciais ou escolher.
+                Saiba mais na{' '}
                 <a
                   href="/privacy-policy.html"
                   className="inline-block py-3 font-medium text-sky-700 underline underline-offset-2 dark:text-sky-300"
@@ -129,7 +130,7 @@ function CookiePreferences() {
 
           <ConsentToggle
             label="Análise"
-            description="Permite medir audiência e melhorar a experiência. Hoje o site não carrega ferramentas de análise; a opção fica reservada para o futuro."
+            description="Permite que o Google Analytics use cookies para medir audiência e melhorar a experiência. Sem aceite, a medição é feita de forma agregada, sem cookies de identificação."
             checked={analytics}
             onChange={setAnalytics}
           />

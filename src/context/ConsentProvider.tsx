@@ -1,10 +1,13 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import type { ReactNode } from 'react';
 import { ConsentContext, type ConsentState } from './consent';
-import { updateConsentMode } from '../lib/adsense';
+import { updateConsentMode } from '../lib/consentMode';
 
 const STORAGE_KEY = 'agenda-consent-v1';
-const CONSENT_VERSION = 1;
+// Versão 2: introduz medição de audiência (GA4 via GTM). Invalida decisões
+// antigas para re-solicitar o consentimento. Deve acompanhar o snippet inline
+// em vite.config.ts (função consentBootstrap).
+const CONSENT_VERSION = 2;
 
 function readStoredConsent(): ConsentState | null {
   if (typeof window === 'undefined') return null;

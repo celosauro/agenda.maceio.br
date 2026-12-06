@@ -1,4 +1,5 @@
 import { useEffect } from 'react';
+import { trackPageView } from '../lib/analytics';
 
 interface PageMeta {
   title: string;
@@ -76,5 +77,9 @@ export function usePageMeta({
       setMeta('property', 'og:image', image);
       setMeta('name', 'twitter:image', image);
     }
+
+    // Medição (GA4 via GTM): disparada depois do title/canonical corretos da
+    // rota, para que o page_view leve o page_title certo. No-op sem GTM.
+    trackPageView();
   }, [title, description, canonical, image, type, robots]);
 }

@@ -10,7 +10,7 @@ async function seedConsent(page: Page, suppressPrompt = false) {
       localStorage.setItem(
         consentKey,
         JSON.stringify({
-          version: 1,
+          version: 2,
           analytics: false,
           advertising: false,
           timestamp: new Date().toISOString(),
