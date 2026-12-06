@@ -92,6 +92,8 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 20
     strategy:
+      # Limita runs simultâneos na Apify (4 x 1 GB = 4 GB de pico, limite 16 GB).
+      max-parallel: 4
       # Um lote com problema não cancela os demais.
       fail-fast: false
       matrix:

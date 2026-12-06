@@ -25,7 +25,11 @@ function isTransientError(error) {
 }
 
 async function runSync({ token, actorId, input, timeoutMs }) {
-  const res = await fetch(`${APIFY_BASE}/acts/${actorId}/run-sync-get-dataset-items`, {
+  // memory=1024: mantém cada run em 1 GB para caber no limite de memória
+  // simultânea da conta (16 GB) mesmo com todos os chunks em paralelo.
+  // timeout=300: se o run passar da espera sync (300s), a Apify o encerra
+  // em vez de deixá-lo órfão por até 7 dias (default do actor).
+  const res = await fetch(`${APIFY_BASE}/acts/${actorId}/run-sync-get-dataset-items?memory=1024&timeout=300`, {
     method: 'POST',
     headers: authHeaders(token),
     body: JSON.stringify(input),
@@ -44,7 +48,9 @@ async function runSync({ token, actorId, input, timeoutMs }) {
 }
 
 async function runAsync({ token, actorId, input, maxWaitMs }) {
-  const startRes = await fetch(`${APIFY_BASE}/acts/${actorId}/runs`, {
+  // timeout=600: runs órfãos (job cancelado/timeout) morrem em 10 min
+  // em vez de seguir o default do actor (7 dias) ocupando memória.
+  const startRes = await fetch(`${APIFY_BASE}/acts/${actorId}/runs?memory=1024&timeout=600`, {
     method: 'POST',
     headers: authHeaders(token),
     body: JSON.stringify(input),
