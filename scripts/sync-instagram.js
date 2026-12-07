@@ -50,6 +50,7 @@ function parseArgs(argv) {
     refreshProfiles: false,
     prune: false,
     skipPosts: false,
+    backfillNew: false,
     profile: null,
     help: false,
   };
@@ -61,6 +62,7 @@ function parseArgs(argv) {
     else if (arg === '--refresh-profiles') args.refreshProfiles = true;
     else if (arg === '--prune') args.prune = true;
     else if (arg === '--skip-posts') args.skipPosts = true;
+    else if (arg === '--backfill-new') args.backfillNew = true;
     else if (arg === '--help' || arg === '-h') args.help = true;
     else if (arg === '--profile') args.profile = normalizeUsername(argv[++i] || '');
     else if (arg.startsWith('--profile=')) args.profile = normalizeUsername(arg.split('=')[1]);
@@ -78,6 +80,7 @@ Opções:
   --refresh-profiles   Rebusca os detalhes de todos os perfis da aba
   --prune              Desativa perfis que não estão mais na aba Perfis
   --skip-posts         Sincroniza apenas os perfis, sem buscar posts
+  --backfill-new       Busca posts dos perfis novos (janela de 7 dias) e processa
   --profile USER       Executa o pipeline de posts apenas para um perfil
   -h, --help           Mostra esta ajuda`);
 }
@@ -247,6 +250,30 @@ async function main() {
 
   if (args.skipPosts) {
     console.log('⏭️  Posts não processados (--skip-posts).');
+    return;
+  }
+
+  if (args.backfillNew) {
+    const newProfiles = result.profiles.filter(
+      (profile) =>
+        profile.enabled !== false && result.added.includes(profile.username),
+    );
+
+    if (newProfiles.length === 0) {
+      console.log('⏭️  Nenhum perfil novo para backfill.');
+      return;
+    }
+
+    console.log(
+      `\n🕘 Backfill de 7 dias: ${newProfiles
+        .map((profile) => `@${profile.username}`)
+        .join(', ')}`,
+    );
+    await runPipeline({
+      dryRun: args.dryRun,
+      profiles: newProfiles,
+      since: '7 days',
+    });
     return;
   }
 

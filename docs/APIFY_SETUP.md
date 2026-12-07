@@ -355,6 +355,7 @@ npm run sync:instagram -- --dry-run
 npm run sync:instagram -- --refresh-profiles
 npm run sync:instagram -- --prune
 npm run sync:instagram -- --skip-posts
+npm run sync:instagram -- --backfill-new
 npm run seed:profiles-sheet -- --dry-run
 npm run seed:profiles-sheet
 ```
@@ -394,10 +395,23 @@ O resultado combina os campos das duas versões: mantém a identidade (id, thumb
 
 Vídeos continuam no pipeline como **fallback**: se não houver imagem para o evento, o vídeo é usado.
 
-### 4.4 Backfill manual (janela ou post específico)
+### 4.4 Backfill de perfis novos e manual (janela ou post específico)
 
-Posts anteriores à janela padrão de **6h15** não entram na coleta normal. Há
-duas formas de recuperá-los:
+Perfis novos entram na planilha e são sincronizados a cada 2 horas. Como o post
+pode ter sido publicado antes da inclusão, o workflow de sincronização roda
+`--backfill-new`: para cada perfil recém-adicionado, busca os posts dos últimos
+**7 dias** e processa. Assim um perfil que publicou horas antes de ser
+adicionado não fica de fora da janela normal de **6h15**.
+
+Para reproduzir ou forçar o backfill manualmente:
+
+```bash
+npm run sync:instagram -- --backfill-new --dry-run
+npm run sync:instagram -- --backfill-new
+```
+
+Posts anteriores à janela padrão de **6h15** também podem ser recuperados
+manualmente:
 
 **Janela maior** (ex.: depois de adicionar um perfil, de uma falha do workflow
 ou de um fim de semana). Datas ISO são interpretadas em UTC:

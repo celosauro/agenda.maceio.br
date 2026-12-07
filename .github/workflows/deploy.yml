@@ -9,6 +9,7 @@ on:
   workflow_run:
     workflows:
       - "Fetch Instagram Events"
+      - "Sync Instagram Profiles"
     types: [completed]
     branches: [main]
   
