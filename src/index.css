@@ -96,8 +96,11 @@
   outline-offset: 2px;
 }
 
-/* O campo de busca tem foco próprio (borda); evita o outline duplicado */
-#search-events:focus-visible {
+/* Alvos de foco programático (não interativos): sem anel de foco.
+   O campo de busca já tem borda própria; a seção de resultados é apenas
+   anunciada ao leitor de tela, então o outline global só polui a tela. */
+#search-events:focus-visible,
+#search-results:focus-visible {
   outline: none;
 }
 

@@ -264,6 +264,9 @@ test('busca: submit foca e rola para os resultados', async ({ page }) => {
   await expect(results).toBeFocused();
   await expect(page.getByRole('region', { name: 'Eventos em destaque' })).toHaveCount(0);
 
+  // Regressão: o foco programático não deve pintar o outline global no contêiner.
+  expect(await results.evaluate((el) => getComputedStyle(el).outlineStyle)).toBe('none');
+
   const { top, headerHeight } = await page.evaluate(() => {
     const section = document.querySelector('#search-results') as HTMLElement;
     const header = document.querySelector('header') as HTMLElement;
