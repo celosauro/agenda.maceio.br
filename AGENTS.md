@@ -1,0 +1,87 @@
+# Guia de contribuição — Agenda Maceió
+- `.github/workflows/ci.yml` valida todo push e execuções manuais; ele não publica nem bloqueia merges. Executa lint, testes, build, E2E mobile e Lighthouse.
+npm run test:parity    # paridade entre os eventos da SPA e do HTML estático
+
+## Visão geral
+
+Agenda Maceió é uma agenda cultural de Maceió. É uma SPA React que também gera HTML estático para eventos e páginas de coleção, com foco em SEO, acessibilidade e experiência mobile.
+
+Stack principal:
+
+- Node.js 22+ e npm (use `npm ci` para uma instalação reproduzível);
+- React 19, TypeScript, Vite e React Router;
+- Tailwind CSS 4 e Lucide React;
+- ESLint, testes Node e Playwright;
+- scripts Node para ingestão, conteúdo estático, imagens, compartilhamento e validações de SEO.
+
+O código e a documentação do projeto são escritos em português.
+
+## Estrutura e responsabilidades
+
+- `src/`: aplicação React; componentes, páginas, contextos, hooks, utilitários, tipos e dados editoriais.
+- `scripts/`: automações de build e pipeline de conteúdo; funções compartilhadas pertencem a `scripts/lib/`; os testes unitários do pipeline são `scripts/test-*.mjs`.
+- `public/`: ativos estáticos, páginas institucionais e arquivos públicos do domínio. Os kits de divulgação são ativos de publicação, não saídas de build.
+- `docs/`: guias operacionais e de integrações. Consulte a documentação específica antes de alterar SEO, Apify, Google Sheets ou divulgação.
+- `.github/workflows/`: deploy no GitHub Pages, sincronização de perfis e coleta de eventos do Instagram.
+- `dist/`: saída gerada. Nunca edite manualmente nem trate como fonte de verdade; regenere com o build.
+
+## Fluxo de conteúdo e dados
+
+```text
+Google Sheets (aba Perfis)
+  → scripts/sync-instagram.js
+  → scripts/instagram-profiles.json e scripts/profile-metadata.json
+  → Apify (posts do Instagram)
+  → parser heurístico; Gemini somente como fallback
+  → src/data/instagram-events.json e public/images/instagram/
+  → normalização, curadoria e deduplicação
+  → build Vite + páginas estáticas + cards de compartilhamento + SEO
+  → GitHub Pages
+```
+
+- `npm run sync:instagram` sincroniza perfis; acrescente `-- --skip-posts` para não buscar posts.
+- `npm run fetch:instagram` coleta e processa posts.
+- Use `-- --dry-run` ao apenas validar qualquer fluxo que acesse serviços externos ou possa alterar dados.
+- A curadoria manual usa `src/data/editorial-notes.json`, `src/data/editorial-titles.json` e `src/data/hidden-event-ids.json`. Revise títulos, descrições, imagens e direitos de uso antes de publicar.
+
+## Regras técnicas obrigatórias
+
+### Eventos, datas e SEO
+
+- Ao alterar normalização de datas, deduplicação, ocultação, títulos editoriais ou ordenação, mantenha `src/data/allEvents.ts` e `scripts/lib/events.mjs` com a mesma regra. A aplicação e a geração estática precisam produzir a mesma lista de eventos.
+- Use `America/Maceio` ao decidir o que é hoje, futuro ou passado. Não dependa do fuso horário da máquina de build.
+- Preserve URLs canônicas, metatags Open Graph/Twitter, JSON-LD `Event`, sitemap e as regras de `noindex` para visualizações filtradas e eventos passados. Para mudanças que afetem isso, rode `npm run verify:seo` e `npm run verify:share`.
+- Se alterar o visual dos cards de compartilhamento, atualize `SHARE_TEMPLATE_VERSION` em `scripts/lib/share-theme.mjs` e gere novamente o fallback com `npm run share:static-og`.
+
+### Interface, acessibilidade e privacidade
+
+- Mobile é requisito de primeira classe. Preserve layouts sem overflow horizontal, alvos de toque de ao menos 44×44 px, navegação por teclado, gerenciamento de foco, links de salto e compatibilidade com `prefers-reduced-motion`.
+- Mantenha atributos semânticos e acessíveis (rótulos, roles, estados ARIA) ao criar ou modificar interações, diálogos, carrosséis e filtros.
+- O AdSense só pode carregar após consentimento apropriado e com conteúdo elegível. O iframe de feedback só pode carregar depois de uma ação explícita do usuário. Não contorne essas proteções em desenvolvimento ou produção.
+
+## Desenvolvimento e validação
+
+```bash
+npm ci                 # instalar dependências conforme o lockfile
+npm run dev            # servidor Vite local
+npm run lint           # ESLint
+npm test               # testes Node do pipeline e utilitários
+npm run test:e2e       # testes Playwright mobile-first
+npm run build          # typecheck, Vite, imagens, HTML estático, cards e verificações
+npm run lighthouse     # gate local de Lighthouse (mobile)
+```
+
+`npm run build` executa `tsc -b`, constrói a aplicação, otimiza imagens, gera páginas estáticas e mídias de compartilhamento, e valida compartilhamento e SEO. Execute pelo menos `npm run lint` e o teste pertinente à mudança; para mudanças em conteúdo, rotas, metadados, imagens ou build, prefira validar com `npm run build`.
+
+Os testes Playwright usam Chromium e breakpoints móveis críticos. Em WSL, não presuma que WebKit esteja disponível localmente.
+
+## Ambiente, segredos e CI
+
+- Nunca versione `.env`, `.env.local`, tokens, chaves ou credenciais. Use `.env.example` como contrato de configuração e mantenha valores reais apenas no ambiente local ou em GitHub Secrets/Variables.
+- Variáveis de integração incluem `APIFY_TOKEN`, `GEMINI_API_KEY`, `GOOGLE_CREDENTIALS`, `GOOGLE_SPREADSHEET_ID`, `GOOGLE_PROFILES_SPREADSHEET_ID` e `GOOGLE_PROFILES_SHEET_NAME`.
+- Variáveis públicas/configuração de build incluem `VITE_ADSENSE_CLIENT`, `VITE_ADSENSE_SLOT_HOME`, `VITE_ADSENSE_SLOT_DETAIL`, `VITE_FEEDBACK_FORM_URL`, `VITE_SHARE_VERSION` e `SITE_URL`.
+- O deploy é acionado por push em `main` e após o workflow de coleta de eventos. Os workflows de sincronização e coleta podem commitar dados automaticamente; não altere sua concorrência ou política de commits sem considerar ambos.
+
+## Convenções de colaboração
+- Ao abrir um pull request, use `[tipo]: resumo curto` no título e preencha a descrição técnica, impacto e validações do template.
+
