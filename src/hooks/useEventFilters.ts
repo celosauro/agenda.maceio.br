@@ -43,9 +43,9 @@ export function useEventFilters(): UseEventFiltersReturn {
     [categoryParam],
   );
   const dateFilterParam = searchParams.get('date');
-  const dateFilter: DateFilter = ['today', 'next-days', 'tomorrow', 'weekend', 'next-week', 'all'].includes(dateFilterParam || '')
+  const dateFilter: DateFilter = ['today', 'next-days', 'next-30-days', 'tomorrow', 'weekend', 'next-week', 'all'].includes(dateFilterParam || '')
     ? (dateFilterParam as DateFilter)
-    : 'next-days';
+    : 'next-30-days';
 
   // Eventos do Instagram
   const events = useMemo(() => allEvents, []);
@@ -78,6 +78,8 @@ export function useEventFilters(): UseEventFiltersReturn {
             return isToday(event.date);
           case 'next-days':
             return isWithinNextDays(event.date);
+          case 'next-30-days':
+            return isWithinNextDays(event.date, 30);
           case 'tomorrow':
             return isTomorrow(event.date);
           case 'weekend':
@@ -138,26 +140,26 @@ export function useEventFilters(): UseEventFiltersReturn {
   }, [updateParams, categories]);
 
   const setDateFilter = useCallback((value: DateFilter) => {
-    updateParams({ date: value === 'next-days' ? null : value });
+    updateParams({ date: value === 'next-30-days' ? null : value });
   }, [updateParams]);
 
   const clearFilters = useCallback(() => {
     navigate({ search: '' }, { replace: true });
   }, [navigate]);
 
-  // O default "Próximos 7 dias" não conta como filtro ativo na UI:
+  // O default "Próximos 30 dias" não conta como filtro ativo na UI:
   // evita a mensagem "filtrado" sem que o usuário tenha filtrado algo.
   const hasActiveFilters =
-    search !== '' || categories.length > 0 || (dateFilter !== 'all' && dateFilter !== 'next-days');
+    search !== '' || categories.length > 0 || (dateFilter !== 'all' && dateFilter !== 'next-30-days');
 
   // Qualquer query string representa uma view filtrada/shareable; canonical
   // continua sendo a home, mas não queremos indexar combinações de filtros.
   const isFilteredView = searchParams.toString().length > 0;
 
-  // Contagem exibida no gatilho mobile: ignora o filtro padrão "Próximos 7 dias"
+  // Contagem exibida no gatilho mobile: ignora o filtro padrão "Próximos 30 dias"
   const activeFilterCount =
     categories.length +
-    (dateFilter !== 'next-days' ? 1 : 0) +
+    (dateFilter !== 'next-30-days' ? 1 : 0) +
     (search.trim() ? 1 : 0);
 
   return {

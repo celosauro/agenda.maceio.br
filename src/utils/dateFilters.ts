@@ -12,5 +12,6 @@ export const DATE_FILTERS: { value: DateFilter; label: string }[] = [
   { value: 'weekend', label: 'Fim de semana' },
   { value: 'next-days', label: 'Próximos 7 dias' },
   { value: 'next-week', label: 'Semana que vem' },
+  { value: 'next-30-days', label: 'Próximos 30 dias' },
   { value: 'all', label: 'Qualquer data' },
 ];

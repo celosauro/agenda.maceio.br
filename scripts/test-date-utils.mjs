@@ -134,6 +134,14 @@ test('Próximos 7 dias inclui a noite anterior sem encurtar o horizonte', () => 
   assert.equal(isWithinNextDays('2026-12-12T22:00:00', 7, dawn), true);
 });
 
+test('Próximos 30 dias cobre a programação mensal e para no 30º dia', () => {
+  // 07/12 + 29 = 05/01/2027
+  assert.equal(isWithinNextDays('2026-12-14T17:30:00', 30, mon), true);
+  assert.equal(isWithinNextDays('2026-12-18T19:00:00', 30, mon), true);
+  assert.equal(isWithinNextDays('2027-01-05T22:00:00', 30, mon), true);
+  assert.equal(isWithinNextDays('2027-01-06T00:00:00', 30, mon), false);
+});
+
 test('Fim de semana: madrugada de segunda ainda cobre o domingo', () => {
   assert.equal(isThisWeekend('2026-12-06T22:00:00', monDawn), true);
   assert.equal(isThisWeekend('2026-12-06T22:00:00', mon), false);
