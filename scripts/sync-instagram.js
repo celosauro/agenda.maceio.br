@@ -204,6 +204,10 @@ async function main() {
 
   if (result.added.length > 0) {
     console.log(`\n✅ Novos perfis: ${result.added.map((username) => `@${username}`).join(', ')}`);
+    console.log(
+      `   ℹ️ Backfill opcional de posts antigos: npm run fetch:instagram -- ` +
+        `--profiles ${result.added.join(',')} --since '7 days' --dry-run`,
+    );
     for (const username of result.added) {
       const profile = result.profiles.find((item) => item.username === username);
       if (profile?.needsReview) {

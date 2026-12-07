@@ -6,7 +6,9 @@
  * unidos depois por `merge-chunks.mjs`.
  */
 
-export const DEFAULT_CHUNK_SIZE = 10;
+// 25 perfis x 3 posts x US$ 0,0027 = US$ 0,2025 por lote.
+// Com max-parallel 2, o pico de memória fica em 2 GB (limite FREE: 16 GB).
+export const DEFAULT_CHUNK_SIZE = 25;
 
 /**
  * Divide `items` em grupos de até `size` elementos, preservando a ordem.

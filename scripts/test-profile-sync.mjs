@@ -136,8 +136,9 @@ test('mescla novos perfis preservando ajustes manuais', () => {
   assert.equal(added.category, 'BARZINHO');
   assert.equal(added.enabled, true);
   assert.equal(added.scrapeStories, false);
-  assert.equal(added.maxPosts, 5);
+  assert.equal(added.maxPosts, 3);
   assert.equal(added.autoAdded, true);
+  assert.match(added.addedAt, /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z$/);
 });
 
 test('política aditiva mantém perfis fora da lista', () => {

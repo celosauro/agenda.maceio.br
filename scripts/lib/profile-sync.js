@@ -171,7 +171,8 @@ export function createProfile(username, details) {
     defaultAddress: defaults.defaultAddress,
     enabled: true,
     scrapeStories: false,
-    maxPosts: 5,
+    maxPosts: 3,
+    addedAt: new Date().toISOString(),
     autoAdded: true,
   };
 

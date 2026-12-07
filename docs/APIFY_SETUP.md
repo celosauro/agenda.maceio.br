@@ -54,12 +54,17 @@ Payload enviado pelo pipeline:
 {
   "directUrls": ["https://www.instagram.com/maikaimaceio"],
   "resultsType": "posts",
-  "resultsLimit": 5,
-  "onlyPostsNewerThan": "1 day"
+  "resultsLimit": 3,
+  "onlyPostsNewerThan": "375 minutes"
 }
 ```
 
 Não envie `searchType`/`searchLimit`: eles não se aplicam a `directUrls`.
+
+A janela padrão é **375 minutos (6h15)**, um pouco maior que a cadência de 6h
+do workflow. Isso cobre atrasos do cron sem re-cobrar a maioria dos posts.
+Janelas maiores (24h, 7 dias) multiplicam o custo: a Apify cobra por resultado
+retornado, mesmo que o post já esteja no cache local.
 
 ### 1.4 Limite de gastos
 
@@ -67,7 +72,17 @@ Não envie `searchType`/`searchLimit`: eles não se aplicam a `directUrls`.
 - Planos: https://apify.com/pricing
 - Preço do actor: aba **Pricing** em https://apify.com/apify/instagram-scraper
 
-Recomendação: defina um limite mensal de uso no console para evitar surpresas.
+O plano FREE dá **US$ 5/mês** de crédito e o actor cobra **US$ 0,0027 por
+resultado** (post retornado). O workflow também define:
+
+- `APIFY_MAX_CHARGE_USD=0.25` — teto por run (25 perfis x 3 posts ≈ US$ 0,2025);
+- guardrail que avisa em **80%** e pausa a coleta em **90%** do limite mensal.
+
+O teto de US$ 0,25 assume 3 posts por perfil. Se usar `--limit` maior em um
+backfill manual, aumente `APIFY_MAX_CHARGE_USD` na mesma proporção.
+
+Recomendação: mantenha o limite mensal em US$ 5 no console. O guardrail do
+workflow evita chegar perto do teto, mas não substitui o limite da conta.
 
 ### 1.5 Testar o token
 
@@ -98,7 +113,7 @@ curl -s -X POST \
     "directUrls": ["https://www.instagram.com/maikaimaceio"],
     "resultsType": "posts",
     "resultsLimit": 1,
-    "onlyPostsNewerThan": "1 day"
+    "onlyPostsNewerThan": "375 minutes"
   }'
 ```
 
@@ -207,15 +222,18 @@ Conteúdo:
 # Apify (obrigatório)
 APIFY_TOKEN=apify_api_xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
 APIFY_ACTOR_ID=shu8hvrXbJbY3Eb9W
-APIFY_POSTS_NEWER_THAN=1 day
+APIFY_POSTS_NEWER_THAN=375 minutes
 
 # Gemini (opcional)
 GEMINI_API_KEY=AIzaSyXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX
 GEMINI_MODEL=gemini-3.5-flash-lite
 
 # Opcionais
-MAX_POSTS_PER_PROFILE=5
-APIFY_PROFILE_CHUNK_SIZE=10
+MAX_POSTS_PER_PROFILE=3
+APIFY_PROFILE_CHUNK_SIZE=25
+APIFY_MAX_CHARGE_USD=0.25
+APIFY_BUDGET_WARN_RATIO=0.8
+APIFY_BUDGET_STOP_RATIO=0.9
 SCRAPER_PROVIDER=apify
 MAX_PROFILES=200
 MAX_NEW_PER_RUN=10
@@ -233,11 +251,14 @@ GOOGLE_PROFILES_SHEET_NAME=Perfis
 |---|---|---|---|
 | `APIFY_TOKEN` | Sim | — | Apify |
 | `APIFY_ACTOR_ID` | Não | `shu8hvrXbJbY3Eb9W` | Apify |
-| `APIFY_POSTS_NEWER_THAN` | Não | `1 day` | Janela de coleta (24h) |
-| `APIFY_PROFILE_CHUNK_SIZE` | Não | `10` | Perfis por job da matrix no GitHub Actions |
+| `APIFY_POSTS_NEWER_THAN` | Não | `375 minutes` | Janela de coleta (6h15; aceita `7 hours`, `2 days` ou data ISO) |
+| `APIFY_PROFILE_CHUNK_SIZE` | Não | `25` | Perfis por job da matrix no GitHub Actions |
+| `APIFY_MAX_CHARGE_USD` | Não | `0.25` | Teto de gasto por run |
+| `APIFY_BUDGET_WARN_RATIO` | Não | `0.8` | Aviso do guardrail (80% do limite mensal) |
+| `APIFY_BUDGET_STOP_RATIO` | Não | `0.9` | Pausa a coleta (90% do limite mensal) |
 | `GEMINI_API_KEY` | Só para o fallback | — | Gemini |
 | `GEMINI_MODEL` | Não | `gemini-3.5-flash-lite` | Gemini |
-| `MAX_POSTS_PER_PROFILE` | Não | `5` | Limite por perfil |
+| `MAX_POSTS_PER_PROFILE` | Não | `3` | Teto global de posts por perfil |
 | `MAX_PROFILES` | Não | `200` | Teto total de perfis monitorados |
 | `MAX_NEW_PER_RUN` | Não | `10` | Novos perfis adicionados por execução |
 | `GOOGLE_SPREADSHEET_ID` | Sim (sync de perfis) | — | Planilha com a aba `Perfis` |
@@ -294,7 +315,12 @@ O workflow `.github/workflows/sync-profiles.yml` roda apenas o sync de perfis a 
 - **Política aditiva**: remover uma URL da aba não remove o perfil. Use `--prune` para apenas desativá-lo.
 - Novos perfis recebem categoria/local/endereço inferidos por heurística. Quando a categoria não é reconhecida, o perfil recebe `needsReview: true`.
 - `enabled: false` ignora o perfil.
-- `maxPosts` controla quantos posts recentes são pedidos.
+- `maxPosts` controla quantos posts recentes são pedidos. O workflow aplica um
+  teto global de **3** via `MAX_POSTS_PER_PROFILE`; `--limit` sobrepõe o teto em
+  execuções manuais.
+- Perfis novos recebem `maxPosts: 3` e `addedAt` (data de inclusão). Posts
+  anteriores à janela normal de 6h15 não entram sozinhos: ao adicionar um perfil,
+  rode um backfill único (veja a seção 4.4).
 - `defaultLocation` e `defaultAddress` são usados quando a legenda/flyer não informa.
 - `scrapeStories` permanece `false` na v0.
 - Limites de segurança configuráveis: `MAX_PROFILES` (padrão **200**) e `MAX_NEW_PER_RUN` (padrão **10**).
@@ -312,7 +338,7 @@ Exemplo de item em `scripts/instagram-profiles.json`:
   "defaultAddress": "Av. Eng. Paulo Brandão Nogueira - Jatiúca, Maceió - AL",
   "enabled": true,
   "scrapeStories": false,
-  "maxPosts": 5
+  "maxPosts": 3
 }
 ```
 
@@ -328,8 +354,8 @@ npm run seed:profiles-sheet -- --dry-run
 npm run seed:profiles-sheet
 ```
 
-O workflow divide os perfis ativos em lotes e roda cada lote em um job
-paralelo. Para reproduzir um lote localmente:
+O workflow divide os perfis ativos em lotes de **25** e roda no máximo **2
+jobs simultâneos** (`max-parallel: 2`). Para reproduzir um lote localmente:
 
 ```bash
 npm run fetch:instagram -- --profiles maikaimaceio,fmacmaceio --chunk-out scripts/.chunk-output/chunk-test
@@ -363,9 +389,30 @@ O resultado combina os campos das duas versões: mantém a identidade (id, thumb
 
 Vídeos continuam no pipeline como **fallback**: se não houver imagem para o evento, o vídeo é usado.
 
-### 4.4 Backfill de um post específico
+### 4.4 Backfill manual (janela ou post específico)
 
-Posts antigos (fora da janela de 2 dias) não entram na coleta normal. Para processar um post/reel avulso:
+Posts anteriores à janela padrão de **6h15** não entram na coleta normal. Há
+duas formas de recuperá-los:
+
+**Janela maior** (ex.: depois de adicionar um perfil, de uma falha do workflow
+ou de um fim de semana). Datas ISO são interpretadas em UTC:
+
+```bash
+# Só um perfil, sem gravar nada
+npm run fetch:instagram -- --since '7 days' --profiles novoperfil --dry-run
+
+# Janela de 2 dias para os perfis do lote
+npm run fetch:instagram -- --since '2 days' --profiles maikaimaceio,fmacmaceio
+```
+
+No GitHub Actions, use **Run workflow → since** (ex.: `7 days`). O valor vale
+para todos os lotes; para um perfil específico, rode localmente com
+`--profiles`.
+
+Um backfill de 7 dias em todos os 85 perfis pode retornar até
+`85 x 3 = 255` resultados (~US$ 0,69). Use `--profiles` para limitar.
+
+**Post/reel avulso**:
 
 ```bash
 npm run fetch:instagram -- --post https://www.instagram.com/p/CODIGO/
@@ -407,8 +454,18 @@ https://github.com/<OWNER>/<REPO>/settings/variables/actions
 | Variável | Valor |
 |---|---|
 | `APIFY_ACTOR_ID` | `shu8hvrXbJbY3Eb9W` |
-| `APIFY_POSTS_NEWER_THAN` | `1 day` |
+| `APIFY_PROFILE_CHUNK_SIZE` | `25` |
+| `MAX_POSTS_PER_PROFILE` | `3` |
+| `APIFY_MAX_CHARGE_USD` | `0.25` |
+| `APIFY_BUDGET_WARN_RATIO` | `0.8` |
+| `APIFY_BUDGET_STOP_RATIO` | `0.9` |
 | `GEMINI_MODEL` | `gemini-3.5-flash-lite` |
+
+> A janela do workflow é fixa em **375 minutes**. Não crie uma variable
+> `APIFY_POSTS_NEWER_THAN`: o workflow a ignora de propósito. Para backfill,
+> use o input **since**; localmente, o `.env` ou `--since` continuam valendo.
+> Se a variable antiga `APIFY_POSTS_NEWER_THAN` existir no repositório
+> (recomenda-se removê-la), ela não afeta mais a coleta.
 
 ### 5.3 Via GitHub CLI
 
@@ -435,24 +492,32 @@ Docs:
 
 ```yaml
 env:
-  APIFY_TOKEN: ${{ secrets.APIFY_TOKEN }}
-  GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
   APIFY_ACTOR_ID: ${{ vars.APIFY_ACTOR_ID || 'shu8hvrXbJbY3Eb9W' }}
-  APIFY_POSTS_NEWER_THAN: ${{ vars.APIFY_POSTS_NEWER_THAN || '1 day' }}
-  APIFY_PROFILE_CHUNK_SIZE: ${{ vars.APIFY_PROFILE_CHUNK_SIZE || '10' }}
+  APIFY_PROFILE_CHUNK_SIZE: ${{ vars.APIFY_PROFILE_CHUNK_SIZE || '25' }}
+  MAX_POSTS_PER_PROFILE: ${{ vars.MAX_POSTS_PER_PROFILE || '3' }}
+  APIFY_MAX_CHARGE_USD: ${{ vars.APIFY_MAX_CHARGE_USD || '0.25' }}
+  APIFY_BUDGET_WARN_RATIO: ${{ vars.APIFY_BUDGET_WARN_RATIO || '0.8' }}
+  APIFY_BUDGET_STOP_RATIO: ${{ vars.APIFY_BUDGET_STOP_RATIO || '0.9' }}
   MAX_PROFILES: ${{ vars.MAX_PROFILES || '200' }}
   MAX_NEW_PER_RUN: ${{ vars.MAX_NEW_PER_RUN || '10' }}
   GOOGLE_PROFILES_SHEET_NAME: ${{ vars.GOOGLE_PROFILES_SHEET_NAME || 'Perfis' }}
   GEMINI_MODEL: ${{ vars.GEMINI_MODEL || 'gemini-3.5-flash-lite' }}
 ```
 
-O workflow tem três etapas: `prepare` (testes, sync opcional e cálculo dos
-lotes), `fetch` (matrix com um job por lote, em paralelo) e `merge` (une
-eventos, cache e imagens e faz um único commit). Com `APIFY_PROFILE_CHUNK_SIZE=10`
-e 30 perfis ativos, rodam 3 jobs simultâneos.
+```yaml
+# No step de fetch, para permitir backfill manual:
+APIFY_POSTS_NEWER_THAN: ${{ inputs.since || '375 minutes' }}
+```
+
+O workflow tem três etapas: `prepare` (guardrail de orçamento, testes, sync
+opcional e cálculo dos lotes), `fetch` (matrix com um job por lote, no máximo
+2 simultâneos) e `merge` (une eventos, cache e imagens e faz um único commit).
+Com `APIFY_PROFILE_CHUNK_SIZE=25` e 85 perfis ativos, são 4 lotes, 2 por vez.
 
 O workflow `.github/workflows/sync-profiles.yml` usa as mesmas credenciais do
-Google Sheets e roda `--skip-posts` a cada 2 horas.
+Google Sheets e roda `--skip-posts` a cada 2 horas. Ele também consulta o
+guardrail antes de buscar detalhes de perfis novos; acima de 90%, o sync é
+pulado junto com a coleta de posts.
 
 Os secrets do Google Sheets usados pela lista de perfis:
 
@@ -477,7 +542,7 @@ npm install
 npm test
 ```
 
-Roda os testes do parser de legendas e da sincronização de perfis.
+Roda a suíte de testes (parser, perfis, lotes, cliente Apify, janela e orçamento).
 
 ### 6.3 Dry-run da sincronização
 
@@ -534,11 +599,18 @@ Abra http://localhost:5173 e confira os eventos do Instagram nos filtros e na p�
 
 O workflow tem três etapas:
 
-1. `prepare` — roda `npm test`, faz o sync de perfis (se solicitado) e calcula os lotes com `scripts/profile-chunks.mjs`.
-2. `fetch` — matrix com um job por lote, em paralelo. Cada job usa `--profiles` e `--chunk-out` para gravar apenas seu resultado parcial.
+1. `prepare` — roda o guardrail de orçamento (`scripts/apify-budget-check.mjs`), `npm test`, o sync de perfis (se solicitado) e calcula os lotes com `scripts/profile-chunks.mjs`.
+2. `fetch` — matrix com um job por lote, no máximo 2 simultâneos. Cada job usa `--profiles` e `--chunk-out` para gravar apenas seu resultado parcial.
 3. `merge` — une eventos, cache e imagens dos lotes e faz um único commit de `instagram-profiles.json`, `profile-metadata.json`, `instagram-events.json`, `instagram-cache.json` e `public/images/instagram/`.
 
-Com `fail-fast: false`, um lote com erro não cancela os demais; o `merge` roda mesmo assim e preserva o que foi coletado.
+O guardrail consulta `/v2/users/me/limits` antes de gastar:
+
+- **80%** do limite mensal: `::warning::` no job, mas a coleta continua;
+- **90%**: grava `should_fetch=false` e os jobs `fetch`/`merge` são pulados até
+  o próximo ciclo;
+- erro de rede/token: warning e a coleta segue (`should_fetch=true`).
+
+Com `fail-fast: false`, um lote com erro não cancela os demais; o `merge` roda mesmo assim e preserva o que foi coletado. O cliente Apify também limita cada run com `APIFY_MAX_CHARGE_USD` e reaproveita runs recentes antes de iniciar outro, para não pagar duas vezes pelo mesmo lote.
 
 ### 7.2 Disparo manual
 
@@ -546,7 +618,7 @@ Com `fail-fast: false`, um lote com erro não cancela os demais; o `merge` roda 
    `https://github.com/<OWNER>/<REPO>/actions`
 2. Selecione **Fetch Instagram Events**.
 3. Clique em **Run workflow**.
-4. Opcionalmente marque **sync_profiles** para sincronizar a lista antes da coleta ou **dry_run** para não gravar alterações.
+4. Opcionalmente marque **sync_profiles** para sincronizar a lista antes da coleta, informe **since** para um backfill (ex.: `7 days`) ou marque **dry_run** para não gravar alterações.
 
 ### 7.3 Deploy
 
@@ -568,6 +640,33 @@ Sem o gatilho de `workflow_run` do Instagram, commits do bot podem não gerar de
 
 - Limite mensal: https://console.apify.com/billing
 - Preço por resultado: https://apify.com/apify/instagram-scraper
+
+No FREE tier: **US$ 5/mês** e **US$ 0,0027 por resultado** (post retornado). O
+custo diário aproximado é:
+
+```text
+posts novos/dia x (1 + folga/cadência) x US$ 0,0027
+```
+
+Com ~50–55 posts novos/dia, cadência de 6h e janela de 375 min (folga de 15
+min):
+
+```text
+50 x 1,042 x 0,0027 ≈ US$ 0,14/dia
+55 x 1,042 x 0,0027 ≈ US$ 0,16/dia
+```
+
+≈ **US$ 4,2–4,8/mês**. A janela antiga de 24h re-cobrava cada post ~4x
+(~US$ 0,55–0,86/dia). Uma janela de 7h com cadência de 6h ainda re-cobraria
+~17% (~US$ 0,25–0,30/dia).
+
+O guardrail pausa a coleta em **90%** (US$ 4,50), então o pior caso é uma pausa
+no fim do ciclo, não um bloqueio da conta. Para reduzir ainda mais:
+
+- baixe `MAX_POSTS_PER_PROFILE` para 2;
+- desative perfis de baixa atividade (`enabled: false`);
+- evite backfills largos sem necessidade (7 dias em 85 perfis pode custar até
+  `85 x 3 x US$ 0,0027 ≈ US$ 0,69`).
 
 ### Gemini
 
@@ -594,8 +693,12 @@ Sem o gatilho de `workflow_run` do Instagram, commits do bot podem não gerar de
 | Sintoma | Causa provável | Correção |
 |---|---|---|
 | Apify `401` | Token inválido/revogado | Gerar novo em https://console.apify.com/account/integrations |
-| Apify `402`/`403` | Faturamento ou limite | Verificar https://console.apify.com/billing |
-| Actor estoura o tempo | Limite de 300s do endpoint síncrono | Reduzir perfis/posts ou usar execução assíncrona (o cliente já faz fallback) |
+| Apify `402` `usage-exhausted` | Crédito mensal esgotado | O guardrail pausa em 90%; aguarde o próximo ciclo ou reduza perfis/posts |
+| Apify `402` `actor-memory-limit-exceeded` | Memória simultânea da conta | O cliente retenta 3x com backoff; se persistir, reduza `max-parallel` |
+| Apify `403` | Permissão/faturamento | Verificar https://console.apify.com/billing |
+| Actor estoura o tempo | Limite de 300s do endpoint síncrono | O cliente procura um run recente e reaproveita; se não achar, inicia um run assíncrono (até 10 min) |
+| Coleta pulada sem erro | Guardrail em 90% do limite | Confira o resumo do job `prepare` e https://console.apify.com/billing |
+| “Janela de coleta inválida” | `APIFY_POSTS_NEWER_THAN`/`since` fora do formato | Use `375 minutes`, `7 hours`, `2 days` ou uma data ISO |
 | Gemini `403` | Chave inválida ou API desativada | Recriar a chave e ativar a Generative Language API |
 | Gemini `429` | Rate limit | Reduzir chamadas, ativar faturamento ou rodar sem IA |
 | Gemini `404` | Modelo errado | Usar `gemini-3.5-flash-lite` |

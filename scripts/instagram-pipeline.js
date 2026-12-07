@@ -28,6 +28,11 @@ import {
   saveJson,
 } from './lib/normalize.js';
 import { normalizeUsername } from './lib/profile-sync.js';
+import {
+  resolveCollectionWindow,
+  resolveMaxPosts,
+  resolveMaxPostsPerProfile,
+} from './lib/collection-window.js';
 
 const PROFILES_FILE = path.join(PROJECT_ROOT, 'scripts', 'instagram-profiles.json');
 const OUTPUT_FILE = path.join(PROJECT_ROOT, 'src', 'data', 'instagram-events.json');
@@ -46,6 +51,7 @@ function parseArgs(argv) {
     profile: null,
     profileNames: null,
     post: null,
+    since: null,
     chunkOut: null,
     imagesOut: null,
     help: false,
@@ -65,6 +71,8 @@ function parseArgs(argv) {
     else if (arg.startsWith('--profiles=')) args.profileNames = parseUsernameList(arg.split('=')[1]);
     else if (arg === '--post') args.post = argv[++i];
     else if (arg.startsWith('--post=')) args.post = arg.split('=')[1];
+    else if (arg === '--since') args.since = argv[++i];
+    else if (arg.startsWith('--since=')) args.since = arg.split('=')[1];
     else if (arg === '--chunk-out') args.chunkOut = argv[++i];
     else if (arg.startsWith('--chunk-out=')) args.chunkOut = arg.split('=')[1];
     else if (arg === '--images-out') args.imagesOut = argv[++i];
@@ -93,6 +101,7 @@ Opções:
   --profile USER     Processa apenas um perfil
   --profiles a,b,c   Processa apenas os perfis informados (lote da matrix)
   --post URL         Processa um post/reel avulso (backfill)
+  --since JANELA     Força a janela de coleta (ex.: "7 hours", "2 days", 2026-12-01)
   --chunk-out DIR    Modo parcial: grava eventos/cache do lote em DIR
   --images-out DIR   Salva imagens em DIR (padrão: public/images/instagram)
   --dry-run          Não grava JSON, cache nem imagens
@@ -197,14 +206,14 @@ async function getImage(item, profile, { save, imagesDir = IMAGES_DIR }) {
   }
 }
 
-function groupItemsByProfile(items, profiles, args) {
+function groupItemsByProfile(items, profiles, args, maxPostsByUsername = new Map()) {
   const grouped = Object.fromEntries(
     profiles.map((profile) => [
       profile.username,
       {
         profile,
         posts: [],
-        maxPosts: args.limit ?? profile.maxPosts ?? 5,
+        maxPosts: maxPostsByUsername.get(profile.username) ?? resolveMaxPosts(profile),
       },
     ]),
   );
@@ -342,6 +351,7 @@ export async function runPipeline(options = {}) {
     profile: options.profile ?? null,
     profileNames: options.profileNames ?? null,
     post: options.post ?? null,
+    since: options.since ?? null,
     chunkOut: options.chunkOut ?? null,
     imagesOut: options.imagesOut ?? null,
     help: false,
@@ -353,7 +363,6 @@ export async function runPipeline(options = {}) {
 
   const apifyToken = process.env.APIFY_TOKEN;
   const actorId = process.env.APIFY_ACTOR_ID || DEFAULT_ACTOR_ID;
-  const postsNewerThan = process.env.APIFY_POSTS_NEWER_THAN || '1 day';
   const geminiKey = process.env.GEMINI_API_KEY;
   const geminiModel = process.env.GEMINI_MODEL || 'gemini-3.5-flash-lite';
 
@@ -393,6 +402,20 @@ export async function runPipeline(options = {}) {
     return { profiles: 0, activeEvents: 0, dryRun: args.dryRun };
   }
 
+  const postsNewerThan = args.post
+    ? null
+    : resolveCollectionWindow({
+        since: args.since,
+        envValue: process.env.APIFY_POSTS_NEWER_THAN,
+      });
+  const maxPostsCap = resolveMaxPostsPerProfile(process.env.MAX_POSTS_PER_PROFILE);
+  const maxPostsByUsername = new Map(
+    profiles.map((profile) => [
+      profile.username,
+      resolveMaxPosts(profile, { limit: args.limit, globalMax: maxPostsCap }),
+    ]),
+  );
+
   console.log(
     args.post
       ? '🚀 Instagram pipeline (apify) — post avulso'
@@ -400,6 +423,9 @@ export async function runPipeline(options = {}) {
   );
   console.log(`   Modo: ${args.dryRun ? 'dry-run' : 'gravação'}${args.force ? ' | force' : ''}${chunkMode ? ' | chunk' : ''}`);
   console.log(`   Gemini: ${geminiKey ? geminiModel : 'desativado (sem GEMINI_API_KEY)'}`);
+  if (!args.post) {
+    console.log(`   Janela: ${postsNewerThan} | limite por perfil: ${args.limit ?? maxPostsCap}`);
+  }
   if (chunkMode) console.log(`   Saída parcial: ${path.resolve(args.chunkOut)}`);
 
   const input = args.post
@@ -411,19 +437,19 @@ export async function runPipeline(options = {}) {
     : {
         directUrls: profiles.map((profile) => `https://www.instagram.com/${profile.username}`),
         resultsType: 'posts',
-        resultsLimit: Math.max(...profiles.map((profile) => args.limit ?? profile.maxPosts ?? 5)),
+        resultsLimit: Math.max(1, ...maxPostsByUsername.values()),
         onlyPostsNewerThan: postsNewerThan,
       };
 
   console.log(
     args.post
       ? `\n☁️ Apify: post ${args.post}...`
-      : `\n☁️ Apify: ${input.directUrls.length} perfil(is), últimos ${postsNewerThan}...`,
+      : `\n☁️ Apify: ${input.directUrls.length} perfil(is), janela ${postsNewerThan}...`,
   );
   const items = await runActor({ token: apifyToken, actorId, input });
   console.log(`   ↳ ${items.length} itens recebidos`);
 
-  const buckets = groupItemsByProfile(items, profiles, args);
+  const buckets = groupItemsByProfile(items, profiles, args, maxPostsByUsername);
 
   const cache = args.dryRun ? {} : loadJson(CACHE_FILE, {});
   const existingEvents = args.dryRun || chunkMode ? [] : loadJson(OUTPUT_FILE, []);
