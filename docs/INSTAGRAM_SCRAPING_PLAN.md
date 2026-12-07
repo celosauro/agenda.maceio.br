@@ -1,7 +1,7 @@
 # Plano de Implementação: Coleta de Posts e Stories do Instagram com Extração de Eventos via IA
 
 > [!IMPORTANT]
-> **Status (v0 implementada)**: o pipeline em produção coleta **apenas posts**, via **Apify** (`apify/instagram-scraper`), com parser heurístico primeiro e **Gemini 3.5 Flash-Lite** como fallback. Stories e o provider Playwright ficam para uma fase futura. Guia de configuração: [`docs/APIFY_SETUP.md`](./APIFY_SETUP.md).
+> **Status (v0 implementada)**: o pipeline em produção coleta **apenas posts**, via **Apify** (`apify/instagram-scraper`), com parser heurístico primeiro e **Gemini 3.5 Flash-Lite** para carrosséis, programações de perfis culturais e fallback. Stories e o provider Playwright ficam para uma fase futura. Guia de configuração: [`docs/APIFY_SETUP.md`](./APIFY_SETUP.md).
 
 > [!NOTE]
 > Documento histórico do desenho original. O fluxo em produção usa apenas Instagram (Apify) e `src/data/instagram-events.json`; não há mais planilha de eventos.
@@ -29,7 +29,7 @@ Transformar o rascunho atual de integração com o Instagram (que usa a Meta Gra
 
 > [!NOTE]
 > **Chave de API para Extração Multimodal (IA/Visão)**
-> A extração de data, horário, local, preço e categoria a partir de flyers (imagens) e legendas utiliza a API do **Google Gemini (`@google/genai`, modelo `gemini-3.5-flash-lite`)** com *Structured Outputs* (JSON Schema), exigindo o secret `GEMINI_API_KEY` configurado no repositório. O Gemini só é chamado quando o parser heurístico não encontra data e/ou título.
+> A extração de data, horário, local, preço e categoria a partir de flyers (imagens) e legendas utiliza a API do **Google Gemini (`@google/genai`, modelo `gemini-3.5-flash-lite`)** com *Structured Outputs* (JSON Schema), exigindo o secret `GEMINI_API_KEY` configurado no repositório. O Gemini analisa todos os slides de carrosséis e é obrigatório para programações de perfis culturais; nos posts simples continua sendo o fallback do parser heurístico.
 
 ---
 
@@ -95,14 +95,20 @@ Ao final desta etapa, cada item coletado é padronizado no formato intermediári
    *(Motivo: URLs de CDN do Instagram expiram em poucas horas; salvar localmente garante que o site estático no GitHub Pages nunca fique com imagens quebradas).*
 
 ### Etapa 4: Processamento e Extração Estruturada com IA Multimodal
-Para cada item novo, `scripts/lib/event-extractor.js` envia uma chamada ao **Gemini 2.5 Flash** (`@google/genai`) combinando **visão (imagem do flyer/story em base64)** + **texto (legenda)** + **contexto**:
+Para cada item novo, `scripts/lib/event-extractor.js` envia uma chamada ao **Gemini 3.5 Flash-Lite** (`@google/genai`) combinando **visão (todos os slides do post em base64)** + **texto (legenda)** + **contexto**:
+- **Quando o Gemini é obrigatório**:
+  - carrosséis (`type: "Sidecar"`), analisando todos os slides na ordem;
+  - posts de perfis culturais (`culturalVenue: true` ou categoria `TEATRO`, `FESTIVAL`, `EXPOSICAO`, `CINEMA`, `DANCA`) com sinal de programação (`programação`, `agenda`, `temporada`, `grade`, `calendário`) ou carrossel;
+  - posts simples em que o parser heurístico não encontra data e/ou título.
 - **Contexto injetado no prompt**:
   - Data/hora de publicação do post (`item.timestamp`) no fuso `America/Maceio` (fundamental para resolver expressões relativas como *"hoje"*, *"amanhã"*, *"nesta sexta"* ou *"dia 28"*).
-  - Metadados do perfil (`name`, `category` padrão, `defaultLocation`, `defaultAddress`) para preencher local/endereço quando o flyer apenas menciona *"aqui no espaço"* ou omite o endereço.
+  - Metadados do perfil (`name`, `category` padrão, `culturalVenue`, `defaultLocation`, `defaultAddress`) para preencher local/endereço quando o flyer apenas menciona *"aqui no espaço"* ou omite o endereço.
+  - Índice de cada slide (`Slide 1`, `Slide 2`...) para que o evento guarde `slideIndex` e use a thumbnail correta.
 - **Regras da extração**:
-  1. **Classificação de relevância (`isCulturalEvent`)**: identifica se o post/story divulga um evento cultural/entretenimento futuro em Maceió. Postagens como memes, fotos de público, agradecimentos, TBT ou cardápios sem programação retornam `isCulturalEvent: false` e são descartadas.
+  1. **Classificação de relevância (`isCulturalEvent`)**: identifica se o post/story divulga um evento cultural/entretenimento futuro em Maceió. Postagens como memes, fotos de público, agradecimentos, TBT ou cardápios sem programação retornam `isCulturalEvent: false`. Eventos válidos não são descartados só porque o modelo marcou `false`.
   2. **Suporte a múltiplos eventos por mídia**: se um único flyer ou carrossel divulgar a programação do fim de semana (ex.: Sexta + Sábado + Domingo), a IA retorna múltiplos objetos no array `events`.
-  3. **Mapeamento estrito de campos (`responseSchema`)**:
+  3. **Uma entrada por data**: “11 a 14 de dezembro” gera quatro eventos; sessões distintas no mesmo dia (9h e 14h) geram eventos separados. Exposições/temporadas longas usam a data de abertura e mantêm o período na descrição.
+  4. **Mapeamento estrito de campos (`responseSchema`)**:
      - `title`: título conciso do evento/atração.
      - `category`: obrigatoriamente um dos valores de `EventCategory` (`SHOW`, `TEATRO`, `FESTIVAL`, `STANDUP`, `EXPOSICAO`, `CINEMA`, `DANCA`, `BARZINHO`).
      - `date`: data normalizada `YYYY-MM-DD` (ou `YYYY-MM-DDTHH:MM:00` quando houver horário).
@@ -111,6 +117,9 @@ Para cada item novo, `scripts/lib/event-extractor.js` envia uma chamada ao **Gem
      - `location` e `address`: extraídos do flyer/legenda ou preenchidos com `defaultLocation`/`defaultAddress` do perfil.
      - `price`: valor numérico mínimo (ex: `30`) se houver preço explícito, ou `null` para gratuito/não informado (detalhes de lotes vão na `description`).
      - `ticketUrl`: link de ingressos citado na legenda, se houver.
+     - `slideIndex`: slide (1-based) de onde o evento veio; usado para escolher a thumbnail.
+  5. **Limites de segurança**: até 10 slides por carrossel e até 20 eventos por post.
+  6. **Falha de extração em programação cultural**: sem eventos, o post fica em `needs-review` no cache (nunca `skipped` silencioso).
 
 ### Etapa 5: Normalização, Deduplicação e Limpeza
 1. Cada evento validado recebe um `id` determinístico (ex: `ig-<username>-<mediaId>-<index>`) e os campos de rastreabilidade:
@@ -148,7 +157,8 @@ Enriquecer o schema de cada perfil monitorado com campos opcionais de apoio para
       "defaultAddress": "Av. Eng. Paulo Brandão Nogueira, 540 - Jatiúca, Maceió - AL",
       "enabled": true,
       "scrapeStories": true,
-      "maxPosts": 3
+      "maxPosts": 3,
+      "culturalVenue": false
     }
   ]
 }
@@ -191,10 +201,11 @@ Abstração com interface única `scrapeProfileMedia(profile)` retornando itens 
 
 #### [NEW] `scripts/lib/event-extractor.js`
 Módulo de extração multimodal usando `@google/genai` (`gemini-3.5-flash-lite`):
-- Envia a imagem local (em base64) + legenda do post/story + data atual (`YYYY-MM-DD`, fuso `America/Maceio`) + `defaultLocation`/`defaultAddress`/`category` do perfil.
+- Envia todos os slides locais (em base64, com índice) + legenda do post/story + data atual (`YYYY-MM-DD`, fuso `America/Maceio`) + `defaultLocation`/`defaultAddress`/`category`/`culturalVenue` do perfil.
 - Usa `responseMimeType: 'application/json'` com `responseSchema` estrito retornando:
   - `isCulturalEvent`: `boolean` (descarta memes, fotos de bastidores, TBT ou postagens sem evento futuro).
-  - `events`: array de eventos extraídos (suportando posts com programação múltipla, ex: sexta e sábado), cada um com `title`, `category` (restrita aos 8 valores de `EventCategory`), `date` (`YYYY-MM-DDTHH:MM:00` ou `YYYY-MM-DD`), `time`, `description`, `location`, `address`, `price` (`number | null`), `ticketUrl`.
+  - `events`: array de eventos extraídos (suportando posts com programação múltipla, ex: sexta e sábado), cada um com `title`, `category` (restrita aos 8 valores de `EventCategory`), `date` (`YYYY-MM-DDTHH:MM:00` ou `YYYY-MM-DD`), `time`, `description`, `location`, `address`, `price` (`number | null`), `ticketUrl` e `slideIndex`.
+- Carrosséis e programações de perfis culturais são obrigatoriamente analisados com todos os slides; o parser heurístico fica restrito a posts simples.
 
 #### [NEW] `scripts/instagram-pipeline.js`
 Orquestrador principal (substitui a antiga integração via Meta Graph API):

@@ -161,6 +161,26 @@ test('não colapsa dois eventos distintos do mesmo post', () => {
   assert.equal(result.length, 2);
 });
 
+test('mantém sessões do mesmo dia em horários diferentes', () => {
+  const a = makeEvent({
+    id: 'sessao-9h',
+    title: 'Vivências Culturais',
+    date: '2026-12-10T09:00:00',
+    time: '09:00',
+    sourceUrl: 'https://www.instagram.com/p/carrossel/',
+  });
+  const b = makeEvent({
+    id: 'sessao-14h',
+    title: 'Vivências Culturais',
+    date: '2026-12-10T14:00:00',
+    time: '14:00',
+    sourceUrl: 'https://www.instagram.com/p/outro-post/',
+  });
+
+  const result = dedupeEvents([a, b]);
+  assert.equal(result.length, 2);
+});
+
 test('mantém a versão mais completa quando o tipo é igual', () => {
   const a = makeEvent({ id: 'a', description: '', time: null });
   const b = makeEvent({

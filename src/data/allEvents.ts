@@ -46,7 +46,9 @@ function normalizeKey(value: string): string {
 }
 
 function dedupeKey(event: Event): string {
-  const date = event.date.slice(0, 10);
+  // Inclui o horário quando existir: duas sessões no mesmo dia (9h e 14h) são
+  // eventos distintos.
+  const date = event.date.slice(0, 16);
   return `${date}|${normalizeKey(event.title)}|${normalizeKey(event.location)}`;
 }
 

@@ -31,6 +31,7 @@ concurrency:
 env:
   APIFY_ACTOR_ID: ${{ vars.APIFY_ACTOR_ID || 'shu8hvrXbJbY3Eb9W' }}
   GEMINI_MODEL: ${{ vars.GEMINI_MODEL || 'gemini-3.5-flash-lite' }}
+  GEMINI_CAROUSEL_MODEL: ${{ vars.GEMINI_CAROUSEL_MODEL || 'gemini-3.5-flash' }}
   # 25 perfis x 3 posts x US$ 0,0027 = US$ 0,2025 por lote.
   APIFY_PROFILE_CHUNK_SIZE: ${{ vars.APIFY_PROFILE_CHUNK_SIZE || '25' }}
   MAX_POSTS_PER_PROFILE: ${{ vars.MAX_POSTS_PER_PROFILE || '3' }}

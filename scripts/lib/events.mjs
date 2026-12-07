@@ -225,7 +225,8 @@ export function buildEvents(root = process.cwd()) {
     };
 
     // A chave usa o título de origem; o override editorial entra depois.
-    const key = `${event.date.slice(0, 10)}|${normalizeKey(event.title)}|${normalizeKey(event.location)}`;
+    // Inclui o horário para preservar sessões distintas no mesmo dia.
+    const key = `${String(event.date).slice(0, 16)}|${normalizeKey(event.title)}|${normalizeKey(event.location)}`;
     if (seen.has(key)) continue;
     seen.add(key);
     merged.push(event);

@@ -2,13 +2,14 @@
  * Pipeline de eventos do Instagram.
  *
  * Fluxo:
- *   Apify (posts) -> parser heurístico -> Gemini (fallback) -> normalização
- *   -> dedupe -> prune -> src/data/instagram-events.json
+ *   Apify (posts) -> parser heurístico -> Gemini (programações/carrosséis e
+ *   fallback) -> normalização -> dedupe -> prune -> src/data/instagram-events.json
  *
  * Uso:
  *   npm run fetch:instagram
  *   npm run fetch:instagram -- --limit 1 --dry-run
  *   npm run fetch:instagram -- --profile maikaimaceio --force
+ *   npm run fetch:instagram -- --profiles teatrodeodoro --reprocess-skipped
  */
 import fs from 'fs';
 import path from 'path';
@@ -17,7 +18,9 @@ import { fileURLToPath } from 'url';
 import { loadLocalEnv, PROJECT_ROOT } from './lib/env.js';
 import { runActor } from './lib/apify-client.js';
 import { parseCaption } from './lib/caption-parser.js';
+import { classifyPost, isCulturalVenue } from './lib/classification.js';
 import { extractEventsWithGemini } from './lib/event-extractor.js';
+import { collectMediaSlides } from './lib/instagram-media.js';
 import {
   dedupeEvents,
   imageFilename,
@@ -39,6 +42,10 @@ const OUTPUT_FILE = path.join(PROJECT_ROOT, 'src', 'data', 'instagram-events.jso
 const CACHE_FILE = path.join(PROJECT_ROOT, 'src', 'data', 'instagram-cache.json');
 const IMAGES_DIR = path.join(PROJECT_ROOT, 'public', 'images', 'instagram');
 
+// Versão do formato/classificação do cache. Entradas antigas continuam válidas;
+// o campo serve para auditoria e futuras migrações.
+const PIPELINE_VERSION = 2;
+
 const DEFAULT_ACTOR_ID = 'shu8hvrXbJbY3Eb9W';
 const USER_AGENT =
   'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/125.0.0.0 Safari/537.36';
@@ -48,9 +55,12 @@ function parseArgs(argv) {
     limit: null,
     dryRun: false,
     force: false,
+    reprocessSkipped: false,
     profile: null,
     profileNames: null,
     post: null,
+    posts: null,
+    postsFile: null,
     since: null,
     chunkOut: null,
     imagesOut: null,
@@ -62,6 +72,7 @@ function parseArgs(argv) {
 
     if (arg === '--dry-run') args.dryRun = true;
     else if (arg === '--force') args.force = true;
+    else if (arg === '--reprocess-skipped') args.reprocessSkipped = true;
     else if (arg === '--help' || arg === '-h') args.help = true;
     else if (arg === '--limit') args.limit = Number(argv[++i]);
     else if (arg.startsWith('--limit=')) args.limit = Number(arg.split('=')[1]);
@@ -71,6 +82,10 @@ function parseArgs(argv) {
     else if (arg.startsWith('--profiles=')) args.profileNames = parseUsernameList(arg.split('=')[1]);
     else if (arg === '--post') args.post = argv[++i];
     else if (arg.startsWith('--post=')) args.post = arg.split('=')[1];
+    else if (arg === '--posts') args.posts = parsePostList(argv[++i]);
+    else if (arg.startsWith('--posts=')) args.posts = parsePostList(arg.split('=')[1]);
+    else if (arg === '--posts-file') args.postsFile = argv[++i];
+    else if (arg.startsWith('--posts-file=')) args.postsFile = arg.split('=')[1];
     else if (arg === '--since') args.since = argv[++i];
     else if (arg.startsWith('--since=')) args.since = arg.split('=')[1];
     else if (arg === '--chunk-out') args.chunkOut = argv[++i];
@@ -93,6 +108,13 @@ function parseUsernameList(value = '') {
     .filter(Boolean);
 }
 
+function parsePostList(value = '') {
+  return String(value)
+    .split(/[\s,]+/)
+    .map((url) => url.trim())
+    .filter((url) => /instagram\.com\/(?:[^/\s]+\/)?(?:p|reel|reels)\//i.test(url));
+}
+
 function printHelp() {
   console.log(`Uso: npm run fetch:instagram -- [opções]
 
@@ -101,11 +123,14 @@ Opções:
   --profile USER     Processa apenas um perfil
   --profiles a,b,c   Processa apenas os perfis informados (lote da matrix)
   --post URL         Processa um post/reel avulso (backfill)
+  --posts a,b        Processa vários posts/reels avulsos (backfill em lote)
+  --posts-file FILE  Lê URLs de posts/reels de um arquivo (um por linha)
   --since JANELA     Força a janela de coleta (ex.: "7 hours", "2 days", 2026-12-01)
   --chunk-out DIR    Modo parcial: grava eventos/cache do lote em DIR
   --images-out DIR   Salva imagens em DIR (padrão: public/images/instagram)
   --dry-run          Não grava JSON, cache nem imagens
   --force            Ignora o cache e reprocessa todos os posts
+  --reprocess-skipped  Reprocessa posts 'skipped' de perfis culturais
   -h, --help         Mostra esta ajuda`);
 }
 
@@ -148,15 +173,23 @@ function imageUrlFor(item) {
   );
 }
 
-async function getImage(item, profile, { save, imagesDir = IMAGES_DIR }) {
-  const url = imageUrlFor(item);
+/**
+ * Carrega um slide para memória, reaproveitando arquivos já baixados.
+ *
+ * O download é separado da gravação: em carrosséis baixamos todos os slides
+ * para o Gemini, mas só gravamos em disco os slides usados por algum evento.
+ */
+async function loadImage(item, profile, { slide = null, imagesDir = IMAGES_DIR } = {}) {
+  const url = slide?.url || imageUrlFor(item);
   if (!url) return null;
 
+  const index = Number.isInteger(slide?.index) && slide.index > 0 ? slide.index : 1;
   const filename = imageFilename({
     timestamp: item.timestamp,
     username: profile.username,
     mediaId: item.id || item.shortCode,
     url,
+    index,
   });
 
   const dest = path.join(imagesDir, filename);
@@ -170,12 +203,13 @@ async function getImage(item, profile, { save, imagesDir = IMAGES_DIR }) {
     else if (fs.existsSync(sharedDest)) existingFile = sharedDest;
 
     if (existingFile) {
-      const buffer = fs.readFileSync(existingFile);
       return {
-        buffer,
+        buffer: fs.readFileSync(existingFile),
         mimeType: mimeFromFilename(filename),
         localPath: `/images/instagram/${filename}`,
         filename,
+        index,
+        url,
       };
     }
 
@@ -189,31 +223,54 @@ async function getImage(item, profile, { save, imagesDir = IMAGES_DIR }) {
     const buffer = Buffer.from(await res.arrayBuffer());
     const contentType = (res.headers.get('content-type') || mimeFromFilename(filename)).split(';')[0];
 
-    if (save) {
-      fs.mkdirSync(imagesDir, { recursive: true });
-      fs.writeFileSync(dest, buffer);
-    }
-
     return {
       buffer,
       mimeType: contentType,
-      localPath: save ? `/images/instagram/${filename}` : null,
+      localPath: `/images/instagram/${filename}`,
       filename,
+      index,
+      url,
     };
   } catch (error) {
-    console.warn(`  ⚠️ Falha ao baixar imagem de @${profile.username}: ${error.message}`);
+    console.warn(
+      `  ⚠️ Falha ao baixar slide ${index} de @${profile.username}: ${error.message}`,
+    );
     return null;
   }
 }
 
-function groupItemsByProfile(items, profiles, args, maxPostsByUsername = new Map()) {
+function saveImage(image, imagesDir) {
+  if (!image?.buffer || !image?.filename) return;
+
+  const dest = path.join(imagesDir, image.filename);
+  if (fs.existsSync(dest)) return;
+
+  fs.mkdirSync(imagesDir, { recursive: true });
+  fs.writeFileSync(dest, image.buffer);
+}
+
+function pickSlideIndex(value, slideCount) {
+  const number = Number(value);
+
+  if (Number.isInteger(number) && number >= 1 && number <= slideCount) return number;
+  return 1;
+}
+
+function groupItemsByProfile(
+  items,
+  profiles,
+  maxPostsByUsername = new Map(),
+  { postMode = false } = {},
+) {
   const grouped = Object.fromEntries(
     profiles.map((profile) => [
       profile.username,
       {
         profile,
         posts: [],
-        maxPosts: maxPostsByUsername.get(profile.username) ?? resolveMaxPosts(profile),
+        maxPosts: postMode
+          ? Number.POSITIVE_INFINITY
+          : maxPostsByUsername.get(profile.username) ?? resolveMaxPosts(profile),
       },
     ]),
   );
@@ -225,7 +282,7 @@ function groupItemsByProfile(items, profiles, args, maxPostsByUsername = new Map
     let bucket = grouped[username] || grouped[item.ownerUsername];
 
     // Backfill de post avulso de um perfil que ainda não está na config.
-    if (!bucket && args.post && item.ownerUsername) {
+    if (!bucket && postMode && item.ownerUsername) {
       bucket = {
         profile: {
           username: item.ownerUsername,
@@ -237,7 +294,7 @@ function groupItemsByProfile(items, profiles, args, maxPostsByUsername = new Map
           maxPosts: 1,
         },
         posts: [],
-        maxPosts: 1,
+        maxPosts: Number.POSITIVE_INFINITY,
       };
       grouped[item.ownerUsername] = bucket;
     }
@@ -251,90 +308,144 @@ function groupItemsByProfile(items, profiles, args, maxPostsByUsername = new Map
   return Object.values(grouped);
 }
 
-async function processPost({ item, profile, args, geminiKey, geminiModel, imagesDir }) {
+async function processPost({
+  item,
+  profile,
+  args,
+  geminiKey,
+  geminiModel,
+  geminiCarouselModel,
+  imagesDir,
+}) {
   const heuristic = parseCaption(item, profile);
-  const needsGemini = heuristic.needsGemini && Boolean(geminiKey);
+  const slides = collectMediaSlides(item);
+  const slideCount = slides.length;
+  const classification = classifyPost({ profile, item, heuristic, slideCount });
+  const useGemini = classification.method === 'gemini';
 
-  // A imagem é necessária para o Gemini e/ou para salvar a thumbnail local.
-  const shouldFetchImage = !args.dryRun || needsGemini;
-  const image = shouldFetchImage
-    ? await getImage(item, profile, { save: !args.dryRun, imagesDir })
-    : null;
+  // Carrosséis/programações precisam de todos os slides; posts heurísticos só
+  // precisam da capa para a thumbnail.
+  const wantedSlides = useGemini ? slides : slides.slice(0, 1);
+  const shouldLoadImages = !args.dryRun || useGemini;
+  const loadedImages = [];
 
-  let rawEvents = [];
-  let method = 'heuristic';
-  let reason = null;
+  if (shouldLoadImages) {
+    for (const slide of wantedSlides) {
+      const image = await loadImage(item, profile, { slide, imagesDir });
+      if (image) loadedImages.push(image);
+    }
+  }
 
-  if (heuristic.events.length > 0) {
-    rawEvents = heuristic.events;
-    method = 'heuristic';
-  } else if (heuristic.needsGemini) {
-    if (!geminiKey) {
+  if (!useGemini) {
+    if (classification.method === 'skip') {
       return {
         events: [],
-        method: 'pending-gemini',
-        reason: heuristic.reason,
+        method: 'skipped',
+        reason: classification.reason,
+        classification: classification.classification,
+        slideCount,
         usage: null,
       };
     }
 
-    const gemini = await extractEventsWithGemini({
-      apiKey: geminiKey,
-      model: geminiModel,
-      caption: item.caption || '',
-      timestamp: item.timestamp,
-      profile,
-      postDate: heuristic.post?.date,
-      image: image ? { mimeType: image.mimeType, data: image.buffer.toString('base64') } : null,
-    });
-
-    if (gemini.error) {
-      return {
-        events: [],
-        method: 'error',
-        reason: gemini.error,
-        usage: null,
-      };
-    }
-
-    if (gemini.events.length > 0) {
-      rawEvents = gemini.events;
-      method = 'gemini';
-    } else {
-      method = 'skipped';
-      reason = gemini.reason || 'no-events';
-    }
+    const primary = loadedImages[0] || null;
+    if (primary && !args.dryRun) saveImage(primary, imagesDir);
 
     return {
-      events: rawEvents.map((raw, index) =>
+      events: heuristic.events.map((raw, index) =>
         normalizeEvent(
-          { ...raw, thumbnail: image?.localPath || '' },
-          { item, profile, extraction: method, index },
+          { ...raw, thumbnail: primary?.localPath || '' },
+          { item, profile, extraction: 'heuristic', index },
         ),
       ),
-      method,
-      reason,
-      usage: gemini.usage || null,
-    };
-  } else {
-    return {
-      events: [],
-      method: 'skipped',
-      reason: heuristic.reason || 'no-event-signal',
+      method: 'heuristic',
+      reason: null,
+      classification: classification.classification,
+      slideCount,
       usage: null,
     };
   }
 
+  if (!geminiKey) {
+    return {
+      events: [],
+      method: 'pending-gemini',
+      reason: classification.reason,
+      classification: classification.classification,
+      slideCount,
+      usage: null,
+    };
+  }
+
+  const gemini = await extractEventsWithGemini({
+    apiKey: geminiKey,
+    // Carrosséis/programações têm mais slides e detalhes; o modelo completo
+    // reduz omissões de eventos em relação ao Flash-Lite.
+    model:
+      classification.classification === 'cultural-program'
+        ? geminiCarouselModel
+        : geminiModel,
+    caption: item.caption || '',
+    timestamp: item.timestamp,
+    profile,
+    postDate: heuristic.post?.date,
+    images: loadedImages.map((image) => ({
+      mimeType: image.mimeType,
+      data: image.buffer.toString('base64'),
+      slideIndex: image.index,
+    })),
+  });
+
+  if (gemini.error) {
+    return {
+      events: [],
+      method: 'error',
+      reason: gemini.error,
+      classification: classification.classification,
+      slideCount,
+      usage: null,
+    };
+  }
+
+  const usage = gemini.usage || null;
+
+  if (gemini.events.length === 0) {
+    return {
+      events: [],
+      // Programação de espaço cultural sem eventos extraíveis não pode virar
+      // um "skipped" silencioso: fica para revisão manual.
+      method: classification.classification === 'cultural-program' ? 'needs-review' : 'skipped',
+      reason: gemini.reason || classification.reason || 'no-events',
+      classification: classification.classification,
+      slideCount,
+      usage,
+    };
+  }
+
+  const usedImages = new Map();
+
+  const events = gemini.events.map((raw, index) => {
+    const slideIndex = pickSlideIndex(raw.slideIndex, slideCount);
+    const image = loadedImages[slideIndex - 1] || loadedImages[0] || null;
+    if (image) usedImages.set(image.filename, image);
+
+    return normalizeEvent(
+      { ...raw, slideIndex, thumbnail: image?.localPath || '' },
+      { item, profile, extraction: 'gemini', index },
+    );
+  });
+
+  if (!args.dryRun) {
+    for (const image of usedImages.values()) saveImage(image, imagesDir);
+  }
+
   return {
-    events: rawEvents.map((raw, index) =>
-      normalizeEvent(
-        { ...raw, thumbnail: image?.localPath || raw.thumbnail || '' },
-        { item, profile, extraction: 'heuristic', index },
-      ),
-    ),
-    method,
-    reason,
-    usage: null,
+    events,
+    method: 'gemini',
+    reason: null,
+    classification: classification.classification,
+    slideCount,
+    usage,
   };
 }
 
@@ -348,9 +459,12 @@ export async function runPipeline(options = {}) {
     limit: options.limit ?? null,
     dryRun: Boolean(options.dryRun),
     force: Boolean(options.force),
+    reprocessSkipped: Boolean(options.reprocessSkipped),
     profile: options.profile ?? null,
     profileNames: options.profileNames ?? null,
     post: options.post ?? null,
+    posts: Array.isArray(options.posts) ? options.posts : null,
+    postsFile: options.postsFile ?? null,
     since: options.since ?? null,
     chunkOut: options.chunkOut ?? null,
     imagesOut: options.imagesOut ?? null,
@@ -365,6 +479,7 @@ export async function runPipeline(options = {}) {
   const actorId = process.env.APIFY_ACTOR_ID || DEFAULT_ACTOR_ID;
   const geminiKey = process.env.GEMINI_API_KEY;
   const geminiModel = process.env.GEMINI_MODEL || 'gemini-3.5-flash-lite';
+  const geminiCarouselModel = process.env.GEMINI_CAROUSEL_MODEL || 'gemini-3.5-flash';
 
   if (!apifyToken) {
     throw new Error('APIFY_TOKEN não definido. Configure no .env ou como variável de ambiente.');
@@ -390,6 +505,20 @@ export async function runPipeline(options = {}) {
     profiles = profiles.filter((profile) => profile.username === args.profile);
   }
 
+  const postUrls = [];
+  if (args.post) postUrls.push(String(args.post).trim());
+  if (Array.isArray(args.posts)) postUrls.push(...args.posts);
+  if (args.postsFile) {
+    const postsFile = path.resolve(args.postsFile);
+    if (!fs.existsSync(postsFile)) {
+      throw new Error(`Arquivo de posts não encontrado: ${postsFile}`);
+    }
+    postUrls.push(...parsePostList(fs.readFileSync(postsFile, 'utf-8')));
+  }
+
+  const uniquePostUrls = [...new Set(postUrls.filter(Boolean))];
+  const postMode = uniquePostUrls.length > 0;
+
   const chunkMode = Boolean(args.chunkOut);
   const imagesDir = args.imagesOut
     ? path.resolve(args.imagesOut)
@@ -397,12 +526,12 @@ export async function runPipeline(options = {}) {
       ? path.join(path.resolve(args.chunkOut), 'images')
       : IMAGES_DIR;
 
-  if (!args.post && profiles.length === 0) {
+  if (!postMode && profiles.length === 0) {
     console.log('⚠️ Nenhum perfil ativo para processar.');
     return { profiles: 0, activeEvents: 0, dryRun: args.dryRun };
   }
 
-  const postsNewerThan = args.post
+  const postsNewerThan = postMode
     ? null
     : resolveCollectionWindow({
         since: args.since,
@@ -417,20 +546,20 @@ export async function runPipeline(options = {}) {
   );
 
   console.log(
-    args.post
-      ? '🚀 Instagram pipeline (apify) — post avulso'
+    postMode
+      ? `🚀 Instagram pipeline (apify) — ${uniquePostUrls.length} post(s) avulso(s)`
       : `🚀 Instagram pipeline (apify) — ${profiles.length} perfil(is)`,
   );
-  console.log(`   Modo: ${args.dryRun ? 'dry-run' : 'gravação'}${args.force ? ' | force' : ''}${chunkMode ? ' | chunk' : ''}`);
-  console.log(`   Gemini: ${geminiKey ? geminiModel : 'desativado (sem GEMINI_API_KEY)'}`);
-  if (!args.post) {
+  console.log(`   Modo: ${args.dryRun ? 'dry-run' : 'gravação'}${args.force ? ' | force' : ''}${args.reprocessSkipped ? ' | reprocess-skipped' : ''}${chunkMode ? ' | chunk' : ''}`);
+  console.log(`   Gemini: ${geminiKey ? `${geminiModel} (carrossel: ${geminiCarouselModel})` : 'desativado (sem GEMINI_API_KEY)'}`);
+  if (!postMode) {
     console.log(`   Janela: ${postsNewerThan} | limite por perfil: ${args.limit ?? maxPostsCap}`);
   }
   if (chunkMode) console.log(`   Saída parcial: ${path.resolve(args.chunkOut)}`);
 
-  const input = args.post
+  const input = postMode
     ? {
-        directUrls: [args.post],
+        directUrls: uniquePostUrls,
         resultsType: 'posts',
         resultsLimit: 1,
       }
@@ -442,26 +571,39 @@ export async function runPipeline(options = {}) {
       };
 
   console.log(
-    args.post
-      ? `\n☁️ Apify: post ${args.post}...`
+    postMode
+      ? `\n☁️ Apify: ${uniquePostUrls.length} post(s) avulso(s)...`
       : `\n☁️ Apify: ${input.directUrls.length} perfil(is), janela ${postsNewerThan}...`,
   );
   const items = await runActor({ token: apifyToken, actorId, input });
   console.log(`   ↳ ${items.length} itens recebidos`);
 
-  const buckets = groupItemsByProfile(items, profiles, args, maxPostsByUsername);
+  // Garante que o corte de maxPosts use os posts mais recentes, mesmo que o
+  // actor devolva os itens em outra ordem.
+  const sortedItems = [...items].sort((a, b) => {
+    const timeA = Date.parse(a?.timestamp || '') || 0;
+    const timeB = Date.parse(b?.timestamp || '') || 0;
+    return timeB - timeA;
+  });
 
-  const cache = args.dryRun ? {} : loadJson(CACHE_FILE, {});
+  const buckets = groupItemsByProfile(sortedItems, profiles, maxPostsByUsername, {
+    postMode,
+  });
+
+  const cache = loadJson(CACHE_FILE, {});
   const existingEvents = args.dryRun || chunkMode ? [] : loadJson(OUTPUT_FILE, []);
   const cacheUpdates = {};
 
   const newEvents = [];
+  const replacedEventIds = new Set();
   const summary = {
     posts: 0,
     cached: 0,
+    outOfScope: 0,
     heuristic: 0,
     gemini: 0,
     skipped: 0,
+    needsReview: 0,
     pendingGemini: 0,
     errors: 0,
     geminiInputTokens: 0,
@@ -470,13 +612,30 @@ export async function runPipeline(options = {}) {
 
   for (const bucket of buckets) {
     const { profile, posts } = bucket;
+    if (posts.length === 0) continue;
+
     console.log(`\n📱 @${profile.username}: ${posts.length} post(s)`);
 
     for (const item of posts) {
       summary.posts += 1;
 
       const cacheEntry = cache[item.id];
-      const ignoreCache = args.force || args.dryRun;
+
+      // No modo de reprocessamento, só entram posts que já foram marcados como
+      // skipped. Posts nunca vistos ficam para uma coleta normal.
+      if (args.reprocessSkipped && !cacheEntry) {
+        summary.outOfScope += 1;
+        console.log(`  ⏭️  ${item.id} (fora do modo reprocess-skipped)`);
+        continue;
+      }
+
+      // `--reprocess-skipped` só destrava posts de perfis culturais que foram
+      // descartados como "not-a-cultural-event". Para os demais, use --force.
+      const reprocessSkipped =
+        args.reprocessSkipped &&
+        cacheEntry?.method === 'skipped' &&
+        isCulturalVenue(profile);
+      const ignoreCache = args.force || reprocessSkipped;
       const retryPending =
         cacheEntry?.method === 'pending-gemini' && Boolean(geminiKey) && !args.force;
 
@@ -493,6 +652,7 @@ export async function runPipeline(options = {}) {
           args,
           geminiKey,
           geminiModel,
+          geminiCarouselModel,
           imagesDir,
         });
 
@@ -503,6 +663,7 @@ export async function runPipeline(options = {}) {
 
         if (result.method === 'heuristic') summary.heuristic += 1;
         else if (result.method === 'gemini') summary.gemini += 1;
+        else if (result.method === 'needs-review') summary.needsReview += 1;
         else if (result.method === 'pending-gemini') summary.pendingGemini += 1;
         else if (result.method === 'error') summary.errors += 1;
         else summary.skipped += 1;
@@ -515,15 +676,29 @@ export async function runPipeline(options = {}) {
               .join(' | ')}`,
           );
         } else {
-          console.log(`  • ${item.id} [${result.method}]${result.reason ? ` — ${result.reason}` : ''}`);
+          const icon = result.method === 'needs-review' ? '⚠️ ' : '•';
+          console.log(`${icon} ${item.id} [${result.method}]${result.reason ? ` — ${result.reason}` : ''}`);
         }
 
         if (!args.dryRun && result.method !== 'error') {
+          // Um post reprocessado pode mudar de quantidade/ordem de eventos.
+          // Removemos os ids antigos antes de mesclar os novos.
+          const definitive = !['pending-gemini', 'error'].includes(result.method);
+          if (definitive) {
+            for (const eventId of cacheEntry?.eventIds || []) replacedEventIds.add(eventId);
+          }
+
           const entry = {
+            version: PIPELINE_VERSION,
             processedAt: new Date().toISOString(),
             method: result.method,
             reason: result.reason || null,
+            classification: result.classification || null,
             eventIds: result.events.map((event) => event.id),
+            username: profile.username,
+            permalink: item.url || item.permalink || null,
+            mediaType: item.type || null,
+            slideCount: result.slideCount ?? null,
           };
 
           cache[item.id] = entry;
@@ -536,7 +711,12 @@ export async function runPipeline(options = {}) {
     }
   }
 
-  const merged = dedupeEvents(pruneEvents([...existingEvents, ...newEvents], 365)).sort((a, b) =>
+  const baseEvents =
+    replacedEventIds.size > 0
+      ? existingEvents.filter((event) => !replacedEventIds.has(event.id))
+      : existingEvents;
+
+  const merged = dedupeEvents(pruneEvents([...baseEvents, ...newEvents], 365)).sort((a, b) =>
     String(a.date).localeCompare(String(b.date)),
   );
 
@@ -557,9 +737,11 @@ export async function runPipeline(options = {}) {
   console.log('\n📊 Resumo');
   console.log(`   Posts processados: ${summary.posts}`);
   console.log(`   Cache: ${summary.cached}`);
+  console.log(`   Fora do reprocess-skipped: ${summary.outOfScope}`);
   console.log(`   Heurístico: ${summary.heuristic}`);
   console.log(`   Gemini: ${summary.gemini}`);
   console.log(`   Skipped: ${summary.skipped}`);
+  console.log(`   Necessitam revisão: ${summary.needsReview}`);
   console.log(`   Pendentes de Gemini: ${summary.pendingGemini}`);
   console.log(`   Erros: ${summary.errors}`);
   console.log(`   Eventos ativos: ${merged.length}`);

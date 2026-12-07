@@ -262,6 +262,7 @@
     },
     {
       "username": "centrodeconvencoesmaceio",
+      "culturalVenue": true,
       "category": "TEATRO",
       "name": "CENTRO DE CONVENÇÕES MACEIÓ",
       "defaultLocation": "CENTRO DE CONVENÇÕES MACEIÓ",
@@ -273,6 +274,7 @@
     },
     {
       "username": "artepajucara",
+      "culturalVenue": true,
       "category": "SHOW",
       "name": "Arte Pajuçara",
       "defaultLocation": "Arte Pajuçara",
@@ -285,6 +287,7 @@
     },
     {
       "username": "galeriakarandash",
+      "culturalVenue": true,
       "category": "EXPOSICAO",
       "name": "Galeria Karandash",
       "defaultLocation": "Galeria Karandash",
@@ -296,6 +299,7 @@
     },
     {
       "username": "misaalagoas",
+      "culturalVenue": true,
       "category": "EXPOSICAO",
       "name": "Misa Alagoas",
       "defaultLocation": "Misa Alagoas",
@@ -330,6 +334,7 @@
     },
     {
       "username": "maceioreggaefestival",
+      "culturalVenue": true,
       "category": "FESTIVAL",
       "name": "Maceió Reggae Festival",
       "defaultLocation": "Maceió Reggae Festival",
@@ -341,6 +346,7 @@
     },
     {
       "username": "festivalcarambola",
+      "culturalVenue": true,
       "category": "FESTIVAL",
       "name": "Festival Carambola",
       "defaultLocation": "Festival Carambola",
@@ -375,6 +381,7 @@
     },
     {
       "username": "baile_charme_mcz",
+      "culturalVenue": true,
       "category": "DANCA",
       "name": "Baile Charme Mcz",
       "defaultLocation": "Baile Charme Mcz",
@@ -542,6 +549,7 @@
     },
     {
       "username": "terrinhacozinhacultural",
+      "culturalVenue": true,
       "category": "SHOW",
       "name": "TERRINHA",
       "defaultLocation": "TERRINHA",
@@ -612,6 +620,7 @@
     },
     {
       "username": "casablanca.mcz",
+      "culturalVenue": true,
       "category": "DANCA",
       "name": "Casablanca Experience",
       "defaultLocation": "Casablanca Experience",
@@ -623,6 +632,7 @@
     },
     {
       "username": "coletivoafrocaete_al",
+      "culturalVenue": true,
       "category": "SHOW",
       "name": "Coletivo AfroCaeté",
       "defaultLocation": "Coletivo AfroCaeté",
@@ -635,6 +645,7 @@
     },
     {
       "username": "filarmonicadealagoas",
+      "culturalVenue": true,
       "category": "SHOW",
       "name": "Orquestra Filarmônica de Alagoas",
       "defaultLocation": "Orquestra Filarmônica de Alagoas",
@@ -753,6 +764,7 @@
     },
     {
       "username": "espacodedancaitalomiguel",
+      "culturalVenue": true,
       "category": "SHOW",
       "name": "EDIM",
       "defaultLocation": "EDIM",
@@ -777,6 +789,7 @@
     },
     {
       "username": "simbora_dancar_mcz",
+      "culturalVenue": true,
       "category": "DANCA",
       "name": "Simbora Dançar MCZ",
       "defaultLocation": "Simbora Dançar MCZ",
@@ -788,6 +801,7 @@
     },
     {
       "username": "studiomineirinho",
+      "culturalVenue": true,
       "category": "TEATRO",
       "name": "studio mineirinho escola de artes",
       "defaultLocation": "studio mineirinho escola de artes",
@@ -799,6 +813,7 @@
     },
     {
       "username": "teatrodeodoro",
+      "culturalVenue": true,
       "category": "TEATRO",
       "name": "DITEAL",
       "defaultLocation": "DITEAL",
@@ -810,6 +825,7 @@
     },
     {
       "username": "mostrasururu",
+      "culturalVenue": true,
       "category": "CINEMA",
       "name": "17ª Mostra Sururu de Cinema Alagoano",
       "defaultLocation": "17ª Mostra Sururu de Cinema Alagoano",
@@ -832,6 +848,7 @@
     },
     {
       "username": "mercadodasartes31",
+      "culturalVenue": true,
       "category": "SHOW",
       "name": "Mercado das Artes 31",
       "defaultLocation": "Mercado das Artes 31",
@@ -844,6 +861,7 @@
     },
     {
       "username": "mhnufal",
+      "culturalVenue": true,
       "category": "EXPOSICAO",
       "name": "Museu de História Natural",
       "defaultLocation": "Museu de História Natural",
@@ -855,6 +873,7 @@
     },
     {
       "username": "sistemaalagoanodemuseus",
+      "culturalVenue": true,
       "category": "SHOW",
       "name": "Sistema Alagoano de Museus",
       "defaultLocation": "Sistema Alagoano de Museus",
@@ -867,6 +886,7 @@
     },
     {
       "username": "fcn_al",
+      "culturalVenue": true,
       "category": "FESTIVAL",
       "name": "Festival da Cultura Nerd",
       "defaultLocation": "Festival da Cultura Nerd",
@@ -889,6 +909,7 @@
     },
     {
       "username": "festivalficpop",
+      "culturalVenue": true,
       "category": "FESTIVAL",
       "name": "FICPOP",
       "defaultLocation": "FICPOP",
@@ -900,6 +921,7 @@
     },
     {
       "username": "festivalvivarock",
+      "culturalVenue": true,
       "category": "FESTIVAL",
       "name": "Viva Rock",
       "defaultLocation": "Viva Rock",
@@ -911,6 +933,7 @@
     },
     {
       "username": "negritudefestival",
+      "culturalVenue": true,
       "category": "FESTIVAL",
       "name": "negritudefestival",
       "defaultLocation": "negritudefestival",
@@ -922,6 +945,7 @@
     },
     {
       "username": "oxetoberfest",
+      "culturalVenue": true,
       "category": "FESTIVAL",
       "name": "Ôxetoberfest Maceió",
       "defaultLocation": "Ôxetoberfest Maceió",
@@ -944,6 +968,7 @@
     },
     {
       "username": "museutheobrandao",
+      "culturalVenue": true,
       "category": "EXPOSICAO",
       "name": "Museu Théo Brandão",
       "defaultLocation": "Museu Théo Brandão",

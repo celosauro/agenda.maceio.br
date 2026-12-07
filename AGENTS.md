@@ -31,8 +31,8 @@ O código e a documentação do projeto são escritos em português.
 Google Sheets (aba Perfis)
   → scripts/sync-instagram.js
   → scripts/instagram-profiles.json e scripts/profile-metadata.json
-  → Apify (posts do Instagram)
-  → parser heurístico; Gemini somente como fallback
+  → Apify (posts e slides de carrossel)
+  → parser heurístico; Gemini para programações/carrosséis e fallback
   → src/data/instagram-events.json e public/images/instagram/
   → normalização, curadoria e deduplicação
   → build Vite + páginas estáticas + cards de compartilhamento + SEO
@@ -40,7 +40,7 @@ Google Sheets (aba Perfis)
 ```
 
 - `npm run sync:instagram` sincroniza perfis; acrescente `-- --skip-posts` para não buscar posts.
-- `npm run fetch:instagram` coleta e processa posts.
+- `npm run fetch:instagram` coleta e processa posts. Carrosséis e programações de perfis culturais são enviados ao Gemini com todos os slides; posts simples continuam no parser heurístico.
 - Use `-- --dry-run` ao apenas validar qualquer fluxo que acesse serviços externos ou possa alterar dados.
 - A curadoria manual usa `src/data/editorial-notes.json`, `src/data/editorial-titles.json` e `src/data/hidden-event-ids.json`. Revise títulos, descrições, imagens e direitos de uso antes de publicar.
 

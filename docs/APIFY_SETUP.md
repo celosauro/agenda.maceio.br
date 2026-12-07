@@ -2,7 +2,7 @@
 
 Guia passo a passo para configurar o pipeline de eventos do Instagram.
 
-Arquitetura: **Apify** coleta os posts → **parser heurístico** extrai data, horário, título, local e preço → **Gemini 3.5 Flash-Lite** entra apenas quando data e/ou título não são encontrados.
+Arquitetura: **Apify** coleta os posts (incluindo todos os slides de carrosséis) → **parser heurístico** extrai data, horário, título, local e preço de posts simples → **Gemini 3.5 Flash-Lite** analisa carrosséis e programações de perfis culturais, além de assumir quando data e/ou título não são encontrados.
 
 ---
 
@@ -138,16 +138,18 @@ Esperado: um array JSON com um post.
 AIzaSyXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX
 ```
 
-### 2.2 Modelo usado
+### 2.2 Modelos usados
 
 ```text
-gemini-3.5-flash-lite
+GEMINI_MODEL=gemini-3.5-flash-lite
+GEMINI_CAROUSEL_MODEL=gemini-3.5-flash
 ```
 
 Motivos:
 
 - O Gemini 2.5 Flash está depreciado e, a partir de **1º de dezembro de 2026**, é roteado para o 3.5 Flash-Lite com os preços dele.
-- O 3.5 Flash-Lite é barato, multimodal e suporta JSON estruturado.
+- O 3.5 Flash-Lite é barato, multimodal e suficiente para o fallback de posts simples.
+- Carrosséis e programações culturais usam o 3.5 Flash por padrão: ele lida melhor com vários slides e reduz a omissão de eventos. Ajuste `GEMINI_CAROUSEL_MODEL` se quiser priorizar custo.
 
 Documentação:
 
@@ -224,9 +226,10 @@ APIFY_TOKEN=apify_api_xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
 APIFY_ACTOR_ID=shu8hvrXbJbY3Eb9W
 APIFY_POSTS_NEWER_THAN=375 minutes
 
-# Gemini (opcional)
+# Gemini (extração de carrosséis/programações e fallback)
 GEMINI_API_KEY=AIzaSyXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX
 GEMINI_MODEL=gemini-3.5-flash-lite
+GEMINI_CAROUSEL_MODEL=gemini-3.5-flash
 
 # Opcionais
 MAX_POSTS_PER_PROFILE=3
@@ -256,8 +259,9 @@ GOOGLE_PROFILES_SHEET_NAME=Perfis
 | `APIFY_MAX_CHARGE_USD` | Não | `0.25` | Teto de gasto por run |
 | `APIFY_BUDGET_WARN_RATIO` | Não | `0.8` | Aviso do guardrail (80% do limite mensal) |
 | `APIFY_BUDGET_STOP_RATIO` | Não | `0.9` | Pausa a coleta (90% do limite mensal) |
-| `GEMINI_API_KEY` | Só para o fallback | — | Gemini |
-| `GEMINI_MODEL` | Não | `gemini-3.5-flash-lite` | Gemini |
+| `GEMINI_API_KEY` | Recomendada | — | Gemini (carrosséis/programações e fallback) |
+| `GEMINI_MODEL` | Não | `gemini-3.5-flash-lite` | Gemini (fallback de posts simples) |
+| `GEMINI_CAROUSEL_MODEL` | Não | `gemini-3.5-flash` | Gemini (carrosséis/programações culturais) |
 | `MAX_POSTS_PER_PROFILE` | Não | `3` | Teto global de posts por perfil |
 | `MAX_PROFILES` | Não | `200` | Teto total de perfis monitorados |
 | `MAX_NEW_PER_RUN` | Não | `10` | Novos perfis adicionados por execução |
@@ -267,7 +271,7 @@ GOOGLE_PROFILES_SHEET_NAME=Perfis
 | `GOOGLE_PROFILES_SHEET_NAME` | Não | `Perfis` | Nome da aba com a lista de perfis |
 | `SCRAPER_PROVIDER` | Não | `apify` | Reservado para provedores futuros |
 
-Sem `GEMINI_API_KEY`, o pipeline roda em **modo heurístico** e registra no cache os posts que precisariam de IA (`method: "pending-gemini"`).
+Sem `GEMINI_API_KEY`, o pipeline roda em **modo heurístico** e registra no cache os posts que precisariam de IA (`method: "pending-gemini"`). Carrosséis e programações culturais ficam pendentes até a chave ser configurada.
 
 ### 3.3 Como o `.env` é carregado
 
@@ -338,7 +342,8 @@ Exemplo de item em `scripts/instagram-profiles.json`:
   "defaultAddress": "Av. Eng. Paulo Brandão Nogueira - Jatiúca, Maceió - AL",
   "enabled": true,
   "scrapeStories": false,
-  "maxPosts": 3
+  "maxPosts": 3,
+  "culturalVenue": false
 }
 ```
 
@@ -420,6 +425,48 @@ npm run fetch:instagram -- --post https://www.instagram.com/p/CODIGO/
 
 O evento gerado passa pelo mesmo dedupe. Se for o mesmo evento de um post já existente, a versão de imagem substitui a de vídeo na exibição.
 
+### 4.5 Carrosséis e programações de espaços culturais
+
+Posts de teatros, museus, festivais, centros culturais e instituições afins não
+dependem de data na legenda: quando o perfil tem `culturalVenue: true` (ou
+categoria `TEATRO`, `FESTIVAL`, `EXPOSICAO`, `CINEMA` ou `DANCA`) e o post é um
+carrossel ou contém sinal de programação (`programação`, `agenda`, `temporada`,
+`grade`, `calendário`), o pipeline envia **todos os slides** ao Gemini em uma
+única chamada.
+
+- Cada evento extraído guarda `sourceSlide` (1-based) e usa como thumbnail o
+  slide de onde veio.
+- Uma programação com “11 a 14 de dezembro” gera uma entrada por data. Sessões
+  distintas no mesmo dia (ex.: 9h e 14h) geram entradas separadas.
+- Exposições/temporadas longas usam a data de abertura e mantêm o período na
+  descrição, para não criar dezenas de eventos.
+- Slides institucionais sem evento são ignorados; `isCulturalEvent: false` não
+  descarta eventos válidos que o modelo tenha retornado.
+- Se um post cultural de programação não gerar nenhum evento, ele fica em
+  `needs-review` no cache — nunca em `skipped` silencioso.
+
+Para reprocessar posts que foram descartados antes desta correção:
+
+```bash
+# Diagnóstico
+npm run fetch:instagram -- \
+  --profiles teatrodeodoro,centrodeconvencoesmaceio,studiomineirinho \
+  --since '365 days' --limit 20 --reprocess-skipped --dry-run
+
+# Execução real
+npm run fetch:instagram -- \
+  --profiles teatrodeodoro,centrodeconvencoesmaceio,studiomineirinho \
+  --since '365 days' --limit 20 --reprocess-skipped
+```
+
+`--reprocess-skipped` destrava apenas entradas de cache com `method: "skipped"`
+de perfis culturais. Posts nunca vistos ficam fora desse modo (use uma coleta
+normal com `--since`); para reprocessar qualquer outro post, use `--force`.
+
+Para backfills em lote, `--posts url1,url2` ou `--posts-file caminho.txt`
+(uma URL por linha) processam vários posts em uma única chamada à Apify. O
+arquivo aceita URLs de post/reel e ignora linhas inválidas.
+
 ---
 
 ## 5. Secrets no GitHub Actions
@@ -460,6 +507,7 @@ https://github.com/<OWNER>/<REPO>/settings/variables/actions
 | `APIFY_BUDGET_WARN_RATIO` | `0.8` |
 | `APIFY_BUDGET_STOP_RATIO` | `0.9` |
 | `GEMINI_MODEL` | `gemini-3.5-flash-lite` |
+| `GEMINI_CAROUSEL_MODEL` | `gemini-3.5-flash` |
 
 > A janela do workflow é fixa em **375 minutes**. Não crie uma variable
 > `APIFY_POSTS_NEWER_THAN`: o workflow a ignora de propósito. Para backfill,
@@ -502,6 +550,7 @@ env:
   MAX_NEW_PER_RUN: ${{ vars.MAX_NEW_PER_RUN || '10' }}
   GOOGLE_PROFILES_SHEET_NAME: ${{ vars.GOOGLE_PROFILES_SHEET_NAME || 'Perfis' }}
   GEMINI_MODEL: ${{ vars.GEMINI_MODEL || 'gemini-3.5-flash-lite' }}
+  GEMINI_CAROUSEL_MODEL: ${{ vars.GEMINI_CAROUSEL_MODEL || 'gemini-3.5-flash' }}
 ```
 
 ```yaml
@@ -542,7 +591,7 @@ npm install
 npm test
 ```
 
-Roda a suíte de testes (parser, perfis, lotes, cliente Apify, janela e orçamento).
+Roda a suíte de testes (parser, perfis, carrosséis, classificação, extração, lotes, cliente Apify, janela e orçamento).
 
 ### 6.3 Dry-run da sincronização
 
@@ -672,7 +721,7 @@ no fim do ciclo, não um bloqueio da conta. Para reduzir ainda mais:
 
 - Limites do free tier: https://ai.google.dev/gemini-api/docs/rate-limits
 - Alerta de orçamento: https://console.cloud.google.com/billing
-- Custo esperado: ~US$ 0,10/mês com o parser híbrido; ~US$ 0,24/mês no pior caso (todos os posts na IA).
+- Custo esperado: ~US$ 0,10/mês com o parser híbrido; ~US$ 0,24/mês no pior caso (todos os posts na IA). Carrosséis usam o modelo maior apenas quando há programação cultural, então o impacto é pequeno.
 
 ---
 
@@ -703,6 +752,7 @@ no fim do ciclo, não um bloqueio da conta. Para reduzir ainda mais:
 | Gemini `429` | Rate limit | Reduzir chamadas, ativar faturamento ou rodar sem IA |
 | Gemini `404` | Modelo errado | Usar `gemini-3.5-flash-lite` |
 | Nenhum evento gerado | Legenda sem data/título e sem Gemini | Configurar `GEMINI_API_KEY` e conferir os logs |
+| Post cultural em `needs-review` | Programação não gerou eventos extraíveis | Revisar o post/slides e rodar com `--force` ou ajustar o prompt |
 | Imagens quebradas | Imagens não commitadas | Garantir `public/images/instagram/` no commit |
 | Deploy não roda | Falta o gatilho `workflow_run` | Incluir **Fetch Instagram Events** em `deploy.yml` |
 | Eventos com `00:00` | `date` sem horário | O `allEvents.ts` normaliza `date` + `time`; conferir o campo `time` |

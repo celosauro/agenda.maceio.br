@@ -4,6 +4,7 @@ import assert from 'node:assert/strict';
 import {
   extractAddress,
   inferCategory,
+  inferCulturalVenue,
   inferProfileDefaults,
   mergeMetadata,
   mergeProfiles,
@@ -91,6 +92,17 @@ test('infere teatro, exposição e categoria desconhecida', () => {
   assert.equal(unknown.needsReview, true);
 });
 
+test('infere espaço cultural pela categoria, nome e bio', () => {
+  assert.equal(inferCulturalVenue({ businessCategoryName: 'Theater' }, 'TEATRO'), true);
+  assert.equal(inferCulturalVenue({ businessCategoryName: 'Museum' }, 'EXPOSICAO'), true);
+  assert.equal(
+    inferCulturalVenue({ fullName: 'Centro Cultural X', biography: '' }, 'SHOW'),
+    true,
+  );
+  assert.equal(inferCulturalVenue({ fullName: 'Orquestra Filarmônica' }, 'SHOW'), true);
+  assert.equal(inferCulturalVenue({ fullName: 'Boteco Y', biography: 'Bar e petiscos' }, 'BARZINHO'), false);
+});
+
 test('extrai endereço mesmo com emoji colado na rua', () => {
   assert.equal(
     extractAddress({ biography: '📍Rua das Flores, 10' }),
@@ -134,6 +146,7 @@ test('mescla novos perfis preservando ajustes manuais', () => {
 
   const added = result.profiles.find((profile) => profile.username === 'newone');
   assert.equal(added.category, 'BARZINHO');
+  assert.equal(added.culturalVenue, false);
   assert.equal(added.enabled, true);
   assert.equal(added.scrapeStories, false);
   assert.equal(added.maxPosts, 3);
@@ -200,6 +213,7 @@ test('adiciona perfil sem detalhes com padrões e aviso', () => {
   const profile = result.profiles[0];
   assert.equal(profile.name, 'ghost');
   assert.equal(profile.category, 'SHOW');
+  assert.equal(profile.culturalVenue, false);
   assert.equal(profile.needsReview, true);
   assert.match(result.warnings[0], /detalhes não encontrados/);
 });

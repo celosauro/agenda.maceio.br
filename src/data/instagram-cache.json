@@ -422,10 +422,16 @@
     ]
   },
   "4038145316221342338": {
-    "processedAt": "2026-12-03T03:08:06.088Z",
+    "version": 2,
+    "processedAt": "2026-12-07T15:56:37.751Z",
     "method": "skipped",
     "reason": "not-a-cultural-event",
-    "eventIds": []
+    "classification": "cultural",
+    "eventIds": [],
+    "username": "galeriakarandash",
+    "permalink": "https://www.instagram.com/p/DgKX8Ukx9KC/",
+    "mediaType": "Video",
+    "slideCount": 1
   },
   "4043724056019896798": {
     "processedAt": "2026-12-03T04:34:09.661Z",
@@ -770,10 +776,16 @@
     ]
   },
   "4044668293453956540": {
-    "processedAt": "2026-12-04T18:26:43.144Z",
-    "method": "skipped",
+    "version": 2,
+    "processedAt": "2026-12-07T15:56:15.834Z",
+    "method": "needs-review",
     "reason": "not-a-cultural-event",
-    "eventIds": []
+    "classification": "cultural-program",
+    "eventIds": [],
+    "username": "galeriakarandash",
+    "permalink": "https://www.instagram.com/p/DghjGIhm8W8/",
+    "mediaType": "Sidecar",
+    "slideCount": 10
   },
   "4044939266321233410": {
     "processedAt": "2026-12-04T20:30:16.362Z",
@@ -1412,10 +1424,16 @@
     ]
   },
   "4044805379774809105": {
-    "processedAt": "2026-12-06T06:24:53.952Z",
-    "method": "skipped",
+    "version": 2,
+    "processedAt": "2026-12-07T15:57:36.660Z",
+    "method": "needs-review",
     "reason": "not-a-cultural-event",
-    "eventIds": []
+    "classification": "cultural-program",
+    "eventIds": [],
+    "username": "coletivoafrocaete_al",
+    "permalink": "https://www.instagram.com/p/DgiCRAHEQQR/",
+    "mediaType": "Sidecar",
+    "slideCount": 5
   },
   "3963166119636131164": {
     "processedAt": "2026-12-06T06:24:54.700Z",
@@ -1434,10 +1452,16 @@
     ]
   },
   "3959992494939274042": {
-    "processedAt": "2026-12-06T06:24:59.730Z",
-    "method": "skipped",
+    "version": 2,
+    "processedAt": "2026-12-07T15:58:20.350Z",
+    "method": "needs-review",
     "reason": "not-a-cultural-event",
-    "eventIds": []
+    "classification": "cultural-program",
+    "eventIds": [],
+    "username": "coletivoafrocaete_al",
+    "permalink": "https://www.instagram.com/p/Db0uDF2EXs6/",
+    "mediaType": "Sidecar",
+    "slideCount": 10
   },
   "4045565456965464124": {
     "processedAt": "2026-12-06T06:25:00.639Z",
@@ -1490,10 +1514,16 @@
     ]
   },
   "4045484960457943335": {
-    "processedAt": "2026-12-06T20:01:28.350Z",
+    "version": 2,
+    "processedAt": "2026-12-07T15:56:48.628Z",
     "method": "skipped",
     "reason": "not-a-cultural-event",
-    "eventIds": []
+    "classification": "cultural",
+    "eventIds": [],
+    "username": "baile_charme_mcz",
+    "permalink": "https://www.instagram.com/p/DgkcyM8R-kn/",
+    "mediaType": "Video",
+    "slideCount": 1
   },
   "4046183195581280119": {
     "processedAt": "2026-12-06T20:01:29.506Z",
@@ -1631,10 +1661,16 @@
     ]
   },
   "4046368324987713215": {
-    "processedAt": "2026-12-06T20:01:10.507Z",
+    "version": 2,
+    "processedAt": "2026-12-07T15:58:27.695Z",
     "method": "skipped",
     "reason": "not-a-cultural-event",
-    "eventIds": []
+    "classification": "cultural",
+    "eventIds": [],
+    "username": "studiomineirinho",
+    "permalink": "https://www.instagram.com/p/Dgnlo2RSPa_/",
+    "mediaType": "Video",
+    "slideCount": 1
   },
   "4039734518406731614": {
     "processedAt": "2026-12-06T20:01:12.339Z",
@@ -1645,10 +1681,27 @@
     ]
   },
   "4042523830209017989": {
-    "processedAt": "2026-12-06T20:01:14.728Z",
-    "method": "skipped",
-    "reason": "not-a-cultural-event",
-    "eventIds": []
+    "version": 2,
+    "processedAt": "2026-12-07T15:43:15.542Z",
+    "method": "gemini",
+    "reason": null,
+    "classification": "cultural-program",
+    "eventIds": [
+      "ig-teatrodeodoro-4042523830209017989-0",
+      "ig-teatrodeodoro-4042523830209017989-1",
+      "ig-teatrodeodoro-4042523830209017989-2",
+      "ig-teatrodeodoro-4042523830209017989-3",
+      "ig-teatrodeodoro-4042523830209017989-4",
+      "ig-teatrodeodoro-4042523830209017989-5",
+      "ig-teatrodeodoro-4042523830209017989-6",
+      "ig-teatrodeodoro-4042523830209017989-7",
+      "ig-teatrodeodoro-4042523830209017989-8",
+      "ig-teatrodeodoro-4042523830209017989-9"
+    ],
+    "username": "teatrodeodoro",
+    "permalink": "https://www.instagram.com/p/DgZ7gFfqPiF/",
+    "mediaType": "Sidecar",
+    "slideCount": 9
   },
   "4046370904039973783": {
     "processedAt": "2026-12-06T20:01:15.496Z",
@@ -1659,10 +1712,16 @@
     ]
   },
   "4031177706847155945": {
-    "processedAt": "2026-12-06T20:01:17.840Z",
-    "method": "skipped",
+    "version": 2,
+    "processedAt": "2026-12-07T15:58:55.071Z",
+    "method": "needs-review",
     "reason": "not-a-cultural-event",
-    "eventIds": []
+    "classification": "cultural-program",
+    "eventIds": [],
+    "username": "mostrasururu",
+    "permalink": "https://www.instagram.com/p/DfxnsQrGTbp/",
+    "mediaType": "Sidecar",
+    "slideCount": 10
   },
   "4028306997707879004": {
     "processedAt": "2026-12-06T20:01:18.888Z",
@@ -1697,10 +1756,16 @@
     ]
   },
   "4045617217187407285": {
-    "processedAt": "2026-12-06T20:01:25.858Z",
+    "version": 2,
+    "processedAt": "2026-12-07T15:58:58.290Z",
     "method": "skipped",
     "reason": "not-a-cultural-event",
-    "eventIds": []
+    "classification": "cultural",
+    "eventIds": [],
+    "username": "mercadodasartes31",
+    "permalink": "https://www.instagram.com/p/Dgk62ynqOW1/",
+    "mediaType": "Image",
+    "slideCount": 1
   },
   "4041891715855021258": {
     "processedAt": "2026-12-06T20:01:29.235Z",
@@ -1824,16 +1889,28 @@
     ]
   },
   "4046419600408594534": {
-    "processedAt": "2026-12-06T23:32:35.675Z",
+    "version": 2,
+    "processedAt": "2026-12-07T15:56:52.157Z",
     "method": "skipped",
     "reason": "not-a-cultural-event",
-    "eventIds": []
+    "classification": "cultural",
+    "eventIds": [],
+    "username": "coletivoafrocaete_al",
+    "permalink": "https://www.instagram.com/p/DgnxTAOiEhm/",
+    "mediaType": "Image",
+    "slideCount": 1
   },
   "4046363948055508849": {
-    "processedAt": "2026-12-06T23:33:35.720Z",
+    "version": 2,
+    "processedAt": "2026-12-07T15:58:39.775Z",
     "method": "skipped",
     "reason": "not-a-cultural-event",
-    "eventIds": []
+    "classification": "cultural",
+    "eventIds": [],
+    "username": "studiomineirinho",
+    "permalink": "https://www.instagram.com/p/DgnkpJ7y7dx/",
+    "mediaType": "Video",
+    "slideCount": 1
   },
   "4045539572070836866": {
     "processedAt": "2026-12-06T23:33:20.015Z",

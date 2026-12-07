@@ -88,6 +88,8 @@ export function normalizeEvent(raw, { item, profile, extraction, index = 0 }) {
     sourceUsername: username,
     sourceUrl: item?.url || item?.permalink || null,
     mediaType: item?.type || null,
+    sourceSlide:
+      Number.isInteger(raw.slideIndex) && raw.slideIndex > 0 ? raw.slideIndex : null,
     extraction: extraction || 'heuristic',
   };
 }
@@ -281,6 +283,7 @@ function mergeEvents(preferred, other) {
     location: preferred.location || other.location || '',
     address: preferred.address || other.address || '',
     thumbnail: preferred.thumbnail || other.thumbnail || '',
+    sourceSlide: preferred.sourceSlide ?? other.sourceSlide ?? null,
   };
 }
 
@@ -293,6 +296,10 @@ function mergeEvents(preferred, other) {
  */
 function isSameEvent(a, b) {
   if (String(a.date || '').slice(0, 10) !== String(b.date || '').slice(0, 10)) return false;
+
+  const timeA = a.time || String(a.date || '').match(/T(\d{2}:\d{2})/)?.[1] || null;
+  const timeB = b.time || String(b.date || '').match(/T(\d{2}:\d{2})/)?.[1] || null;
+  if (timeA && timeB && timeA !== timeB) return false;
 
   // Um post com vários eventos usa ids diferentes; não colapsar esses casos.
   if (a.sourceUrl && a.sourceUrl === b.sourceUrl && a.id !== b.id) return false;
@@ -377,11 +384,12 @@ export function saveJson(file, data) {
   fs.writeFileSync(file, `${JSON.stringify(data, null, 2)}\n`, 'utf-8');
 }
 
-export function imageFilename({ timestamp, username, mediaId, url }) {
+export function imageFilename({ timestamp, username, mediaId, url, index = 1 }) {
   const date = String(timestamp || new Date().toISOString()).slice(0, 10);
   const extMatch = String(url || '').match(/\.(jpg|jpeg|png|webp)(?:\?|$)/i);
   const ext = extMatch ? extMatch[1].toLowerCase().replace('jpeg', 'jpg') : 'jpg';
-  return `${date}-${sanitizeId(username)}-${sanitizeId(mediaId)}.${ext}`;
+  const slideSuffix = Number.isInteger(index) && index > 1 ? `-s${index}` : '';
+  return `${date}-${sanitizeId(username)}-${sanitizeId(mediaId)}${slideSuffix}.${ext}`;
 }
 
 /**

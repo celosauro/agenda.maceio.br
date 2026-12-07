@@ -4,6 +4,7 @@
  * Funções puras usadas pelo orquestrador para transformar a lista de URLs em
  * configuração monitorada, preservando ajustes manuais.
  */
+import { CULTURAL_CATEGORIES } from './classification.js';
 
 export const MAX_PROFILES = 200;
 export const MAX_NEW_PER_RUN = 10;
@@ -13,6 +14,11 @@ const EMOJI_RE =
 
 const ADDRESS_LINE_RE =
   /(?:^|\s)(?:r\.|rua|av\.?|avenida|al\.?|alameda|rod\.?|rodovia|trav\.?|travessa|praça|praca|estrada|marginal)(?=\s|,|$)/i;
+
+// Nomes/bios que indicam espaço cultural mesmo quando a categoria inferida é
+// SHOW (ex.: "Centro Cultural", "Museu", "Orquestra Filarmônica").
+const CULTURAL_VENUE_RE =
+  /\b(teatro|theatre|theater|museu|museum|galeria|gallery|centro cultural|espaco cultural|auditorio|orquestra|filarmonica|exposicao|exhibition|festival)\b/;
 
 const CATEGORY_RULES = [
   [/\bstand[- ]?up\b|\bcomedy\b|\bcomedia\b|\bhumor\b/, 'STANDUP'],
@@ -95,6 +101,21 @@ export function inferCategory(details = {}) {
 }
 
 /**
+ * Infere se o perfil é um espaço/instituição cultural. A categoria manda;
+ * nome e bio ajudam em perfis classificados como SHOW.
+ */
+export function inferCulturalVenue(details = {}, category = '') {
+  const normalizedCategory = String(category || details.category || '').toUpperCase();
+  if (CULTURAL_CATEGORIES.has(normalizedCategory)) return true;
+
+  const text = stripAccents(
+    `${details.businessCategoryName || ''} ${details.biography || ''} ${details.fullName || ''}`.toLowerCase(),
+  );
+
+  return CULTURAL_VENUE_RE.test(text);
+}
+
+/**
  * Extrai um endereço de uma linha da bio. Cai para "Maceió - AL".
  */
 export function extractAddress(details = {}) {
@@ -140,6 +161,7 @@ export function inferProfileDefaults(details, username) {
       name: username,
       category: 'SHOW',
       needsReview: true,
+      culturalVenue: false,
       defaultLocation: username,
       defaultAddress: 'Maceió - AL',
     };
@@ -152,6 +174,7 @@ export function inferProfileDefaults(details, username) {
     name,
     category,
     needsReview,
+    culturalVenue: inferCulturalVenue(details, category),
     defaultLocation: name,
     defaultAddress: extractAddress(details),
   };
@@ -169,6 +192,7 @@ export function createProfile(username, details) {
     name: defaults.name,
     defaultLocation: defaults.defaultLocation,
     defaultAddress: defaults.defaultAddress,
+    culturalVenue: defaults.culturalVenue,
     enabled: true,
     scrapeStories: false,
     maxPosts: 3,

@@ -106,6 +106,8 @@ export interface Event {
   sourceUsername?: string;
   sourceUrl?: string;
   mediaType?: 'Image' | 'Sidecar' | 'Video' | string;
+  /** Slide do carrossel (1-based) de onde o evento foi extraído. */
+  sourceSlide?: number | null;
   extraction?: 'heuristic' | 'gemini';
 }
 

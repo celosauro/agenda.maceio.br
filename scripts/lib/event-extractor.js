@@ -1,11 +1,14 @@
 /**
- * Extração multimodal de eventos com Gemini (fallback do parser heurístico).
+ * Extração multimodal de eventos com Gemini.
  *
- * Recebe a legenda + imagem do flyer + metadados do perfil e devolve uma lista
- * de eventos estruturados. Só é chamado quando o parser heurístico não consegue
- * determinar data e/ou título.
+ * Recebe a legenda + todos os slides utilizáveis do post + metadados do perfil
+ * e devolve uma lista de eventos estruturados. É obrigatório para carrosséis e
+ * programações de espaços culturais; nos demais posts continua sendo o fallback
+ * do parser heurístico.
  */
 import { GoogleGenAI, Type } from '@google/genai';
+
+import { isCulturalVenue } from './classification.js';
 
 export const VALID_CATEGORIES = [
   'SHOW',
@@ -18,16 +21,20 @@ export const VALID_CATEGORIES = [
   'BARZINHO',
 ];
 
-const RESPONSE_SCHEMA = {
+export const MAX_EVENTS_PER_POST = 20;
+
+export const RESPONSE_SCHEMA = {
   type: Type.OBJECT,
   properties: {
     isCulturalEvent: {
       type: Type.BOOLEAN,
-      description: 'true somente se a mídia divulga um evento cultural/entretenimento futuro.',
+      description:
+        'true se a mídia divulga pelo menos um evento cultural/entretenimento futuro.',
     },
     events: {
       type: Type.ARRAY,
-      description: 'Eventos extraídos. Pode ter mais de um quando o flyer divulga uma programação.',
+      description:
+        'Eventos extraídos. Retorne um objeto por data/sessão quando a mídia divulga uma programação.',
       items: {
         type: Type.OBJECT,
         properties: {
@@ -56,11 +63,18 @@ const RESPONSE_SCHEMA = {
           priceNote: {
             type: Type.STRING,
             nullable: true,
-            description: '"Gratuito" se for grátis, "Consulte" se não informado, ou texto de lote.',
+            description:
+              '"Gratuito" se for grátis, "Consulte" se não informado, ou texto de lote.',
           },
           ticketUrl: {
             type: Type.STRING,
             nullable: true,
+          },
+          slideIndex: {
+            type: Type.INTEGER,
+            nullable: true,
+            description:
+              'Índice (1-based) do slide de onde o evento foi extraído; null se não souber.',
           },
         },
         required: ['title', 'category', 'date', 'description', 'location', 'address'],
@@ -83,15 +97,19 @@ function formatPostDate(timestamp) {
   }).format(date);
 }
 
-function buildPrompt({ caption, timestamp, profile, postDate }) {
+export function buildPrompt({ caption, timestamp, profile, postDate, slideCount = 1 }) {
+  const culturalVenue = isCulturalVenue(profile) ? 'sim' : 'não';
+
   return `Você extrai eventos culturais de posts públicos do Instagram de Maceió, Alagoas.
 
 Data/hora de publicação do post (America/Maceio): ${formatPostDate(timestamp)}
 Data de referência para resolver "hoje", "amanhã", "sexta", etc.: ${postDate}
+Quantidade de slides/imagens recebidos: ${slideCount}
 
 Perfil monitorado:
 - Nome: ${profile?.name || profile?.username || 'desconhecido'}
 - Categoria padrão: ${profile?.category || 'SHOW'}
+- É espaço/instituição cultural (teatro, museu, festival etc.): ${culturalVenue}
 - Local padrão: ${profile?.defaultLocation || 'não informado'}
 - Endereço padrão: ${profile?.defaultAddress || 'não informado'}
 
@@ -101,18 +119,24 @@ ${caption || '(sem legenda)'}
 """
 
 Regras:
-1. Identifique se a mídia divulga um evento cultural/entretenimento FUTURO em Maceió ou região.
-2. Ignore memes, cardápios, fotos de bastidores, agradecimentos, TBT e posts sem programação.
-3. Se um mesmo flyer divulgar vários dias/atrações, retorne vários objetos em "events".
-4. Resolva datas relativas usando a data de publicação e o fuso America/Maceio.
-5. "date" deve ser YYYY-MM-DD ou YYYY-MM-DDTHH:MM:00 quando houver horário.
-6. "time" deve ser HH:MM ou null.
-7. "category" deve ser exatamente uma de: ${VALID_CATEGORIES.join(', ')}.
-8. Use o local/endereço do flyer/legenda; se omitido, use os padrões do perfil.
-9. "price": menor valor numérico se houver preço explícito; null se gratuito ou não informado.
-10. "priceNote": "Gratuito" se entrada franca; "Consulte" se o valor não foi informado; caso contrário, detalhes de lote.
-11. "ticketUrl": link de ingressos citado na legenda, se houver.
-12. Responda apenas com o JSON do schema.`;
+1. Analise a legenda e TODOS os slides recebidos, na ordem (Slide 1, Slide 2...). Um carrossel pode divulgar vários eventos, um por slide.
+2. Identifique eventos culturais/entretenimento FUTUROS em Maceió ou região.
+3. Se o perfil é um teatro/instituição cultural, trate a programação divulgada como evento cultural, mesmo que a legenda pareça institucional.
+4. Ignore apenas slides/posts sem nenhum evento: memes, cardápios, bastidores, agradecimentos, TBT, avisos institucionais e fotos sem programação.
+5. Se um mesmo flyer divulgar vários dias/atrações, retorne vários objetos em "events".
+6. Resolva datas relativas usando a data de publicação e o fuso America/Maceio.
+7. "date" deve ser YYYY-MM-DD ou YYYY-MM-DDTHH:MM:00 quando houver horário.
+8. "time" deve ser HH:MM ou null.
+9. "category" deve ser exatamente uma de: ${VALID_CATEGORIES.join(', ')}.
+10. Use o local/endereço do flyer/legenda; se omitido, use os padrões do perfil.
+11. "price": menor valor numérico se houver preço explícito; null se gratuito ou não informado.
+12. "priceNote": "Gratuito" se entrada franca; "Consulte" se o valor não foi informado; caso contrário, detalhes de lote.
+13. "ticketUrl": link de ingressos citado na legenda, se houver.
+14. UMA ENTRADA POR DATA: quando a programação listar "11 a 14 de dezembro", "11, 12, 13 e 14/12" ou "sexta a domingo", retorne um objeto para CADA data. Se o mesmo dia tiver sessões distintas (ex.: 9h e 14h), retorne um objeto por sessão.
+15. Exposições/temporadas longas (ex.: "17/12 a 29/01"): use a data de abertura e registre o período na descrição; não crie uma entrada por dia.
+16. "slideIndex" deve ser o número do slide (1-based) de onde o evento veio. Use null se não conseguir identificar.
+17. Se não houver nenhum evento, retorne "isCulturalEvent": false e "events": [].
+18. Retorne no máximo ${MAX_EVENTS_PER_POST} eventos. Responda apenas com o JSON do schema.`;
 }
 
 function parseJson(text) {
@@ -152,7 +176,16 @@ function normalizeDate(value, time) {
   return value;
 }
 
-function normalizeEvent(raw, profile) {
+function normalizeSlideIndex(value, slideCount) {
+  const number = Number(value);
+
+  if (!Number.isInteger(number) || number < 1) return null;
+  if (Number.isInteger(slideCount) && slideCount > 0 && number > slideCount) return null;
+
+  return number;
+}
+
+function normalizeEvent(raw, profile, { slideCount = null } = {}) {
   const category = VALID_CATEGORIES.includes(raw.category)
     ? raw.category
     : profile?.category || 'SHOW';
@@ -183,7 +216,116 @@ function normalizeEvent(raw, profile) {
     price,
     priceNote,
     ticketUrl: raw.ticketUrl || null,
+    slideIndex: normalizeSlideIndex(raw.slideIndex, slideCount),
   };
+}
+
+/**
+ * Chave estável para descartar repetições exatas que o modelo às vezes
+ * devolve ao ler o mesmo slide mais de uma vez.
+ */
+function eventIdentity(event) {
+  return [event.title, event.date, event.time, event.location]
+    .map((value) =>
+      String(value || '')
+        .normalize('NFD')
+        .replace(/[\u0300-\u036f]/g, '')
+        .toLowerCase()
+        .replace(/[^a-z0-9]+/g, '-')
+        .replace(/^-+|-+$/g, ''),
+    )
+    .join('|');
+}
+
+/**
+ * Normaliza a resposta do Gemini sem descartar eventos quando o modelo marca
+ * `isCulturalEvent: false` mas devolve eventos válidos.
+ */
+export function normalizeExtractedEvents(parsed, profile, { slideCount = null } = {}) {
+  if (!parsed || !Array.isArray(parsed.events)) {
+    return { events: [], isCulturalEvent: false, reason: 'invalid-response' };
+  }
+
+  const seen = new Set();
+  const events = [];
+
+  for (const raw of parsed.events) {
+    const event = normalizeEvent(raw || {}, profile, { slideCount });
+    if (!event.title || !event.date) continue;
+
+    const identity = eventIdentity(event);
+    if (seen.has(identity)) continue;
+
+    seen.add(identity);
+    events.push(event);
+    if (events.length >= MAX_EVENTS_PER_POST) break;
+  }
+
+  if (events.length === 0) {
+    return {
+      events: [],
+      isCulturalEvent: parsed.isCulturalEvent === true,
+      reason: parsed.isCulturalEvent === true ? 'no-events' : 'not-a-cultural-event',
+    };
+  }
+
+  return {
+    events,
+    isCulturalEvent: parsed.isCulturalEvent === true,
+    reason: null,
+  };
+}
+
+const RETRY_DELAYS_MS = [2_000, 5_000, 10_000];
+
+const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+
+function isRetryableGeminiError(error) {
+  if (!error) return false;
+
+  const text = `${error.status || ''} ${error.statusCode || ''} ${error.message || ''}`;
+  return /429|503|UNAVAILABLE|high demand|overloaded|rate limit|temporar/i.test(text);
+}
+
+async function generateWithRetry(ai, request) {
+  for (let attempt = 0; ; attempt += 1) {
+    try {
+      return await ai.models.generateContent(request);
+    } catch (error) {
+      if (!isRetryableGeminiError(error) || attempt >= RETRY_DELAYS_MS.length) throw error;
+
+      const delay = RETRY_DELAYS_MS[attempt];
+      console.warn(
+        `  ⏳ Gemini indisponível (${error.message || error.status}). ` +
+          `Nova tentativa em ${Math.round(delay / 1000)}s...`,
+      );
+      await sleep(delay);
+    }
+  }
+}
+
+function normalizeImageInputs({ images, image }) {  const list = [];
+
+  if (Array.isArray(images)) {
+    for (const entry of images) {
+      if (!entry?.data) continue;
+      list.push({
+        mimeType: entry.mimeType || 'image/jpeg',
+        data: entry.data,
+        index: Number.isInteger(entry.slideIndex) ? entry.slideIndex : list.length + 1,
+      });
+    }
+  }
+
+  if (list.length === 0 && image?.data) {
+    list.push({
+      mimeType: image.mimeType || 'image/jpeg',
+      data: image.data,
+      index: 1,
+    });
+  }
+
+  return list;
 }
 
 /**
@@ -197,25 +339,38 @@ export async function extractEventsWithGemini({
   profile,
   postDate,
   image,
+  images,
 }) {
   if (!apiKey) {
     return { events: [], skipped: true, reason: 'no-api-key' };
   }
 
   const ai = new GoogleGenAI({ apiKey });
-  const parts = [{ text: buildPrompt({ caption, timestamp, profile, postDate }) }];
+  const slideImages = normalizeImageInputs({ images, image });
+  const parts = [
+    {
+      text: buildPrompt({
+        caption,
+        timestamp,
+        profile,
+        postDate,
+        slideCount: slideImages.length,
+      }),
+    },
+  ];
 
-  if (image?.data) {
+  for (const entry of slideImages) {
+    parts.push({ text: `Slide ${entry.index}:` });
     parts.push({
       inlineData: {
-        mimeType: image.mimeType || 'image/jpeg',
-        data: image.data,
+        mimeType: entry.mimeType,
+        data: entry.data,
       },
     });
   }
 
   try {
-    const response = await ai.models.generateContent({
+    const response = await generateWithRetry(ai, {
       model,
       contents: [{ role: 'user', parts }],
       config: {
@@ -226,21 +381,24 @@ export async function extractEventsWithGemini({
     });
 
     const parsed = parseJson(response.text);
+    const normalized = normalizeExtractedEvents(parsed, profile, {
+      slideCount: slideImages.length,
+    });
 
-    if (!parsed || parsed.isCulturalEvent !== true || !Array.isArray(parsed.events)) {
+    if (normalized.events.length === 0) {
       return {
         events: [],
         skipped: true,
-        reason: 'not-a-cultural-event',
+        reason: normalized.reason,
         usage: response.usageMetadata,
       };
     }
 
-    const events = parsed.events
-      .map((raw) => normalizeEvent(raw, profile))
-      .filter((event) => event.title && event.date);
-
-    return { events, usage: response.usageMetadata };
+    return {
+      events: normalized.events,
+      isCulturalEvent: normalized.isCulturalEvent,
+      usage: response.usageMetadata,
+    };
   } catch (error) {
     return {
       events: [],
