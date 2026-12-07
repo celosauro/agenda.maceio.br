@@ -1991,5 +1991,319 @@
     "eventIds": [
       "ig-museutheobrandao-4044728169458126160-0"
     ]
+  },
+  "4046980282296186666": {
+    "version": 2,
+    "processedAt": "2026-12-07T18:56:21.317Z",
+    "method": "heuristic",
+    "reason": null,
+    "classification": "heuristic",
+    "eventIds": [
+      "ig-botecolugarnenhum-4046980282296186666-0"
+    ],
+    "username": "botecolugarnenhum",
+    "permalink": "https://www.instagram.com/p/Dgpwx_7Rjcq/",
+    "mediaType": "Video",
+    "slideCount": 1
+  },
+  "4046932780016640091": {
+    "version": 2,
+    "processedAt": "2026-12-07T18:56:22.103Z",
+    "method": "heuristic",
+    "reason": null,
+    "classification": "heuristic",
+    "eventIds": [
+      "ig-botecolugarnenhum-4046932780016640091-0"
+    ],
+    "username": "botecolugarnenhum",
+    "permalink": "https://www.instagram.com/p/Dgpl-v-xqBb/",
+    "mediaType": "Video",
+    "slideCount": 1
+  },
+  "4046933254827638889": {
+    "version": 2,
+    "processedAt": "2026-12-07T18:56:28.246Z",
+    "method": "skipped",
+    "reason": "not-a-cultural-event",
+    "classification": "gemini",
+    "eventIds": [],
+    "username": "dicordeiro_",
+    "permalink": "https://www.instagram.com/p/DgpmFqLt4Bp/",
+    "mediaType": "Video",
+    "slideCount": 1
+  },
+  "4046960890472708170": {
+    "version": 2,
+    "processedAt": "2026-12-07T18:56:29.515Z",
+    "method": "heuristic",
+    "reason": null,
+    "classification": "heuristic",
+    "eventIds": [
+      "ig-hypehousemaceio-4046960890472708170-0"
+    ],
+    "username": "hypehousemaceio",
+    "permalink": "https://www.instagram.com/p/DgpsXz4hjhK/",
+    "mediaType": "Video",
+    "slideCount": 1
+  },
+  "4046954959559810925": {
+    "version": 2,
+    "processedAt": "2026-12-07T18:56:35.385Z",
+    "method": "skipped",
+    "reason": "not-a-cultural-event",
+    "classification": "gemini",
+    "eventIds": [],
+    "username": "lopanamcz",
+    "permalink": "https://www.instagram.com/p/DgprBgSkV9t/",
+    "mediaType": "Sidecar",
+    "slideCount": 5
+  },
+  "4046893406808794321": {
+    "version": 2,
+    "processedAt": "2026-12-07T18:56:42.228Z",
+    "method": "gemini",
+    "reason": null,
+    "classification": "gemini",
+    "eventIds": [
+      "ig-kanoa_bar-4046893406808794321-0",
+      "ig-kanoa_bar-4046893406808794321-1",
+      "ig-kanoa_bar-4046893406808794321-2"
+    ],
+    "username": "kanoa_bar",
+    "permalink": "https://www.instagram.com/p/DgpdBy0tWTR/",
+    "mediaType": "Image",
+    "slideCount": 1
+  },
+  "4046973876696412555": {
+    "version": 2,
+    "processedAt": "2026-12-07T18:56:43.633Z",
+    "method": "heuristic",
+    "reason": null,
+    "classification": "heuristic",
+    "eventIds": [
+      "ig-orakulochopperia-4046973876696412555-0"
+    ],
+    "username": "orakulochopperia",
+    "permalink": "https://www.instagram.com/p/DgpvUyPxnGL/",
+    "mediaType": "Image",
+    "slideCount": 1
+  },
+  "4047040559710533411": {
+    "version": 2,
+    "processedAt": "2026-12-07T18:56:51.721Z",
+    "method": "gemini",
+    "reason": null,
+    "classification": "gemini",
+    "eventIds": [
+      "ig-rexjazzbar-4047040559710533411-0"
+    ],
+    "username": "rexjazzbar",
+    "permalink": "https://www.instagram.com/p/Dgp-fJpJPcj/",
+    "mediaType": "Image",
+    "slideCount": 1
+  },
+  "4046998208942273855": {
+    "version": 2,
+    "processedAt": "2026-12-07T18:56:53.415Z",
+    "method": "heuristic",
+    "reason": null,
+    "classification": "heuristic",
+    "eventIds": [
+      "ig-rexjazzbar-4046998208942273855-0"
+    ],
+    "username": "rexjazzbar",
+    "permalink": "https://www.instagram.com/p/Dgp023apXU_/",
+    "mediaType": "Image",
+    "slideCount": 1
+  },
+  "4046934374192668994": {
+    "version": 2,
+    "processedAt": "2026-12-07T18:56:54.414Z",
+    "method": "heuristic",
+    "reason": null,
+    "classification": "heuristic",
+    "eventIds": [
+      "ig-popfuzzpub-4046934374192668994-0"
+    ],
+    "username": "popfuzzpub",
+    "permalink": "https://www.instagram.com/p/DgpmV8rEmFC/",
+    "mediaType": "Sidecar",
+    "slideCount": 4
+  },
+  "4047068924410839331": {
+    "version": 2,
+    "processedAt": "2026-12-07T18:56:58.278Z",
+    "method": "skipped",
+    "reason": "not-a-cultural-event",
+    "classification": "gemini",
+    "eventIds": [],
+    "username": "espaco.naturezaeventos",
+    "permalink": "https://www.instagram.com/p/DgqE76VB8Ej/",
+    "mediaType": "Video",
+    "slideCount": 1
+  },
+  "4046949000663241310": {
+    "version": 2,
+    "processedAt": "2026-12-07T18:57:33.770Z",
+    "method": "gemini",
+    "reason": null,
+    "classification": "cultural-program",
+    "eventIds": [
+      "ig-centrodeconvencoesmaceio-4046949000663241310-0"
+    ],
+    "username": "centrodeconvencoesmaceio",
+    "permalink": "https://www.instagram.com/p/Dgppqyop5Je/",
+    "mediaType": "Image",
+    "slideCount": 1
+  },
+  "4039954157145670098": {
+    "version": 2,
+    "processedAt": "2026-12-07T18:56:17.999Z",
+    "method": "skipped",
+    "reason": "not-a-cultural-event",
+    "classification": "cultural",
+    "eventIds": [],
+    "username": "artepajucara",
+    "permalink": "https://www.instagram.com/p/DgQzOa9h8HS/",
+    "mediaType": "Image",
+    "slideCount": 1
+  },
+  "4047041845430725140": {
+    "version": 2,
+    "processedAt": "2026-12-07T18:56:18.813Z",
+    "method": "heuristic",
+    "reason": null,
+    "classification": "heuristic",
+    "eventIds": [
+      "ig-mutum-br-4047041845430725140-0"
+    ],
+    "username": "mutum.br",
+    "permalink": "https://www.instagram.com/p/Dgp-x3ECioU/",
+    "mediaType": "Image",
+    "slideCount": 1
+  },
+  "4047071081936297850": {
+    "version": 2,
+    "processedAt": "2026-12-07T18:56:19.832Z",
+    "method": "heuristic",
+    "reason": null,
+    "classification": "heuristic",
+    "eventIds": [
+      "ig-amoresabor-cafebistro-4047071081936297850-0"
+    ],
+    "username": "amoresabor.cafebistro",
+    "permalink": "https://www.instagram.com/p/DgqFbTrkZ96/",
+    "mediaType": "Sidecar",
+    "slideCount": 4
+  },
+  "4047004734055838086": {
+    "version": 2,
+    "processedAt": "2026-12-07T18:56:22.776Z",
+    "method": "skipped",
+    "reason": "not-a-cultural-event",
+    "classification": "gemini",
+    "eventIds": [],
+    "username": "confraria_do_rei_",
+    "permalink": "https://www.instagram.com/p/Dgp2V0ZuPGG/",
+    "mediaType": "Image",
+    "slideCount": 1
+  },
+  "4046982342234002907": {
+    "version": 2,
+    "processedAt": "2026-12-07T18:56:25.057Z",
+    "method": "skipped",
+    "reason": "not-a-cultural-event",
+    "classification": "gemini",
+    "eventIds": [],
+    "username": "elportenopub",
+    "permalink": "https://www.instagram.com/p/DgpxP-ZItXb/",
+    "mediaType": "Video",
+    "slideCount": 1
+  },
+  "4046948838115743351": {
+    "version": 2,
+    "processedAt": "2026-12-07T18:59:40.808Z",
+    "method": "needs-review",
+    "reason": "not-a-cultural-event",
+    "classification": "cultural-program",
+    "eventIds": [],
+    "username": "coletivoafrocaete_al",
+    "permalink": "https://www.instagram.com/p/DgppobQEZZ3/",
+    "mediaType": "Sidecar",
+    "slideCount": 10
+  },
+  "4047035404306956978": {
+    "version": 2,
+    "processedAt": "2026-12-07T19:00:14.163Z",
+    "method": "needs-review",
+    "reason": "not-a-cultural-event",
+    "classification": "cultural-program",
+    "eventIds": [],
+    "username": "filarmonicadealagoas",
+    "permalink": "https://www.instagram.com/p/Dgp9UITJUKy/",
+    "mediaType": "Sidecar",
+    "slideCount": 5
+  },
+  "4046990058996521068": {
+    "version": 2,
+    "processedAt": "2026-12-07T19:00:15.426Z",
+    "method": "heuristic",
+    "reason": null,
+    "classification": "heuristic",
+    "eventIds": [
+      "ig-forrozinho_mcz-4046990058996521068-0"
+    ],
+    "username": "forrozinho_mcz",
+    "permalink": "https://www.instagram.com/p/DgpzARMBlhs/",
+    "mediaType": "Image",
+    "slideCount": 1
+  },
+  "4047045592095406939": {
+    "version": 2,
+    "processedAt": "2026-12-07T19:01:14.446Z",
+    "method": "gemini",
+    "reason": null,
+    "classification": "cultural-program",
+    "eventIds": [
+      "ig-mercadodasartes31-4047045592095406939-0",
+      "ig-mercadodasartes31-4047045592095406939-1",
+      "ig-mercadodasartes31-4047045592095406939-2",
+      "ig-mercadodasartes31-4047045592095406939-3",
+      "ig-mercadodasartes31-4047045592095406939-4",
+      "ig-mercadodasartes31-4047045592095406939-5",
+      "ig-mercadodasartes31-4047045592095406939-6"
+    ],
+    "username": "mercadodasartes31",
+    "permalink": "https://www.instagram.com/p/Dgp_oYaqDtb/",
+    "mediaType": "Image",
+    "slideCount": 1
+  },
+  "4046942957349225201": {
+    "version": 2,
+    "processedAt": "2026-12-07T18:58:58.688Z",
+    "method": "gemini",
+    "reason": null,
+    "classification": "cultural-program",
+    "eventIds": [
+      "ig-museutheobrandao-4046942957349225201-0"
+    ],
+    "username": "museutheobrandao",
+    "permalink": "https://www.instagram.com/p/DgpoS2XEcLx/",
+    "mediaType": "Sidecar",
+    "slideCount": 2
+  },
+  "4046898794473103850": {
+    "version": 2,
+    "processedAt": "2026-12-07T18:58:59.232Z",
+    "method": "heuristic",
+    "reason": null,
+    "classification": "heuristic",
+    "eventIds": [
+      "ig-rodadecocooficialmcz-4046898794473103850-0"
+    ],
+    "username": "rodadecocooficialmcz",
+    "permalink": "https://www.instagram.com/p/DgpeQMehqHq/",
+    "mediaType": "Image",
+    "slideCount": 1
   }
 }
