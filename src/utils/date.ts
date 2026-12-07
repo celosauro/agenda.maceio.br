@@ -102,17 +102,73 @@ export function getISODate(dateString: string): string {
   return parseLocalDate(dateString).toISOString();
 }
 
+/** Hora de corte da madrugada: a noite anterior vale até as 06:00. */
+export const MADRUGADA_CUTOFF_HOUR = 6;
+
+/** A partir deste horário o evento é considerado noturno. */
+export const NIGHT_START_HOUR = 18;
+
 /**
- * Verifica se a data é hoje
+ * Categorias cujos eventos podem se estender pela madrugada do dia seguinte.
+ * Teatro, stand-up, exposição, cinema e dança encerram à meia-noite.
+ * Mantém os valores de `EventCategory` (src/types/event.ts) como strings para
+ * que este módulo continue sem imports e rode direto nos testes com node.
  */
-export function isToday(dateString: string): boolean {
-  const date = parseLocalDate(dateString);
-  const today = new Date();
+export const MADRUGADA_CATEGORIES: ReadonlySet<string> = new Set([
+  'BARZINHO',
+  'SHOW',
+  'FESTIVAL',
+]);
+
+/** Uma data é "madrugada" entre 00:00 e 05:59. */
+function isMadrugada(now: Date): boolean {
+  return now.getHours() < MADRUGADA_CUTOFF_HOUR;
+}
+
+function startOfDay(date: Date): Date {
+  const day = new Date(date);
+  day.setHours(0, 0, 0, 0);
+  return day;
+}
+
+function previousDay(date: Date): Date {
+  const day = new Date(date);
+  day.setDate(day.getDate() - 1);
+  return day;
+}
+
+function isSameDay(a: Date, b: Date): boolean {
   return (
-    date.getDate() === today.getDate() &&
-    date.getMonth() === today.getMonth() &&
-    date.getFullYear() === today.getFullYear()
+    a.getDate() === b.getDate() &&
+    a.getMonth() === b.getMonth() &&
+    a.getFullYear() === b.getFullYear()
   );
+}
+
+/**
+ * Eventos de barzinho, show e festival iniciados à noite (>= 18h) ou sem
+ * horário definido ("A confirmar") continuam válidos na madrugada seguinte.
+ */
+export function hasMadrugadaExtension(event: { date: string; category?: string }): boolean {
+  if (!event.category || !MADRUGADA_CATEGORIES.has(event.category)) return false;
+
+  const startTime = event.date.match(/T(\d{2}):/);
+  if (!startTime) return true; // sem horário definido
+
+  return Number(startTime[1]) >= NIGHT_START_HOUR;
+}
+
+/**
+ * Verifica se a data é hoje.
+ *
+ * Na madrugada, a "noite de ontem" ainda conta como hoje. Quem não tem
+ * direito à extensão já foi removido por `isPastEvent` antes dos filtros.
+ */
+export function isToday(dateString: string, now: Date = new Date()): boolean {
+  const date = parseLocalDate(dateString);
+  if (isSameDay(date, now)) return true;
+
+  return isMadrugada(now) && isSameDay(date, previousDay(now));
 }
 
 /**
@@ -138,18 +194,22 @@ export function isTomorrow(dateString: string): boolean {
 export function isThisWeekend(dateString: string, now: Date = new Date()): boolean {
   const date = parseLocalDate(dateString);
 
+  // Na madrugada o "dia efetivo" ainda é ontem: segunda 00:30 continua
+  // enxergando o fim de semana que acabou de terminar.
+  const reference = isMadrugada(now) ? previousDay(now) : now;
+
   // Sexta 00:00 da semana corrente:
   // - terça a quinta: a próxima sexta;
   // - sexta, sábado ou domingo: a sexta desta semana (eventos anteriores
   //   a hoje já foram eliminados por isPastEvent em upcomingEvents).
-  const startOfWeekend = new Date(now);
-  const day = now.getDay();
+  const startOfWeekend = new Date(reference);
+  const day = reference.getDay();
   if (day === 6) {
-    startOfWeekend.setDate(now.getDate() - 1); // sábado
+    startOfWeekend.setDate(reference.getDate() - 1); // sábado
   } else if (day === 0) {
-    startOfWeekend.setDate(now.getDate() - 2); // domingo
+    startOfWeekend.setDate(reference.getDate() - 2); // domingo
   } else {
-    startOfWeekend.setDate(now.getDate() + ((5 - day + 7) % 7)); // próxima sexta
+    startOfWeekend.setDate(reference.getDate() + ((5 - day + 7) % 7)); // próxima sexta
   }
   startOfWeekend.setHours(0, 0, 0, 0);
 
@@ -165,14 +225,17 @@ export function isThisWeekend(dateString: string, now: Date = new Date()): boole
  * Verifica se a data está nos próximos dias (a partir de hoje).
  * Por padrão considera 7 dias corridos: hoje até o fim do 6º dia seguinte.
  */
-export function isWithinNextDays(dateString: string, days = 7): boolean {
+export function isWithinNextDays(dateString: string, days = 7, now: Date = new Date()): boolean {
   const date = parseLocalDate(dateString);
-  const start = new Date();
-  start.setHours(0, 0, 0, 0);
+  const today = startOfDay(now);
 
-  const end = new Date(start);
-  end.setDate(start.getDate() + days - 1);
+  // O horizonte continua contando a partir de hoje; só o início da janela
+  // recua um dia na madrugada (a noite anterior ainda está acontecendo).
+  const end = new Date(today);
+  end.setDate(today.getDate() + days - 1);
   end.setHours(23, 59, 59, 999);
+
+  const start = isMadrugada(now) ? previousDay(today) : today;
 
   return date >= start && date <= end;
 }
@@ -204,13 +267,27 @@ export function isNextWeek(dateString: string): boolean {
 }
 
 /**
- * Verifica se o evento já passou
+ * Verifica se o evento já passou.
+ *
+ * Bares, shows e festivais iniciados à noite (ou sem horário definido)
+ * continuam válidos durante a madrugada seguinte, até 06:00. As demais
+ * categorias e os eventos diurnos encerram à meia-noite.
  */
-export function isPastEvent(dateString: string): boolean {
-  const date = parseLocalDate(dateString);
-  const today = new Date();
-  today.setHours(0, 0, 0, 0);
-  return date < today;
+export function isPastEvent(
+  event: { date: string; category?: string },
+  now: Date = new Date(),
+): boolean {
+  const date = parseLocalDate(event.date);
+  const today = startOfDay(now);
+
+  if (date >= today) return false;
+
+  if (isMadrugada(now) && hasMadrugadaExtension(event)) {
+    const yesterday = startOfDay(previousDay(now));
+    if (date >= yesterday) return false;
+  }
+
+  return true;
 }
 
 /**

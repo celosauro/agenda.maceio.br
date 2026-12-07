@@ -28,9 +28,65 @@ export function todayISO(now = new Date()) {
   return `${value('year')}-${value('month')}-${value('day')}`;
 }
 
-/** Compara apenas a parte da data (YYYY-MM-DD), sem horário/fuso. */
-export function isUpcomingDate(value, today = todayISO()) {
-  return String(value || '').slice(0, 10) >= today;
+/** Hora de corte da madrugada: a noite anterior vale até as 06:00. */
+export const MADRUGADA_CUTOFF_HOUR = 6;
+
+/** A partir deste horário o evento é considerado noturno. */
+export const NIGHT_START_HOUR = 18;
+
+/** Categorias que podem se estender pela madrugada (espelha src/utils/date.ts). */
+export const MADRUGADA_CATEGORIES = new Set(['BARZINHO', 'SHOW', 'FESTIVAL']);
+
+/** Hora atual (0-23) no fuso de Maceió. */
+export function hourInMaceio(now = new Date()) {
+  return Number(
+    new Intl.DateTimeFormat('en-GB', {
+      timeZone: 'America/Maceio',
+      hour: '2-digit',
+      hourCycle: 'h23',
+    }).format(now),
+  );
+}
+
+/** Uma data é "madrugada" entre 00:00 e 05:59 em Maceió. */
+export function isMadrugada(now = new Date()) {
+  return hourInMaceio(now) < MADRUGADA_CUTOFF_HOUR;
+}
+
+/**
+ * Eventos de barzinho, show e festival iniciados à noite (>= 18h) ou sem
+ * horário definido continuam válidos na madrugada seguinte.
+ */
+export function hasMadrugadaExtension(event) {
+  if (!MADRUGADA_CATEGORIES.has(event?.category)) return false;
+
+  const startTime = String(event?.date || '').match(/T(\d{2}):/);
+  if (!startTime) return true; // sem horário definido
+
+  return Number(startTime[1]) >= NIGHT_START_HOUR;
+}
+
+function previousDayISO(dateISO) {
+  const date = new Date(`${dateISO}T12:00:00Z`);
+  date.setUTCDate(date.getUTCDate() - 1);
+  return date.toISOString().slice(0, 10);
+}
+
+/**
+ * Compara apenas a parte da data (YYYY-MM-DD), sem horário/fuso.
+ *
+ * Espelha `isPastEvent` de src/utils/date.ts: barzinhos, shows e festivais
+ * noturnos (ou sem horário) da noite anterior continuam válidos até as 06:00
+ * de Maceió. Aceita o evento completo (precisa da categoria) ou só a data.
+ */
+export function isUpcomingDate(event, today = todayISO(), now = new Date()) {
+  const value = typeof event === 'string' ? event : event?.date;
+  const datePart = String(value || '').slice(0, 10);
+
+  if (datePart >= today) return true;
+  if (!isMadrugada(now) || !hasMadrugadaExtension(event)) return false;
+
+  return datePart === previousDayISO(today);
 }
 
 function readJson(root, relativePath) {

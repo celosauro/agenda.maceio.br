@@ -21,6 +21,8 @@ import {
   eventTime,
   formatDate,
   generateEventSlug,
+  hasMadrugadaExtension,
+  isMadrugada,
   isUpcomingDate,
   normalizeKey,
   priceLabel,
@@ -352,12 +354,12 @@ async function generateEventPages(events, baseHtml) {
       200,
     );
     const pageImage = event.thumbnail && !share.fallback ? event.thumbnail : share.url;
-    const isPast = !isUpcomingDate(event.date, TODAY);
+    const isPast = !isUpcomingDate(event, TODAY);
     const related = events
       .filter(
         (candidate) =>
           candidate.id !== event.id &&
-          isUpcomingDate(candidate.date, TODAY) &&
+          isUpcomingDate(candidate, TODAY) &&
           (candidate.location === event.location || candidate.category === event.category),
       )
       .sort((a, b) => {
@@ -471,7 +473,7 @@ async function generateEventPages(events, baseHtml) {
  * vez de uma `div#root` vazia. O React substitui o bloco ao montar.
  */
 function renderHomeContent(events) {
-  const upcoming = events.filter((event) => isUpcomingDate(event.date, TODAY));
+  const upcoming = events.filter((event) => isUpcomingDate(event, TODAY));
   const highlights = upcoming.slice(0, 12);
 
   const categoryLinks = Object.entries(CATEGORY_LABELS)
@@ -517,7 +519,7 @@ function renderHomeContent(events) {
 }
 
 function buildHomeJsonLd(events) {
-  const upcoming = events.filter((event) => isUpcomingDate(event.date, TODAY));
+  const upcoming = events.filter((event) => isUpcomingDate(event, TODAY));
   const items = upcoming.slice(0, 12).map((event, index) => ({
     '@type': 'ListItem',
     position: index + 1,
@@ -545,7 +547,7 @@ function injectHomeContent(baseHtml, events) {
   // dois criaria dois H1s e conteúdo duplicado no HTML inicial.
   let html = baseHtml.replace(/<noscript>[\s\S]*?<\/noscript>/, '');
   const content = renderHomeContent(events);
-  const firstUpcoming = events.find((event) => isUpcomingDate(event.date, TODAY));
+  const firstUpcoming = events.find((event) => isUpcomingDate(event, TODAY));
   html = injectImagePreload(html, firstUpcoming?.thumbnail || null);
 
   if (/<div id="root"><\/div>/.test(html)) {
@@ -576,7 +578,10 @@ function addDaysISO(dateISO, days) {
 
 function isWeekendDate(value, today = TODAY) {
   const date = datePart(value);
-  const day = new Date(`${today}T12:00:00Z`).getUTCDay();
+  // Na madrugada o "dia efetivo" ainda é ontem: segunda 00:30 continua
+  // enxergando o fim de semana que acabou de terminar.
+  const reference = isMadrugada() ? addDaysISO(today, -1) : today;
+  const day = new Date(`${reference}T12:00:00Z`).getUTCDay();
 
   let offset;
   if (day === 5) offset = 0;
@@ -596,14 +601,14 @@ function venuePagePathFor(event, events) {
 
   const upcomingAtVenue = events.filter(
     (candidate) =>
-      isUpcomingDate(candidate.date, TODAY) && normalizeKey(candidate.location) === key,
+      isUpcomingDate(candidate, TODAY) && normalizeKey(candidate.location) === key,
   );
 
   return upcomingAtVenue.length >= 2 ? `/locais/${slugify(name)}/` : null;
 }
 
 function filterEventsForCollection(events, pageKey, kind) {
-  const upcoming = events.filter((event) => isUpcomingDate(event.date, TODAY));
+  const upcoming = events.filter((event) => isUpcomingDate(event, TODAY));
 
   if (kind === 'category') {
     return upcoming.filter((event) => event.category === pageKey);
@@ -611,7 +616,13 @@ function filterEventsForCollection(events, pageKey, kind) {
 
   switch (pageKey) {
     case 'today':
-      return upcoming.filter((event) => datePart(event.date) === TODAY);
+      return upcoming.filter(
+        (event) =>
+          datePart(event.date) === TODAY ||
+          (isMadrugada() &&
+            datePart(event.date) === addDaysISO(TODAY, -1) &&
+            hasMadrugadaExtension(event)),
+      );
     case 'weekend':
       return upcoming.filter((event) => isWeekendDate(event.date));
     case 'next-days':
@@ -824,7 +835,7 @@ function generateLandingPages(events, baseHtml) {
   }
 
   const venues = new Map();
-  for (const event of events.filter((item) => isUpcomingDate(item.date, TODAY))) {
+  for (const event of events.filter((item) => isUpcomingDate(item, TODAY))) {
     const name = String(event.location || '').trim();
     const key = normalizeKey(name);
     if (!name || !key || CITY_ONLY_LOCATIONS.has(key)) continue;
@@ -875,7 +886,7 @@ function generateSitemap(events, landingPages = []) {
   // Só eventos futuros entram no sitemap. Páginas de eventos passados
   // continuam acessíveis por links/backlinks, mas não devem ser anunciadas
   // como conteúdo atual nem manter EventScheduled no passado.
-  const upcoming = events.filter((event) => isUpcomingDate(event.date, TODAY));
+  const upcoming = events.filter((event) => isUpcomingDate(event, TODAY));
 
   const entries = [
     { loc: `${SITE_URL}/`, lastmod: TODAY, changefreq: 'daily', priority: '1.0' },

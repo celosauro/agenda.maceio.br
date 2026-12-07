@@ -15,7 +15,7 @@ import { slugify } from '../utils/slug';
 import { NotFoundPage } from './NotFoundPage';
 
 function upcomingEvents(): Event[] {
-  return allEvents.filter((event) => !isPastEvent(event.date));
+  return allEvents.filter((event) => !isPastEvent(event));
 }
 
 function eventsForDate(pageKey: string): Event[] {

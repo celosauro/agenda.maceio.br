@@ -51,7 +51,7 @@ export function useEventFilters(): UseEventFiltersReturn {
 
   // Eventos futuros (base para contagem total)
   const upcomingEvents = useMemo(() => {
-    return events.filter((event) => !isPastEvent(event.date));
+    return events.filter((event) => !isPastEvent(event));
   }, [events]);
 
   // Aplicar filtros e ordenação

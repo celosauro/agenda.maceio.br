@@ -62,7 +62,7 @@ export function EventDetailsPage() {
     containerRef.current?.focus({ preventScroll: true });
   }, [slug]);
 
-  const isPast = event ? isPastEvent(event.date) : false;
+  const isPast = event ? isPastEvent(event) : false;
   const eventSlug = event ? generateEventSlug(event.date, event.title) : null;
   const venueSlug = event ? slugify(event.location) : null;
   const venuePath = useMemo(() => {
@@ -72,7 +72,7 @@ export function EventDetailsPage() {
 
     const upcomingAtVenue = allEvents.filter(
       (candidate) =>
-        !isPastEvent(candidate.date) && slugify(candidate.location) === venueSlug,
+        !isPastEvent(candidate) && slugify(candidate.location) === venueSlug,
     );
 
     return upcomingAtVenue.length >= 2 ? `/locais/${venueSlug}/` : null;
@@ -100,7 +100,7 @@ export function EventDetailsPage() {
     if (!event) return { title: 'Próximos eventos', events: [] };
 
     const others = allEvents.filter(
-      (candidate) => candidate.id !== event.id && !isPastEvent(candidate.date),
+      (candidate) => candidate.id !== event.id && !isPastEvent(candidate),
     );
     const relatedEvents = others
       .filter(
