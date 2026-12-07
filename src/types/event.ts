@@ -104,6 +104,8 @@ export interface Event {
   source?: 'instagram';
   sourceType?: 'post' | 'story';
   sourceUsername?: string;
+  /** Nome de exibição do perfil do Instagram (ex.: "Simbora Dançar MCZ"). */
+  sourceName?: string;
   sourceUrl?: string;
   mediaType?: 'Image' | 'Sidecar' | 'Video' | string;
   /** Slide do carrossel (1-based) de onde o evento foi extraído. */

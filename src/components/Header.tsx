@@ -105,7 +105,7 @@ export function Header({ searchValue, onSearchChange, onSearchSubmit, onSearchCl
                 name="search"
                 value={inputValue}
                 onChange={handleInputChange}
-                placeholder="Buscar em Maceió"
+                placeholder="Buscar evento, local ou @perfil"
                 className="block w-full appearance-none pl-5 pr-14 py-3 sm:py-3.5 border-2 border-gray-200 rounded-full bg-white text-gray-800 placeholder-gray-500 focus:outline-none focus:border-sky-400 transition-colors hover:border-sky-300 shadow-sm text-base dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 dark:placeholder-slate-400 dark:hover:border-sky-700"
                 autoComplete="off"
               />

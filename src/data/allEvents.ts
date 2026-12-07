@@ -3,12 +3,24 @@ import instagramEvents from './instagram-events.json';
 import editorialNotes from './editorial-notes.json';
 import editorialTitles from './editorial-titles.json';
 import hiddenEventIds from './hidden-event-ids.json';
+import instagramProfiles from '../../scripts/instagram-profiles.json';
 
 // Atenção: scripts/lib/events.mjs replica esta normalização/dedupe para as
 // páginas estáticas e para os cards de compartilhamento. Mantenha em sincronia.
 const EDITORIAL_NOTES = editorialNotes as Record<string, string>;
 const EDITORIAL_TITLES = editorialTitles as Record<string, string>;
 const HIDDEN_EVENT_IDS = new Set(hiddenEventIds as string[]);
+
+// Nome de exibição usado na busca textual. O JSON de perfis é atualizado pelo
+// workflow de sincronização; o handle continua sendo o fallback.
+const PROFILE_NAMES = new Map<string, string>();
+for (const profile of (
+  instagramProfiles as { profiles?: Array<{ username?: string; name?: string }> }
+).profiles ?? []) {
+  if (profile.username && profile.name) {
+    PROFILE_NAMES.set(profile.username, profile.name);
+  }
+}
 
 function normalizeDate(date: string, time?: string | null): string {
   if (!date) return date;
@@ -32,6 +44,9 @@ function normalizeEvent(event: Event, source: Event['source']): Event {
     date: normalizeDate(event.date, event.time),
     time: event.time ?? timeFromDate,
     source: event.source ?? source,
+    sourceName:
+      event.sourceName ??
+      (event.sourceUsername ? PROFILE_NAMES.get(event.sourceUsername) : undefined),
     editorial: EDITORIAL_NOTES[event.id] ?? event.editorial,
   };
 }

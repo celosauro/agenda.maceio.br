@@ -4,7 +4,7 @@ import { EventCategory } from '../types/event';
 import type { Event, DateFilter } from '../types/event';
 import { isWithinNextDays, isTomorrow, isThisWeekend, isNextWeek, isPastEvent, isToday, parseLocalDate } from '../utils/date';
 import { serializeSearchParams } from '../utils/searchParams';
-import { normalizeSearchText } from '../utils/search';
+import { eventMatchesSearch, normalizeSearchText } from '../utils/search';
 import { allEvents } from '../data/allEvents';
 
 interface UseEventFiltersReturn {
@@ -59,14 +59,10 @@ export function useEventFilters(): UseEventFiltersReturn {
   const filteredEvents = useMemo(() => {
     let result = [...upcomingEvents];
 
-    // Filtro por busca (case-insensitive e sem acentos)
+    // Filtro por busca (título, local, endereço, descrição e perfil do Instagram)
     const normalizedSearch = normalizeSearchText(search);
     if (normalizedSearch) {
-      result = result.filter((event) =>
-        normalizeSearchText(
-          `${event.title} ${event.location} ${event.description}`,
-        ).includes(normalizedSearch),
-      );
+      result = result.filter((event) => eventMatchesSearch(event, search));
     }
 
     // Filtro por categorias (múltiplas)
