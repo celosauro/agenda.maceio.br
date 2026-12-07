@@ -37,8 +37,8 @@ test('tamanho inválido lança erro', () => {
 test('resolveChunkSize usa o padrão quando o valor é inválido', () => {
   assert.equal(resolveChunkSize(5), 5);
   assert.equal(resolveChunkSize('5'), 5);
-  assert.equal(resolveChunkSize(0), 10);
-  assert.equal(resolveChunkSize('abc'), 10);
+  assert.equal(resolveChunkSize(0), 25);
+  assert.equal(resolveChunkSize('abc'), 25);
   assert.equal(resolveChunkSize(null, 3), 3);
 });
 

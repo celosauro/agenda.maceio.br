@@ -68,7 +68,7 @@ Abaixo está o ciclo completo executado a cada rodada (via GitHub Actions a cada
 
 ### Etapa 2: Obtenção dos Dados Brutos (Scraping de Posts e Stories Públicos)
 Para cada perfil da lista, o módulo `scripts/lib/instagram-scraper.js` coleta duas fontes de mídia pública:
-- **Posts do Feed (últimos `maxPosts`, padrão 5)**: captura legenda (`caption`), URL da imagem principal (ou `thumbnail` em caso de Reels/vídeo), `permalink` (`https://www.instagram.com/p/...`), `timestamp` e `id` único do post.
+- **Posts do Feed (últimos `maxPosts`, padrão 3)**: captura legenda (`caption`), URL da imagem principal (ou `thumbnail` em caso de Reels/vídeo), `permalink` (`https://www.instagram.com/p/...`), `timestamp` e `id` único do post.
 - **Stories ativos (últimas 24h, se `scrapeStories: true`)**: captura URL da imagem/frame do story (ou thumbnail de vídeo), textos/stickers se disponíveis, `timestamp`, `id` único do story e link para o perfil/story (`https://www.instagram.com/stories/<username>/<id>/`).
 
 **Como os provedores obtêm esses dados:**
@@ -148,7 +148,7 @@ Enriquecer o schema de cada perfil monitorado com campos opcionais de apoio para
       "defaultAddress": "Av. Eng. Paulo Brandão Nogueira, 540 - Jatiúca, Maceió - AL",
       "enabled": true,
       "scrapeStories": true,
-      "maxPosts": 5
+      "maxPosts": 3
     }
   ]
 }

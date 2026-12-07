@@ -3,7 +3,7 @@
  *
  * Uso:
  *   node scripts/profile-chunks.mjs
- *   node scripts/profile-chunks.mjs --size 10
+ *   node scripts/profile-chunks.mjs --size 25
  *   node scripts/profile-chunks.mjs --github-output
  *
  * Saída (stdout): JSON com `size`, `total`, `profiles` e `chunks`.
@@ -39,7 +39,7 @@ function printHelp() {
   console.log(`Uso: node scripts/profile-chunks.mjs [opções]
 
 Opções:
-  --size N         Perfis por lote (padrão: APIFY_PROFILE_CHUNK_SIZE ou 10)
+  --size N         Perfis por lote (padrão: APIFY_PROFILE_CHUNK_SIZE ou 25)
   --github-output  Escreve chunks/total em $GITHUB_OUTPUT
   -h, --help       Mostra esta ajuda`);
 }
