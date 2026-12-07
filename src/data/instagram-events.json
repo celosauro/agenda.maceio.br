@@ -1028,27 +1028,6 @@
     "extraction": "heuristic"
   },
   {
-    "id": "ig-maikaimaceio-4045062372870090165-0",
-    "title": "Varandinha com Diggoficial e Pagode",
-    "category": "BARZINHO",
-    "thumbnail": "/images/instagram/2026-12-05-maikaimaceio-4045062372870090165.jpg",
-    "date": "2026-12-04",
-    "time": null,
-    "description": "Varandinha com Diggoficial e muito pagode no Maikai.",
-    "location": "Maikai",
-    "address": "Av. Eng. Paulo Brandão Nogueira - Jatiúca, Maceió - AL",
-    "price": null,
-    "priceNote": "Consulte",
-    "ticketUrl": null,
-    "destaque": "nao",
-    "source": "instagram",
-    "sourceType": "post",
-    "sourceUsername": "maikaimaceio",
-    "sourceUrl": "https://www.instagram.com/p/Dgi8svlOG21/",
-    "mediaType": "Video",
-    "extraction": "gemini"
-  },
-  {
     "id": "ig-escritoriobotequimmcz-4044970185533114658-0",
     "title": "Sextou com cerveja gelada e aquele espetinho de moela que não pode faltar!",
     "category": "TEATRO",
@@ -1446,7 +1425,8 @@
     "sourceUsername": "maikaimaceio",
     "sourceUrl": "https://www.instagram.com/p/DesOHXFJkw9/",
     "mediaType": "Image",
-    "extraction": "heuristic"
+    "extraction": "heuristic",
+    "sourceSlide": null
   },
   {
     "id": "ig-rexjazzbar-4043606089045280042-0",
@@ -1491,34 +1471,13 @@
     "extraction": "heuristic"
   },
   {
-    "id": "ig-hypehousemaceio-4042855115622084089-0",
-    "title": "Festa da Patroa: Festejos do Brasil na Hype House",
-    "category": "SHOW",
-    "thumbnail": "/images/instagram/2026-12-01-hypehousemaceio-4042855115622084089.jpg",
-    "date": "2026-12-05",
-    "time": null,
-    "description": "A PATROA convocou e o bonde tá formado! 🇧🇷🔥\n\nO line da FESTA DA PATROA: FESTEJOS DO BRASIL tá pronto pra comandar a pista com muito funk, pop, brasilidades e aquela energia de ensaio que a gente já sabe como termina!\n\nDia 05/12 é dia de viver os festejos, o Equilibrivm e o Funk Generation do nosso jeito. 💋\n\nJá prepara o look e vem festejar com a gente!",
-    "location": "Maceió, Alagoas, Brasil",
-    "address": "R. Barão de Jaraguá, 725 - Jaraguá, Maceió - AL",
-    "price": null,
-    "priceNote": "Consulte",
-    "ticketUrl": null,
-    "destaque": "nao",
-    "source": "instagram",
-    "sourceType": "post",
-    "sourceUsername": "hypehousemaceio",
-    "sourceUrl": "https://www.instagram.com/p/DgbG07FBm35/",
-    "mediaType": "Video",
-    "extraction": "heuristic"
-  },
-  {
     "id": "ig-hypehousemaceio-4039744350425734913-0",
     "title": "É FESTEJOS DO BRASIL, É FESTA DA PATROA!",
     "category": "SHOW",
     "thumbnail": "/images/instagram/2026-11-27-hypehousemaceio-4039744350425734913.jpg",
     "date": "2026-12-05",
     "time": "22:00",
-    "description": "É FESTEJOS DO BRASIL, É FESTA DA PATROA! 🇧🇷🔥\n\nDia 05/12 vamos viver o clima dos Ensaios da Anitta, com muito Equilibrivm, Funk Generation e toda a energia que só a Festa da Patroa tem! \n\nPrepare-se pra dançar, rebolar e celebrar do jeito que a Hype gosta.\n\nA patroa convocou e a gente vai atender! 💋",
+    "description": "A PATROA convocou e o bonde tá formado! 🇧🇷🔥\n\nO line da FESTA DA PATROA: FESTEJOS DO BRASIL tá pronto pra comandar a pista com muito funk, pop, brasilidades e aquela energia de ensaio que a gente já sabe como termina!\n\nDia 05/12 é dia de viver os festejos, o Equilibrivm e o Funk Generation do nosso jeito. 💋\n\nJá prepara o look e vem festejar com a gente!",
     "location": "Hype House",
     "address": "R. Barão de Jaraguá, 725 - Jaraguá, Maceió - AL",
     "price": null,
@@ -1530,7 +1489,8 @@
     "sourceUsername": "hypehousemaceio",
     "sourceUrl": "https://www.instagram.com/p/DgQDhVOhF8B/",
     "mediaType": "Video",
-    "extraction": "heuristic"
+    "extraction": "heuristic",
+    "sourceSlide": null
   },
   {
     "id": "ig-botecodocervejeiro_-4045114502940281609-0",
@@ -1807,7 +1767,7 @@
   },
   {
     "id": "ig-artepajucara-4045502147620994924-0",
-    "title": "dirigido por Allan Deberton e escolhido para representar o Brasil no Oscar® 2027",
+    "title": "Feito Pipa - Sessão Azul",
     "category": "CINEMA",
     "thumbnail": "/images/instagram/2026-12-05-artepajucara-4045502147620994924.jpg",
     "date": "2026-12-05T13:00:00",
@@ -1824,28 +1784,8 @@
     "sourceUsername": "artepajucara",
     "sourceUrl": "https://www.instagram.com/p/DgkgsTvB39s/",
     "mediaType": "Image",
-    "extraction": "heuristic"
-  },
-  {
-    "id": "ig-artepajucara-4045529188097569740-0",
-    "title": "Feito Pipa - Sessão Azul",
-    "category": "CINEMA",
-    "thumbnail": "/images/instagram/2026-12-05-artepajucara-4045529188097569740.jpg",
-    "date": "2026-12-05T13:00:00",
-    "time": "13:00",
-    "description": "Exibição do filme Feito Pipa na Sessão Azul no Arte Pajuçara.",
-    "location": "Arte Pajuçara",
-    "address": "Maceió - AL",
-    "price": 10,
-    "priceNote": "Sessão Azul todos pagam R$ 10,00",
-    "ticketUrl": null,
-    "destaque": "nao",
-    "source": "instagram",
-    "sourceType": "post",
-    "sourceUsername": "artepajucara",
-    "sourceUrl": "https://www.instagram.com/p/Dgkm1zJB7PM/",
-    "mediaType": "Image",
-    "extraction": "gemini"
+    "extraction": "heuristic",
+    "sourceSlide": null
   },
   {
     "id": "ig-artepajucara-4045529188097569740-1",
@@ -2080,7 +2020,7 @@
   },
   {
     "id": "ig-rexjazzbar-4045695664453145198-0",
-    "title": "Chegou o momento de pedir aquela música aos nossos DJs!",
+    "title": "Mística - 1 Ano de Festa",
     "category": "BARZINHO",
     "thumbnail": "/images/instagram/2026-12-05-rexjazzbar-4045695664453145198.jpg",
     "date": "2026-12-05T23:00:00",
@@ -2097,28 +2037,8 @@
     "sourceUsername": "rexjazzbar",
     "sourceUrl": "https://www.instagram.com/p/DglMsWVEVJu/",
     "mediaType": "Sidecar",
-    "extraction": "gemini"
-  },
-  {
-    "id": "ig-rexjazzbar-4045013697710008622-0",
-    "title": "Mística - 1 Ano de Festa",
-    "category": "BARZINHO",
-    "thumbnail": "/images/instagram/2026-12-04-rexjazzbar-4045013697710008622.jpg",
-    "date": "2026-12-05T23:00:00",
-    "time": "23:00",
-    "description": "Festa Mística 1 Ano de Festa com o melhor do pop. Atrações: Arconço B2B Perezeu, Djeff (PE), Gigis Banks, Wesiley (PE).",
-    "location": "REX BAR",
-    "address": "Jaraguá, Maceió - AL",
-    "price": null,
-    "priceNote": "Consulte",
-    "ticketUrl": "https://www.sympla.com.br",
-    "destaque": "nao",
-    "source": "instagram",
-    "sourceType": "post",
-    "sourceUsername": "rexjazzbar",
-    "sourceUrl": "https://www.instagram.com/p/DgixobTmCku/",
-    "mediaType": "Sidecar",
-    "extraction": "gemini"
+    "extraction": "gemini",
+    "sourceSlide": null
   },
   {
     "id": "ig-ellugar-bar-4045657874028582051-3",
@@ -3221,13 +3141,13 @@
   },
   {
     "id": "ig-teatrodeodoro-4039734518406731614-0",
-    "title": "UNA — Um Mergulho Profundo nos Rios da Solidão",
+    "title": "Exposição UNA - Roger Silva",
     "category": "TEATRO",
     "thumbnail": "/images/instagram/2026-11-27-teatrodeodoro-4039734518406731614.png",
     "date": "2026-12-17T19:30:00",
     "time": "19:30",
     "description": "🌊 UNA — Um Mergulho Profundo nos Rios da Solidão\n\nA Galeria de Artes do Complexo Cultural Teatro Deodoro recebe, no dia 17 de dezembro, às 19h30, a abertura da exposição UNA, do historiador, fotoartista e pesquisador Roger Silva, com curadoria do jornalista Wilson Smith.\n\nSelecionada pelo Edital nº 001/2026 da Diretoria de Teatros do Estado de Alagoas (Diteal), a mostra reúne fotografias em grandes formatos, instalações tridimensionais e audiovisual em uma experiência imersiva que atravessa temas como memória, identidade, pertencimento e resistência.\n\nInspirada nas memórias do Rio Una, em Pernambuco, a exposição transforma a trajetória pessoal do artista em um percurso poético e visual. Por meio de autorretratos performáticos, Roger investiga suas origens, os deslocamentos e as marcas que constituem sua existência, conectando experiências individuais às memórias coletivas.\n\nCom uma prop",
-    "location": "DITEAL",
+    "location": "Galeria de Artes do Complexo Cultural Teatro Deodoro",
     "address": "Maceió - AL",
     "price": null,
     "priceNote": "Consulte",
@@ -3238,29 +3158,8 @@
     "sourceUsername": "teatrodeodoro",
     "sourceUrl": "https://www.instagram.com/p/DgQBSQchFde/",
     "mediaType": "Image",
-    "extraction": "heuristic"
-  },
-  {
-    "id": "ig-teatrodeodoro-4042523830209017989-8",
-    "title": "Exposição UNA - Roger Silva",
-    "category": "EXPOSICAO",
-    "thumbnail": "/images/instagram/2026-12-01-teatrodeodoro-4042523830209017989-s6.jpg",
-    "date": "2026-12-17T19:30:00",
-    "time": "19:30",
-    "description": "Abertura da exposição de autorretratos autorais, performáticos e híbridos 'UNA - Um mergulho profundo nos rios da solidão' por Roger Silva, com curadoria de Wilson Smith.",
-    "location": "Galeria de Artes do Complexo Cultural Teatro Deodoro",
-    "address": "Maceió - AL",
-    "price": null,
-    "priceNote": "Consulte",
-    "ticketUrl": null,
-    "destaque": "nao",
-    "source": "instagram",
-    "sourceType": "post",
-    "sourceUsername": "teatrodeodoro",
-    "sourceUrl": "https://www.instagram.com/p/DgZ7gFfqPiF/",
-    "mediaType": "Sidecar",
-    "sourceSlide": 6,
-    "extraction": "gemini"
+    "extraction": "heuristic",
+    "sourceSlide": 6
   },
   {
     "id": "ig-popfuzzpub-4044251434925040432-0",

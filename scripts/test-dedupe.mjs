@@ -232,3 +232,74 @@ test('evento antigo sem mediaType vence vídeo novo', () => {
   assert.equal(result.length, 1);
   assert.equal(result[0].id, 'legacy');
 });
+
+test('junta o mesmo evento anunciado com sigla e nome completo do espaço', () => {
+  const antigo = makeEvent({
+    id: 'ig-teatrodeodoro-antigo-0',
+    title: 'UNA — Um Mergulho Profundo nos Rios da Solidão',
+    date: '2026-12-17T19:30:00',
+    time: '19:30',
+    location: 'DITEAL',
+    sourceUsername: 'teatrodeodoro',
+    sourceUrl: 'https://www.instagram.com/p/DgQBSQchFde/',
+    description:
+      'A Galeria de Artes do Complexo Cultural Teatro Deodoro recebe, no dia 17 de dezembro, às 19h30, a abertura da exposição UNA, do historiador e fotoartista Roger Silva, com curadoria do jornalista Wilson Smith. Selecionada pelo Edital da Diretoria de Teatros do Estado de Alagoas (Diteal), a mostra reúne fotografias em grandes formatos e instalações.',
+  });
+  const carrossel = makeEvent({
+    id: 'ig-teatrodeodoro-carrossel-8',
+    title: 'Exposição UNA - Roger Silva',
+    date: '2026-12-17T19:30:00',
+    time: '19:30',
+    location: 'Galeria de Artes do Complexo Cultural Teatro Deodoro',
+    sourceUsername: 'teatrodeodoro',
+    sourceUrl: 'https://www.instagram.com/p/DgZ7gFfqPiF/',
+    description:
+      "Abertura da exposição de autorretratos autorais, performáticos e híbridos 'UNA - Um mergulho profundo nos rios da solidão' por Roger Silva, com curadoria de Wilson Smith.",
+  });
+
+  const result = dedupeEvents([antigo, carrossel]);
+  assert.equal(result.length, 1);
+  assert.equal(result[0].location, 'Galeria de Artes do Complexo Cultural Teatro Deodoro');
+});
+
+test('junta quando um dos locais é só a cidade e o título é parecido', () => {
+  const a = makeEvent({
+    id: 'a',
+    title: 'Festa da Patroa: Festejos do Brasil na Hype House',
+    location: 'Maceió, Alagoas, Brasil',
+    date: '2026-12-05',
+    description: 'Festa da Patroa na Hype House.',
+  });
+  const b = makeEvent({
+    id: 'b',
+    title: 'É FESTEJOS DO BRASIL, É FESTA DA PATROA!',
+    location: 'Hype House',
+    date: '2026-12-05',
+    time: '22:00',
+    description: 'Festejos do Brasil e Festa da Patroa na Hype House.',
+  });
+
+  const result = dedupeEvents([a, b]);
+  assert.equal(result.length, 1);
+  assert.equal(result[0].location, 'Hype House');
+});
+
+test('não junta eventos diferentes do mesmo perfil no mesmo horário', () => {
+  const a = makeEvent({
+    id: 'a',
+    title: 'Márcio Desantt - MPB / Pop',
+    location: 'Kanoa Beach Bar Maceió',
+    time: '13:30',
+    description: 'Show de MPB e Pop com Márcio Desantt',
+  });
+  const b = makeEvent({
+    id: 'b',
+    title: 'Fabio Zani no Kanoa Beach Bar',
+    location: 'Kanoa Beach Bar Maceió',
+    time: '13:30',
+    description: 'Show de MPB / POP com Fabio Zani',
+  });
+
+  const result = dedupeEvents([a, b]);
+  assert.equal(result.length, 2);
+});

@@ -108,6 +108,9 @@ const DEDUPE_STOPWORDS = new Set([
 
 const GENERIC_VENUES = new Set(['maceio', 'maceio al', 'alagoas', 'al']);
 
+// Tokens que, sozinhos, não identificam um espaço (cidade/estado/país).
+const GENERIC_LOCATION_TOKENS = new Set(['maceio', 'alagoas', 'al', 'brasil', 'brazil']);
+
 // Palavras que aparecem em quase todo post de evento e não ajudam a
 // identificar o evento em si.
 const DEDUPE_GENERIC_TOKENS = new Set([
@@ -142,12 +145,20 @@ function descriptionSimilarity(a, b) {
   const ta = distinctiveTokens(a);
   const tb = distinctiveTokens(b);
 
-  if (ta.size === 0 || tb.size === 0) return { similarity: 0, shared: 0 };
+  if (ta.size === 0 || tb.size === 0) {
+    return { similarity: 0, shared: 0, containment: 0 };
+  }
 
   let shared = 0;
   for (const token of ta) if (tb.has(token)) shared += 1;
 
-  return { similarity: shared / (ta.size + tb.size - shared), shared };
+  const minSize = Math.min(ta.size, tb.size);
+
+  return {
+    similarity: shared / (ta.size + tb.size - shared),
+    shared,
+    containment: minSize > 0 ? shared / minSize : 0,
+  };
 }
 
 function tokens(text) {
@@ -207,14 +218,38 @@ function sharedMentionCount(a, b) {
   return count;
 }
 
+function isGenericVenue(location) {
+  const key = normalizeKey(location);
+  if (!key) return true;
+  if (GENERIC_VENUES.has(key)) return true;
+
+  return key
+    .split(' ')
+    .every((token) => GENERIC_LOCATION_TOKENS.has(token));
+}
+
+/**
+ * Siglas e nomes do espaço costumam aparecer na descrição do evento que
+ * trouxe a outra forma do nome (ex.: "DITEAL" no texto da exposição).
+ */
+function locationMentionedInEvent(venueKey, event) {
+  if (!venueKey || venueKey.length < 5 || isGenericVenue(venueKey)) return false;
+
+  const text = ` ${normalizeKey(`${event.title || ''} ${event.description || ''}`)} `;
+  return text.includes(` ${venueKey} `);
+}
+
 function venueCompatible(a, b) {
   const ka = normalizeKey(a.location);
   const kb = normalizeKey(b.location);
 
   if (!ka || !kb) return true;
-  if (GENERIC_VENUES.has(ka) || GENERIC_VENUES.has(kb)) return true;
+  if (isGenericVenue(ka) || isGenericVenue(kb)) return true;
+  if (ka === kb || ka.includes(kb) || kb.includes(ka)) return true;
 
-  return ka === kb || ka.includes(kb) || kb.includes(ka);
+  return (
+    locationMentionedInEvent(ka, b) || locationMentionedInEvent(kb, a)
+  );
 }
 
 function eventMediaType(event) {
@@ -262,8 +297,65 @@ function titleScore(event) {
   return score;
 }
 
+/** Fração de palavras que começam com maiúscula ("Feito Pipa" vs "dirigido por"). */
+function titleCaseRatio(title) {
+  const words = String(title || '').match(/[A-Za-zÀ-ÿ0-9]+/g) || [];
+  if (words.length === 0) return 0;
+
+  const capitalized = words.filter((word) => /^[A-ZÀ-Ý0-9]/.test(word)).length;
+  return capitalized / words.length;
+}
+
+/** Trechos de legenda costumam começar em minúscula ou terminar em reticências. */
+function looksLikeCaptionFragment(title) {
+  const value = String(title || '').trim();
+  if (!value) return true;
+
+  return /^[a-zà-ÿ]/.test(value) || /\.\.\.$/.test(value);
+}
+
 function chooseTitle(preferred, other) {
-  return titleScore(other) > titleScore(preferred) ? other.title : preferred.title;
+  const a = preferred.title || '';
+  const b = other.title || '';
+  if (!a) return b;
+  if (!b) return a;
+
+  // Descarta fragmentos da legenda quando a outra versão tem nome de evento.
+  const fragmentA = looksLikeCaptionFragment(a);
+  const fragmentB = looksLikeCaptionFragment(b);
+  if (fragmentA !== fragmentB) return fragmentA ? b : a;
+
+  // Nome próprio ("Mística - 1 Ano de Festa") vence frase em caixa de texto
+  // ("Chegou o momento de pedir aquela música...").
+  const caseA = titleCaseRatio(a);
+  const caseB = titleCaseRatio(b);
+  if (Math.abs(caseA - caseB) >= 0.2) return caseA > caseB ? a : b;
+
+  // Títulos equivalentes: prefere o mais curto, sem perder tokens distintivos.
+  const scoreA = titleScore(preferred);
+  const scoreB = titleScore(other);
+  if (a.length !== b.length) {
+    const shorter = a.length < b.length ? { title: a, score: scoreA } : { title: b, score: scoreB };
+    const longerScore = a.length < b.length ? scoreB : scoreA;
+    if (shorter.score >= longerScore - 1) return shorter.title;
+  }
+
+  return scoreB > scoreA ? b : a;
+}
+
+function locationScore(location) {
+  const key = normalizeKey(location);
+  return key
+    .split(' ')
+    .filter((token) => token.length >= 3 && !GENERIC_LOCATION_TOKENS.has(token))
+    .length;
+}
+
+function chooseLocation(preferred, other) {
+  // Prefere o nome do espaço ao genérico ("Maceió - AL") ou à sigla ("DITEAL").
+  return locationScore(other.location) > locationScore(preferred.location)
+    ? other.location
+    : preferred.location;
 }
 
 /**
@@ -280,7 +372,7 @@ function mergeEvents(preferred, other) {
         : preferred.description,
     time: preferred.time || other.time || null,
     ticketUrl: preferred.ticketUrl || other.ticketUrl || null,
-    location: preferred.location || other.location || '',
+    location: chooseLocation(preferred, other),
     address: preferred.address || other.address || '',
     thumbnail: preferred.thumbnail || other.thumbnail || '',
     sourceSlide: preferred.sourceSlide ?? other.sourceSlide ?? null,
@@ -308,14 +400,22 @@ function isSameEvent(a, b) {
 
   const titleSim = titleSimilarity(a, b);
   const sharedMentions = sharedMentionCount(a, b);
-  const { similarity: descriptionSim, shared: sharedTokens } = descriptionSimilarity(a, b);
+  const {
+    similarity: descriptionSim,
+    shared: sharedTokens,
+    containment: descriptionContainment,
+  } = descriptionSimilarity(a, b);
 
   return (
     titleSim >= 0.55 ||
     sharedMentions >= 2 ||
     (sharedMentions >= 1 && titleSim >= 0.25) ||
     (descriptionSim >= 0.35 && sharedTokens >= 4) ||
-    (sharedTokens >= 6 && descriptionSim >= 0.2)
+    (sharedTokens >= 6 && descriptionSim >= 0.2) ||
+    // Descrição longa dilui o Jaccard; a contenção pega o caso em que a
+    // versão curta é um subconjunto claro da longa (mesmo evento, posts
+    // diferentes).
+    (sharedTokens >= 4 && descriptionContainment >= 0.6)
   );
 }
 
