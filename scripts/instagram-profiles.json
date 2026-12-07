@@ -952,6 +952,31 @@
       "scrapeStories": false,
       "maxPosts": 5,
       "autoAdded": true
+    },
+    {
+      "username": "rodadecocooficialmcz",
+      "category": "SHOW",
+      "name": "Roda de Coco Oficial",
+      "defaultLocation": "Roda de Coco Oficial",
+      "defaultAddress": "Praça das Aroeiras - Ponta Verde - Maceió/AL",
+      "enabled": true,
+      "scrapeStories": false,
+      "maxPosts": 3,
+      "addedAt": "2026-12-07T14:07:46.423Z",
+      "autoAdded": true,
+      "needsReview": true
+    },
+    {
+      "username": "quintalculturalmcz",
+      "category": "SHOW",
+      "name": "quintalculturalmcz",
+      "defaultLocation": "quintalculturalmcz",
+      "defaultAddress": "Maceió - AL",
+      "enabled": true,
+      "scrapeStories": false,
+      "maxPosts": 3,
+      "addedAt": "2026-12-07T14:07:46.423Z",
+      "autoAdded": true
     }
   ]
 }
