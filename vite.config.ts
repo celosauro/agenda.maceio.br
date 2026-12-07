@@ -18,7 +18,6 @@ function analyticsBootstrap(measurementId: string): string {
   return `
       window.dataLayer = window.dataLayer || [];
       function gtag(){dataLayer.push(arguments);}
-      gtag('js', new Date());
       gtag('consent', 'default', {
         ad_storage: 'denied',
         ad_user_data: 'denied',
@@ -39,6 +38,7 @@ function analyticsBootstrap(measurementId: string): string {
       } catch (error) {
         // Storage bloqueado: o ConsentProvider envia o update ao montar.
       }
+      gtag('js', new Date());
       gtag('config', '${measurementId}', { send_page_view: false });
   `
 }
