@@ -1882,5 +1882,37 @@
     "eventIds": [
       "ig-museutheobrandao-4046448095336689259-0"
     ]
+  },
+  "4046533907054198371": {
+    "processedAt": "2026-12-07T06:54:18.530Z",
+    "method": "heuristic",
+    "reason": null,
+    "eventIds": [
+      "ig-botecodocervejeiro_-4046533907054198371-0"
+    ]
+  },
+  "4046532527043958785": {
+    "processedAt": "2026-12-07T06:54:20.323Z",
+    "method": "heuristic",
+    "reason": null,
+    "eventIds": [
+      "ig-artepajucara-4046532527043958785-0"
+    ]
+  },
+  "4046599088269828904": {
+    "processedAt": "2026-12-07T06:54:21.824Z",
+    "method": "heuristic",
+    "reason": null,
+    "eventIds": [
+      "ig-riachodocebeachbar-4046599088269828904-0"
+    ]
+  },
+  "4044728169458126160": {
+    "processedAt": "2026-12-07T06:55:08.439Z",
+    "method": "heuristic",
+    "reason": null,
+    "eventIds": [
+      "ig-museutheobrandao-4044728169458126160-0"
+    ]
   }
 }
