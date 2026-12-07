@@ -9,21 +9,22 @@ cada rota.
 
 | Item | Valor |
 |---|---|
-| Measurement ID (GA4) | o **novo** stream web criado no passo 1 (formato `G-…`) |
-| Stream antigo "Index" | `G-0ZVS3H7CGE` — **não usar**: está vinculado ao container GTM `GTM-NZLP2SG9` |
+| Measurement ID (GA4) | `G-9SX4L0YFHL` |
+| Stream | **Site** — `https://agenda.maceio.br` (código `16496196311`) |
+| Stream antigo | **Index** — `G-0ZVS3H7CGE`, **não usar**: vinculado ao container GTM `GTM-NZLP2SG9` |
 | Container GTM | `GTM-NZLP2SG9` — não é mais usado pelo site |
 
-### Por que um stream novo
+### Por que o stream "Index" foi substituído
 
-O Measurement ID `G-0ZVS3H7CGE` foi criado pelo fluxo do GTM e ficou
-**vinculado ao container** `GTM-NZLP2SG9`. O `gtag.js` servido para esse ID é o
-próprio container, que por sua vez pede o "destino" `gtag/destination?id=G-…` —
-que devolve o container de novo. O resultado é um laço: nenhum destino
-inicializa e **nenhum hit é enviado**, mesmo sem GTM na página.
+O Measurement ID `G-0ZVS3H7CGE` nasceu no fluxo do GTM e ficou **vinculado ao
+container** `GTM-NZLP2SG9`. O `gtag.js` servido para esse ID é o próprio
+container, que pede o "destino" `gtag/destination?id=G-…` — que devolve o
+container de novo. O resultado é um laço: nenhum destino inicializa e
+**nenhum hit é enviado**, mesmo sem GTM na página.
 
-Um stream criado diretamente no Google Analytics não tem esse vínculo: o
-`gtag.js` é o bundle normal e a coleta funciona. Os dados continuam na mesma
-propriedade — só o fluxo de coleta muda.
+O stream **Site** foi criado direto no Google Analytics, sem esse vínculo: o
+`gtag.js` é o bundle normal e a coleta funciona. Os dois streams ficam na mesma
+propriedade — os dados aparecem nos mesmos relatórios.
 
 ## Como funciona
 
@@ -50,44 +51,36 @@ usePageMeta (por rota)   ──────────────────�
   `generate-static-pages.mjs` usa o `dist/index.html` como base.
 - **AdSense**: compartilha o mesmo `dataLayer`/Consent Mode.
 
-## Passo 1 — criar o stream web (uma vez)
+## Painel do GA4 — o único ajuste
 
-Abra <https://analytics.google.com/> → propriedade do site:
-
-1. **Administrador** → **Fluxos de dados** → **Adicionar fluxo** → **Web**.
-2. URL do site: `https://agenda.maceio.br`; nome do fluxo: `Site`.
-3. **Criar fluxo** e copie o **ID do fluxo** (canto superior direito).
-4. Guarde o valor: é o `VITE_GA4_ID` do deploy.
-
-## Passo 2 — desligar o page_view automático do histórico
-
-Ainda em **Fluxos de dados** → stream **Site**:
+Em <https://analytics.google.com/> → **Administrador** → **Fluxos de dados** →
+stream **Site**:
 
 1. Em **Medição otimizada**, clique no ícone de engrenagem (⚙).
 2. Desligue **"Mudanças de página com base em eventos de histórico do navegador"**.
 3. **Salvar**.
 
-> Por que: o GA4 já dispara `page_view` a cada mudança de histórico. Com essa
-> opção ligada, cada navegação da SPA contaria **duas vezes** (a do GA4 + a do
-> site).
+> Por que: o GA4 dispara `page_view` sozinho a cada mudança de histórico. Com
+> essa opção ligada, cada navegação da SPA contaria **duas vezes** (a do GA4 +
+> a do site).
 
 Opcional: **Administrador → Coleta e retenção de dados** → desligar
 **Sinais do Google** e definir **retenção em 14 meses**.
 
-## Passo 3 — informar o ID no deploy
+## Deploy
 
-Crie a variable no repositório (**Settings → Secrets and variables → Actions →
-Variables**):
+O `deploy.yml` já traz o ID como padrão — **nada a configurar no GitHub**:
 
-| Variable | Valor |
-|---|---|
-| `VITE_GA4_ID` | `G-…` (ID do passo 1) |
+```yaml
+VITE_GA4_ID: ${{ vars.VITE_GA4_ID || 'G-9SX4L0YFHL' }}
+```
 
-O `deploy.yml` já repassa a variable ao build. Sem ela, o build avisa no log e
-**não injeta snippet** (o site fica sem medição, mas nada quebra).
-
-Local (`.env.local`, ignorado pelo git): `VITE_GA4_ID=G-…`. Sem a variável, o
-dev server não injeta snippet — bom para não poluir os dados de produção.
+- Para usar outro stream, crie a variable `VITE_GA4_ID` em
+  **Settings → Secrets and variables → Actions → Variables** (ela tem
+  precedência sobre o padrão).
+- Local (`.env.local`, ignorado pelo git): `VITE_GA4_ID=G-9SX4L0YFHL`.
+  Sem a variável, o dev server não injeta snippet — bom para não poluir os
+  dados de produção.
 
 ## Validação
 
@@ -106,7 +99,7 @@ npm run build   # confira dist/index.html e dist/evento/*/index.html
    Cada rota deve gerar **um** `…/g/collect` com `en=page_view`, e `dl`/`dt`
    correspondentes à página atual.
 2. **Recusar** o banner: nenhum cookie `_ga` em **Aplicativo → Cookies**.
-   **Aceitar**: `_ga` e `_ga_<ID do fluxo>` aparecem.
+   **Aceitar**: `_ga` e `_ga_9SX4L0YFHL` aparecem.
 3. **GA4 → Relatórios → Tempo real**: a visita aparece em ~30 s.
 4. Navegue home → evento: a URL e o título do hit mudam, sem duplicidade.
 
