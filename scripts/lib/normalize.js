@@ -406,6 +406,28 @@ function isSameEvent(a, b) {
     containment: descriptionContainment,
   } = descriptionSimilarity(a, b);
 
+  // O nome do local aparece em quase todo post do mesmo espaço e não
+  // identifica o evento. Dois eventos distintos do mesmo perfil podem ainda
+  // coincidir no horário de "casa abre" (ex.: 20h). Por isso o sinal de
+  // "mesmo evento em posts diferentes do mesmo perfil" só conta tokens que
+  // não venham do nome do local.
+  const venueTokens = new Set([
+    ...tokenize(a.location || '', 4),
+    ...tokenize(b.location || '', 4),
+  ]);
+  const tokensA = distinctiveTokens(a);
+  const tokensB = distinctiveTokens(b);
+  let sharedNonVenue = 0;
+  for (const token of tokensA) {
+    if (tokensB.has(token) && !venueTokens.has(token)) sharedNonVenue += 1;
+  }
+
+  const sameProfileSlot =
+    Boolean(a.sourceUsername) &&
+    a.sourceUsername === b.sourceUsername &&
+    Boolean(timeA) &&
+    timeA === timeB;
+
   return (
     titleSim >= 0.55 ||
     sharedMentions >= 2 ||
@@ -415,7 +437,11 @@ function isSameEvent(a, b) {
     // Descrição longa dilui o Jaccard; a contenção pega o caso em que a
     // versão curta é um subconjunto claro da longa (mesmo evento, posts
     // diferentes).
-    (sharedTokens >= 4 && descriptionContainment >= 0.6)
+    (sharedTokens >= 4 && descriptionContainment >= 0.6) ||
+    // Mesmo perfil/horário: títulos podem ser fragmentos de legenda e o nome
+    // do evento pode cair nas stopwords; exige ao menos um token distintivo
+    // que não seja o nome do local.
+    (sameProfileSlot && sharedNonVenue >= 1)
   );
 }
 

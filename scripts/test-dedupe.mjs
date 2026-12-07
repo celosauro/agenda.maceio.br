@@ -303,3 +303,81 @@ test('não junta eventos diferentes do mesmo perfil no mesmo horário', () => {
   const result = dedupeEvents([a, b]);
   assert.equal(result.length, 2);
 });
+
+test('junta o mesmo evento em posts diferentes do mesmo perfil (Mutum / Só Tem no Brasil)', () => {
+  const a = makeEvent({
+    id: 'ig-mutum-br-4044824071874563361-0',
+    title: 'Tem som novo chegando pra deixar essa festa ainda mais completa',
+    date: '2026-12-07T20:00:00',
+    time: '20:00',
+    location: 'Mutum',
+    sourceUsername: 'mutum.br',
+    sourceUrl: 'https://www.instagram.com/p/DgiGhAfCE0h/',
+    description:
+      'Dia 07/12, véspera de feriado, a Mutum ocupa o Carambola Lab com a Só Tem no Brasil. De São Paulo, Pensa Nuvem. Da Bahia, Nate Monaco. De Alagoas, Clariar. Carambola Lab - Jaraguá, Maceió. Ingressos pela Shotgun.',
+  });
+  const b = makeEvent({
+    id: 'ig-mutum-br-4047041845430725140-0',
+    title: 'Daqui a pouco a gente se encontra pra viver uma noite daquelas que só fazem sentido',
+    date: '2026-12-07T20:00:00',
+    time: '20:00',
+    location: 'Mutum',
+    sourceUsername: 'mutum.br',
+    sourceUrl: 'https://www.instagram.com/p/Dgp-x3ECioU/',
+    description:
+      'É hoje. Daqui a pouco a gente se encontra pra viver uma noite daquelas que só fazem sentido quando acontecem ao vivo: música, pista, encontro e tudo aquilo que só tem no Brasil. Hoje Só Tem no Brasil. 07/12 • 20h. Carambola Lab — Jaraguá • Maceió/AL. Ingressos: Shotgun.',
+  });
+
+  const result = dedupeEvents([a, b]);
+  assert.equal(result.length, 1);
+});
+
+test('não junta noite de rock e noite de vinil do mesmo perfil/local/horário de abertura', () => {
+  const rock = makeEvent({
+    id: 'rock',
+    title: 'cerveja gelada e bons encontros no Lorde',
+    date: '2026-12-05T20:00:00',
+    time: '20:00',
+    location: 'Lorde Nelson',
+    sourceUsername: 'lordenelson',
+    description:
+      'Hoje é noite de rock, cerveja gelada e bons encontros no Lorde. A partir das 20h.',
+  });
+  const vinil = makeEvent({
+    id: 'vinil',
+    title: 'Som de Vinil',
+    date: '2026-12-05T20:00:00',
+    time: '20:00',
+    location: 'Lorde Nelson Pub',
+    sourceUsername: 'lordenelson',
+    description: 'Som de vinil no Lorde Nelson Pub. A casa abre às 20h.',
+  });
+
+  const result = dedupeEvents([rock, vinil]);
+  assert.equal(result.length, 2);
+});
+
+test('não junta show transferido e karaokê do mesmo perfil/local/horário de abertura', () => {
+  const show = makeEvent({
+    id: 'show',
+    title: 'Show transferido para o Lorde Nelson!',
+    date: '2026-12-04',
+    time: '20:00',
+    location: 'Lorde Nelson Pub',
+    sourceUsername: 'lordenelson',
+    description:
+      'Show transferido para o Lorde Nelson! Galera, nesta sexta-feira(04), a Cheiro tocaria no Beco do Rock. Por motivo de programação natalina na região, tivemos que mudar de local. A gente se encontra no Lorde neste sextou.',
+  });
+  const karaoke = makeEvent({
+    id: 'karaoke',
+    title: 'Karaokê',
+    date: '2026-12-04T20:00:00',
+    time: '20:00',
+    location: 'Lorde Nelson Pub',
+    sourceUsername: 'lordenelson',
+    description: 'Noite de karaokê no Lorde Nelson Pub. A casa abre às 20h.',
+  });
+
+  const result = dedupeEvents([show, karaoke]);
+  assert.equal(result.length, 2);
+});
