@@ -977,6 +977,19 @@
       "maxPosts": 3,
       "addedAt": "2026-12-07T14:07:46.423Z",
       "autoAdded": true
+    },
+    {
+      "username": "rodadechorodealagoas",
+      "category": "SHOW",
+      "name": "rodadechorodealagoas",
+      "defaultLocation": "rodadechorodealagoas",
+      "defaultAddress": "Maceió - AL",
+      "enabled": true,
+      "scrapeStories": false,
+      "maxPosts": 3,
+      "addedAt": "2026-12-07T14:10:09.366Z",
+      "autoAdded": true,
+      "needsReview": true
     }
   ]
 }
