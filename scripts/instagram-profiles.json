@@ -1006,15 +1006,14 @@
     {
       "username": "rodadechorodealagoas",
       "category": "SHOW",
-      "name": "rodadechorodealagoas",
-      "defaultLocation": "rodadechorodealagoas",
-      "defaultAddress": "Maceió - AL",
+      "name": "Roda de Choro de Alagoas",
+      "defaultLocation": "Praça das Aroeiras - Ponta Verde",
+      "defaultAddress": "Praça das Aroeiras - Ponta Verde, Maceió - AL",
       "enabled": true,
       "scrapeStories": false,
       "maxPosts": 3,
       "addedAt": "2026-12-07T14:10:09.366Z",
-      "autoAdded": true,
-      "needsReview": true
+      "autoAdded": true
     }
   ]
 }

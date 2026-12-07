@@ -2305,5 +2305,47 @@
     "permalink": "https://www.instagram.com/p/DgpeQMehqHq/",
     "mediaType": "Image",
     "slideCount": 1
+  },
+  "4046814471038099926": {
+    "version": 2,
+    "processedAt": "2026-12-07T19:12:46.838Z",
+    "method": "heuristic",
+    "reason": null,
+    "classification": "heuristic",
+    "eventIds": [
+      "ig-rodadechorodealagoas-4046814471038099926-0"
+    ],
+    "username": "rodadechorodealagoas",
+    "permalink": "https://www.instagram.com/p/DgpLFIKIuHW/",
+    "mediaType": "Image",
+    "slideCount": 1
+  },
+  "4042851351455697868": {
+    "version": 2,
+    "processedAt": "2026-12-07T19:09:55.422Z",
+    "method": "heuristic",
+    "reason": null,
+    "classification": "heuristic",
+    "eventIds": [
+      "ig-rodadechorodealagoas-4042851351455697868-0"
+    ],
+    "username": "rodadechorodealagoas",
+    "permalink": "https://www.instagram.com/p/DgbF-JbOYvM/",
+    "mediaType": "Video",
+    "slideCount": 1
+  },
+  "4038178717695371794": {
+    "version": 2,
+    "processedAt": "2026-12-07T19:09:56.504Z",
+    "method": "heuristic",
+    "reason": null,
+    "classification": "heuristic",
+    "eventIds": [
+      "ig-rodadechorodealagoas-4038178717695371794-0"
+    ],
+    "username": "rodadechorodealagoas",
+    "permalink": "https://www.instagram.com/p/DgKfiYHxmoS/",
+    "mediaType": "Video",
+    "slideCount": 1
   }
 }

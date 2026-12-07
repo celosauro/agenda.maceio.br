@@ -215,3 +215,35 @@ test('remove eventos antigos', () => {
   assert.equal(pruned.length, 1);
   assert.equal(pruned[0].date, '2099-01-01');
 });
+
+test('mantém título com dia da semana e extrai o local da linha com 📍', () => {
+  const choro = {
+    username: 'rodadechorodealagoas',
+    category: 'SHOW',
+    name: 'Roda de Choro de Alagoas',
+    defaultLocation: 'rodadechorodealagoas',
+    defaultAddress: 'Maceió - AL',
+  };
+
+  const result = parseCaption(
+    {
+      id: '4046814471038099926',
+      timestamp: '2026-12-07T10:04:59.000Z',
+      url: 'https://www.instagram.com/p/DgpLFIKIuHW/',
+      caption:
+        '☀️🎶 DOMINGO TEM CHORO NA PRAÇA!\n\n' +
+        'No dia 13 de dezembro, a Roda de Choro de Alagoas convida você para uma manhã especial de música, alegria e celebração da cultura brasileira!\n\n' +
+        '📅 Domingo, 13 de dezembro\n⏰ Das 9h às 12h\n📍 Praça das Aroeiras – Ponta Verde, Maceió.\n\n' +
+        '#RodaDeChoroDeAlagoas #ChoroNaPraça',
+    },
+    choro,
+  );
+
+  assert.equal(result.needsGemini, false);
+  const event = result.events[0];
+  assert.equal(event.date, '2026-12-13T09:00:00');
+  assert.equal(event.time, '09:00');
+  assert.equal(event.location, 'Praça das Aroeiras – Ponta Verde, Maceió');
+  assert.match(event.title, /^DOMINGO TEM CHORO NA PRAÇA/);
+});
+

@@ -298,11 +298,31 @@ export function extractTime(normalizedText) {
   return null;
 }
 
+function isMostlyDateOrTime(value) {
+  const remaining = String(value || '')
+    .replace(
+      /\b(segunda|terca|terça|quarta|quinta|sexta|sabado|sábado|domingo|hoje|amanha|amanhã)(?:-feira)?\b/gi,
+      ' ',
+    )
+    .replace(
+      /\b(janeiro|fevereiro|marco|março|abril|maio|junho|julho|agosto|setembro|outubro|novembro|dezembro)\b/gi,
+      ' ',
+    )
+    .replace(/\b\d{1,2}\/\d{1,2}(?:\/\d{2,4})?\b/g, ' ')
+    .replace(/\bdia\s+\d{1,2}\b/gi, ' ')
+    .replace(/\b\d{1,2}\s*(?:h|horas?|:\s*\d{2})\b/gi, ' ')
+    .replace(/\b(de|do|da|dos|das|às|as|e|a|o|no|na|em)\b/gi, ' ')
+    .replace(/[^\p{L}\p{N}]+/gu, ' ')
+    .trim();
+
+  return remaining.split(/\s+/).filter(Boolean).length === 0;
+}
+
 function isNoiseSegment(segment) {
   if (!segment) return true;
   if (TITLE_SKIP_RE.test(segment)) return true;
   if (PURE_GREETING_RE.test(segment)) return true;
-  if (DATE_OR_TIME_RE.test(segment) && segment.split(/\s+/).length <= 4) return true;
+  if (DATE_OR_TIME_RE.test(segment) && isMostlyDateOrTime(segment)) return true;
   return false;
 }
 
@@ -350,7 +370,9 @@ export function extractTitle(caption) {
     if (!candidate || candidate.length < 3) continue;
     if (TITLE_SKIP_RE.test(candidate)) continue;
     if (PURE_GREETING_RE.test(candidate)) continue;
-    if (DATE_OR_TIME_RE.test(candidate) && candidate.length < 35) continue;
+    // "Domingo, 13 de dezembro" e "às 22h" são ruído; "DOMINGO TEM CHORO NA
+    // PRAÇA" é título, mesmo citando o dia da semana.
+    if (DATE_OR_TIME_RE.test(candidate) && isMostlyDateOrTime(candidate)) continue;
 
     // Corta a primeira frase quando a legenda vem toda em uma linha.
     if (candidate.length > 40) {
@@ -437,10 +459,43 @@ function buildDescription(caption) {
     .slice(0, 900);
 }
 
+const GENERIC_CAPTION_LOCATION_RE =
+  /^(maceio|maceió|alagoas|al|brasil)(?:\s*[-–,]\s*(?:al|alagoas|brasil|maceio|maceió))*$/i;
+
+/**
+ * Extrai o local da linha marcada com 📍 quando ela identifica um espaço.
+ * "Maceió"/"Alagoas" sozinhos não substituem o local padrão do perfil.
+ */
+function extractCaptionLocation(caption) {
+  const lines = cleanText(caption).split(/\n+/);
+
+  for (const line of lines) {
+    const match = line.match(/^\s*📍\s*(.+)$/u);
+    if (!match) continue;
+
+    const value = match[1]
+      .replace(/#[\p{L}\p{N}_]+/gu, ' ')
+      .replace(/@[\w.]+/g, ' ')
+      .replace(/\s+/g, ' ')
+      .replace(/[.,;]+$/g, '')
+      .trim();
+
+    if (value.length < 3) continue;
+    if (GENERIC_CAPTION_LOCATION_RE.test(value)) continue;
+
+    return value;
+  }
+
+  return null;
+}
+
 function extractLocation(caption, normalizedText, profile, item) {
   if (item?.locationName && String(item.locationName).trim()) {
     return String(item.locationName).trim();
   }
+
+  const captionLocation = extractCaptionLocation(caption);
+  if (captionLocation) return captionLocation;
 
   const known = [profile?.defaultLocation].filter(Boolean);
   for (const venue of known) {
