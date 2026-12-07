@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import type { MouseEvent } from 'react';
-import { SlidersHorizontal } from 'lucide-react';
+import { SlidersHorizontal, X } from 'lucide-react';
 import {
   Header,
   CategoryFilter,
@@ -14,6 +14,7 @@ import {
 } from '../components';
 import { useEventFilters } from '../hooks/useEventFilters';
 import { usePageMeta } from '../hooks/usePageMeta';
+import { useReducedMotion } from '../hooks/useReducedMotion';
 import { generateEventSlug } from '../utils/date';
 import { readLastVisited, clearLastVisited } from '../utils/lastVisited';
 
@@ -53,6 +54,28 @@ export function HomePage() {
   const [filtersOpen, setFiltersOpen] = useState(false);
   const mobileTriggerRef = useRef<HTMLButtonElement>(null);
   const closeFilters = useCallback(() => setFiltersOpen(false), []);
+
+  const reducedMotion = useReducedMotion();
+  const isSearching = search.trim().length > 0;
+  const resultsRef = useRef<HTMLElement>(null);
+  const pendingSearchFocusRef = useRef<string | null>(null);
+  const [searchFocusTick, setSearchFocusTick] = useState(0);
+
+  const handleSearchSubmit = useCallback((value: string) => {
+    const term = value.trim();
+    if (!term) return;
+    pendingSearchFocusRef.current = term;
+    setSearchFocusTick((tick) => tick + 1);
+  }, []);
+
+  const handleSearchClear = useCallback(() => {
+    pendingSearchFocusRef.current = null;
+    setSearch('');
+    window.scrollTo({ top: 0, behavior: reducedMotion ? 'auto' : 'smooth' });
+    window.requestAnimationFrame(() => {
+      document.getElementById('search-events')?.focus({ preventScroll: true });
+    });
+  }, [reducedMotion, setSearch]);
 
   // Restauração ao retornar dos detalhes: qualquer caminho (botão Voltar,
   // browser back, link do rodapé/logo) continua a partir do card detalhado.
@@ -124,6 +147,29 @@ export function HomePage() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
+  // No submit explícito, leva foco e scroll para os resultados. O debounce
+  // continua apenas filtrando: mover o foco durante a digitação quebraria o
+  // fluxo de quem está digitando.
+  useEffect(() => {
+    if (searchFocusTick === 0) return;
+
+    const pending = pendingSearchFocusRef.current;
+    if (!pending || search.trim() !== pending) return;
+
+    const section = resultsRef.current;
+    if (!section) return;
+
+    pendingSearchFocusRef.current = null;
+
+    const header = document.querySelector<HTMLElement>('header');
+    const stickyOffset =
+      header && getComputedStyle(header).position === 'sticky' ? header.offsetHeight : 0;
+
+    section.style.scrollMarginTop = `${stickyOffset}px`;
+    section.focus({ preventScroll: true });
+    section.scrollIntoView({ block: 'start', behavior: 'instant' as ScrollBehavior });
+  }, [search, searchFocusTick]);
+
   // Fecha a folha ao entrar no breakpoint de desktop, evitando scroll lock preso.
   useEffect(() => {
     const mediaQuery = window.matchMedia('(min-width: 1024px)');
@@ -150,6 +196,34 @@ export function HomePage() {
     return flagged.length > 0 ? flagged : upcomingEvents.slice(0, 6);
   }, [upcomingEvents]);
 
+  // Card único de filtros no desktop. No modo busca ele desce para depois
+  // dos resultados, preservando a intenção primária da tela.
+  const desktopFilters = (
+    <div
+      id="event-filters"
+      className="mb-8 hidden bg-white p-6 rounded-2xl shadow-sm border border-gray-100 lg:block dark:border-slate-800 dark:bg-slate-900"
+    >
+      <div className="space-y-6">
+        {/* Filtro de Data — intenção primária, vem primeiro */}
+        <DateFilterBar
+          selectedDateFilter={dateFilter}
+          onDateFilterChange={setDateFilter}
+          onClearFilters={clearFilters}
+          hasActiveFilters={hasActiveFilters}
+        />
+
+        {/* Divider */}
+        <div className="border-t border-gray-100 dark:border-slate-800" />
+
+        {/* Filtro de Categorias */}
+        <CategoryFilter
+          selectedCategories={categories}
+          onCategoryToggle={toggleCategory}
+        />
+      </div>
+    </div>
+  );
+
   return (
     <>
       {/* Skip Links para acessibilidade */}
@@ -161,7 +235,12 @@ export function HomePage() {
       </a>
 
       <div className="min-h-screen bg-gray-50 dark:bg-slate-950 flex flex-col">
-        <Header searchValue={search} onSearchChange={setSearch} />
+        <Header
+          searchValue={search}
+          onSearchChange={setSearch}
+          onSearchSubmit={handleSearchSubmit}
+          onSearchClear={handleSearchClear}
+        />
 
         <main
           id="main-content"
@@ -174,33 +253,83 @@ export function HomePage() {
               regra de 1 H1 por página do verify-seo. */}
           <h1 className="sr-only">Eventos em Maceió</h1>
 
-          {/* Carrossel de destaques no formato Sympla */}
-          {featuredEvents.length > 0 && <FeaturedCarousel events={featuredEvents} />}
+          {isSearching ? (
+            <>
+              <section
+                id="search-results"
+                ref={resultsRef}
+                tabIndex={-1}
+                aria-labelledby="search-results-heading"
+                aria-describedby="search-results-count"
+                className="focus:outline-none"
+              >
+                <div className="mb-6 flex flex-wrap items-end justify-between gap-3">
+                  <div className="min-w-0">
+                    <h2
+                      id="search-results-heading"
+                      className="break-words text-xl font-bold text-gray-900 sm:text-2xl dark:text-slate-100"
+                    >
+                      Resultados para “{search.trim()}”
+                    </h2>
+                    <p
+                      id="search-results-count"
+                      role="status"
+                      className="mt-1 text-sm text-gray-500 dark:text-slate-400"
+                    >
+                      {filteredCount}{' '}
+                      {filteredCount === 1 ? 'evento encontrado' : 'eventos encontrados'}
+                    </p>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={handleSearchClear}
+                    className="inline-flex min-h-11 items-center gap-2 rounded-full border border-gray-200 bg-white px-4 text-sm font-semibold text-gray-700 shadow-sm transition-colors hover:border-sky-300 hover:bg-sky-50 hover:text-sky-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-sky-400 focus-visible:ring-offset-2 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-300 dark:hover:border-sky-600 dark:hover:bg-sky-900/20 dark:hover:text-sky-300 dark:focus-visible:ring-offset-slate-950"
+                  >
+                    <X className="h-4 w-4" aria-hidden="true" />
+                    Limpar busca
+                  </button>
+                </div>
 
-          {/* Filtros em card único (desktop) */}
-          <div
-            id="event-filters"
-            className="mb-8 hidden bg-white p-6 rounded-2xl shadow-sm border border-gray-100 lg:block dark:border-slate-800 dark:bg-slate-900"
-          >
-            <div className="space-y-6">
-              {/* Filtro de Data — intenção primária, vem primeiro */}
-              <DateFilterBar
-                selectedDateFilter={dateFilter}
-                onDateFilterChange={setDateFilter}
+                <EventList
+                  key={`${search}|${categories.join(',')}|${dateFilter}`}
+                  events={filteredEvents}
+                  isFiltered={hasActiveFilters}
+                  onClearFilters={clearFilters}
+                  initialVisibleCount={initialVisibleCount}
+                  heading={null}
+                />
+              </section>
+
+              <section aria-labelledby="refine-search-heading" className="mt-10 hidden lg:block">
+                <h2
+                  id="refine-search-heading"
+                  className="mb-3 text-lg font-bold text-gray-900 dark:text-slate-100"
+                >
+                  Refinar busca
+                </h2>
+                {desktopFilters}
+              </section>
+            </>
+          ) : (
+            <>
+              {/* Carrossel de destaques no formato Sympla */}
+              {featuredEvents.length > 0 && <FeaturedCarousel events={featuredEvents} />}
+
+              {/* Filtros em card único (desktop) */}
+              {desktopFilters}
+
+              {/* Lista de eventos — key reinicia a paginação quando filtros mudam.
+                  Na volta dos detalhes, a paginação já nasce expandida até o card
+                  de origem, para ele existir no DOM e receber o foco. */}
+              <EventList
+                key={`${search}|${categories.join(',')}|${dateFilter}`}
+                events={filteredEvents}
+                isFiltered={hasActiveFilters}
                 onClearFilters={clearFilters}
-                hasActiveFilters={hasActiveFilters}
+                initialVisibleCount={initialVisibleCount}
               />
-
-              {/* Divider */}
-              <div className="border-t border-gray-100 dark:border-slate-800" />
-
-              {/* Filtro de Categorias */}
-              <CategoryFilter
-                selectedCategories={categories}
-                onCategoryToggle={toggleCategory}
-              />
-            </div>
-          </div>
+            </>
+          )}
 
           {/* Filtros em bottom sheet (mobile) */}
           <MobileFiltersSheet
@@ -227,17 +356,6 @@ export function HomePage() {
               />
             </div>
           </MobileFiltersSheet>
-
-          {/* Lista de eventos — key reinicia a paginação quando filtros mudam.
-              Na volta dos detalhes, a paginação já nasce expandida até o card
-              de origem, para ele existir no DOM e receber o foco. */}
-          <EventList
-            key={`${search}|${categories.join(',')}|${dateFilter}`}
-            events={filteredEvents}
-            isFiltered={hasActiveFilters}
-            onClearFilters={clearFilters}
-            initialVisibleCount={initialVisibleCount}
-          />
 
           {/* Nunca monetizar a tela vazia: o bloco só existe com eventos. */}
           {filteredEvents.length > 0 && (

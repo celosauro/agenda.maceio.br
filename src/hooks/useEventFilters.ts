@@ -4,6 +4,7 @@ import { EventCategory } from '../types/event';
 import type { Event, DateFilter } from '../types/event';
 import { isWithinNextDays, isTomorrow, isThisWeekend, isNextWeek, isPastEvent, isToday, parseLocalDate } from '../utils/date';
 import { serializeSearchParams } from '../utils/searchParams';
+import { normalizeSearchText } from '../utils/search';
 import { allEvents } from '../data/allEvents';
 
 interface UseEventFiltersReturn {
@@ -58,13 +59,13 @@ export function useEventFilters(): UseEventFiltersReturn {
   const filteredEvents = useMemo(() => {
     let result = [...upcomingEvents];
 
-    // Filtro por busca
-    if (search.trim()) {
-      const searchLower = search.toLowerCase().trim();
+    // Filtro por busca (case-insensitive e sem acentos)
+    const normalizedSearch = normalizeSearchText(search);
+    if (normalizedSearch) {
       result = result.filter((event) =>
-        event.title.toLowerCase().includes(searchLower) ||
-        event.location.toLowerCase().includes(searchLower) ||
-        event.description.toLowerCase().includes(searchLower)
+        normalizeSearchText(
+          `${event.title} ${event.location} ${event.description}`,
+        ).includes(normalizedSearch),
       );
     }
 

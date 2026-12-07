@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test';
+import { expect, test, type Page } from '@playwright/test';
 
 /**
  * Guardrails mobile-first (uma suíte por obrigação do plano).
@@ -26,6 +26,26 @@ test.beforeEach(async ({ page }) => {
     );
   });
 });
+
+/** Primeira palavra pesquisável do primeiro card visível (título do evento). */
+async function firstVisibleEventTerm(page: Page): Promise<string> {
+  const title = (await page.locator('article h3:visible').first().innerText()).trim();
+  return title.match(/[\p{L}\p{N}]{3,}/u)?.[0] ?? 'evento';
+}
+
+/** Primeira palavra com acento entre os cards visíveis (para testar busca sem acento). */
+async function firstAccentedEventTerm(page: Page): Promise<string | null> {
+  await expect(page.locator('article h3:visible').first()).toBeVisible();
+  const titles = await page.locator('article h3:visible').allInnerTexts();
+  for (const title of titles) {
+    const words = title.match(/[\p{L}\p{N}]{3,}/gu) ?? [];
+    const accented = words.find(
+      (word) => word !== word.normalize('NFD').replace(/[\u0300-\u036f]/g, ''),
+    );
+    if (accented) return accented;
+  }
+  return null;
+}
 
 test('sem overflow horizontal na home e no detalhe', async ({ page }) => {
   await page.goto('/');
@@ -228,6 +248,117 @@ test('estado vazio oferece recuperação ("Ver todos os eventos")', async ({ pag
   await expect(recover).toBeVisible();
   await recover.click();
   await expect(page).toHaveURL(/^[^?]*\/$/);
+});
+
+test('busca: submit foca e rola para os resultados', async ({ page }) => {
+  await page.goto('/');
+  const input = page.getByRole('searchbox', { name: 'Buscar eventos' });
+  const term = await firstVisibleEventTerm(page);
+
+  await input.fill(term);
+  await input.press('Enter');
+
+  await expect(page).toHaveURL(new RegExp(`search=${encodeURIComponent(term)}`));
+  const results = page.getByRole('region', { name: /Resultados para/ });
+  await expect(results).toBeVisible();
+  await expect(results).toBeFocused();
+  await expect(page.getByRole('region', { name: 'Eventos em destaque' })).toHaveCount(0);
+
+  const { top, headerHeight } = await page.evaluate(() => {
+    const section = document.querySelector('#search-results') as HTMLElement;
+    const header = document.querySelector('header') as HTMLElement;
+    return {
+      top: section.getBoundingClientRect().top,
+      headerHeight: header.getBoundingClientRect().height,
+    };
+  });
+  expect(top).toBeGreaterThanOrEqual(0);
+  expect(top).toBeLessThanOrEqual(headerHeight + 16);
+});
+
+test('busca: digitar filtra sem roubar o foco do campo', async ({ page }) => {
+  await page.goto('/');
+  const input = page.getByRole('searchbox', { name: 'Buscar eventos' });
+  const term = await firstVisibleEventTerm(page);
+
+  await input.fill(term);
+  const results = page.getByRole('region', { name: /Resultados para/ });
+  await expect(results).toBeVisible();
+  await expect(input).toBeFocused();
+  await expect(page.getByRole('region', { name: 'Eventos em destaque' })).toHaveCount(0);
+});
+
+test('busca direta pela URL já abre no modo resultados', async ({ page }) => {
+  await page.goto('/?search=a');
+  const results = page.getByRole('region', { name: /Resultados para/ });
+  await expect(results).toBeVisible();
+  await expect(results).not.toBeFocused();
+  await expect(page.getByRole('region', { name: 'Eventos em destaque' })).toHaveCount(0);
+});
+
+test('busca ignora acentos: termo com e sem diacríticos retorna o mesmo total', async ({ page }) => {
+  await page.goto('/');
+  const term = await firstAccentedEventTerm(page);
+  test.skip(!term, 'Nenhum termo acentuado visível para validar');
+
+  const withoutAccent = term!.normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+
+  await page.goto(`/?search=${encodeURIComponent(term!)}`);
+  const countWithAccent = await page.locator('#search-results-count').innerText();
+  const resultsWithAccent = await page.locator('#search-results article').count();
+
+  await page.goto(`/?search=${encodeURIComponent(withoutAccent)}`);
+  const countWithoutAccent = await page.locator('#search-results-count').innerText();
+  const resultsWithoutAccent = await page.locator('#search-results article').count();
+
+  expect(countWithoutAccent).toBe(countWithAccent);
+  expect(resultsWithoutAccent).toBe(resultsWithAccent);
+});
+
+test('limpar busca restaura o carrossel e devolve o foco ao campo', async ({ page }) => {
+  await page.goto('/?search=a');
+  await page.locator('#search-results').getByRole('button', { name: 'Limpar busca' }).click();
+
+  await expect(page.getByRole('region', { name: 'Eventos em destaque' })).toBeVisible();
+  await expect(page.getByRole('searchbox', { name: 'Buscar eventos' })).toBeFocused();
+  await expect.poll(() => new URL(page.url()).searchParams.has('search')).toBe(false);
+});
+
+test('busca no desktop: resultados vêm antes dos filtros', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await page.goto('/?search=a');
+
+  await expect(page.getByRole('heading', { name: 'Refinar busca' })).toBeVisible();
+  const resultsBeforeFilters = await page.evaluate(() => {
+    const results = document.querySelector('#search-results');
+    const filters = document.querySelector('#event-filters');
+    if (!results || !filters) return false;
+    return Boolean(results.compareDocumentPosition(filters) & Node.DOCUMENT_POSITION_FOLLOWING);
+  });
+  expect(resultsBeforeFilters).toBe(true);
+});
+
+test('busca: volta dos detalhes restaura o card de origem', async ({ page }) => {
+  await page.goto('/');
+  const input = page.getByRole('searchbox', { name: 'Buscar eventos' });
+  const term = await firstVisibleEventTerm(page);
+
+  await input.fill(term);
+  await input.press('Enter');
+  await expect(page).toHaveURL(new RegExp(`search=${encodeURIComponent(term)}`));
+
+  const resultLink = page.locator('#search-results article a[href^="/evento/"]:visible').first();
+  await expect(resultLink).toBeVisible();
+  const href = await resultLink.getAttribute('href');
+  const slug = href?.replace(/\/$/, '').split('/').pop();
+  expect(slug).toBeTruthy();
+
+  await resultLink.click();
+  await page.waitForURL(/\/evento\//);
+  await page.getByRole('button', { name: /Voltar/ }).click();
+  await page.waitForURL(new RegExp(`search=${encodeURIComponent(term)}`));
+
+  await expect(page.locator(`#evento-${slug}`)).toBeFocused();
 });
 
 test('navegação SPA atualiza title/canonical e mostra links internos no detalhe', async ({ page }) => {

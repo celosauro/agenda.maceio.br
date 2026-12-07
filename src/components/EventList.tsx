@@ -17,9 +17,14 @@ interface EventListProps {
    * que o card de origem (além da primeira página) exista no DOM.
    */
   initialVisibleCount?: number;
+  /**
+   * Título da seção. `null` oculta o título (ex.: modo busca, que já tem
+   * um cabeçalho de resultados próprio).
+   */
+  heading?: string | null;
 }
 
-export function EventList({ events, isFiltered, hasFeaturedEvent = false, onClearFilters, initialVisibleCount }: EventListProps) {
+export function EventList({ events, isFiltered, hasFeaturedEvent = false, onClearFilters, initialVisibleCount, heading = 'Próximos Eventos' }: EventListProps) {
   // A paginação reinicia quando o pai troca a `key` (mudança de filtros/busca).
   const [visibleCount, setVisibleCount] = useState(initialVisibleCount ?? PAGE_SIZE);
 
@@ -68,10 +73,12 @@ export function EventList({ events, isFiltered, hasFeaturedEvent = false, onClea
       {/* Próximos eventos — compacto no mobile (< sm), grid no desktop */}
       {events.length > 0 && (
         <div>
-          <h2 className="text-lg font-bold text-gray-900 mb-3 flex items-center gap-2 dark:text-slate-100">
-            <span className="w-1 h-6 bg-gradient-to-b from-sky-400 to-sky-600 rounded-full"></span>
-            Próximos Eventos
-          </h2>
+          {heading !== null && (
+            <h2 className="text-lg font-bold text-gray-900 mb-3 flex items-center gap-2 dark:text-slate-100">
+              <span className="w-1 h-6 bg-gradient-to-b from-sky-400 to-sky-600 rounded-full"></span>
+              {heading}
+            </h2>
+          )}
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 sm:gap-6 lg:grid-cols-3">
             {events.slice(0, visibleCount).map((event, index) => (
               <EventCard key={event.id} event={event} priority={index === 0} />

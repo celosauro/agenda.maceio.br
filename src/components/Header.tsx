@@ -7,10 +7,15 @@ import { Wordmark } from './Wordmark';
 interface HeaderProps {
   searchValue: string;
   onSearchChange: (value: string) => void;
+  /** Chamado no submit explícito (Enter ou botão), após aplicar a busca. */
+  onSearchSubmit?: (value: string) => void;
+  /** Chamado ao limpar a busca pelo botão do campo. */
+  onSearchClear?: () => void;
 }
 
-export function Header({ searchValue, onSearchChange }: HeaderProps) {
+export function Header({ searchValue, onSearchChange, onSearchSubmit, onSearchClear }: HeaderProps) {
   const [inputValue, setInputValue] = useState(searchValue);
+  const inputRef = useRef<HTMLInputElement>(null);
   const debounceTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   // Sincronizar input com valor externo
@@ -50,6 +55,17 @@ export function Header({ searchValue, onSearchChange }: HeaderProps) {
       clearTimeout(debounceTimerRef.current);
     }
     onSearchChange(inputValue);
+    onSearchSubmit?.(inputValue);
+  };
+
+  const handleClear = () => {
+    setInputValue('');
+    if (onSearchClear) {
+      onSearchClear();
+    } else {
+      onSearchChange('');
+    }
+    inputRef.current?.focus();
   };
 
   return (
@@ -83,6 +99,7 @@ export function Header({ searchValue, onSearchChange }: HeaderProps) {
             </label>
             <div className="relative">
               <input
+                ref={inputRef}
                 type="search"
                 id="search-events"
                 name="search"
@@ -95,10 +112,7 @@ export function Header({ searchValue, onSearchChange }: HeaderProps) {
               {inputValue ? (
                 <button
                   type="button"
-                  onClick={() => {
-                    setInputValue('');
-                    onSearchChange('');
-                  }}
+                  onClick={handleClear}
                   className="tap-zone absolute inset-y-0 right-14 rounded-full"
                   aria-label="Limpar busca"
                 >
