@@ -76,7 +76,7 @@
       <ul>
         <li><strong>Essenciais:</strong> necessários para navegação, segurança e funcionamento do site. Não dependem de consentimento.</li>
         <li><strong>Publicidade:</strong> usados por nós e por fornecedores terceiros, incluindo o Google, para exibir anúncios, limitar repetições, medir desempenho e, quando autorizado, personalizar a publicidade. Podem envolver cookies, web beacons, endereço IP, identificadores do navegador e dados de navegação.</li>
-        <li><strong>Análise:</strong> usados para medir audiência e melhorar a experiência. O site usa o Google Analytics 4, carregado via Google Tag Manager. Quando você autoriza, o Google pode armazenar cookies de medição (como <code>_ga</code> e <code>_ga_0ZVS3H7CGE</code>) para distinguir visitantes e sessões. Quando você recusa, a medição ocorre sem cookies de identificação (pings sem cookies), de forma agregada. Veja a seção 5.</li>
+        <li><strong>Análise:</strong> usados para medir audiência e melhorar a experiência. O site usa o Google Analytics 4, carregado diretamente pelo próprio site (sem Google Tag Manager). Quando você autoriza, o Google pode armazenar cookies de medição (como <code>_ga</code> e <code>_ga_&lt;ID do fluxo&gt;</code>) para distinguir visitantes e sessões. Quando você recusa, a medição ocorre sem cookies de identificação (pings sem cookies), de forma agregada. Veja a seção 5.</li>
       </ul>
       <p>Você pode gerenciar suas escolhas em <a href="/?cookies=preferences">Preferências de cookies</a> e também bloquear ou apagar cookies nas configurações do navegador. O bloqueio de cookies essenciais pode afetar o funcionamento do site.</p>
 
@@ -99,9 +99,9 @@
       <p>Essas ferramentas não eliminam todos os anúncios; elas limitam o uso de dados para personalização por empresas participantes.</p>
 
       <h2>5. Medição de audiência (Google Analytics)</h2>
-      <p>O site usa o Google Analytics 4, carregado por meio do Google Tag Manager, para entender como a agenda é usada (páginas visitadas, origem do tráfego, tipo de dispositivo) e melhorar o serviço. Não associamos esses dados a cadastro ou identidade, pois o site não exige login.</p>
+      <p>O site usa o Google Analytics 4 (gtag.js), carregado diretamente pelo próprio site, para entender como a agenda é usada (páginas visitadas, origem do tráfego, tipo de dispositivo) e melhorar o serviço. Não associamos esses dados a cadastro ou identidade, pois o site não exige login.</p>
       <ul>
-        <li><strong>Com consentimento de análise:</strong> o Google pode usar cookies de medição (como <code>_ga</code> e <code>_ga_0ZVS3H7CGE</code>) para distinguir visitantes e sessões e produzir relatórios de audiência;</li>
+        <li><strong>Com consentimento de análise:</strong> o Google pode usar cookies de medição (como <code>_ga</code> e <code>_ga_&lt;ID do fluxo&gt;</code>) para distinguir visitantes e sessões e produzir relatórios de audiência;</li>
         <li><strong>Sem consentimento:</strong> os sinais de consentimento do Google (Consent Mode) permanecem negados e a medição ocorre sem cookies de identificação (pings sem cookies), de forma agregada e sem personalização;</li>
         <li>endereço IP e dados do navegador podem ser tratados pelo Google conforme a <a href="https://policies.google.com/privacy" target="_blank" rel="noopener noreferrer">Política de Privacidade do Google</a>.</li>
       </ul>
@@ -121,7 +121,7 @@
       <p><strong>Não vendemos dados pessoais.</strong> Podemos compartilhar dados com:</p>
       <ul>
         <li><strong>Google</strong> e fornecedores de tecnologia publicitária, quando você autoriza cookies de publicidade, para exibição e medição de anúncios;</li>
-        <li><strong>Google (Analytics e Tag Manager)</strong>, para medição de audiência: com cookies de medição quando você autoriza a categoria Análise e de forma agregada, sem cookies de identificação, quando você recusa;</li>
+        <li><strong>Google (Analytics)</strong>, para medição de audiência: com cookies de medição quando você autoriza a categoria Análise e de forma agregada, sem cookies de identificação, quando você recusa;</li>
         <li><strong>Google Forms</strong>, quando você opta por enviar o formulário de sugestões e reclamações;</li>
         <li><strong>Meta/Instagram</strong>, quando acessamos conteúdo público para divulgar eventos e exibir o crédito da fonte;</li>
         <li><strong>Provedores de hospedagem, infraestrutura e segurança</strong>, que processam dados técnicos necessários para manter o site no ar;</li>

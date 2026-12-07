@@ -2,19 +2,23 @@ import { defineConfig, loadEnv } from 'vite'
 import react from '@vitejs/plugin-react'
 
 /**
- * Bootstrap inline do Consent Mode v2 + GTM.
+ * Bootstrap inline do Consent Mode v2 + GA4 (gtag.js).
  *
- * O default negado precisa rodar ANTES do gtm.js para que nenhum tag dispare
+ * O default negado precisa rodar ANTES do gtag.js para que nenhum hit dispare
  * com cookies sem consentimento. Visitantes recorrentes têm a escolha salva
  * restaurada aqui (mesmo padrão do script de tema no index.html).
+ *
+ * `send_page_view: false` desliga o page_view da carga inicial: o site envia
+ * o seu próprio a cada rota (src/hooks/usePageMeta.ts → trackPageView).
  *
  * IMPORTANTE: `stored.version` deve acompanhar CONSENT_VERSION em
  * src/context/ConsentProvider.tsx (hoje 2).
  */
-function consentBootstrap(): string {
+function analyticsBootstrap(measurementId: string): string {
   return `
       window.dataLayer = window.dataLayer || [];
       function gtag(){dataLayer.push(arguments);}
+      gtag('js', new Date());
       gtag('consent', 'default', {
         ad_storage: 'denied',
         ad_user_data: 'denied',
@@ -35,6 +39,7 @@ function consentBootstrap(): string {
       } catch (error) {
         // Storage bloqueado: o ConsentProvider envia o update ao montar.
       }
+      gtag('config', '${measurementId}', { send_page_view: false });
   `
 }
 
@@ -42,8 +47,14 @@ function consentBootstrap(): string {
 export default defineConfig(({ mode }) => {
   const env = loadEnv(mode, process.cwd(), '')
   const adsenseClient = env.VITE_ADSENSE_CLIENT?.trim()
-  const gtmIdRaw = env.VITE_GTM_ID?.trim()
-  const gtmId = gtmIdRaw && /^GTM-[A-Z0-9]+$/i.test(gtmIdRaw) ? gtmIdRaw : undefined
+  const ga4IdRaw = env.VITE_GA4_ID?.trim()
+  const ga4Id = ga4IdRaw && /^G-[A-Z0-9]+$/i.test(ga4IdRaw) ? ga4IdRaw : undefined
+
+  if (mode === 'production' && !ga4Id) {
+    console.warn(
+      '\n[ga4] VITE_GA4_ID ausente ou inválido: nenhum snippet de medição será injetado.\n',
+    )
+  }
 
   return {
     plugins: [
@@ -70,13 +81,13 @@ export default defineConfig(({ mode }) => {
         },
       },
       {
-        // GTM (GA4) + Consent Mode v2. Só injeta quando VITE_GTM_ID é válido.
-        // A ordem dos tags é preservada: consent default antes do gtm.js.
+        // GA4 (gtag.js) + Consent Mode v2. Só injeta quando VITE_GA4_ID é válido.
+        // A ordem dos tags é preservada: consent default + config antes do gtag.js.
         // As páginas estáticas de evento herdam o snippet porque o
         // generate-static-pages.mjs usa o dist/index.html como base.
-        name: 'gtm-consent-snippet',
+        name: 'ga4-consent-snippet',
         transformIndexHtml(html) {
-          if (!gtmId) return html
+          if (!ga4Id) return html
           return {
             html,
             tags: [
@@ -84,13 +95,13 @@ export default defineConfig(({ mode }) => {
                 tag: 'script',
                 attrs: { id: 'agenda-consent-default' },
                 injectTo: 'head',
-                children: consentBootstrap(),
+                children: analyticsBootstrap(ga4Id),
               },
               {
                 tag: 'script',
                 attrs: {
                   async: true,
-                  src: `https://www.googletagmanager.com/gtm.js?id=${encodeURIComponent(gtmId)}`,
+                  src: `https://www.googletagmanager.com/gtag/js?id=${encodeURIComponent(ga4Id)}`,
                 },
                 injectTo: 'head',
               },

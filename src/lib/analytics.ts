@@ -1,54 +1,53 @@
 /**
- * Medição de audiência (GA4) via Google Tag Manager.
+ * Medição de audiência (GA4) via gtag.js.
  *
- * O container GTM é injetado no build quando VITE_GTM_ID está configurado
- * (ver vite.config.ts). O GA4 em si é configurado DENTRO do container: uma
- * tag "GA4 Event" com trigger de Custom Event `page_view` recebe os pushes
- * abaixo (ver docs/GTM_GA4_SETUP.md). Sem GTM configurado, tudo é no-op.
+ * O gtag.js é injetado no build quando VITE_GA4_ID está configurado
+ * (ver vite.config.ts), junto com o Consent Mode v2. O page_view é explícito
+ * por rota: o automático da carga inicial fica desligado com
+ * `send_page_view: false`. Sem VITE_GA4_ID, tudo é no-op.
  */
 
 import { ensureGtag } from './consentMode';
 
-/** Container ID configurado em VITE_GTM_ID (formato GTM-…). */
-export function getGtmId(): string | undefined {
-  const value = import.meta.env.VITE_GTM_ID as string | undefined;
+/** Measurement ID do GA4 configurado em VITE_GA4_ID (formato G-…). */
+export function getMeasurementId(): string | undefined {
+  const value = import.meta.env.VITE_GA4_ID as string | undefined;
   if (!value) return undefined;
-  return /^GTM-[A-Z0-9]+$/i.test(value.trim()) ? value.trim() : undefined;
+  return /^G-[A-Z0-9]+$/i.test(value.trim()) ? value.trim() : undefined;
 }
 
 let lastPageViewKey: string | null = null;
 
 /**
- * Envia page_view para o GTM. Chamado pelo usePageMeta depois de atualizar
+ * Envia page_view para o GA4. Chamado pelo usePageMeta depois de atualizar
  * título/canonical, o que garante page_title correto em cada rota da SPA
  * (inclusive nas rotas lazy e no 404).
  *
- * O push acontece independentemente do consentimento: com analytics_storage
- * negado, o Google tag envia pings sem cookies (medição agregada).
+ * O envio acontece independentemente do consentimento: com analytics_storage
+ * negado, o Google envia pings sem cookies (medição agregada).
  */
 export function trackPageView(): void {
-  if (!getGtmId()) return;
-  if (!ensureGtag()) return;
+  const gtag = ensureGtag();
+  if (!getMeasurementId() || !gtag) return;
 
-  const payload = {
-    event: 'page_view',
+  const params = {
     page_location: window.location.href,
     page_path: window.location.pathname + window.location.search,
     page_title: document.title,
   };
 
-  // O StrictMode executa efeitos duas vezes em dev; evita push duplicado
+  // O StrictMode executa efeitos duas vezes em dev; evita envio duplicado
   // consecutivo do mesmo page_view.
-  const key = `${payload.page_location}|${payload.page_title}`;
+  const key = `${params.page_location}|${params.page_title}`;
   if (key === lastPageViewKey) return;
   lastPageViewKey = key;
 
-  window.dataLayer?.push(payload);
+  gtag('event', 'page_view', params);
 }
 
-/** Eventos customizados (fase 2): empurra { event, ...params } para o GTM. */
+/** Eventos customizados: envia `gtag('event', nome, params)`. */
 export function trackEvent(event: string, params: Record<string, unknown> = {}): void {
-  if (!getGtmId()) return;
-  if (!ensureGtag()) return;
-  window.dataLayer?.push({ event, ...params });
+  const gtag = ensureGtag();
+  if (!getMeasurementId() || !gtag) return;
+  gtag('event', event, params);
 }

@@ -18,10 +18,10 @@ export default defineConfig({
     port: 5173,
     reuseExistingServer: true,
     timeout: 60_000,
-    // Garante o snippet GTM nos testes mesmo sem .env.local (ex.: CI).
-    // O spec de analytics intercepta o gtm.js — nenhum container real roda.
+    // Garante o snippet GA4 nos testes mesmo sem .env.local (ex.: CI).
+    // O spec de analytics intercepta o gtag.js — nenhuma coleta real acontece.
     env: {
-      VITE_GTM_ID: process.env.VITE_GTM_ID || 'GTM-E2E00000',
+      VITE_GA4_ID: process.env.VITE_GA4_ID || 'G-E2E000000',
     },
   },
   projects: [

@@ -49,7 +49,10 @@ jobs:
           VITE_ADSENSE_CLIENT: ${{ vars.VITE_ADSENSE_CLIENT }}
           VITE_ADSENSE_SLOT_HOME: ${{ vars.VITE_ADSENSE_SLOT_HOME }}
           VITE_ADSENSE_SLOT_DETAIL: ${{ vars.VITE_ADSENSE_SLOT_DETAIL }}
-          VITE_GTM_ID: ${{ vars.VITE_GTM_ID }}
+          # Measurement ID do stream GA4 criado diretamente no Google Analytics
+          # (não use um ID gerenciado pelo GTM: o gtag.js dele fica vinculado
+          # ao container e não inicializa). Ver docs/ANALYTICS_SETUP.md.
+          VITE_GA4_ID: ${{ vars.VITE_GA4_ID }}
           VITE_SHARE_VERSION: ${{ github.run_id }}
           SITE_URL: ${{ vars.SITE_URL || 'https://agenda.maceio.br' }}
 

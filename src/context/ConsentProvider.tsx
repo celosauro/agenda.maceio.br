@@ -4,7 +4,7 @@ import { ConsentContext, type ConsentState } from './consent';
 import { updateConsentMode } from '../lib/consentMode';
 
 const STORAGE_KEY = 'agenda-consent-v1';
-// Versão 2: introduz medição de audiência (GA4 via GTM). Invalida decisões
+// Versão 2: introduz medição de audiência (GA4 via gtag.js). Invalida decisões
 // antigas para re-solicitar o consentimento. Deve acompanhar o snippet inline
 // em vite.config.ts (função consentBootstrap).
 const CONSENT_VERSION = 2;

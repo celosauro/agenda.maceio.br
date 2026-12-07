@@ -2,22 +2,25 @@ import { expect, test } from '@playwright/test';
 import type { Page } from '@playwright/test';
 
 /**
- * GTM + Consent Mode v2 + page_view da SPA.
+ * GA4 (gtag.js) + Consent Mode v2 + page_view da SPA.
  *
- * O gtm.js é interceptado (nenhum container real roda): as asserções verificam
- * o snippet injetado no build e os comandos/eventos empurrados ao dataLayer.
- * A validação com cookies reais (_ga) acontece no GA4 DebugView/Tag Assistant
- * — ver docs/GTM_GA4_SETUP.md.
+ * O gtag.js é interceptado (nenhuma coleta real acontece): as asserções
+ * verificam o snippet injetado no build e os comandos/eventos empurrados ao
+ * dataLayer. A validação com cookies reais (_ga) acontece no GA4 DebugView ou
+ * nos filtros de rede do navegador — ver docs/ANALYTICS_SETUP.md.
  */
 
 const CONSENT_KEY = 'agenda-consent-v1';
+const E2E_MEASUREMENT_ID = 'G-E2E000000';
 
 interface PageViewEvent {
-  event: string;
   page_location: string;
   page_path: string;
   page_title: string;
 }
+
+/** Comando gtag normalizado: `['event', 'page_view', { … }]`. */
+type GtagCommand = [string, ...unknown[]];
 
 async function seedConsent(
   page: Page,
@@ -42,15 +45,18 @@ async function seedConsent(
   );
 }
 
-async function mockGtm(page: Page) {
-  await page.route('**/gtm.js*', (route) =>
+async function mockGtag(page: Page) {
+  await page.route('**/gtag/js*', (route) =>
     route.fulfill({ status: 200, contentType: 'application/javascript', body: '' }),
   );
 }
 
-/** Comandos gtag chegam como `arguments` (array-like); normaliza para array. */
-async function dataLayer(page: Page): Promise<unknown[]> {
-  return page.evaluate(() => {
+/**
+ * Comandos gtag chegam como `arguments` (array-like); normaliza para array e
+ * descarta entradas que não sejam comandos.
+ */
+async function dataLayer(page: Page): Promise<GtagCommand[]> {
+  const entries = await page.evaluate(() => {
     const dl = (window as unknown as { dataLayer?: unknown[] }).dataLayer ?? [];
     return dl.map((entry) =>
       entry && typeof entry === 'object' && '0' in entry
@@ -58,47 +64,61 @@ async function dataLayer(page: Page): Promise<unknown[]> {
         : entry,
     );
   });
+
+  return entries.filter(
+    (entry): entry is GtagCommand => Array.isArray(entry) && typeof entry[0] === 'string',
+  );
 }
 
-function consentCommands(entries: unknown[], action: 'default' | 'update') {
-  return entries.filter(
+function commands(entries: GtagCommand[], name: string) {
+  return entries.filter((entry) => entry[0] === name);
+}
+
+function consentCommands(entries: GtagCommand[], action: 'default' | 'update') {
+  return commands(entries, 'consent').filter(
     (entry): entry is [string, string, Record<string, string>] =>
-      Array.isArray(entry) && entry[0] === 'consent' && entry[1] === action,
+      entry[1] === action && !!entry[2] && typeof entry[2] === 'object',
   );
 }
 
-function pageViews(entries: unknown[]): PageViewEvent[] {
-  return entries.filter(
-    (entry): entry is PageViewEvent =>
-      !!entry &&
-      typeof entry === 'object' &&
-      !Array.isArray(entry) &&
-      (entry as { event?: string }).event === 'page_view',
+function configCommands(entries: GtagCommand[]) {
+  return commands(entries, 'config').filter(
+    (entry): entry is [string, string, Record<string, unknown>] =>
+      entry[1] === E2E_MEASUREMENT_ID && !!entry[2] && typeof entry[2] === 'object',
   );
 }
 
-test('snippet injeta Consent Mode default negado antes do gtm.js', async ({ page }) => {
-  await mockGtm(page);
+function pageViews(entries: GtagCommand[]): PageViewEvent[] {
+  return commands(entries, 'event')
+    .filter((entry) => entry[1] === 'page_view' && !!entry[2])
+    .map((entry) => entry[2] as PageViewEvent);
+}
+
+test('snippet injeta Consent Mode default negado antes do gtag.js', async ({ page }) => {
+  await mockGtag(page);
   await seedConsent(page, { analytics: false, advertising: false });
   await page.goto('/');
 
   await expect(page.locator('script#agenda-consent-default')).toHaveCount(1);
-  const gtm = page.locator('script[src*="googletagmanager.com/gtm.js"]');
-  await expect(gtm).toHaveCount(1);
-  await expect(gtm).toHaveAttribute('async', '');
+  const gtag = page.locator('script[src*="googletagmanager.com/gtag/js"]');
+  await expect(gtag).toHaveCount(1);
+  await expect(gtag).toHaveAttribute('async', '');
+  await expect(page.locator('script[src*="googletagmanager.com/gtm.js"]')).toHaveCount(0);
 
-  // Ordem no head: o consent default precisa preceder o container.
+  // Ordem no head: o consent default precisa preceder o gtag.js.
   const order = await page.evaluate(() => {
     const scripts = Array.from(document.head.querySelectorAll('script'));
     return {
       inline: scripts.findIndex((s) => s.id === 'agenda-consent-default'),
-      gtm: scripts.findIndex((s) => s.src.includes('googletagmanager.com/gtm.js')),
+      gtag: scripts.findIndex((s) => s.src.includes('googletagmanager.com/gtag/js')),
     };
   });
   expect(order.inline).toBeGreaterThanOrEqual(0);
-  expect(order.gtm).toBeGreaterThan(order.inline);
+  expect(order.gtag).toBeGreaterThan(order.inline);
 
-  const defaults = consentCommands(await dataLayer(page), 'default');
+  const entries = await dataLayer(page);
+
+  const defaults = consentCommands(entries, 'default');
   expect(defaults.length).toBeGreaterThanOrEqual(1);
   expect(defaults[0][2]).toMatchObject({
     ad_storage: 'denied',
@@ -106,10 +126,16 @@ test('snippet injeta Consent Mode default negado antes do gtm.js', async ({ page
     ad_personalization: 'denied',
     analytics_storage: 'denied',
   });
+
+  // `js` sinaliza a inicialização; `config` desliga o page_view automático.
+  expect(commands(entries, 'js').length).toBeGreaterThanOrEqual(1);
+  const configs = configCommands(entries);
+  expect(configs.length).toBeGreaterThanOrEqual(1);
+  expect(configs[0][2]).toMatchObject({ send_page_view: false });
 });
 
 test('consentimento aceito libera analytics_storage e dispara page_view', async ({ page }) => {
-  await mockGtm(page);
+  await mockGtag(page);
   await seedConsent(page, { analytics: true, advertising: false });
   await page.goto('/');
 
@@ -128,10 +154,14 @@ test('consentimento aceito libera analytics_storage e dispara page_view', async 
   const views = pageViews(entries);
   expect(views[0].page_path).toBe('/');
   expect(views[0].page_title).toBe(await page.title());
+
+  // Um único page_view por rota: o automático está desligado e o StrictMode
+  // não pode duplicar o envio.
+  expect(views.filter((view) => view.page_path === '/')).toHaveLength(1);
 });
 
 test('navegação SPA dispara page_view com o título da rota de destino', async ({ page }) => {
-  await mockGtm(page);
+  await mockGtag(page);
   await seedConsent(page, { analytics: true, advertising: false });
   await page.goto('/');
   await expect
@@ -148,17 +178,16 @@ test('navegação SPA dispara page_view com o título da rota de destino', async
     )
     .toBe(true);
 
-  const detail = pageViews(await dataLayer(page)).find((v) =>
-    v.page_path.startsWith('/evento/'),
-  );
-  expect(detail).toBeTruthy();
-  expect(detail?.page_title).toBe(await page.title());
+  const views = pageViews(await dataLayer(page));
+  const details = views.filter((v) => v.page_path.startsWith('/evento/'));
+  expect(details).toHaveLength(1);
+  expect(details[0].page_title).toBe(await page.title());
 });
 
 test('recusa mantém analytics_storage negado; page_view segue para medição sem cookies', async ({
   page,
 }) => {
-  await mockGtm(page);
+  await mockGtag(page);
   await seedConsent(page, { analytics: false, advertising: false });
   await page.goto('/');
 
@@ -177,7 +206,7 @@ test('recusa mantém analytics_storage negado; page_view segue para medição se
 });
 
 test('primeiro acesso: tudo negado até aceitar no banner', async ({ page }) => {
-  await mockGtm(page);
+  await mockGtag(page);
   await seedConsent(page, null);
   await page.goto('/');
 

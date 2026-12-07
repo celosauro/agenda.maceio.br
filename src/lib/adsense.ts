@@ -3,7 +3,7 @@
  *
  * O script só é injetado depois que o usuário autoriza cookies de publicidade.
  * Os sinais de Consent Mode do Google são gerenciados em ./consentMode
- * (compartilhado com o GTM/GA4).
+ * (compartilhado com o GA4).
  */
 
 declare global {

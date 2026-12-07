@@ -1,12 +1,12 @@
 /**
- * Google Consent Mode v2, compartilhado entre GTM/GA4 e AdSense.
+ * Google Consent Mode v2, compartilhado entre GA4 (gtag.js) e AdSense.
  *
  * O estado "default" (tudo negado) é definido pelo snippet inline injetado no
- * build (ver vite.config.ts) ANTES do GTM carregar; o mesmo snippet restaura
- * a escolha salva em `agenda-consent-v1` para visitantes recorrentes. Aqui
- * enviamos apenas o "update" que reflete a decisão atual do usuário.
+ * build (ver vite.config.ts) ANTES do gtag.js carregar; o mesmo snippet
+ * restaura a escolha salva em `agenda-consent-v1` para visitantes recorrentes.
+ * Aqui enviamos apenas o "update" que reflete a decisão atual do usuário.
  *
- * Sem GTM configurado (snippet inline ausente), o default negado é definido
+ * Sem GA4 configurado (snippet inline ausente), o default negado é definido
  * aqui como fallback — é o caso de quem usa apenas o AdSense.
  */
 
