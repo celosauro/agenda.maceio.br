@@ -8,8 +8,11 @@ import react from '@vitejs/plugin-react'
  * com cookies sem consentimento. Visitantes recorrentes têm a escolha salva
  * restaurada aqui (mesmo padrão do script de tema no index.html).
  *
- * `send_page_view: false` desliga o page_view da carga inicial: o site envia
- * o seu próprio a cada rota (src/hooks/usePageMeta.ts → trackPageView).
+ * O page_view da carga inicial é desligado em duas camadas: `gtag('set',
+ * 'send_page_view', false)` ANTES do `js` (o Google tag dispara o page_view na
+ * inicialização e ignora o parâmetro passado só no `config`) e
+ * `send_page_view: false` no `config`. O site envia o seu próprio a cada rota
+ * (src/hooks/usePageMeta.ts → trackPageView).
  *
  * IMPORTANTE: `stored.version` deve acompanhar CONSENT_VERSION em
  * src/context/ConsentProvider.tsx (hoje 2).
@@ -38,6 +41,9 @@ function analyticsBootstrap(measurementId: string): string {
       } catch (error) {
         // Storage bloqueado: o ConsentProvider envia o update ao montar.
       }
+      // Precisa vir ANTES de gtag('js'): o Google tag só respeita o
+      // send_page_view aqui (no config ele é ignorado na inicialização).
+      gtag('set', 'send_page_view', false);
       gtag('js', new Date());
       gtag('config', '${measurementId}', { send_page_view: false });
   `

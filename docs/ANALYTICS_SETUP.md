@@ -34,17 +34,21 @@ Build (Vite)                         Navegador                     Google
 vite.config.ts injeta no <head>:
   1. consent default DENIED  ───────► dataLayer (stub gtag)
   2. restaura escolha salva  ───────► consent update
-  3. gtag('js') + config             gtag('config', 'G-…',
+  3. gtag('set', 'send_page_view', false)   ◄── antes do js
+  4. gtag('js') + config             gtag('config', 'G-…',
        send_page_view: false            { send_page_view: false })
-  4. <script async gtag.js>  ───────► gtag.js  ───────────────────► GA4
+  5. <script async gtag.js>  ───────► gtag.js  ───────────────────► GA4
                                               ▲
 ConsentProvider (React)  ─────────────────────┘ consent update (banner)
 usePageMeta (por rota)   ─────────────────────┘ gtag('event', 'page_view')
 ```
 
-- **`send_page_view: false`**: a carga inicial não envia `page_view` automático.
-  O site envia um por rota, depois de atualizar `document.title` — cobre home,
-  evento, coleções, categorias, locais e 404, inclusive rotas lazy.
+- **`send_page_view: false` em duas camadas**: `gtag('set', 'send_page_view',
+  false)` **antes** do `js` e também no `config`. O Google tag dispara o
+  `page_view` na inicialização e ignora o parâmetro passado apenas no `config`;
+  o `set` é o que realmente impede a duplicidade. O site envia um `page_view`
+  por rota, depois de atualizar `document.title` — cobre home, evento,
+  coleções, categorias, locais e 404, inclusive rotas lazy.
 - **Consent Mode v2**: com `analytics_storage` negado, o Google recebe pings
   sem cookies (medição agregada). Nenhum cookie `_ga` é gravado sem aceite.
 - **Páginas estáticas de evento**: herdam o snippet, pois o
