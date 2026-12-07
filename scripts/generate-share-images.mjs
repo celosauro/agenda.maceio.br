@@ -1,6 +1,6 @@
 import fs from 'node:fs';
 import path from 'node:path';
-import { pathToFileURL } from 'node:url';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 
 import { buildEvents, generateEventSlug } from './lib/events.mjs';
 import {
@@ -19,6 +19,68 @@ import {
   SHARE_WIDTH,
 } from './lib/share-theme.mjs';
 
+const REPO_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+
+/**
+ * Impressão digital do renderizador. Muda quando o desenho do card ou as
+ * dependências de render (fontes, satori, resvg, sharp) mudam, invalidando o
+ * cache sem depender de alguém bumpar `SHARE_TEMPLATE_VERSION`.
+ *
+ * Fica no caminho do cache, não no nome do arquivo: os cards publicados mantêm
+ * exatamente as mesmas URLs.
+ */
+const RENDER_FINGERPRINT = (() => {
+  try {
+    return shareHash(
+      [
+        fs.readFileSync(new URL('./lib/share-theme.mjs', import.meta.url), 'utf8'),
+        fs.readFileSync(new URL('./lib/share-card.mjs', import.meta.url), 'utf8'),
+        fs.readFileSync(path.join(REPO_ROOT, 'package-lock.json'), 'utf8'),
+      ].join('\n'),
+    );
+  } catch {
+    return 'no-fingerprint';
+  }
+})();
+
+/** Raiz do cache de cards (fora de `dist`, que o Vite recria a cada build). */
+function shareCacheRoot(root) {
+  return path.join(root, process.env.SHARE_CACHE_DIR || '.cache/share-cards');
+}
+
+/**
+ * Diretório do cache para o renderizador atual. `SHARE_CACHE=off` desliga o
+ * cache e reproduz o comportamento antigo (útil para bissectar).
+ */
+function shareCacheDir(root) {
+  if (process.env.SHARE_CACHE === 'off') return null;
+  return path.join(shareCacheRoot(root), RENDER_FINGERPRINT);
+}
+
+function readCachedCard(dir, hash) {
+  if (!dir) return null;
+
+  try {
+    const buffer = fs.readFileSync(path.join(dir, `${hash}.jpg`));
+    // 0xFF 0xD8 é o início de um JPEG: descarta arquivo truncado/corrompido.
+    return buffer.length > 1024 && buffer[0] === 0xff && buffer[1] === 0xd8 ? buffer : null;
+  } catch {
+    return null;
+  }
+}
+
+function writeCachedCard(dir, hash, buffer) {
+  if (!dir) return;
+
+  fs.mkdirSync(dir, { recursive: true });
+  const target = path.join(dir, `${hash}.jpg`);
+  const tmp = `${target}.${process.pid}.tmp`;
+
+  // Grava em temporário e renomeia: um build cancelado não deixa card pela metade.
+  fs.writeFileSync(tmp, buffer);
+  fs.renameSync(tmp, target);
+}
+
 function normalizeSiteUrl(siteUrl) {
   return String(siteUrl || 'https://agenda.maceio.br').replace(/\/+$/, '');
 }
@@ -32,11 +94,21 @@ export async function generateHomeShareImage({ root, siteUrl }) {
   const hash = shareHash([baseUrl, SHARE_TEMPLATE_VERSION].join('|'));
   const relativeUrl = `/share/home-${hash}.jpg`;
   const filePath = path.join(root, 'dist', relativeUrl.replace(/^\//, ''));
-  const element = renderHomeCard();
-  const { buffer, quality } = await renderCardJpeg(element, {
-    width: HOME_SHARE_WIDTH,
-    height: HOME_SHARE_HEIGHT,
-  });
+  const cacheDir = shareCacheDir(root);
+
+  let buffer = readCachedCard(cacheDir, hash);
+  const cached = Boolean(buffer);
+  let quality = null;
+
+  if (!buffer) {
+    const result = await renderCardJpeg(renderHomeCard(), {
+      width: HOME_SHARE_WIDTH,
+      height: HOME_SHARE_HEIGHT,
+    });
+    buffer = result.buffer;
+    quality = result.quality;
+    writeCachedCard(cacheDir, hash, buffer);
+  }
 
   ensureOutputDir(filePath);
   fs.writeFileSync(filePath, buffer);
@@ -60,6 +132,7 @@ export async function generateHomeShareImage({ root, siteUrl }) {
     height: HOME_SHARE_HEIGHT,
     bytes: buffer.length,
     quality,
+    cached,
   };
 }
 
@@ -81,6 +154,45 @@ export async function generateEventShareImage(event, { root, siteUrl }) {
     ].join('|'),
   );
 
+  const hashFlyer = shareHash([baseHash, 'flyer'].join('|'));
+  const hashFallback = shareHash([baseHash, 'fallback'].join('|'));
+  const cacheDir = shareCacheDir(root);
+
+  const finalize = (buffer, { hash, fallback, quality = null, cached }) => {
+    const relativeUrl = `/share/evento/${slug}-${hash}.jpg`;
+    const filePath = path.join(root, 'dist', relativeUrl.replace(/^\//, ''));
+
+    ensureOutputDir(filePath);
+    fs.writeFileSync(filePath, buffer);
+
+    // Alias estável usado pelo Web Share API (envio do arquivo no mobile).
+    const aliasRelativeUrl = `/share/evento/${slug}.jpg`;
+    const aliasPath = path.join(root, 'dist', aliasRelativeUrl.replace(/^\//, ''));
+    ensureOutputDir(aliasPath);
+    fs.copyFileSync(filePath, aliasPath);
+
+    return {
+      url: relativeUrl,
+      absoluteUrl: `${baseUrl}${relativeUrl}`,
+      filePath,
+      aliasUrl: aliasRelativeUrl,
+      aliasAbsoluteUrl: `${baseUrl}${aliasRelativeUrl}`,
+      aliasPath,
+      hash,
+      width: SHARE_WIDTH,
+      height: SHARE_HEIGHT,
+      bytes: buffer.length,
+      quality,
+      fallback,
+      slug,
+      cached,
+    };
+  };
+
+  // Caminho quente: o card com flyer já foi gerado em um build anterior.
+  let buffer = readCachedCard(cacheDir, hashFlyer);
+  if (buffer) return finalize(buffer, { hash: hashFlyer, fallback: false, cached: true });
+
   let flyerDataUri = null;
   try {
     flyerDataUri = await flyerToDataUri(event.thumbnail, root);
@@ -89,50 +201,35 @@ export async function generateEventShareImage(event, { root, siteUrl }) {
   }
 
   let fallback = !flyerDataUri;
-  let element = fallback ? renderFallbackCard(event) : renderEventCard(event, flyerDataUri);
+  let hash = fallback ? hashFallback : hashFlyer;
+
+  // Eventos sem flyer também são cacheáveis: sem isto eles renderizariam sempre.
+  if (fallback) {
+    buffer = readCachedCard(cacheDir, hashFallback);
+    if (buffer) return finalize(buffer, { hash, fallback: true, cached: true });
+  }
+
   let result;
 
   try {
-    result = await renderCardJpeg(element);
+    result = await renderCardJpeg(
+      fallback ? renderFallbackCard(event) : renderEventCard(event, flyerDataUri),
+    );
   } catch (error) {
-    if (!fallback) {
-      console.warn(`  ⚠️ Falha ao renderizar card com flyer de "${event.title}": ${error.message}`);
-      fallback = true;
-      element = renderFallbackCard(event);
-      result = await renderCardJpeg(element);
-    } else {
-      throw error;
-    }
+    if (fallback) throw error;
+
+    console.warn(`  ⚠️ Falha ao renderizar card com flyer de "${event.title}": ${error.message}`);
+    fallback = true;
+    hash = hashFallback;
+    buffer = readCachedCard(cacheDir, hash);
+    if (!buffer) result = await renderCardJpeg(renderFallbackCard(event));
   }
 
-  const hash = shareHash([baseHash, fallback ? 'fallback' : 'flyer'].join('|'));
-  const relativeUrl = `/share/evento/${slug}-${hash}.jpg`;
-  const filePath = path.join(root, 'dist', relativeUrl.replace(/^\//, ''));
+  if (buffer) return finalize(buffer, { hash, fallback: true, cached: true });
 
-  ensureOutputDir(filePath);
-  fs.writeFileSync(filePath, result.buffer);
-
-  // Alias estável usado pelo Web Share API (envio do arquivo no mobile).
-  const aliasRelativeUrl = `/share/evento/${slug}.jpg`;
-  const aliasPath = path.join(root, 'dist', aliasRelativeUrl.replace(/^\//, ''));
-  ensureOutputDir(aliasPath);
-  fs.copyFileSync(filePath, aliasPath);
-
-  return {
-    url: relativeUrl,
-    absoluteUrl: `${baseUrl}${relativeUrl}`,
-    filePath,
-    aliasUrl: aliasRelativeUrl,
-    aliasAbsoluteUrl: `${baseUrl}${aliasRelativeUrl}`,
-    aliasPath,
-    hash,
-    width: SHARE_WIDTH,
-    height: SHARE_HEIGHT,
-    bytes: result.buffer.length,
-    quality: result.quality,
-    fallback,
-    slug,
-  };
+  buffer = result.buffer;
+  writeCachedCard(cacheDir, hash, buffer);
+  return finalize(buffer, { hash, fallback, quality: result.quality, cached: false });
 }
 
 export async function generateAllShareImages({ root = process.cwd(), siteUrl, events } = {}) {
@@ -146,6 +243,40 @@ export async function generateAllShareImages({ root = process.cwd(), siteUrl, ev
   }
 
   return { home, events: cards };
+}
+
+/**
+ * Mantém no cache apenas os cards deste build: remove gerações antigas
+ * (fingerprints diferentes) e cards de eventos que saíram da retenção.
+ */
+export function pruneShareCache({ root, validHashes }) {
+  const dir = shareCacheDir(root);
+  if (!dir) return 0;
+
+  const base = shareCacheRoot(root);
+  let removed = 0;
+
+  if (fs.existsSync(base)) {
+    for (const entry of fs.readdirSync(base, { withFileTypes: true })) {
+      const entryPath = path.join(base, entry.name);
+      if (entryPath === dir) continue;
+
+      fs.rmSync(entryPath, { recursive: true, force: true });
+      removed += 1;
+    }
+  }
+
+  if (!fs.existsSync(dir)) return removed;
+
+  for (const file of fs.readdirSync(dir)) {
+    const hash = file.endsWith('.jpg') ? file.slice(0, -4) : null;
+    if (hash && validHashes.has(hash)) continue;
+
+    fs.rmSync(path.join(dir, file), { force: true });
+    removed += 1;
+  }
+
+  return removed;
 }
 
 async function main() {
