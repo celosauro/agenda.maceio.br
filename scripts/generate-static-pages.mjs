@@ -33,6 +33,7 @@ import {
 import {
   generateEventShareImage,
   generateHomeShareImage,
+  pruneShareCache,
 } from './generate-share-images.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -986,9 +987,21 @@ async function main() {
   const sitemap = generateSitemap(generated, landingPages);
   generateAdsTxt();
 
+  const prunedCards = pruneShareCache({
+    root: ROOT,
+    validHashes: new Set([homeShare.hash, ...generated.map((item) => item.share.hash)]),
+  });
+  const reusedCards =
+    generated.filter((item) => item.share.cached).length + (homeShare.cached ? 1 : 0);
+
   console.log(`  ✓ home share: ${homeShare.url} (${Math.round(homeShare.bytes / 1024)} KB)`);
   console.log(
     `  ✓ ${generated.length} páginas de evento geradas (${sitemap.upcoming} futuras no sitemap)`,
+  );
+  console.log(
+    `  ✓ cards: ${reusedCards} do cache, ${generated.length + 1 - reusedCards} renderizados${
+      prunedCards > 0 ? `, ${prunedCards} entradas podadas` : ''
+    }`,
   );
   console.log(`  ✓ ${landingPages.length} landing pages geradas`);
   console.log(`  ✓ sitemap.xml com ${sitemap.total} URLs`);
