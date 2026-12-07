@@ -127,8 +127,19 @@ test('snippet injeta Consent Mode default negado antes do gtag.js', async ({ pag
     analytics_storage: 'denied',
   });
 
-  // `js` sinaliza a inicialização; `config` desliga o page_view automático.
+  // `js` sinaliza a inicialização; `set` e `config` desligam o page_view
+  // automático — o `set` precisa vir antes do `js`, senão o Google tag envia o
+  // page_view da carga inicial e ignora o parâmetro do `config`.
   expect(commands(entries, 'js').length).toBeGreaterThanOrEqual(1);
+  const setters = commands(entries, 'set').filter((entry) => entry[1] === 'send_page_view');
+  expect(setters.length).toBeGreaterThanOrEqual(1);
+  expect(setters[0][2]).toBe(false);
+
+  const setIndex = entries.findIndex((entry) => entry[0] === 'set' && entry[1] === 'send_page_view');
+  const jsIndex = entries.findIndex((entry) => entry[0] === 'js');
+  expect(setIndex).toBeGreaterThanOrEqual(0);
+  expect(jsIndex).toBeGreaterThan(setIndex);
+
   const configs = configCommands(entries);
   expect(configs.length).toBeGreaterThanOrEqual(1);
   expect(configs[0][2]).toMatchObject({ send_page_view: false });
