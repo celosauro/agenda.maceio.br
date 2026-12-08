@@ -174,20 +174,6 @@ export function isToday(dateString: string, now: Date = new Date()): boolean {
 }
 
 /**
- * Verifica se a data é amanhã
- */
-export function isTomorrow(dateString: string): boolean {
-  const date = parseLocalDate(dateString);
-  const tomorrow = new Date();
-  tomorrow.setDate(tomorrow.getDate() + 1);
-  return (
-    date.getDate() === tomorrow.getDate() &&
-    date.getMonth() === tomorrow.getMonth() &&
-    date.getFullYear() === tomorrow.getFullYear()
-  );
-}
-
-/**
  * Verifica se a data está neste fim de semana.
  * Janela: sexta 00:00 → domingo 23:59:59 do próximo fim de semana
  * (a "sextou" faz parte do fim de semana).
@@ -240,32 +226,6 @@ export function isWithinNextDays(dateString: string, days = 7, now: Date = new D
   const start = isMadrugada(now) ? previousDay(today) : today;
 
   return date >= start && date <= end;
-}
-
-/**
- * Verifica se a data está na próxima semana
- */
-export function isNextWeek(dateString: string): boolean {
-  const date = parseLocalDate(dateString);
-  const today = new Date();
-  today.setHours(0, 0, 0, 0);
-  
-  // Encontrar o próximo domingo (fim desta semana)
-  const daysUntilSunday = (7 - today.getDay()) % 7;
-  const endOfThisWeek = new Date(today);
-  endOfThisWeek.setDate(today.getDate() + daysUntilSunday);
-  
-  // Próxima semana começa na segunda
-  const startOfNextWeek = new Date(endOfThisWeek);
-  startOfNextWeek.setDate(endOfThisWeek.getDate() + 1);
-  startOfNextWeek.setHours(0, 0, 0, 0);
-  
-  // Fim da próxima semana (domingo)
-  const endOfNextWeek = new Date(startOfNextWeek);
-  endOfNextWeek.setDate(startOfNextWeek.getDate() + 6);
-  endOfNextWeek.setHours(23, 59, 59, 999);
-  
-  return date >= startOfNextWeek && date <= endOfNextWeek;
 }
 
 /**

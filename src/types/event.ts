@@ -128,11 +128,4 @@ export interface Event {
 }
 
 // Tipo para filtro de data
-export type DateFilter =
-  | 'all'
-  | 'today'
-  | 'next-days'
-  | 'next-30-days'
-  | 'tomorrow'
-  | 'next-week'
-  | 'weekend';
+export type DateFilter = 'all' | 'today' | 'next-days' | 'weekend';

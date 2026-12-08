@@ -1,8 +1,9 @@
 import { useNavigate, useSearchParams } from 'react-router-dom';
-import { useMemo, useCallback } from 'react';
+import { useMemo, useCallback, useEffect } from 'react';
 import { EventCategory } from '../types/event';
 import type { Event, DateFilter } from '../types/event';
-import { isWithinNextDays, isTomorrow, isThisWeekend, isNextWeek, isPastEvent, isToday, parseLocalDate } from '../utils/date';
+import { isWithinNextDays, isThisWeekend, isPastEvent, isToday, parseLocalDate } from '../utils/date';
+import { DEFAULT_DATE_FILTER, resolveDateFilter } from '../utils/dateFilters';
 import { serializeSearchParams } from '../utils/searchParams';
 import { eventMatchesSearch, normalizeSearchText } from '../utils/search';
 import {
@@ -42,7 +43,7 @@ interface UseEventFiltersReturn {
   setDateFilter: (value: DateFilter) => void;
   clearFilters: () => void;
   hasActiveFilters: boolean;
-  /** Há query string de filtro na URL (inclui o padrão `?date=all`). */
+  /** Há query string de filtro na URL. */
   isFilteredView: boolean;
   activeFilterCount: number;
 }
@@ -53,6 +54,8 @@ export function useEventFilters(): UseEventFiltersReturn {
 
   // Ler filtros da URL
   const search = searchParams.get('search') || '';
+  // A busca é um modo sem data: ignora (e limpa) qualquer `date` da URL.
+  const searchActive = search.trim() !== '';
   const categoryParam = searchParams.get('categories');
   const categories: EventCategory[] = useMemo(
     () =>
@@ -74,9 +77,9 @@ export function useEventFilters(): UseEventFiltersReturn {
     [danceParam],
   );
   const dateFilterParam = searchParams.get('date');
-  const dateFilter: DateFilter = ['today', 'next-days', 'next-30-days', 'tomorrow', 'weekend', 'next-week', 'all'].includes(dateFilterParam || '')
-    ? (dateFilterParam as DateFilter)
-    : 'next-30-days';
+  const dateFilter: DateFilter = searchActive
+    ? 'all'
+    : resolveDateFilter(dateFilterParam);
 
   // Eventos do Instagram
   const events = useMemo(() => allEvents, []);
@@ -143,22 +146,17 @@ export function useEventFilters(): UseEventFiltersReturn {
       result = result.filter((event) => eventMatchesDanceSelection(event, danceStyles));
     }
 
-    // Filtro por data
-    if (dateFilter !== 'all') {
+    // Filtro por data. No modo busca não há recorte de data: todos os eventos
+    // futuros entram, independentemente do parâmetro `date` da URL.
+    if (!searchActive && dateFilter !== 'all') {
       result = result.filter((event) => {
         switch (dateFilter) {
           case 'today':
             return isToday(event.date);
           case 'next-days':
             return isWithinNextDays(event.date);
-          case 'next-30-days':
-            return isWithinNextDays(event.date, 30);
-          case 'tomorrow':
-            return isTomorrow(event.date);
           case 'weekend':
             return isThisWeekend(event.date);
-          case 'next-week':
-            return isNextWeek(event.date);
           default:
             return true;
         }
@@ -176,7 +174,7 @@ export function useEventFilters(): UseEventFiltersReturn {
     });
 
     return result;
-  }, [upcomingEvents, search, categories, danceStyles, dateFilter]);
+  }, [upcomingEvents, search, searchActive, categories, danceStyles, dateFilter]);
 
   // Funções para atualizar filtros
   const updateParams = useCallback((updates: Record<string, string | null>) => {
@@ -195,14 +193,16 @@ export function useEventFilters(): UseEventFiltersReturn {
     navigate({ search: serializeSearchParams(newParams) }, { replace: true });
   }, [searchParams, navigate]);
 
+  // Links antigos/diretos podem trazer `search` e `date` juntos. Como a busca
+  // é um modo sem data, normaliza a URL removendo o `date`.
+  useEffect(() => {
+    if (!searchActive || !searchParams.has('date')) return;
+    updateParams({ date: null });
+  }, [searchActive, searchParams, updateParams]);
+
   const setSearch = useCallback((value: string) => {
-    // Se há texto de busca, aplica filtro "qualquer data" automaticamente
-    if (value.trim()) {
-      updateParams({ search: value, date: 'all' });
-    } else {
-      // Se limpou a busca, remove o parâmetro search (mantém date como está)
-      updateParams({ search: null });
-    }
+    // A busca é um modo sem data: qualquer `date` anterior é descartado.
+    updateParams({ search: value.trim() ? value : null, date: null });
   }, [updateParams]);
 
   const toggleCategory = useCallback((value: EventCategory) => {
@@ -220,31 +220,34 @@ export function useEventFilters(): UseEventFiltersReturn {
   }, [updateParams, danceStyles]);
 
   const setDateFilter = useCallback((value: DateFilter) => {
-    updateParams({ date: value === 'next-30-days' ? null : value });
-  }, [updateParams]);
+    // No modo busca não existe filtro de data; a UI nem renderiza o controle.
+    if (searchActive) return;
+    updateParams({ date: value === DEFAULT_DATE_FILTER ? null : value });
+  }, [searchActive, updateParams]);
 
   const clearFilters = useCallback(() => {
     navigate({ search: '' }, { replace: true });
   }, [navigate]);
 
-  // O default "Próximos 30 dias" não conta como filtro ativo na UI:
+  // O default "Próximos 7 dias" não conta como filtro ativo na UI:
   // evita a mensagem "filtrado" sem que o usuário tenha filtrado algo.
+  // No modo busca a data é ignorada por completo.
   const hasActiveFilters =
-    search !== '' ||
+    searchActive ||
     categories.length > 0 ||
     danceStyles.length > 0 ||
-    (dateFilter !== 'all' && dateFilter !== 'next-30-days');
+    (!searchActive && dateFilter !== DEFAULT_DATE_FILTER);
 
   // Qualquer query string representa uma view filtrada/shareable; canonical
   // continua sendo a home, mas não queremos indexar combinações de filtros.
   const isFilteredView = searchParams.toString().length > 0;
 
-  // Contagem exibida no gatilho mobile: ignora o filtro padrão "Próximos 30 dias"
+  // Contagem exibida no gatilho mobile: ignora o filtro padrão "Próximos 7 dias".
   const activeFilterCount =
     categories.length +
     danceStyles.length +
-    (dateFilter !== 'next-30-days' ? 1 : 0) +
-    (search.trim() ? 1 : 0);
+    (!searchActive && dateFilter !== DEFAULT_DATE_FILTER ? 1 : 0) +
+    (searchActive ? 1 : 0);
 
   return {
     events,

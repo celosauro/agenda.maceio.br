@@ -504,7 +504,7 @@ function renderHomeContent(events) {
   <main style="padding:32px 0">
     <h1 style="position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0">Eventos em Maceió</h1>
     <nav aria-label="Categorias de eventos" style="margin:0 0 8px;font-size:0.95rem"><strong>Categorias:</strong> ${categoryLinks}</nav>
-    <p style="margin:0 0 28px;font-size:0.95rem"><strong>Atalhos:</strong> <a href="${escapeHtml(DATE_PATHS.get('today') || '/eventos-hoje/')}" style="color:#0369a1">Eventos de hoje</a> · <a href="${escapeHtml(DATE_PATHS.get('weekend') || '/eventos/fim-de-semana/')}" style="color:#0369a1">Fim de semana</a> · <a href="${escapeHtml(DATE_PATHS.get('all') || '/eventos/')}" style="color:#0369a1">Todos os eventos</a></p>
+    <p style="margin:0 0 28px;font-size:0.95rem"><strong>Atalhos:</strong> <a href="${escapeHtml(DATE_PATHS.get('today') || '/eventos-hoje/')}" style="color:#0369a1">Eventos de hoje</a> · <a href="${escapeHtml(DATE_PATHS.get('weekend') || '/eventos/fim-de-semana/')}" style="color:#0369a1">Fim de semana</a> · <a href="${escapeHtml(DATE_PATHS.get('next-days') || '/eventos/proximos-7-dias/')}" style="color:#0369a1">Próximos 7 dias</a> · <a href="${escapeHtml(DATE_PATHS.get('all') || '/eventos/')}" style="color:#0369a1">Todos os eventos</a></p>
     <h2 style="margin:0 0 8px;font-size:1.35rem">Próximos eventos</h2>
     ${
       eventItems

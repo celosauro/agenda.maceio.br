@@ -371,6 +371,81 @@ test('limpar busca restaura a home e devolve o foco ao campo', async ({ page }) 
   await expect.poll(() => new URL(page.url()).searchParams.has('search')).toBe(false);
 });
 
+test('filtros de data: quatro opções e Próximos 7 dias como padrão', async ({ page }) => {
+  await page.goto('/');
+  await page.getByRole('button', { name: /Filtros/ }).click();
+
+  const dialog = page.getByRole('dialog', { name: 'Filtros' });
+  const dateGroup = dialog.locator('[role="radiogroup"][aria-label="Filtrar por data"]');
+  await expect(dateGroup).toBeVisible();
+  await expect(dateGroup.getByRole('radio')).toHaveCount(4);
+  await expect(dateGroup.getByRole('radio', { name: 'Hoje' })).toBeVisible();
+  await expect(dateGroup.getByRole('radio', { name: 'Fim de semana' })).toBeVisible();
+  await expect(
+    dateGroup.getByRole('radio', { name: 'Próximos 7 dias' }),
+  ).toHaveAttribute('aria-checked', 'true');
+  await expect(dateGroup.getByRole('radio', { name: 'Qualquer data' })).toBeVisible();
+  await expect(
+    dateGroup.getByRole('radio', { name: /Amanhã|Semana que vem|Próximos 30 dias/ }),
+  ).toHaveCount(0);
+});
+
+test('janela de 7 dias vazia oferece "Ver qualquer data"', async ({ page }) => {
+  // 01/07/2026 fica antes do primeiro evento da base; a janela de 7 dias não
+  // tem eventos, mas há eventos futuros, então o estado vazio deve oferecer a
+  // saída para "Qualquer data" em vez de dizer que não há eventos cadastrados.
+  await page.clock.setFixedTime(new Date('2026-07-01T15:00:00Z'));
+  await page.goto('/');
+
+  await expect(page.getByRole('heading', { name: 'Nenhum evento encontrado' })).toBeVisible();
+  await expect(page.getByText('Não há eventos nos próximos 7 dias.')).toBeVisible();
+
+  await page.getByRole('button', { name: 'Ver qualquer data' }).click();
+  await expect(page).toHaveURL(/date=all/);
+  await expect(page.locator('article').first()).toBeVisible();
+});
+
+test('busca é um modo sem data: esconde o filtro e normaliza a URL', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await page.goto('/?search=a&date=today');
+
+  await expect(page.getByRole('region', { name: /Resultados para/ })).toBeVisible();
+  await expect(page.getByText(/em todas as datas/)).toBeVisible();
+  await expect.poll(() => new URL(page.url()).searchParams.has('date')).toBe(false);
+  await expect(
+    page.locator('[role="radiogroup"][aria-label="Filtrar por data"]'),
+  ).toHaveCount(0);
+});
+
+test('busca remove a data e limpar volta ao padrão de 7 dias', async ({ page }) => {
+  await page.goto('/?date=all');
+
+  const input = page.getByRole('searchbox', { name: 'Buscar eventos' });
+  await input.fill('a');
+  await expect.poll(() => new URL(page.url()).searchParams.get('search')).toBe('a');
+  await expect.poll(() => new URL(page.url()).searchParams.has('date')).toBe(false);
+
+  await page.locator('#search-results').getByRole('button', { name: 'Limpar busca' }).click();
+  await expect.poll(() => new URL(page.url()).searchParams.toString()).toBe('');
+
+  await page.getByRole('button', { name: /Filtros/ }).click();
+  const dialog = page.getByRole('dialog', { name: 'Filtros' });
+  await expect(
+    dialog.getByRole('radio', { name: 'Próximos 7 dias' }),
+  ).toHaveAttribute('aria-checked', 'true');
+});
+
+test('sheet mobile no modo busca não mostra o filtro de data', async ({ page }) => {
+  await page.goto('/?search=a');
+  await page.getByRole('button', { name: /Filtros/ }).click();
+
+  const dialog = page.getByRole('dialog', { name: 'Filtros' });
+  await expect(
+    dialog.locator('[role="radiogroup"][aria-label="Filtrar por data"]'),
+  ).toHaveCount(0);
+  await expect(dialog.getByText('Explore por categoria')).toBeVisible();
+});
+
 test('busca no desktop: resultados vêm antes dos filtros', async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 800 });
   await page.goto('/?search=a');

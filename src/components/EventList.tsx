@@ -12,6 +12,10 @@ interface EventListProps {
   hasFeaturedEvent?: boolean;
   /** Ação de recuperação no estado vazio (ex: "Ver todos os eventos"). */
   onClearFilters?: () => void;
+  /** Mensagem específica do estado vazio; sobrescreve o texto padrão. */
+  emptyMessage?: string;
+  /** Ação específica do estado vazio; sobrescreve "Ver todos os eventos". */
+  emptyAction?: { label: string; onClick: () => void };
   /**
    * Paginação inicial expandida: usado na volta dos detalhes para garantir
    * que o card de origem (além da primeira página) exista no DOM.
@@ -24,7 +28,7 @@ interface EventListProps {
   heading?: string | null;
 }
 
-export function EventList({ events, isFiltered, hasFeaturedEvent = false, onClearFilters, initialVisibleCount, heading = 'Próximos Eventos' }: EventListProps) {
+export function EventList({ events, isFiltered, hasFeaturedEvent = false, onClearFilters, emptyMessage, emptyAction, initialVisibleCount, heading = 'Próximos Eventos' }: EventListProps) {
   // A paginação reinicia quando o pai troca a `key` (mudança de filtros/busca).
   const [visibleCount, setVisibleCount] = useState(initialVisibleCount ?? PAGE_SIZE);
 
@@ -51,18 +55,30 @@ export function EventList({ events, isFiltered, hasFeaturedEvent = false, onClea
           Nenhum evento encontrado
         </h3>
         <p className="text-gray-500 max-w-md mx-auto dark:text-slate-400">
-          {isFiltered
-            ? 'Tente ajustar os filtros ou buscar por outro termo para encontrar mais eventos.'
-            : 'Não há eventos cadastrados no momento. Volte em breve!'}
+          {emptyMessage ??
+            (isFiltered
+              ? 'Tente ajustar os filtros ou buscar por outro termo para encontrar mais eventos.'
+              : 'Não há eventos cadastrados no momento. Volte em breve!')}
         </p>
-        {isFiltered && onClearFilters && (
+        {emptyAction ? (
           <button
             type="button"
-            onClick={onClearFilters}
+            onClick={emptyAction.onClick}
             className="mt-6 flex min-h-11 w-full max-w-xs items-center justify-center gap-2 rounded-full bg-sky-500 px-6 font-semibold text-white shadow-md transition-colors hover:bg-sky-600 focus:outline-none focus-visible:ring-2 focus-visible:ring-sky-400 focus-visible:ring-offset-2 dark:focus-visible:ring-offset-slate-950"
           >
-            Ver todos os eventos
+            {emptyAction.label}
           </button>
+        ) : (
+          isFiltered &&
+          onClearFilters && (
+            <button
+              type="button"
+              onClick={onClearFilters}
+              className="mt-6 flex min-h-11 w-full max-w-xs items-center justify-center gap-2 rounded-full bg-sky-500 px-6 font-semibold text-white shadow-md transition-colors hover:bg-sky-600 focus:outline-none focus-visible:ring-2 focus-visible:ring-sky-400 focus-visible:ring-offset-2 dark:focus-visible:ring-offset-slate-950"
+            >
+              Ver todos os eventos
+            </button>
+          )
         )}
       </div>
     );

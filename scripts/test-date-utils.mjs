@@ -1,6 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { formatEventPrice, formatPrice, isPastEvent, isThisWeekend, isToday, isWithinNextDays } from '../src/utils/date.ts';
+import { DEFAULT_DATE_FILTER, resolveDateFilter } from '../src/utils/dateFilters.ts';
 
 /**
  * Fim de semana = sexta 00:00 → domingo 23:59:59.
@@ -30,6 +31,25 @@ const sunNext = at(2026, 12, 13);
 
 const iso = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 const d = (date) => iso(date);
+
+test('filtro de data padrão é Próximos 7 dias', () => {
+  assert.equal(DEFAULT_DATE_FILTER, 'next-days');
+  assert.equal(resolveDateFilter(null), 'next-days');
+  assert.equal(resolveDateFilter(''), 'next-days');
+  assert.equal(resolveDateFilter('valor-invalido'), 'next-days');
+});
+
+test('resolveDateFilter preserva as quatro opções canônicas', () => {
+  for (const value of ['today', 'weekend', 'next-days', 'all']) {
+    assert.equal(resolveDateFilter(value), value);
+  }
+});
+
+test('links antigos de data são mapeados para a opção equivalente', () => {
+  assert.equal(resolveDateFilter('tomorrow'), 'next-days');
+  assert.equal(resolveDateFilter('next-week'), 'all');
+  assert.equal(resolveDateFilter('next-30-days'), 'all');
+});
 
 test('terça: inclui sex, sáb e dom da mesma semana; exclui qui e o próximo fds', () => {
   assert.equal(isThisWeekend(d(fri), tue), true);
@@ -134,7 +154,7 @@ test('Próximos 7 dias inclui a noite anterior sem encurtar o horizonte', () => 
   assert.equal(isWithinNextDays('2026-12-12T22:00:00', 7, dawn), true);
 });
 
-test('Próximos 30 dias cobre a programação mensal e para no 30º dia', () => {
+test('isWithinNextDays respeita um horizonte parametrizado', () => {
   // 07/12 + 29 = 05/01/2027
   assert.equal(isWithinNextDays('2026-12-14T17:30:00', 30, mon), true);
   assert.equal(isWithinNextDays('2026-12-18T19:00:00', 30, mon), true);

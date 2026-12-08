@@ -22,6 +22,40 @@ interface DateFilterBarProps {
   hasActiveFilters: boolean;
 }
 
+interface ClearFiltersButtonProps {
+  onClear: () => void;
+}
+
+/**
+ * Ação de recuperação compartilhada entre o card de data e o modo busca
+ * (onde o filtro de data não é exibido).
+ */
+export function ClearFiltersButton({ onClear }: ClearFiltersButtonProps) {
+  return (
+    <button
+      type="button"
+      onClick={onClear}
+      className="inline-flex min-h-11 items-center gap-1 rounded-lg px-3 text-sm text-sky-600 font-medium hover:text-sky-700 hover:bg-sky-50 focus:outline-none focus:underline transition-colors dark:text-sky-400 dark:hover:text-sky-300 dark:hover:bg-sky-900/20"
+    >
+      <svg
+        className="w-3.5 h-3.5"
+        fill="none"
+        stroke="currentColor"
+        viewBox="0 0 24 24"
+        aria-hidden="true"
+      >
+        <path
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          strokeWidth={2}
+          d="M6 18L18 6M6 6l12 12"
+        />
+      </svg>
+      Limpar filtros
+    </button>
+  );
+}
+
 export function CategoryFilter({
   selectedCategories,
   onCategoryToggle,
@@ -174,28 +208,7 @@ export function DateFilterBar({
         </legend>
         
         {/* Botão limpar filtros */}
-        {hasActiveFilters && (
-          <button
-            onClick={onClearFilters}
-            className="inline-flex min-h-11 items-center gap-1 rounded-lg px-3 text-sm text-sky-600 font-medium hover:text-sky-700 hover:bg-sky-50 focus:outline-none focus:underline transition-colors dark:text-sky-400 dark:hover:text-sky-300 dark:hover:bg-sky-900/20"
-          >
-            <svg
-              className="w-3.5 h-3.5"
-              fill="none"
-              stroke="currentColor"
-              viewBox="0 0 24 24"
-              aria-hidden="true"
-            >
-              <path
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                strokeWidth={2}
-                d="M6 18L18 6M6 6l12 12"
-              />
-            </svg>
-            Limpar filtros
-          </button>
-        )}
+        {hasActiveFilters && <ClearFiltersButton onClear={onClearFilters} />}
       </div>
 
       {/* Radio Buttons de Data */}

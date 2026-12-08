@@ -4,6 +4,12 @@ Objetivo: eliminar controles de data duplicados entre home e páginas de coleç�
 unificar ordem e rótulos dos filtros e preservar a estratégia de SEO vigente
 ([`SEO_PLAYBOOK.md`](./SEO_PLAYBOOK.md)).
 
+> **Revisão (dez/2026):** o filtro "Quando" foi reduzido a quatro opções —
+> Hoje, Fim de semana, Próximos 7 dias (padrão) e Qualquer data — e a busca
+> passou a ser um modo sem data, que pesquisa todos os eventos futuros. As
+> seções 1–3 preservam o diagnóstico original; a fonte de verdade atual é a
+> seção 4.
+
 ---
 
 ## 1. Diagnóstico (estado atual)
@@ -95,22 +101,25 @@ Ordem temporal única, do mais imediato ao mais abrangente:
 | Ordem | `DateFilter` | Rótulo no filtro "Quando" (UI) | `shortLabel` da landing (navegação) |
 |---|---|---|---|
 | 1 | `today` | Hoje | Hoje |
-| 2 | `tomorrow` | Amanhã | — (sem landing) |
-| 3 | `weekend` | Fim de semana | Fim de semana |
-| 4 | `next-days` | Próximos 7 dias | Próximos 7 dias |
-| 5 | `next-week` | Semana que vem | — (sem landing) |
-| 6 | `all` | Qualquer data | Todos |
+| 2 | `weekend` | Fim de semana | Fim de semana |
+| 3 | `next-days` | Próximos 7 dias (padrão) | Próximos 7 dias |
+| 4 | `all` | Qualquer data | Todos |
 
 Notas:
 
-- "Próximos dias" → **"Próximos 7 dias"**: o label passa a refletir exatamente
-  o comportamento (`isWithinNextDays(date, days = 7)`, `src/utils/date.ts:168`)
-  e casa com a landing correspondente.
-- "Este fim de semana" → **"Fim de semana"**: mesmo rótulo da landing.
+- O padrão é **`next-days`**. A janela de 7 dias reflete exatamente
+  `isWithinNextDays(date, days = 7)` e casa com a landing correspondente.
+- `tomorrow` foi removido por ser subconjunto de `next-days`;
+  `next-week` e `next-30-days` foram removidos por se sobreporem a `all`
+  (e o último, na prática, já mostrava quase toda a agenda).
+- Links antigos continuam funcionando via `resolveDateFilter`:
+  `tomorrow` → `next-days`; `next-week` e `next-30-days` → `all`.
+- "Fim de semana" usa a mesma janela de sexta a domingo da landing; quando o
+  dia atual está nela, o fim de semana em curso é o exibido.
 - "Todos" (navegação entre páginas) vs "Qualquer data" (valor de filtro) é uma
   distinção intencional: contextos diferentes, ordem relativa idêntica.
-- O filtro padrão continua sendo `next-days` (agora exibido como
-  "Próximos 7 dias", selecionado na 4ª posição). Nenhum comportamento muda.
+- A **busca é um modo sem data**: ignora/remove `?date=` e pesquisa todos os
+  eventos futuros. O filtro "Quando" não é exibido nesse modo.
 - Pills das coleções (4 landings) seguem a mesma ordem relativa:
   **Hoje · Fim de semana · Próximos 7 dias · Todos**.
 
@@ -178,9 +187,11 @@ Notas:
 
 - URLs, canonicals, sitemap, JSON-LD e regras de robots (`?date=`/`?categories=`
   continuam `noindex, follow` na home; landings continuam indexáveis).
-- Filtro padrão `next-days`, `hasActiveFilters`, `activeFilterCount`, busca que
-  força `date=all`, serialização de query string, paginação e restauração de
-  scroll/foco ao voltar dos detalhes.
+- Filtro padrão `next-days`, `hasActiveFilters`, `activeFilterCount`,
+  serialização de query string, paginação e restauração de scroll/foco ao
+  voltar dos detalhes.
+- A busca não tem data: pesquisa todos os eventos futuros e remove `?date=`
+  da URL. Ao limpá-la, a home volta ao padrão de 7 dias.
 - Sheet mobile, gatilho fixo "Filtros" e botão "Limpar filtros".
 - Rótulo "Hoje" usado pelo e2e (`e2e/mobile.spec.ts:168` — radio "Hoje" dentro
   do dialog continua existindo com o mesmo nome).

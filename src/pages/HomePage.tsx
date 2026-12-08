@@ -6,6 +6,7 @@ import {
   CategoryFilter,
   DanceStyleFilter,
   DateFilterBar,
+  ClearFiltersButton,
   MobileFiltersSheet,
   EventList,
   FeaturedCarousel,
@@ -17,6 +18,7 @@ import { useEventFilters } from '../hooks/useEventFilters';
 import { usePageMeta } from '../hooks/usePageMeta';
 import { useReducedMotion } from '../hooks/useReducedMotion';
 import { generateEventSlug } from '../utils/date';
+import { DEFAULT_DATE_FILTER } from '../utils/dateFilters';
 import { selectWeekendHighlights } from '../utils/weekendHighlights';
 import { readLastVisited, clearLastVisited } from '../utils/lastVisited';
 
@@ -207,13 +209,35 @@ export function HomePage() {
     [upcomingEvents],
   );
 
+  const categoryAndDanceFilters = (
+    <>
+      {/* Filtro de Categorias */}
+      <CategoryFilter
+        selectedCategories={categories}
+        onCategoryToggle={toggleCategory}
+      />
+
+      {showDanceFilter && (
+        <>
+          <div className="border-t border-gray-100 dark:border-slate-800" />
+          <DanceStyleFilter
+            selected={danceStyles}
+            onToggle={toggleDanceStyle}
+            styles={danceStyleOptions}
+            families={danceFamilyOptions}
+          />
+        </>
+      )}
+    </>
+  );
+
+  const filtersCardClassName =
+    'mb-8 hidden bg-white p-6 rounded-2xl shadow-sm border border-gray-100 lg:block dark:border-slate-800 dark:bg-slate-900';
+
   // Card único de filtros no desktop. No modo busca ele desce para depois
   // dos resultados, preservando a intenção primária da tela.
   const desktopFilters = (
-    <div
-      id="event-filters"
-      className="mb-8 hidden bg-white p-6 rounded-2xl shadow-sm border border-gray-100 lg:block dark:border-slate-800 dark:bg-slate-900"
-    >
+    <div id="event-filters" className={filtersCardClassName}>
       <div className="space-y-6">
         {/* Filtro de Data — intenção primária, vem primeiro */}
         <DateFilterBar
@@ -226,26 +250,27 @@ export function HomePage() {
         {/* Divider */}
         <div className="border-t border-gray-100 dark:border-slate-800" />
 
-        {/* Filtro de Categorias */}
-        <CategoryFilter
-          selectedCategories={categories}
-          onCategoryToggle={toggleCategory}
-        />
-
-        {showDanceFilter && (
-          <>
-            <div className="border-t border-gray-100 dark:border-slate-800" />
-            <DanceStyleFilter
-              selected={danceStyles}
-              onToggle={toggleDanceStyle}
-              styles={danceStyleOptions}
-              families={danceFamilyOptions}
-            />
-          </>
-        )}
+        {categoryAndDanceFilters}
       </div>
     </div>
   );
+
+  // No modo busca não existe filtro de data: a busca considera todas as datas.
+  const searchFilters = (
+    <div id="event-filters" className={filtersCardClassName}>
+      <div className="space-y-6">{categoryAndDanceFilters}</div>
+    </div>
+  );
+
+  // Janela padrão sem eventos, mas com eventos futuros fora dela: o estado
+  // vazio precisa oferecer a saída "Ver qualquer data" em vez de dizer que
+  // não há eventos cadastrados.
+  const defaultWindowEmpty =
+    !isSearching &&
+    !hasActiveFilters &&
+    dateFilter === DEFAULT_DATE_FILTER &&
+    filteredEvents.length === 0 &&
+    upcomingEvents.length > 0;
 
   return (
     <>
@@ -300,7 +325,8 @@ export function HomePage() {
                       className="mt-1 text-sm text-gray-500 dark:text-slate-400"
                     >
                       {filteredCount}{' '}
-                      {filteredCount === 1 ? 'evento encontrado' : 'eventos encontrados'}
+                      {filteredCount === 1 ? 'evento encontrado' : 'eventos encontrados'} em
+                      todas as datas
                     </p>
                   </div>
                   <button
@@ -324,13 +350,16 @@ export function HomePage() {
               </section>
 
               <section aria-labelledby="refine-search-heading" className="mt-10 hidden lg:block">
-                <h2
-                  id="refine-search-heading"
-                  className="mb-3 text-lg font-bold text-gray-900 dark:text-slate-100"
-                >
-                  Refinar busca
-                </h2>
-                {desktopFilters}
+                <div className="mb-3 flex items-center justify-between gap-3">
+                  <h2
+                    id="refine-search-heading"
+                    className="text-lg font-bold text-gray-900 dark:text-slate-100"
+                  >
+                    Refinar busca
+                  </h2>
+                  {hasActiveFilters && <ClearFiltersButton onClear={clearFilters} />}
+                </div>
+                {searchFilters}
               </section>
             </>
           ) : (
@@ -347,8 +376,16 @@ export function HomePage() {
               <EventList
                 key={`${search}|${categories.join(',')}|${danceStyles.join(',')}|${dateFilter}`}
                 events={filteredEvents}
-                isFiltered={hasActiveFilters}
+                isFiltered={hasActiveFilters || defaultWindowEmpty}
                 onClearFilters={clearFilters}
+                emptyMessage={
+                  defaultWindowEmpty ? 'Não há eventos nos próximos 7 dias.' : undefined
+                }
+                emptyAction={
+                  defaultWindowEmpty
+                    ? { label: 'Ver qualquer data', onClick: () => setDateFilter('all') }
+                    : undefined
+                }
                 initialVisibleCount={initialVisibleCount}
               />
             </>
@@ -364,31 +401,20 @@ export function HomePage() {
             returnFocusTo={mobileTriggerRef}
           >
             <div className="space-y-6">
-              <DateFilterBar
-                selectedDateFilter={dateFilter}
-                onDateFilterChange={setDateFilter}
-                onClearFilters={clearFilters}
-                hasActiveFilters={false}
-              />
-
-              <div className="border-t border-gray-100 dark:border-slate-800" />
-
-              <CategoryFilter
-                selectedCategories={categories}
-                onCategoryToggle={toggleCategory}
-              />
-
-              {showDanceFilter && (
+              {!isSearching && (
                 <>
-                  <div className="border-t border-gray-100 dark:border-slate-800" />
-                  <DanceStyleFilter
-                    selected={danceStyles}
-                    onToggle={toggleDanceStyle}
-                    styles={danceStyleOptions}
-                    families={danceFamilyOptions}
+                  <DateFilterBar
+                    selectedDateFilter={dateFilter}
+                    onDateFilterChange={setDateFilter}
+                    onClearFilters={clearFilters}
+                    hasActiveFilters={false}
                   />
+
+                  <div className="border-t border-gray-100 dark:border-slate-800" />
                 </>
               )}
+
+              {categoryAndDanceFilters}
             </div>
           </MobileFiltersSheet>
 
