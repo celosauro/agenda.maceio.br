@@ -49,6 +49,7 @@ export function FeaturedCarousel({ events }: FeaturedCarouselProps) {
   const initialPosition = shouldLoop ? total : 0;
 
   const railRef = useRef<HTMLDivElement>(null);
+  const dotsRef = useRef<HTMLDivElement>(null);
   const scrollTimer = useRef<number | null>(null);
   const pauseReasons = useRef(new Set<string>());
   const positionRef = useRef(initialPosition);
@@ -66,6 +67,17 @@ export function FeaturedCarousel({ events }: FeaturedCarouselProps) {
   useEffect(() => {
     positionRef.current = position;
   }, [position]);
+
+  // A fileira de dots pode rolar no mobile: oito alvos de 44px não cabem em
+  // 320px. Mantém o dot ativo visível sem mexer no rail principal.
+  useEffect(() => {
+    const row = dotsRef.current;
+    const dot = row?.children[active] as HTMLElement | undefined;
+    if (!row || !dot || row.scrollWidth <= row.clientWidth) return;
+
+    const target = dot.offsetLeft - (row.clientWidth - dot.offsetWidth) / 2;
+    row.scrollTo({ left: Math.max(0, target), behavior: 'smooth' });
+  }, [active]);
 
   // Largura disponível para dimensionar os slides (o rail tem padding 50%).
   useEffect(() => {
@@ -417,8 +429,9 @@ export function FeaturedCarousel({ events }: FeaturedCarouselProps) {
 
         {total > 1 && (
           <div
+            ref={dotsRef}
             role="group"
-            className="mt-1 flex justify-center gap-1"
+            className="mt-1 flex w-full max-w-full gap-1 overflow-x-auto scrollbar-hide px-1 sm:justify-center sm:overflow-visible"
             aria-label="Selecionar destaque"
           >
             {events.map((event, index) => (
@@ -428,7 +441,7 @@ export function FeaturedCarousel({ events }: FeaturedCarouselProps) {
                 onClick={() => goToLogical(index)}
                 aria-label={`Ir para ${event.title}`}
                 aria-current={index === active ? 'true' : 'false'}
-                className="flex h-11 w-11 items-center justify-center focus:outline-none focus-visible:ring-2 focus-visible:ring-sky-400 focus-visible:ring-offset-2"
+                className="flex h-11 w-11 shrink-0 items-center justify-center focus:outline-none focus-visible:ring-2 focus-visible:ring-sky-400 focus-visible:ring-offset-2"
               >
                 <span
                   className={[

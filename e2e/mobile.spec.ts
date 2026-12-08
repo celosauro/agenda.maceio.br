@@ -103,11 +103,19 @@ test('card mobile: imagem sem corte na proporção real e título alcançável',
   await expect(firstTitle).toBeInViewport({ ratio: 0.5 });
 });
 
-test('carrossel de destaques: slide centralizado, proporção preservada e navegação', async ({ page }) => {
+test('carrossel de destaques: só fim de semana, proporção preservada e navegação', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto('/');
 
+  // A home é carregada em um chunk sob demanda: espera o conteúdo montar antes
+  // de decidir se o carrossel existe (pode estar oculto sem curadoria).
+  await expect(page.getByRole('heading', { name: 'Próximos Eventos' })).toBeVisible();
+
   const carousel = page.getByRole('region', { name: 'Eventos em destaque' });
+  if ((await carousel.count()) === 0) {
+    test.skip(true, 'Sem eventos no próximo fim de semana');
+  }
+
   await expect(carousel).toBeVisible();
 
   // Sem label visível e posicionado antes do bloco de filtros.
@@ -119,6 +127,33 @@ test('carrossel de destaques: slide centralizado, proporção preservada e naveg
     return Boolean(region.compareDocumentPosition(filters) & Node.DOCUMENT_POSITION_FOLLOWING);
   });
   expect(beforeFilters).toBe(true);
+
+  // Só entram eventos de sexta a domingo, em ordem cronológica e no máximo 8.
+  const slides = carousel.locator('[data-copy="1"]');
+  const slideCount = await slides.count();
+  expect(slideCount).toBeGreaterThan(0);
+  expect(slideCount).toBeLessThanOrEqual(8);
+
+  const dates = await slides.evaluateAll((nodes) =>
+    nodes.map((node) => {
+      const href = node.querySelector('a')?.getAttribute('href') ?? '';
+      const match = href.match(/\/evento\/(\d{2})-(\d{2})-(\d{4})-/);
+      return match ? `${match[3]}-${match[2]}-${match[1]}` : '';
+    }),
+  );
+  expect(dates.every(Boolean)).toBe(true);
+  for (const date of dates) {
+    const weekday = new Date(`${date}T12:00:00Z`).getUTCDay();
+    expect([0, 5, 6]).toContain(weekday);
+  }
+  expect([...dates].sort()).toEqual(dates);
+
+  // O evento mais próximo é o slide ativo e o título da legenda.
+  const firstTitle = (await slides.first().locator('a').getAttribute('aria-label'))!.replace(
+    /^Ver detalhes de /,
+    '',
+  );
+  await expect(carousel.locator('h3')).toHaveText(firstTitle);
 
   const initial = await carousel.evaluate((region) => {
     const rail = region.querySelector('[tabindex="0"]') as HTMLElement;
@@ -140,6 +175,15 @@ test('carrossel de destaques: slide centralizado, proporção preservada e naveg
     expect(Math.abs(initial.box[0] / initial.box[1] - initial.natural[0] / initial.natural[1])).toBeLessThan(0.02);
   }
 
+  // Um único destaque: não há setas, dots nem cópias para o loop.
+  if (slideCount === 1) {
+    await expect(carousel.locator('[data-copy="1"]')).toHaveCount(1);
+    await expect(carousel.getByRole('button', { name: 'Destaque anterior' })).toHaveCount(0);
+    await expect(carousel.getByRole('button', { name: 'Próximo destaque' })).toHaveCount(0);
+    await expect(carousel.locator('[aria-label="Selecionar destaque"]')).toHaveCount(0);
+    return;
+  }
+
   // Formato circular: existe um card antes do primeiro slide.
   const hasPreviousCard = await carousel.evaluate((region) => {
     const active = region.querySelector('[data-active="true"]');
@@ -151,8 +195,6 @@ test('carrossel de destaques: slide centralizado, proporção preservada e naveg
   const prev = carousel.getByRole('button', { name: 'Destaque anterior' });
   const next = carousel.getByRole('button', { name: 'Próximo destaque' });
   const dots = carousel.locator('[aria-label="Selecionar destaque"] button');
-  const slideCount = await carousel.locator('[data-copy="1"]').count();
-  expect(slideCount).toBeGreaterThan(1);
   await expect(dots).toHaveCount(slideCount);
   await expect(carousel.locator('[aria-roledescription="slide"]')).toHaveCount(slideCount * 3);
 
@@ -318,11 +360,13 @@ test('busca ignora acentos: termo com e sem diacríticos retorna o mesmo total',
   expect(resultsWithoutAccent).toBe(resultsWithAccent);
 });
 
-test('limpar busca restaura o carrossel e devolve o foco ao campo', async ({ page }) => {
+test('limpar busca restaura a home e devolve o foco ao campo', async ({ page }) => {
   await page.goto('/?search=a');
   await page.locator('#search-results').getByRole('button', { name: 'Limpar busca' }).click();
 
-  await expect(page.getByRole('region', { name: 'Eventos em destaque' })).toBeVisible();
+  // O carrossel pode estar oculto quando não há destaques curados para o fim
+  // de semana; a lista de eventos é o conteúdo permanente da home.
+  await expect(page.getByRole('heading', { name: 'Próximos Eventos' })).toBeVisible();
   await expect(page.getByRole('searchbox', { name: 'Buscar eventos' })).toBeFocused();
   await expect.poll(() => new URL(page.url()).searchParams.has('search')).toBe(false);
 });

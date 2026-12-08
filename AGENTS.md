@@ -42,7 +42,7 @@ Google Sheets (aba Perfis)
 - `npm run sync:instagram` sincroniza perfis; acrescente `-- --skip-posts` para não buscar posts ou `-- --backfill-new` para processar somente perfis novos (janela de 7 dias).
 - `npm run fetch:instagram` coleta e processa posts. Carrosséis e programações de perfis culturais são enviados ao Gemini com todos os slides; posts simples continuam no parser heurístico.
 - Use `-- --dry-run` ao apenas validar qualquer fluxo que acesse serviços externos ou possa alterar dados.
-- A curadoria manual usa `src/data/editorial-notes.json`, `src/data/editorial-titles.json` e `src/data/hidden-event-ids.json`. Revise títulos, descrições, imagens e direitos de uso antes de publicar.
+- A curadoria manual usa `src/data/editorial-notes.json`, `src/data/editorial-titles.json`, `src/data/hidden-event-ids.json` e `src/data/featured-event-ids.json`. Este último prioriza os destaques do carrossel da home: eventos com `destaque: "sim"` e data no próximo fim de semana (sexta a domingo) vêm primeiro; sem curadoria na janela, entram automaticamente os eventos do fim de semana mais próximos, ordenados por proximidade e limitados a 8. Revise títulos, descrições, imagens e direitos de uso antes de publicar.
 
 ## Regras técnicas obrigatórias
 

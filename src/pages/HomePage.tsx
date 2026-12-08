@@ -17,6 +17,7 @@ import { useEventFilters } from '../hooks/useEventFilters';
 import { usePageMeta } from '../hooks/usePageMeta';
 import { useReducedMotion } from '../hooks/useReducedMotion';
 import { generateEventSlug } from '../utils/date';
+import { selectWeekendHighlights } from '../utils/weekendHighlights';
 import { readLastVisited, clearLastVisited } from '../utils/lastVisited';
 
 export const HOME_TITLE = 'Agenda Maceió - Eventos, Shows e Cultura';
@@ -197,12 +198,14 @@ export function HomePage() {
     setFiltersOpen(true);
   };
 
-  // Destaques curados (destaque = "sim"). Enquanto nenhum evento estiver
-  // marcado, usa os próximos eventos para o carrossel não ficar vazio.
-  const featuredEvents = useMemo(() => {
-    const flagged = upcomingEvents.filter((event) => event.destaque === 'sim');
-    return flagged.length > 0 ? flagged : upcomingEvents.slice(0, 6);
-  }, [upcomingEvents]);
+  // Destaques do próximo fim de semana (sexta a domingo, mesma janela do
+  // filtro `?date=weekend`). Eventos com destaque = "sim" em
+  // featured-event-ids.json têm prioridade; sem curadoria na janela, entram
+  // automaticamente os eventos do fim de semana mais próximos.
+  const weekendHighlights = useMemo(
+    () => selectWeekendHighlights(upcomingEvents),
+    [upcomingEvents],
+  );
 
   // Card único de filtros no desktop. No modo busca ele desce para depois
   // dos resultados, preservando a intenção primária da tela.
@@ -333,7 +336,7 @@ export function HomePage() {
           ) : (
             <>
               {/* Carrossel de destaques no formato Sympla */}
-              {featuredEvents.length > 0 && <FeaturedCarousel events={featuredEvents} />}
+              {weekendHighlights.length > 0 && <FeaturedCarousel events={weekendHighlights} />}
 
               {/* Filtros em card único (desktop) */}
               {desktopFilters}

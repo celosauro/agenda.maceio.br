@@ -209,6 +209,7 @@ export function buildEvents(root = process.cwd()) {
   const editorial = readJson(root, 'src/data/editorial-notes.json');
   const editorialTitles = readJson(root, 'src/data/editorial-titles.json');
   const hiddenEventIds = new Set(readJson(root, 'src/data/hidden-event-ids.json'));
+  const featuredEventIds = new Set(readJson(root, 'src/data/featured-event-ids.json'));
   const categoryOverrides = readJson(root, 'src/data/category-overrides.json');
   const danceOverrides = readJson(root, 'src/data/dance-style-overrides.json');
 
@@ -245,17 +246,18 @@ export function buildEvents(root = process.cwd()) {
     merged.push(event);
   }
 
-  const withTitles = merged.map((event) => ({
+  const withEditorialFields = merged.map((event) => ({
     ...event,
     title: editorialTitles[event.id] ?? event.title,
+    destaque: featuredEventIds.has(event.id) ? 'sim' : event.destaque,
   }));
 
-  withTitles.sort((a, b) => {
+  withEditorialFields.sort((a, b) => {
     const dateA = new Date(a.date).getTime();
     const dateB = new Date(b.date).getTime();
     if (dateA !== dateB) return dateA - dateB;
     return a.title.localeCompare(b.title, 'pt-BR');
   });
 
-  return withTitles;
+  return withEditorialFields;
 }

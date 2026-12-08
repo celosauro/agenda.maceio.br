@@ -3,6 +3,7 @@ import instagramEvents from './instagram-events.json';
 import editorialNotes from './editorial-notes.json';
 import editorialTitles from './editorial-titles.json';
 import hiddenEventIds from './hidden-event-ids.json';
+import featuredEventIds from './featured-event-ids.json';
 import categoryOverrides from './category-overrides.json';
 import danceStyleOverrides from './dance-style-overrides.json';
 import instagramProfiles from '../../scripts/instagram-profiles.json';
@@ -12,6 +13,7 @@ import instagramProfiles from '../../scripts/instagram-profiles.json';
 const EDITORIAL_NOTES = editorialNotes as Record<string, string>;
 const EDITORIAL_TITLES = editorialTitles as Record<string, string>;
 const HIDDEN_EVENT_IDS = new Set(hiddenEventIds as string[]);
+const FEATURED_EVENT_IDS = new Set(featuredEventIds as string[]);
 
 // Curadoria manual vence a classificação automática. Chaves são `event.id`.
 const CATEGORY_OVERRIDES = categoryOverrides as Record<string, Event['category']>;
@@ -106,17 +108,20 @@ for (const event of instagram) {
 }
 
 // Títulos editados manualmente vencem o texto extraído do Instagram. Aplicamos
-// depois do dedupe para não alterar a chave usada no agrupamento.
-const withEditorialTitles = merged.map((event) => ({
+// depois do dedupe para não alterar a chave usada no agrupamento. A lista de
+// destaques alimenta o carrossel da home sem depender de editar o JSON gerado
+// pelo pipeline do Instagram.
+const withEditorialFields = merged.map((event) => ({
   ...event,
   title: EDITORIAL_TITLES[event.id] ?? event.title,
+  destaque: FEATURED_EVENT_IDS.has(event.id) ? 'sim' : event.destaque,
 }));
 
-withEditorialTitles.sort((a, b) => {
+withEditorialFields.sort((a, b) => {
   const dateA = new Date(a.date).getTime();
   const dateB = new Date(b.date).getTime();
   if (dateA !== dateB) return dateA - dateB;
   return a.title.localeCompare(b.title, 'pt-BR');
 });
 
-export const allEvents: Event[] = withEditorialTitles;
+export const allEvents: Event[] = withEditorialFields;
