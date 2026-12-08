@@ -10,6 +10,11 @@ lerna-debug.log*
 node_modules
 dist
 dist-ssr
+
+# Saídas locais do carrossel (execução manual, nunca versionar)
+out/
+output/
+
 .cache
 *.local
 .env

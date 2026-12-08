@@ -76,6 +76,8 @@ O site estará disponível em `http://localhost:5173`
 | `npm run verify:share` | Valida OG (home 1200×1200, eventos 1200×630), JPEG e limite de 300 KB |
 | `npm run verify:seo` | Valida canonical, sitemap, H1, title/description, Event e noindex |
 | `npm run preview` | Preview do build de produção |
+| `npm run carousel:weekend` | Gera o carrossel de Instagram do próximo fim de semana em `out/instagram/` (execução local) |
+| `npm run test:carousel` | Testa a seleção e o layout do carrossel do fim de semana |
 | `npm run lint` | Executa o ESLint |
 | `npm run lighthouse` | Roda o gate de Lighthouse/LHCI localmente (mobile) |
 
@@ -91,6 +93,17 @@ O site estará disponível em `http://localhost:5173`
 - No mobile, o `shareEvent` tenta enviar o JPEG como arquivo via Web Share API (Level 2); se o aparelho não aceitar, compartilha o link com `?v=<VITE_SHARE_VERSION>` para furar o cache de preview.
 - O deploy define `VITE_SHARE_VERSION` com um identificador único da execução (`github.run_id`). WhatsApp/Facebook/X cacheiam por URL; para links já compartilhados, use uma URL nova ou o Facebook Sharing Debugger.
 - Ao mudar o desenho do card, suba `SHARE_TEMPLATE_VERSION` em `scripts/lib/share-theme.mjs` e rode `npm run share:static-og`.
+
+---
+
+## 📸 Carrossel do fim de semana
+
+- Execução manual: `npm run carousel:weekend` usa a próxima sexta-feira em Maceió e grava em `out/instagram/<sexta>/`.
+- `npm run carousel:weekend -- --preview` gera capa, contra capa e três eventos para revisão.
+- Limite de 10 slides: capa + um evento por categoria (o mais antigo de cada) + CTA com QR.
+- A legenda lista todos os eventos do fim de semana; os demais continuam fora dos slides.
+- `out/` e `output/` são ignorados pelo Git; o script não envia nada ao repositório.
+- Guia: [`docs/WEEKEND_CAROUSEL.md`](docs/WEEKEND_CAROUSEL.md).
 
 ---
 

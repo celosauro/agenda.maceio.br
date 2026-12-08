@@ -980,12 +980,13 @@ export async function renderCardJpeg(element, options = {}) {
     quality = SHARE_JPEG_QUALITY,
     width = SHARE_WIDTH,
     height = SHARE_HEIGHT,
+    maxBytes = SHARE_MAX_BYTES,
   } = options;
   const png = await renderPng(element, { width, height });
   let currentQuality = quality;
   let jpeg = await sharp(png).jpeg({ quality: currentQuality }).toBuffer();
 
-  while (jpeg.length > SHARE_MAX_BYTES && currentQuality > 60) {
+  while (jpeg.length > maxBytes && currentQuality > 60) {
     currentQuality -= 6;
     jpeg = await sharp(png).jpeg({ quality: currentQuality }).toBuffer();
   }
@@ -1007,7 +1008,11 @@ function resolveThumbnailPath(thumbnail, root) {
  * Converte o flyer para JPEG 2x e devolve um data URI. O satori/resvg lidam
  * melhor com JPEG do que com WebP; o sharp normaliza, corta e reduz o arquivo.
  */
-export async function flyerToDataUri(thumbnail, root) {
+export async function flyerToDataUri(
+  thumbnail,
+  root,
+  { width = 660, height = 864, quality = 86 } = {},
+) {
   if (!thumbnail) return null;
 
   let input;
@@ -1026,9 +1031,9 @@ export async function flyerToDataUri(thumbnail, root) {
 
   const processed = await sharp(input)
     .rotate()
-    .resize(660, 864, { fit: 'cover', position: 'centre' })
+    .resize(width, height, { fit: 'cover', position: 'centre' })
     .flatten({ background: COLORS.white })
-    .jpeg({ quality: 86 })
+    .jpeg({ quality })
     .toBuffer();
 
   return `data:image/jpeg;base64,${processed.toString('base64')}`;
