@@ -5,7 +5,21 @@ import type { Event, DateFilter } from '../types/event';
 import { isWithinNextDays, isTomorrow, isThisWeekend, isNextWeek, isPastEvent, isToday, parseLocalDate } from '../utils/date';
 import { serializeSearchParams } from '../utils/searchParams';
 import { eventMatchesSearch, normalizeSearchText } from '../utils/search';
+import {
+  DANCE_FAMILIES,
+  DANCE_FAMILY_BY_KEY,
+  DANCE_STYLE_BY_KEY,
+  DANCE_STYLES,
+  eventMatchesDanceSelection,
+  getDanceStyle,
+} from '../utils/danceStyles';
 import { allEvents } from '../data/allEvents';
+
+export interface DanceFilterOption {
+  value: string;
+  label: string;
+  count: number;
+}
 
 interface UseEventFiltersReturn {
   events: Event[];
@@ -16,8 +30,15 @@ interface UseEventFiltersReturn {
   search: string;
   categories: EventCategory[];
   dateFilter: DateFilter;
+  /** Estilos e famílias de dança selecionados (chaves do registro). */
+  danceStyles: string[];
+  /** Estilos com eventos futuros, para exibir só chips úteis. */
+  danceStyleOptions: DanceFilterOption[];
+  /** Famílias com eventos futuros (ex.: Dança de salão). */
+  danceFamilyOptions: DanceFilterOption[];
   setSearch: (value: string) => void;
   toggleCategory: (value: EventCategory) => void;
+  toggleDanceStyle: (value: string) => void;
   setDateFilter: (value: DateFilter) => void;
   clearFilters: () => void;
   hasActiveFilters: boolean;
@@ -42,6 +63,16 @@ export function useEventFilters(): UseEventFiltersReturn {
         : [],
     [categoryParam],
   );
+  const danceParam = searchParams.get('dance');
+  const danceStyles: string[] = useMemo(
+    () =>
+      danceParam
+        ? danceParam
+            .split(',')
+            .filter((value) => DANCE_STYLE_BY_KEY.has(value) || DANCE_FAMILY_BY_KEY.has(value))
+        : [],
+    [danceParam],
+  );
   const dateFilterParam = searchParams.get('date');
   const dateFilter: DateFilter = ['today', 'next-days', 'next-30-days', 'tomorrow', 'weekend', 'next-week', 'all'].includes(dateFilterParam || '')
     ? (dateFilterParam as DateFilter)
@@ -54,6 +85,43 @@ export function useEventFilters(): UseEventFiltersReturn {
   const upcomingEvents = useMemo(() => {
     return events.filter((event) => !isPastEvent(event));
   }, [events]);
+
+  // Opções de dança com pelo menos um evento futuro. Estilos e famílias são
+  // derivados dos dados; nada é exibido sem evento correspondente.
+  const { danceStyleOptions, danceFamilyOptions } = useMemo(() => {
+    const styleCounts = new Map<string, number>();
+    const familyEvents = new Map<string, Set<string>>();
+
+    for (const event of upcomingEvents) {
+      if (event.category !== 'DANCA') continue;
+
+      for (const key of new Set(event.danceStyles ?? [])) {
+        styleCounts.set(key, (styleCounts.get(key) ?? 0) + 1);
+
+        const family = getDanceStyle(key)?.family;
+        if (!family) continue;
+        if (!familyEvents.has(family)) familyEvents.set(family, new Set());
+        familyEvents.get(family)!.add(event.id);
+      }
+    }
+
+    return {
+      danceStyleOptions: DANCE_STYLES.filter((style) => styleCounts.has(style.key)).map(
+        (style) => ({
+          value: style.key,
+          label: style.label,
+          count: styleCounts.get(style.key) ?? 0,
+        }),
+      ),
+      danceFamilyOptions: DANCE_FAMILIES.filter(
+        (family) => (familyEvents.get(family.key)?.size ?? 0) > 0,
+      ).map((family) => ({
+        value: family.key,
+        label: family.label,
+        count: familyEvents.get(family.key)?.size ?? 0,
+      })),
+    };
+  }, [upcomingEvents]);
 
   // Aplicar filtros e ordenação
   const filteredEvents = useMemo(() => {
@@ -68,6 +136,11 @@ export function useEventFilters(): UseEventFiltersReturn {
     // Filtro por categorias (múltiplas)
     if (categories.length > 0) {
       result = result.filter((event) => categories.includes(event.category));
+    }
+
+    // Filtro por estilo/família de dança (múltiplos)
+    if (danceStyles.length > 0) {
+      result = result.filter((event) => eventMatchesDanceSelection(event, danceStyles));
     }
 
     // Filtro por data
@@ -103,7 +176,7 @@ export function useEventFilters(): UseEventFiltersReturn {
     });
 
     return result;
-  }, [upcomingEvents, search, categories, dateFilter]);
+  }, [upcomingEvents, search, categories, danceStyles, dateFilter]);
 
   // Funções para atualizar filtros
   const updateParams = useCallback((updates: Record<string, string | null>) => {
@@ -139,6 +212,13 @@ export function useEventFilters(): UseEventFiltersReturn {
     updateParams({ categories: newCategories.length > 0 ? newCategories.join(',') : null });
   }, [updateParams, categories]);
 
+  const toggleDanceStyle = useCallback((value: string) => {
+    const next = danceStyles.includes(value)
+      ? danceStyles.filter((item) => item !== value)
+      : [...danceStyles, value];
+    updateParams({ dance: next.length > 0 ? next.join(',') : null });
+  }, [updateParams, danceStyles]);
+
   const setDateFilter = useCallback((value: DateFilter) => {
     updateParams({ date: value === 'next-30-days' ? null : value });
   }, [updateParams]);
@@ -150,7 +230,10 @@ export function useEventFilters(): UseEventFiltersReturn {
   // O default "Próximos 30 dias" não conta como filtro ativo na UI:
   // evita a mensagem "filtrado" sem que o usuário tenha filtrado algo.
   const hasActiveFilters =
-    search !== '' || categories.length > 0 || (dateFilter !== 'all' && dateFilter !== 'next-30-days');
+    search !== '' ||
+    categories.length > 0 ||
+    danceStyles.length > 0 ||
+    (dateFilter !== 'all' && dateFilter !== 'next-30-days');
 
   // Qualquer query string representa uma view filtrada/shareable; canonical
   // continua sendo a home, mas não queremos indexar combinações de filtros.
@@ -159,6 +242,7 @@ export function useEventFilters(): UseEventFiltersReturn {
   // Contagem exibida no gatilho mobile: ignora o filtro padrão "Próximos 30 dias"
   const activeFilterCount =
     categories.length +
+    danceStyles.length +
     (dateFilter !== 'next-30-days' ? 1 : 0) +
     (search.trim() ? 1 : 0);
 
@@ -171,8 +255,12 @@ export function useEventFilters(): UseEventFiltersReturn {
     search,
     categories,
     dateFilter,
+    danceStyles,
+    danceStyleOptions,
+    danceFamilyOptions,
     setSearch,
     toggleCategory,
+    toggleDanceStyle,
     setDateFilter,
     clearFilters,
     hasActiveFilters,

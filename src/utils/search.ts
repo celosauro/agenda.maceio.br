@@ -1,4 +1,5 @@
 import type { Event } from '../types/event';
+import { getDanceFamily, getDanceStyle } from './danceStyles.ts';
 
 /**
  * Normaliza texto para busca: minúsculas, sem acentos, com pontuação
@@ -31,6 +32,16 @@ export function eventMatchesSearch(event: Event, query: string): boolean {
     .filter((value): value is string => Boolean(value))
     .join(' ');
 
+  // Estilos de dança entram na busca pelos rótulos: assim "forró" encontra o
+  // evento mesmo que o título não cite o ritmo.
+  const danceText = (event.danceStyles ?? [])
+    .map((key) => {
+      const style = getDanceStyle(key);
+      if (!style) return '';
+      return `${style.label} ${getDanceFamily(style.family)?.label ?? ''}`;
+    })
+    .join(' ');
+
   const haystack = normalizeSearchText(
     [
       event.title,
@@ -39,6 +50,7 @@ export function eventMatchesSearch(event: Event, query: string): boolean {
       event.description,
       event.editorial,
       profile,
+      danceText,
     ]
       .filter((value): value is string => Boolean(value))
       .join(' '),

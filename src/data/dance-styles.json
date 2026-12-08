@@ -1,0 +1,248 @@
+{
+  "families": [
+    {
+      "key": "SALAO",
+      "label": "Dança de salão",
+      "slug": "salao",
+      "title": "Dança de salão em Maceió: bailes, aulas e agenda — Agenda Maceió",
+      "description": "Bailes, aulas e encontros de dança de salão em Maceió: forró, bachata, salsa, samba de gafieira, zouk e mais.",
+      "intro": "Bailes, aulas e encontros de dança de salão em Maceió. Confira a agenda de forró, bachata, salsa, samba de gafieira, zouk e outros ritmos."
+    },
+    {
+      "key": "POPULAR",
+      "label": "Dança popular",
+      "slug": "popular",
+      "title": "Dança popular em Maceió: samba, frevo e agenda — Agenda Maceió",
+      "description": "Rodas de samba, frevo, coco e outras danças populares em Maceió: datas, locais e horários.",
+      "intro": "Danças populares e manifestações da cultura de Maceió: samba, frevo, coco e rodas que reúnem a cidade."
+    },
+    {
+      "key": "PALCO",
+      "label": "Dança de palco",
+      "slug": "palco",
+      "title": "Dança de palco em Maceió: espetáculos e agenda — Agenda Maceió",
+      "description": "Espetáculos e apresentações de ballet, dança contemporânea, jazz, flamenco e dança do ventre em Maceió.",
+      "intro": "Espetáculos, mostras e apresentações de dança de palco em Maceió: ballet, contemporâneo, jazz, flamenco e dança do ventre."
+    },
+    {
+      "key": "URBANA",
+      "label": "Dança urbana",
+      "slug": "urbana",
+      "title": "Dança urbana em Maceió: bailes e agenda — Agenda Maceió",
+      "description": "Bailes de charme, hip-hop e dança urbana em Maceió: datas, locais e horários.",
+      "intro": "Bailes e encontros de dança urbana em Maceió: charme, hip-hop e a cena que movimenta a cidade."
+    }
+  ],
+  "styles": [
+    {
+      "key": "FORRO",
+      "label": "Forró",
+      "slug": "forro",
+      "family": "SALAO",
+      "aliases": ["forró pé de serra", "forro pe de serra", "forrozinho", "forró", "forro"],
+      "title": "Forró em Maceió: bailes e aulas — Agenda Maceió",
+      "description": "Bailes, aulas e forrós em Maceió: veja datas, locais, horários e como participar.",
+      "intro": "Forró em Maceió: bailes, aulas e encontros de forró pé de serra e forró de salão na cidade."
+    },
+    {
+      "key": "SAMBA_GAFIEIRA",
+      "label": "Samba de gafieira",
+      "slug": "samba-de-gafieira",
+      "family": "SALAO",
+      "aliases": ["samba de gafieira", "gafieira"],
+      "title": "Samba de gafieira em Maceió: bailes e aulas — Agenda Maceió",
+      "description": "Bailes e aulas de samba de gafieira em Maceió: datas, locais e horários.",
+      "intro": "Samba de gafieira em Maceió: bailes, aulas e encontros para quem quer dançar a dois."
+    },
+    {
+      "key": "BACHATA",
+      "label": "Bachata",
+      "slug": "bachata",
+      "family": "SALAO",
+      "aliases": ["bachata sensual", "bachata"],
+      "title": "Bachata em Maceió: bailes e aulas — Agenda Maceió",
+      "description": "Bailes e aulas de bachata em Maceió: veja a agenda, os locais e os horários.",
+      "intro": "Bachata em Maceió: bailes, aulas e noites de dança para quem curte bachata tradicional e sensual."
+    },
+    {
+      "key": "SALSA",
+      "label": "Salsa",
+      "slug": "salsa",
+      "family": "SALAO",
+      "aliases": ["salsa"],
+      "title": "Salsa em Maceió: bailes e aulas — Agenda Maceió",
+      "description": "Bailes e aulas de salsa em Maceió: datas, locais e horários.",
+      "intro": "Salsa em Maceió: bailes, aulas e encontros de salsa para dançar a dois."
+    },
+    {
+      "key": "ZOUK",
+      "label": "Zouk",
+      "slug": "zouk",
+      "family": "SALAO",
+      "aliases": ["zouk lambada", "zouk"],
+      "title": "Zouk em Maceió: bailes e aulas — Agenda Maceió",
+      "description": "Bailes e aulas de zouk em Maceió: datas, locais e horários.",
+      "intro": "Zouk em Maceió: bailes, aulas e encontros de zouk e zouk lambada."
+    },
+    {
+      "key": "KIZOMBA",
+      "label": "Kizomba",
+      "slug": "kizomba",
+      "family": "SALAO",
+      "aliases": ["kizomba"],
+      "title": "Kizomba em Maceió: bailes e aulas — Agenda Maceió",
+      "description": "Bailes e aulas de kizomba em Maceió: datas, locais e horários.",
+      "intro": "Kizomba em Maceió: bailes, aulas e encontros de kizomba."
+    },
+    {
+      "key": "BOLERO",
+      "label": "Bolero",
+      "slug": "bolero",
+      "family": "SALAO",
+      "aliases": ["bolero"],
+      "title": "Bolero em Maceió: bailes e aulas — Agenda Maceió",
+      "description": "Bailes e aulas de bolero em Maceió: datas, locais e horários.",
+      "intro": "Bolero em Maceió: bailes, aulas e encontros de dança de salão."
+    },
+    {
+      "key": "TANGO",
+      "label": "Tango",
+      "slug": "tango",
+      "family": "SALAO",
+      "aliases": ["tango"],
+      "title": "Tango em Maceió: bailes e aulas — Agenda Maceió",
+      "description": "Bailes e aulas de tango em Maceió: datas, locais e horários.",
+      "intro": "Tango em Maceió: bailes, aulas e encontros de tango."
+    },
+    {
+      "key": "SOLTINHO",
+      "label": "Soltinho",
+      "slug": "soltinho",
+      "family": "SALAO",
+      "aliases": ["soltinho"],
+      "title": "Soltinho em Maceió: bailes e aulas — Agenda Maceió",
+      "description": "Bailes e aulas de soltinho em Maceió: datas, locais e horários.",
+      "intro": "Soltinho em Maceió: bailes, aulas e encontros de dança de salão."
+    },
+    {
+      "key": "ARROCHA",
+      "label": "Arrocha",
+      "slug": "arrocha",
+      "family": "SALAO",
+      "aliases": ["arrocha"],
+      "title": "Arrocha em Maceió: bailes e aulas — Agenda Maceió",
+      "description": "Bailes e aulas de arrocha em Maceió: datas, locais e horários.",
+      "intro": "Arrocha em Maceió: bailes, aulas e encontros para dançar a dois."
+    },
+    {
+      "key": "SAMBA",
+      "label": "Samba",
+      "slug": "samba",
+      "family": "POPULAR",
+      "aliases": ["samba de roda", "samba"],
+      "title": "Samba em Maceió: rodas e agenda — Agenda Maceió",
+      "description": "Rodas de samba e eventos de samba em Maceió: datas, locais e horários.",
+      "intro": "Samba em Maceió: rodas, bailes e encontros que celebram o samba."
+    },
+    {
+      "key": "COCO",
+      "label": "Coco",
+      "slug": "coco",
+      "family": "POPULAR",
+      "aliases": ["coco de roda", "coco"],
+      "title": "Coco em Maceió: rodas e agenda — Agenda Maceió",
+      "description": "Rodas de coco em Maceió: datas, locais e horários.",
+      "intro": "Coco de roda em Maceió: encontros e manifestações da cultura popular."
+    },
+    {
+      "key": "FREVO",
+      "label": "Frevo",
+      "slug": "frevo",
+      "family": "POPULAR",
+      "aliases": ["frevo"],
+      "title": "Frevo em Maceió: agenda e apresentações — Agenda Maceió",
+      "description": "Apresentações e eventos de frevo em Maceió: datas, locais e horários.",
+      "intro": "Frevo em Maceió: apresentações, cortejos e eventos da cultura popular."
+    },
+    {
+      "key": "BALLET",
+      "label": "Ballet",
+      "slug": "ballet",
+      "family": "PALCO",
+      "aliases": ["balé clássico", "bale classico", "ballet clássico", "ballet", "balé", "bale"],
+      "title": "Ballet em Maceió: espetáculos e agenda — Agenda Maceió",
+      "description": "Espetáculos e apresentações de ballet em Maceió: datas, locais e horários.",
+      "intro": "Ballet em Maceió: espetáculos, mostras e apresentações de ballet clássico."
+    },
+    {
+      "key": "CONTEMPORANEO",
+      "label": "Dança contemporânea",
+      "slug": "contemporaneo",
+      "family": "PALCO",
+      "aliases": ["dança contemporânea", "danca contemporanea", "contemporâneo", "contemporaneo"],
+      "title": "Dança contemporânea em Maceió: espetáculos — Agenda Maceió",
+      "description": "Espetáculos e mostras de dança contemporânea em Maceió: datas, locais e horários.",
+      "intro": "Dança contemporânea em Maceió: espetáculos, mostras e apresentações."
+    },
+    {
+      "key": "JAZZ",
+      "label": "Jazz",
+      "slug": "jazz",
+      "family": "PALCO",
+      "aliases": ["jazz dance", "jazz"],
+      "title": "Jazz em Maceió: espetáculos e agenda — Agenda Maceió",
+      "description": "Espetáculos e apresentações de jazz dance em Maceió: datas, locais e horários.",
+      "intro": "Jazz dance em Maceió: espetáculos, mostras e apresentações."
+    },
+    {
+      "key": "FLAMENCO",
+      "label": "Flamenco",
+      "slug": "flamenco",
+      "family": "PALCO",
+      "aliases": ["flamenco"],
+      "title": "Flamenco em Maceió: espetáculos e agenda — Agenda Maceió",
+      "description": "Espetáculos e apresentações de flamenco em Maceió: datas, locais e horários.",
+      "intro": "Flamenco em Maceió: espetáculos, mostras e apresentações."
+    },
+    {
+      "key": "DANCA_DO_VENTRE",
+      "label": "Dança do ventre",
+      "slug": "danca-do-ventre",
+      "family": "PALCO",
+      "aliases": ["dança do ventre", "danca do ventre"],
+      "title": "Dança do ventre em Maceió: espetáculos — Agenda Maceió",
+      "description": "Espetáculos e mostras de dança do ventre em Maceió: datas, locais e horários.",
+      "intro": "Dança do ventre em Maceió: espetáculos, mostras e apresentações."
+    },
+    {
+      "key": "HIP_HOP",
+      "label": "Hip-hop",
+      "slug": "hip-hop",
+      "family": "URBANA",
+      "aliases": ["hip hop", "hip-hop", "break dance", "breaking"],
+      "title": "Hip-hop em Maceió: bailes e agenda — Agenda Maceió",
+      "description": "Bailes, batalhas e eventos de hip-hop em Maceió: datas, locais e horários.",
+      "intro": "Hip-hop em Maceió: bailes, batalhas e encontros da cultura urbana."
+    },
+    {
+      "key": "CHARME",
+      "label": "Baile charme",
+      "slug": "charme",
+      "family": "URBANA",
+      "aliases": ["baile charme", "charme"],
+      "title": "Baile charme em Maceió: agenda — Agenda Maceió",
+      "description": "Bailes charme em Maceió: datas, locais e horários.",
+      "intro": "Baile charme em Maceió: encontros e bailes da cultura urbana."
+    },
+    {
+      "key": "PASSINHO",
+      "label": "Passinho",
+      "slug": "passinho",
+      "family": "URBANA",
+      "aliases": ["passinho"],
+      "title": "Passinho em Maceió: bailes e agenda — Agenda Maceió",
+      "description": "Bailes e encontros de passinho em Maceió: datas, locais e horários.",
+      "intro": "Passinho em Maceió: bailes e encontros de dança urbana."
+    }
+  ]
+}

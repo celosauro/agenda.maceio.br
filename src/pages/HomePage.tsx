@@ -4,6 +4,7 @@ import { SlidersHorizontal, X } from 'lucide-react';
 import {
   Header,
   CategoryFilter,
+  DanceStyleFilter,
   DateFilterBar,
   MobileFiltersSheet,
   EventList,
@@ -30,8 +31,12 @@ export function HomePage() {
     search,
     categories,
     dateFilter,
+    danceStyles,
+    danceStyleOptions,
+    danceFamilyOptions,
     setSearch,
     toggleCategory,
+    toggleDanceStyle,
     setDateFilter,
     clearFilters,
     hasActiveFilters,
@@ -57,6 +62,9 @@ export function HomePage() {
 
   const reducedMotion = useReducedMotion();
   const isSearching = search.trim().length > 0;
+  // O filtro de estilo só faz sentido com Dança selecionada ou com um link
+  // compartilhado que já traga `?dance=...`.
+  const showDanceFilter = categories.includes('DANCA') || danceStyles.length > 0;
   const resultsRef = useRef<HTMLElement>(null);
   const pendingSearchFocusRef = useRef<string | null>(null);
   const [searchFocusTick, setSearchFocusTick] = useState(0);
@@ -220,6 +228,18 @@ export function HomePage() {
           selectedCategories={categories}
           onCategoryToggle={toggleCategory}
         />
+
+        {showDanceFilter && (
+          <>
+            <div className="border-t border-gray-100 dark:border-slate-800" />
+            <DanceStyleFilter
+              selected={danceStyles}
+              onToggle={toggleDanceStyle}
+              styles={danceStyleOptions}
+              families={danceFamilyOptions}
+            />
+          </>
+        )}
       </div>
     </div>
   );
@@ -291,7 +311,7 @@ export function HomePage() {
                 </div>
 
                 <EventList
-                  key={`${search}|${categories.join(',')}|${dateFilter}`}
+                  key={`${search}|${categories.join(',')}|${danceStyles.join(',')}|${dateFilter}`}
                   events={filteredEvents}
                   isFiltered={hasActiveFilters}
                   onClearFilters={clearFilters}
@@ -322,7 +342,7 @@ export function HomePage() {
                   Na volta dos detalhes, a paginação já nasce expandida até o card
                   de origem, para ele existir no DOM e receber o foco. */}
               <EventList
-                key={`${search}|${categories.join(',')}|${dateFilter}`}
+                key={`${search}|${categories.join(',')}|${danceStyles.join(',')}|${dateFilter}`}
                 events={filteredEvents}
                 isFiltered={hasActiveFilters}
                 onClearFilters={clearFilters}
@@ -354,6 +374,18 @@ export function HomePage() {
                 selectedCategories={categories}
                 onCategoryToggle={toggleCategory}
               />
+
+              {showDanceFilter && (
+                <>
+                  <div className="border-t border-gray-100 dark:border-slate-800" />
+                  <DanceStyleFilter
+                    selected={danceStyles}
+                    onToggle={toggleDanceStyle}
+                    styles={danceStyleOptions}
+                    families={danceFamilyOptions}
+                  />
+                </>
+              )}
             </div>
           </MobileFiltersSheet>
 

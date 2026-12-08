@@ -15,6 +15,7 @@ import { AdSlot, CategoryBadge, EventCard, Footer, ThemeToggle } from '../compon
 import { CATEGORY_CONFIG } from '../types/event';
 import { usePageMeta } from '../hooks/usePageMeta';
 import { categoryPath } from '../utils/landingPages';
+import { DANCE_FORMAT_LABELS, danceStylePath, getDanceStyle } from '../utils/danceStyles';
 import { slugify } from '../utils/slug';
 
 const CITY_ONLY_LOCATIONS = new Set([
@@ -65,6 +66,26 @@ export function EventDetailsPage() {
   const isPast = event ? isPastEvent(event) : false;
   const eventSlug = event ? generateEventSlug(event.date, event.title) : null;
   const venueSlug = event ? slugify(event.location) : null;
+
+  // Só linkamos para páginas de estilo que a build estática realmente gera
+  // (2+ eventos futuros). Caso contrário o chip seria um link quebrado.
+  const publishedDanceStyleKeys = useMemo(() => {
+    const counts = new Map<string, number>();
+
+    for (const candidate of allEvents) {
+      if (candidate.category !== 'DANCA' || isPastEvent(candidate)) continue;
+      for (const key of new Set(candidate.danceStyles ?? [])) {
+        counts.set(key, (counts.get(key) ?? 0) + 1);
+      }
+    }
+
+    return new Set(
+      [...counts.entries()]
+        .filter(([, count]) => count >= 2)
+        .map(([key]) => key),
+    );
+  }, []);
+
   const venuePath = useMemo(() => {
     if (!event || !venueSlug || CITY_ONLY_LOCATIONS.has(venueSlug.replace(/-/g, ' '))) {
       return null;
@@ -160,6 +181,14 @@ export function EventDetailsPage() {
 
   const hasTickets = Boolean(event.ticketUrl) && !isPast;
 
+  const danceStyles = (event.danceStyles ?? [])
+    .map((key) => getDanceStyle(key))
+    .filter((style): style is NonNullable<typeof style> => Boolean(style));
+  const primaryDanceStyle = danceStyles[0];
+  const danceFormatLabel = event.danceFormat
+    ? DANCE_FORMAT_LABELS[event.danceFormat]
+    : null;
+
   return (
     <div
       id="detalhe-evento"
@@ -218,6 +247,23 @@ export function EventDetailsPage() {
                 {CATEGORY_CONFIG[event.category].label}
               </Link>
             </li>
+            {primaryDanceStyle && (
+              <>
+                <li aria-hidden="true">›</li>
+                <li>
+                  {publishedDanceStyleKeys.has(primaryDanceStyle.key) ? (
+                    <Link
+                      to={danceStylePath(primaryDanceStyle.key)}
+                      className="hover:text-sky-600 hover:underline dark:hover:text-sky-400"
+                    >
+                      {primaryDanceStyle.label}
+                    </Link>
+                  ) : (
+                    primaryDanceStyle.label
+                  )}
+                </li>
+              </>
+            )}
             <li aria-hidden="true">›</li>
             <li aria-current="page" className="min-w-0 truncate text-gray-700 dark:text-slate-200">
               {event.title}
@@ -262,6 +308,36 @@ export function EventDetailsPage() {
               <div className="mb-3">
                 <CategoryBadge category={event.category} size="md" />
               </div>
+
+              {/* Estilo e formato de dança */}
+              {(danceStyles.length > 0 || danceFormatLabel) && (
+                <ul className="mb-4 flex flex-wrap items-center gap-2" aria-label="Detalhes de dança">
+                  {danceStyles.map((style) => {
+                    const chipClass =
+                      'inline-flex min-h-11 items-center rounded-full border border-fuchsia-200 bg-fuchsia-50 px-3 text-sm font-medium text-fuchsia-900 transition-colors dark:border-fuchsia-900/60 dark:bg-fuchsia-950/40 dark:text-fuchsia-100';
+
+                    return (
+                      <li key={style.key}>
+                        {publishedDanceStyleKeys.has(style.key) ? (
+                          <Link
+                            to={danceStylePath(style.key)}
+                            className={`${chipClass} hover:border-fuchsia-300 hover:bg-fuchsia-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-fuchsia-400 dark:hover:bg-fuchsia-900/40`}
+                          >
+                            {style.label}
+                          </Link>
+                        ) : (
+                          <span className={chipClass}>{style.label}</span>
+                        )}
+                      </li>
+                    );
+                  })}
+                  {danceFormatLabel && (
+                    <li className="inline-flex min-h-11 items-center rounded-full border border-gray-200 bg-white px-3 text-sm font-medium text-gray-600 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-300">
+                      {danceFormatLabel}
+                    </li>
+                  )}
+                </ul>
+              )}
 
               {/* Crédito da fonte quando vier do Instagram */}
               {event.source === 'instagram' && (

@@ -765,7 +765,7 @@
     {
       "username": "espacodedancaitalomiguel",
       "culturalVenue": true,
-      "category": "SHOW",
+      "category": "DANCA",
       "name": "EDIM",
       "defaultLocation": "EDIM",
       "defaultAddress": "Maceió - AL",
@@ -777,7 +777,8 @@
     },
     {
       "username": "forrozinho_mcz",
-      "category": "SHOW",
+      "culturalVenue": true,
+      "category": "DANCA",
       "name": "ForróZinho",
       "defaultLocation": "ForróZinho",
       "defaultAddress": "Maceió - AL",

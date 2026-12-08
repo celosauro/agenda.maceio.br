@@ -135,3 +135,68 @@ test('prompt cobre carrossel, slides, uma entrada por data e perfis culturais', 
   assert.match(prompt, /Quantidade de slides\/imagens recebidos: 9/);
   assert.match(prompt, new RegExp(`no máximo ${MAX_EVENTS_PER_POST} eventos`));
 });
+
+test('preserva estilos de dança informados pelo Gemini', () => {
+  const result = normalizeExtractedEvents(
+    {
+      isCulturalEvent: true,
+      events: [
+        makeRawEvent({
+          title: 'Noite de ritmos',
+          category: 'DANCA',
+          date: '2026-12-11',
+          danceStyles: ['FORRO', 'BACHATA'],
+          danceFormat: 'BAILE',
+        }),
+      ],
+    },
+    teatro,
+    { slideCount: 1 },
+  );
+
+  assert.deepEqual(result.events[0].danceStyles, ['FORRO', 'BACHATA']);
+  assert.equal(result.events[0].danceFormat, 'BAILE');
+});
+
+test('deduz estilo e formato a partir do texto quando o Gemini omite', () => {
+  const result = normalizeExtractedEvents(
+    {
+      isCulturalEvent: true,
+      events: [
+        makeRawEvent({
+          title: 'Aulão de forró',
+          description: 'Aula de forró para iniciantes',
+          category: 'DANCA',
+          date: '2026-12-11',
+        }),
+      ],
+    },
+    teatro,
+    { slideCount: 1 },
+  );
+
+  assert.deepEqual(result.events[0].danceStyles, ['FORRO']);
+  assert.equal(result.events[0].danceFormat, 'AULA');
+});
+
+test('eventos fora de dança não recebem estilo', () => {
+  const result = normalizeExtractedEvents(
+    {
+      isCulturalEvent: true,
+      events: [
+        makeRawEvent({
+          title: 'Forró do Mercado',
+          category: 'SHOW',
+          date: '2026-12-11',
+          danceStyles: ['FORRO'],
+          danceFormat: 'BAILE',
+        }),
+      ],
+    },
+    teatro,
+    { slideCount: 1 },
+  );
+
+  assert.deepEqual(result.events[0].danceStyles, []);
+  assert.equal(result.events[0].danceFormat, null);
+});

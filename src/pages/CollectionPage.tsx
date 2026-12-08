@@ -11,6 +11,13 @@ import {
   getDatePage,
   type LandingPageCopy,
 } from '../utils/landingPages';
+import {
+  DANCE_FAMILIES,
+  DANCE_STYLES,
+  danceFamilyPath,
+  danceStylePath,
+  getDanceStyle,
+} from '../utils/danceStyles';
 import { slugify } from '../utils/slug';
 import { NotFoundPage } from './NotFoundPage';
 
@@ -31,6 +38,84 @@ function eventsForDate(pageKey: string): Event[] {
     default:
       return upcoming;
   }
+}
+
+/**
+ * Atalhos de estilo e família exibidos dentro da categoria Dança. Só lista o
+ * que tem evento futuro: nada de páginas vazias a partir daqui.
+ */
+function DanceStyleLinks() {
+  const { families, styles } = useMemo(() => {
+    const upcoming = upcomingEvents().filter((event) => event.category === 'DANCA');
+    const styleCounts = new Map<string, number>();
+    const familyCounts = new Map<string, number>();
+
+    for (const event of upcoming) {
+      const seenStyles = new Set(event.danceStyles ?? []);
+      const seenFamilies = new Set<string>();
+
+      for (const key of seenStyles) {
+        styleCounts.set(key, (styleCounts.get(key) ?? 0) + 1);
+        const family = getDanceStyle(key)?.family;
+        if (family) seenFamilies.add(family);
+      }
+
+      for (const family of seenFamilies) {
+        familyCounts.set(family, (familyCounts.get(family) ?? 0) + 1);
+      }
+    }
+
+    return {
+      families: DANCE_FAMILIES.filter(
+        (family) => (familyCounts.get(family.key) ?? 0) >= 2,
+      ).map((family) => ({ family, count: familyCounts.get(family.key) ?? 0 })),
+      styles: DANCE_STYLES.filter(
+        (style) => (styleCounts.get(style.key) ?? 0) >= 2,
+      ).map((style) => ({ style, count: styleCounts.get(style.key) ?? 0 })),
+    };
+  }, []);
+
+  if (families.length === 0 && styles.length === 0) return null;
+
+  return (
+    <section className="mt-8 border-t border-gray-200 pt-6 dark:border-slate-800">
+      <h2 className="text-sm font-semibold uppercase tracking-wide text-gray-500 dark:text-slate-400">
+        Estilos de dança
+      </h2>
+
+      {families.length > 0 && (
+        <nav aria-label="Famílias de dança" className="mt-3 flex flex-wrap gap-2">
+          {families.map(({ family, count }) => (
+            <Link
+              key={family.key}
+              to={danceFamilyPath(family.key)}
+              className="inline-flex min-h-11 items-center gap-2 rounded-full border border-fuchsia-200 bg-fuchsia-50 px-4 text-sm font-medium text-fuchsia-900 hover:border-fuchsia-300 hover:bg-fuchsia-100 dark:border-fuchsia-900/60 dark:bg-fuchsia-950/40 dark:text-fuchsia-100"
+            >
+              {family.label}
+              <span className="rounded-full bg-white/70 px-1.5 text-xs font-bold text-fuchsia-800 dark:bg-fuchsia-900/60 dark:text-fuchsia-100">
+                {count}
+              </span>
+            </Link>
+          ))}
+        </nav>
+      )}
+
+      {styles.length > 0 && (
+        <nav aria-label="Estilos de dança" className="mt-3 flex flex-wrap gap-2">
+          {styles.map(({ style, count }) => (
+            <Link
+              key={style.key}
+              to={danceStylePath(style.key)}
+              className="inline-flex min-h-11 items-center gap-2 rounded-lg border border-gray-200 bg-white px-3 text-sm text-gray-700 hover:border-fuchsia-300 hover:text-fuchsia-800 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-300 dark:hover:border-fuchsia-600 dark:hover:text-fuchsia-200"
+            >
+              {style.label}
+              <span className="text-xs text-gray-400 dark:text-slate-500">{count}</span>
+            </Link>
+          ))}
+        </nav>
+      )}
+    </section>
+  );
 }
 
 interface CollectionPageProps {
@@ -169,6 +254,8 @@ function CollectionPage({ page, events, venueAddress }: CollectionPageProps) {
             ))}
           </nav>
         </section>
+
+        {page.key === 'DANCA' && <DanceStyleLinks />}
       </main>
 
       <Footer backLink mobileBar="none" />
@@ -192,6 +279,79 @@ export function CategoryCollectionPage() {
   const events = upcomingEvents().filter((event) => event.category === category);
 
   return <CollectionPage page={page} events={events} />;
+}
+
+/**
+ * Página de um estilo de dança (ex.: `/categorias/danca/forro/`).
+ *
+ * A categoria continua sendo `DANCA`; o estilo é um recorte secundário. A
+ * página só existe quando o registro conhece o estilo.
+ */
+export function DanceStyleCollectionPage() {
+  const { slug } = useParams<{ slug: string }>();
+  const style = DANCE_STYLES.find((item) => item.slug === slug);
+  if (!style) return <NotFoundPage />;
+
+  const events = upcomingEvents().filter(
+    (event) => event.category === 'DANCA' && (event.danceStyles ?? []).includes(style.key),
+  );
+
+  const page: LandingPageCopy = {
+    key: `dance-style:${style.key}`,
+    slug: style.slug,
+    path: `/categorias/danca/${style.slug}/`,
+    shortLabel: style.label,
+    h1: `${style.label} em Maceió`,
+    title: style.title,
+    description: style.description,
+    intro: style.intro,
+  };
+
+  return <CollectionPage page={page} events={events} />;
+}
+
+/**
+ * Página de uma família de dança (ex.: `/categorias/danca/salao/`). Agrupa os
+ * estilos da família; "Dança de salão" é um recorte, não uma categoria.
+ */
+export function DanceFamilyCollectionPage() {
+  const { slug } = useParams<{ slug: string }>();
+  const family = DANCE_FAMILIES.find((item) => item.slug === slug);
+  if (!family) return <NotFoundPage />;
+
+  const familyStyles = new Set(
+    DANCE_STYLES.filter((style) => style.family === family.key).map((style) => style.key),
+  );
+  const events = upcomingEvents().filter(
+    (event) =>
+      event.category === 'DANCA' &&
+      (event.danceStyles ?? []).some((key) => familyStyles.has(key)),
+  );
+
+  const page: LandingPageCopy = {
+    key: `dance-family:${family.key}`,
+    slug: family.slug,
+    path: `/categorias/danca/${family.slug}/`,
+    shortLabel: family.label,
+    h1: `${family.label} em Maceió`,
+    title: family.title,
+    description: family.description,
+    intro: family.intro,
+  };
+
+  return <CollectionPage page={page} events={events} />;
+}
+
+/**
+ * Resolve o slug de dança: primeiro estilo, depois família. Assim uma única
+ * rota atende `/categorias/danca/forro/` e `/categorias/danca/salao/`.
+ */
+export function DanceCollectionPage() {
+  const { slug } = useParams<{ slug: string }>();
+  if (DANCE_STYLES.some((style) => style.slug === slug)) {
+    return <DanceStyleCollectionPage />;
+  }
+  return <DanceFamilyCollectionPage />;
 }
 
 export function VenueCollectionPage() {

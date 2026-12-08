@@ -1,10 +1,18 @@
 import { EventCategory, CATEGORY_CONFIG } from '../types/event';
 import type { DateFilter } from '../types/event';
+import type { DanceFilterOption } from '../hooks/useEventFilters';
 import { DATE_FILTERS } from '../utils/dateFilters';
 
 interface CategoryFilterProps {
   selectedCategories: EventCategory[];
   onCategoryToggle: (category: EventCategory) => void;
+}
+
+interface DanceStyleFilterProps {
+  selected: string[];
+  onToggle: (value: string) => void;
+  styles: DanceFilterOption[];
+  families: DanceFilterOption[];
 }
 
 interface DateFilterBarProps {
@@ -83,6 +91,70 @@ export function CategoryFilter({
             </button>
           );
         })}
+      </div>
+    </fieldset>
+  );
+}
+
+/**
+ * Chips de estilo de dança. Só aparecem quando há evento futuro com estilo
+ * identificado; a família é um atalho exibido apenas quando agrega 2+ eventos,
+ * para não duplicar um único estilo.
+ */
+export function DanceStyleFilter({
+  selected,
+  onToggle,
+  styles,
+  families,
+}: DanceStyleFilterProps) {
+  if (styles.length === 0) return null;
+
+  const visibleFamilies = families.filter((family) => family.count >= 2);
+
+  const renderChip = (option: DanceFilterOption, hint: string) => {
+    const isSelected = selected.includes(option.value);
+
+    return (
+      <button
+        key={option.value}
+        type="button"
+        onClick={() => onToggle(option.value)}
+        aria-pressed={isSelected}
+        className={`
+          inline-flex min-h-11 items-center gap-2 rounded-full border px-4 text-sm font-medium transition-colors
+          focus:outline-none focus-visible:ring-2 focus-visible:ring-sky-400 focus-visible:ring-offset-2 dark:focus-visible:ring-offset-slate-950
+          ${
+            isSelected
+              ? 'border-fuchsia-500 bg-fuchsia-500 text-white'
+              : 'border-gray-200 bg-white text-fuchsia-800 hover:border-fuchsia-300 hover:bg-fuchsia-50 dark:border-slate-700 dark:bg-slate-900 dark:text-fuchsia-200 dark:hover:border-fuchsia-600 dark:hover:bg-fuchsia-900/20'
+          }
+        `}
+      >
+        {option.label}
+        <span
+          className={`rounded-full px-1.5 text-xs font-bold ${
+            isSelected ? 'bg-white/25' : 'bg-fuchsia-100 text-fuchsia-800 dark:bg-fuchsia-900/40 dark:text-fuchsia-100'
+          }`}
+        >
+          {option.count}
+        </span>
+        <span className="sr-only">{hint}</span>
+      </button>
+    );
+  };
+
+  return (
+    <fieldset>
+      <legend className="mb-3 text-sm font-semibold text-gray-700 dark:text-slate-300">
+        Estilo de dança
+      </legend>
+      <div
+        className="flex flex-wrap gap-2"
+        role="group"
+        aria-label="Filtrar por estilo de dança"
+      >
+        {visibleFamilies.map((family) => renderChip(family, 'eventos nesta família de dança'))}
+        {styles.map((style) => renderChip(style, 'eventos neste estilo de dança'))}
       </div>
     </fieldset>
   );

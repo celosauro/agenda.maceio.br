@@ -4,6 +4,13 @@
 import fs from 'fs';
 import path from 'path';
 
+import {
+  detectDanceFormat,
+  detectDanceStyles,
+  normalizeDanceFormat,
+  normalizeDanceStyles,
+} from './dance-styles.js';
+
 const MACEIO_TZ = 'America/Maceio';
 const IMAGE_PREFIX = '/images/instagram/';
 
@@ -68,11 +75,25 @@ export function normalizeEvent(raw, { item, profile, extraction, index = 0 }) {
   const date = normalizeDate(raw.date, time);
   const username = profile?.username || item?.ownerUsername || 'desconhecido';
   const mediaId = sanitizeId(item?.id || item?.shortCode || 'sem-id');
+  const category = raw.category || profile?.category || 'SHOW';
+
+  // Estilo e formato só existem em eventos de dança classificados como tal.
+  // O estilo nunca é herdado do perfil.
+  const danceText = `${raw.title || ''} ${raw.description || ''}`;
+  const isDance = category === 'DANCA';
+  let danceStyles = isDance ? normalizeDanceStyles(raw.danceStyles) : [];
+  if (isDance && danceStyles.length === 0) {
+    danceStyles = detectDanceStyles(danceText);
+  }
+  const danceFormat = isDance
+    ? normalizeDanceFormat(raw.danceFormat) || detectDanceFormat(danceText)
+    : null;
 
   return {
     id: `ig-${sanitizeId(username)}-${mediaId}-${index}`,
     title: (raw.title || '').trim(),
-    category: raw.category || profile?.category || 'SHOW',
+    category,
+    ...(isDance ? { danceStyles, danceFormat } : {}),
     thumbnail: raw.thumbnail || '',
     date,
     time: time || null,

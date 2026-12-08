@@ -81,7 +81,11 @@
     "sourceUsername": "simbora_dancar_mcz",
     "sourceUrl": "https://www.instagram.com/p/Db4Yqz9Ng0b/",
     "mediaType": "Image",
-    "extraction": "gemini"
+    "extraction": "gemini",
+    "danceStyles": [
+      "BACHATA"
+    ],
+    "danceFormat": "BAILE"
   },
   {
     "id": "ig-simbora_dancar_mcz-3961024367394426139-1",
@@ -123,7 +127,9 @@
     "sourceUsername": "simbora_dancar_mcz",
     "sourceUrl": "https://www.instagram.com/p/Db4Yqz9Ng0b/",
     "mediaType": "Image",
-    "extraction": "gemini"
+    "extraction": "gemini",
+    "danceStyles": [],
+    "danceFormat": "BAILE"
   },
   {
     "id": "ig-simbora_dancar_mcz-3961024367394426139-3",
@@ -144,7 +150,11 @@
     "sourceUsername": "simbora_dancar_mcz",
     "sourceUrl": "https://www.instagram.com/p/Db4Yqz9Ng0b/",
     "mediaType": "Image",
-    "extraction": "gemini"
+    "extraction": "gemini",
+    "danceStyles": [
+      "BACHATA"
+    ],
+    "danceFormat": "BAILE"
   },
   {
     "id": "ig-simbora_dancar_mcz-3961024367394426139-4",
@@ -186,7 +196,11 @@
     "sourceUsername": "simbora_dancar_mcz",
     "sourceUrl": "https://www.instagram.com/p/Db4Yqz9Ng0b/",
     "mediaType": "Image",
-    "extraction": "gemini"
+    "extraction": "gemini",
+    "danceStyles": [
+      "BACHATA"
+    ],
+    "danceFormat": "BAILE"
   },
   {
     "id": "ig-villafarol-4010708863938577778-0",
@@ -291,7 +305,11 @@
     "sourceUsername": "simbora_dancar_mcz",
     "sourceUrl": "https://www.instagram.com/p/Db4Yqz9Ng0b/",
     "mediaType": "Image",
-    "extraction": "gemini"
+    "extraction": "gemini",
+    "danceStyles": [
+      "BACHATA"
+    ],
+    "danceFormat": "BAILE"
   },
   {
     "id": "ig-tapanacebeertruck-4029792373098222375-0",
@@ -2275,7 +2293,7 @@
   {
     "id": "ig-forrozinho_mcz-4045488369454248233-0",
     "title": "É AMANHÃ!",
-    "category": "SHOW",
+    "category": "DANCA",
     "thumbnail": "/images/instagram/2026-12-05-forrozinho_mcz-4045488369454248233.jpg",
     "date": "2026-12-06T17:00:00",
     "time": "17:00",
@@ -2291,7 +2309,11 @@
     "sourceUsername": "forrozinho_mcz",
     "sourceUrl": "https://www.instagram.com/p/Dgkdjz0S3Ep/",
     "mediaType": "Video",
-    "extraction": "heuristic"
+    "extraction": "heuristic",
+    "danceStyles": [
+      "FORRO"
+    ],
+    "danceFormat": "BAILE"
   },
   {
     "id": "ig-confraria_do_rei_-4046193601905378551-0",
@@ -2355,7 +2377,11 @@
     "sourceUrl": "https://www.instagram.com/p/DgZ7gFfqPiF/",
     "mediaType": "Sidecar",
     "sourceSlide": 3,
-    "extraction": "gemini"
+    "extraction": "gemini",
+    "danceStyles": [
+      "DANCA_DO_VENTRE"
+    ],
+    "danceFormat": "MOSTRA"
   },
   {
     "id": "ig-forrozinho_mcz-4042686645601505028-0",
@@ -2726,7 +2752,7 @@
   {
     "id": "ig-forrozinho_mcz-4046990058996521068-0",
     "title": "lá no Corredor Vera Arruda",
-    "category": "SHOW",
+    "category": "DANCA",
     "thumbnail": "/images/instagram/2026-12-07-forrozinho_mcz-4046990058996521068.jpg",
     "date": "2026-12-08T19:30:00",
     "time": "19:30",
@@ -2743,7 +2769,11 @@
     "sourceUrl": "https://www.instagram.com/p/DgpzARMBlhs/",
     "mediaType": "Image",
     "sourceSlide": null,
-    "extraction": "heuristic"
+    "extraction": "heuristic",
+    "danceStyles": [
+      "FORRO"
+    ],
+    "danceFormat": "BAILE"
   },
   {
     "id": "ig-mutum-br-4045675946502727412-0",
@@ -2806,7 +2836,11 @@
     "sourceUsername": "simbora_dancar_mcz",
     "sourceUrl": "https://www.instagram.com/p/Db4Yqz9Ng0b/",
     "mediaType": "Image",
-    "extraction": "gemini"
+    "extraction": "gemini",
+    "danceStyles": [
+      "BACHATA"
+    ],
+    "danceFormat": "BAILE"
   },
   {
     "id": "ig-rexjazzbar-4046312896252228537-0",
@@ -3021,7 +3055,11 @@
     "sourceUrl": "https://www.instagram.com/p/Dgp_oYaqDtb/",
     "mediaType": "Image",
     "sourceSlide": 1,
-    "extraction": "gemini"
+    "extraction": "gemini",
+    "danceStyles": [
+      "FORRO"
+    ],
+    "danceFormat": "AULA"
   },
   {
     "id": "ig-mercadodasartes31-4047045592095406939-3",
@@ -3300,7 +3338,9 @@
     "sourceUrl": "https://www.instagram.com/p/DggXEcaCAPA/",
     "mediaType": "Video",
     "extraction": "heuristic",
-    "sourceSlide": null
+    "sourceSlide": null,
+    "danceStyles": [],
+    "danceFormat": "BAILE"
   },
   {
     "id": "ig-rexjazzbar-4047040559710533411-0",

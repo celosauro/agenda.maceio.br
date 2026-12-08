@@ -13,6 +13,12 @@ export const EventCategory = {
 
 export type EventCategory = typeof EventCategory[keyof typeof EventCategory];
 
+/**
+ * Formato principal de um evento de dança. O estilo vem de
+ * `src/data/dance-styles.json`; o formato descreve como o evento acontece.
+ */
+export type DanceFormat = 'BAILE' | 'AULA' | 'MOSTRA' | 'ESPETACULO' | 'FESTIVAL';
+
 // Configuração de cada categoria com label e cores
 // Cores pastel com texto escuro para garantir contraste WCAG AA (4.5:1)
 export interface CategoryConfig {
@@ -88,6 +94,14 @@ export interface Event {
   id: string;
   title: string;
   category: EventCategory;
+  /**
+   * Estilos de dança do evento, como chaves de `src/data/dance-styles.json`
+   * (ex.: `FORRO`, `BACHATA`). Só existe para eventos de dança com evidência
+   * explícita; nunca é herdado do perfil.
+   */
+  danceStyles?: string[];
+  /** Formato principal do evento de dança (baile, aula, mostra…). */
+  danceFormat?: DanceFormat | null;
   thumbnail?: string;
   date: string; // ISO 8601 format: "2026-02-15T19:00:00" ou "2026-02-15"
   time?: string | null;

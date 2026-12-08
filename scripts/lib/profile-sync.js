@@ -24,7 +24,14 @@ const CATEGORY_RULES = [
   [/\bstand[- ]?up\b|\bcomedy\b|\bcomedia\b|\bhumor\b/, 'STANDUP'],
   [/\bteatro\b|\btheater\b|\btheatre\b|\bpeca\b|\bespetaculo\b/, 'TEATRO'],
   [/\bcinema\b|\bmovie\b|\bfilm\b|\bfilme\b/, 'CINEMA'],
-  [/\bdanca\b|\bdance\b|\bbale\b|\bballet\b/, 'DANCA'],
+  // Ritmo + contexto de dança no perfil ("Bailes de Forró", "Aulas de Samba"
+  // etc.) indica espaço de dança. O perfil guarda apenas `DANCA`; o estilo é
+  // sempre extraído do evento, nunca do perfil.
+  [
+    /\b(aula|aulas|aulao|baile|bailes|social|danca|dancas|dancar|pista)\b[\s\S]*\b(forro|samba|bachata|salsa|zouk|kizomba|tango|bolero|charme|arrocha|soltinho)\b|\b(forro|samba|bachata|salsa|zouk|kizomba|tango|bolero|charme|arrocha|soltinho)\b[\s\S]*\b(aula|aulas|aulao|baile|bailes|social|danca|dancas|dancar|pista)\b/,
+    'DANCA',
+  ],
+  [/\bdanc|\bdance\b|\bbale\b|\bballet\b/, 'DANCA'],
   [/\bmuseu\b|\bmuseum\b|\bgaleria\b|\bgallery\b|\bexposicao\b|\bart gallery\b/, 'EXPOSICAO'],
   [/\bfestival\b/, 'FESTIVAL'],
   [/\bboate\b|\bnight ?club\b|\bbalada\b|\bclubs?\b|\bfesta\b/, 'SHOW'],

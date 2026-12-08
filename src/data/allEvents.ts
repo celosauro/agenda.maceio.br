@@ -1,8 +1,10 @@
-import type { Event } from '../types/event';
+import type { DanceFormat, Event } from '../types/event';
 import instagramEvents from './instagram-events.json';
 import editorialNotes from './editorial-notes.json';
 import editorialTitles from './editorial-titles.json';
 import hiddenEventIds from './hidden-event-ids.json';
+import categoryOverrides from './category-overrides.json';
+import danceStyleOverrides from './dance-style-overrides.json';
 import instagramProfiles from '../../scripts/instagram-profiles.json';
 
 // Atenção: scripts/lib/events.mjs replica esta normalização/dedupe para as
@@ -10,6 +12,16 @@ import instagramProfiles from '../../scripts/instagram-profiles.json';
 const EDITORIAL_NOTES = editorialNotes as Record<string, string>;
 const EDITORIAL_TITLES = editorialTitles as Record<string, string>;
 const HIDDEN_EVENT_IDS = new Set(hiddenEventIds as string[]);
+
+// Curadoria manual vence a classificação automática. Chaves são `event.id`.
+const CATEGORY_OVERRIDES = categoryOverrides as Record<string, Event['category']>;
+
+interface DanceOverride {
+  styles?: string[];
+  format?: DanceFormat | null;
+}
+
+const DANCE_OVERRIDES = danceStyleOverrides as Record<string, DanceOverride>;
 
 // Nome de exibição usado na busca textual. O JSON de perfis é atualizado pelo
 // workflow de sincronização; o handle continua sendo o fallback.
@@ -38,9 +50,20 @@ function normalizeDate(date: string, time?: string | null): string {
 
 function normalizeEvent(event: Event, source: Event['source']): Event {
   const timeFromDate = event.date.match(/T(\d{2}:\d{2})/)?.[1] ?? null;
+  const category = CATEGORY_OVERRIDES[event.id] ?? event.category;
+  const dance = DANCE_OVERRIDES[event.id];
 
   return {
     ...event,
+    category,
+    // Só eventos de dança carregam estilo/formato; o estilo nunca é herdado
+    // do perfil nem aplicado a outras categorias.
+    ...(category === 'DANCA'
+      ? {
+          danceStyles: dance?.styles ?? event.danceStyles ?? [],
+          danceFormat: dance?.format ?? event.danceFormat ?? null,
+        }
+      : {}),
     date: normalizeDate(event.date, event.time),
     time: event.time ?? timeFromDate,
     source: event.source ?? source,

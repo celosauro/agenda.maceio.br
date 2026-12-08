@@ -110,7 +110,8 @@ export const NIGHT_START_HOUR = 18;
 
 /**
  * Categorias cujos eventos podem se estender pela madrugada do dia seguinte.
- * Teatro, stand-up, exposição, cinema e dança encerram à meia-noite.
+ * Teatro, stand-up, exposição e cinema encerram à meia-noite. Bailes e festas
+ * de dança seguem a mesma regra de shows e barzinhos: podem avançar.
  * Mantém os valores de `EventCategory` (src/types/event.ts) como strings para
  * que este módulo continue sem imports e rode direto nos testes com node.
  */
@@ -118,6 +119,7 @@ export const MADRUGADA_CATEGORIES: ReadonlySet<string> = new Set([
   'BARZINHO',
   'SHOW',
   'FESTIVAL',
+  'DANCA',
 ]);
 
 /** Uma data é "madrugada" entre 00:00 e 05:59. */

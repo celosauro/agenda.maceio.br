@@ -5,6 +5,7 @@ import { CalendarDays, MapPin, Share2 } from 'lucide-react';
 import type { Event } from '../types/event';
 import { CategoryBadge } from './CategoryBadge';
 import { EventImage } from './EventImage';
+import { getDanceStyle } from '../utils/danceStyles';
 import { eventShareImageUrl, shareEvent } from '../utils/share';
 import { saveLastVisited } from '../utils/lastVisited';
 import {
@@ -24,6 +25,33 @@ interface EventCardProps {
 
 function shareUrlFor(eventUrl: string): string {
   return `${window.location.origin}${eventUrl}`;
+}
+
+/**
+ * Chips de estilo de dança (no máximo dois). Ficam como texto no card: o
+ * conteúdo principal já é um link para o evento, e link dentro de link não é
+ * válido.
+ */
+function DanceStyleChips({ styles }: { styles?: string[] }) {
+  const resolved = (styles ?? [])
+    .map((key) => getDanceStyle(key))
+    .filter((style): style is NonNullable<typeof style> => Boolean(style))
+    .slice(0, 2);
+
+  if (resolved.length === 0) return null;
+
+  return (
+    <ul className="mb-3 flex flex-wrap gap-1.5" aria-label="Estilos de dança">
+      {resolved.map((style) => (
+        <li
+          key={style.key}
+          className="rounded-full border border-fuchsia-200 bg-fuchsia-50 px-2 py-0.5 text-[11px] font-medium text-fuchsia-900 dark:border-fuchsia-900/60 dark:bg-fuchsia-950/40 dark:text-fuchsia-100"
+        >
+          {style.label}
+        </li>
+      ))}
+    </ul>
+  );
 }
 
 /**
@@ -91,6 +119,8 @@ export function EventCard({ event, variant = 'default', priority = false }: Even
                   {event.title}
                 </h3>
               </Link>
+
+              <DanceStyleChips styles={event.danceStyles} />
               
               <div className="flex items-center gap-2 text-gray-600 mb-2 dark:text-slate-300">
                 <CalendarDays className="w-4 h-4 text-sky-600" />
@@ -189,6 +219,8 @@ export function EventCard({ event, variant = 'default', priority = false }: Even
           <h3 className="text-base font-bold text-gray-900 group-hover:text-sky-600 transition-colors line-clamp-2 min-h-[2.6em] mb-3 dark:text-slate-100 dark:group-hover:text-sky-400">
             {event.title}
           </h3>
+
+          <DanceStyleChips styles={event.danceStyles} />
 
           <div className="space-y-2 mt-auto">
             <div className="flex items-center gap-2 text-gray-600 dark:text-slate-300">

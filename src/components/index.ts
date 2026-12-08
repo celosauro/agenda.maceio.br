@@ -1,7 +1,7 @@
 export { Header } from './Header';
 export { Footer } from './Footer';
 export { Wordmark, BrandMark } from './Wordmark';
-export { CategoryFilter, DateFilterBar } from './FilterBar';
+export { CategoryFilter, DanceStyleFilter, DateFilterBar } from './FilterBar';
 export { MobileFiltersSheet } from './MobileFiltersSheet';
 export { EventCard } from './EventCard';
 export { FeaturedCarousel } from './FeaturedCarousel';

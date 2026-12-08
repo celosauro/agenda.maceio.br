@@ -5,6 +5,11 @@
  * Quando data ou título não são encontrados, o pipeline marca o item como
  * `needsGemini` e o extrator multimodal assume.
  */
+import {
+  detectDanceFormat,
+  detectDanceStyles,
+  hasDanceEvidence,
+} from './dance-styles.js';
 
 const MACEIO_TZ = 'America/Maceio';
 const MACEIO_OFFSET = '-03:00';
@@ -53,7 +58,7 @@ const EMOJI_RE =
   /[\u{1F000}-\u{1FAFF}\u{2600}-\u{27BF}\u{2B00}-\u{2BFF}\u{FE0F}\u{200D}\u{20E3}]/gu;
 
 const EVENT_SIGNAL_RE =
-  /\b(show|evento|festa|pagode|forro|samba|teatro|peca|festival|stand|comedia|exposicao|cinema|danca|ingresso|entrada|atracao|apresentacao|lote|aberto|programacao|flyer|agenda|sexta|sabado|domingo|segunda|terca|quarta|quinta|hoje|amanha|dia \d|as \d+h)\b/;
+  /\b(show|evento|festa|pagode|forro|samba|teatro|peca|festival|stand|comedia|exposicao|cinema|danca|dancar|dancando|baile|ingresso|entrada|atracao|apresentacao|lote|aberto|programacao|flyer|agenda|sexta|sabado|domingo|segunda|terca|quarta|quinta|hoje|amanha|dia \d|as \d+h)\b/;
 
 const TITLE_SKIP_RE =
   /^(r\$|gratuito|gratis|entrada|ingressos?|informacoes|informacao|link na bio|siga|compartilhe|programacao|confira|cardapio|menu)\b/i;
@@ -433,14 +438,19 @@ export function extractPrice(normalizedText) {
 /**
  * Detecta a categoria a partir de palavras-chave. Mantém a categoria do
  * perfil quando não há um sinal forte de outra categoria.
+ *
+ * A dança é avaliada primeiro: "espetáculo de dança" e "mostra de dança" são
+ * Dança, não Teatro nem Exposição. Nomes de dança isolados não bastam — é
+ * preciso contexto (aula, baile, dançar, mostra, espetáculo) para não
+ * transformar show de forró em Dança.
  */
 export function detectCategory(normalizedText, defaultCategory = 'SHOW') {
+  if (hasDanceEvidence(normalizedText)) return 'DANCA';
   if (/\bstand[- ]?up\b|\bcomedia\b/.test(normalizedText)) return 'STANDUP';
   if (/\bteatro\b|\bpeca\b|\bespetaculo\b/.test(normalizedText)) return 'TEATRO';
   if (/\bfestival\b/.test(normalizedText)) return 'FESTIVAL';
   if (/\bexposicao\b|\bmostra\b/.test(normalizedText)) return 'EXPOSICAO';
   if (/\bcinema\b|\bfilme\b|\bsessao\b/.test(normalizedText)) return 'CINEMA';
-  if (/\bdanca\b|\bbale\b/.test(normalizedText)) return 'DANCA';
   return defaultCategory || 'SHOW';
 }
 
@@ -560,9 +570,15 @@ export function parseCaption(item, profile = {}) {
   const address = profile?.defaultAddress || '';
   const category = detectCategory(matchText, profile.category);
 
+  // Estilo/formato só existem quando o evento é de dança: a categoria do
+  // perfil não transfere estilo para o evento.
+  const danceStyles = category === 'DANCA' ? detectDanceStyles(matchText) : [];
+
   const event = {
     title,
     category,
+    danceStyles,
+    danceFormat: category === 'DANCA' ? detectDanceFormat(matchText) : null,
     date: timeForEvent ? `${date}T${timeForEvent}:00` : date,
     time: timeForEvent,
     description: buildDescription(caption) || caption,

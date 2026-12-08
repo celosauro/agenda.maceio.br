@@ -35,7 +35,7 @@ export const MADRUGADA_CUTOFF_HOUR = 6;
 export const NIGHT_START_HOUR = 18;
 
 /** Categorias que podem se estender pela madrugada (espelha src/utils/date.ts). */
-export const MADRUGADA_CATEGORIES = new Set(['BARZINHO', 'SHOW', 'FESTIVAL']);
+export const MADRUGADA_CATEGORIES = new Set(['BARZINHO', 'SHOW', 'FESTIVAL', 'DANCA']);
 
 /** Hora atual (0-23) no fuso de Maceió. */
 export function hourInMaceio(now = new Date()) {
@@ -209,6 +209,8 @@ export function buildEvents(root = process.cwd()) {
   const editorial = readJson(root, 'src/data/editorial-notes.json');
   const editorialTitles = readJson(root, 'src/data/editorial-titles.json');
   const hiddenEventIds = new Set(readJson(root, 'src/data/hidden-event-ids.json'));
+  const categoryOverrides = readJson(root, 'src/data/category-overrides.json');
+  const danceOverrides = readJson(root, 'src/data/dance-style-overrides.json');
 
   const merged = [];
   const seen = new Set();
@@ -216,8 +218,19 @@ export function buildEvents(root = process.cwd()) {
   for (const raw of instagram) {
     if (hiddenEventIds.has(raw.id)) continue;
 
+    const category = categoryOverrides[raw.id] || raw.category;
+    const dance = danceOverrides[raw.id];
+
     const event = {
       ...raw,
+      category,
+      // Mesma regra de src/data/allEvents.ts: estilo/formato só em Dança.
+      ...(category === 'DANCA'
+        ? {
+            danceStyles: dance?.styles ?? raw.danceStyles ?? [],
+            danceFormat: dance?.format ?? raw.danceFormat ?? null,
+          }
+        : {}),
       source: raw.source || 'instagram',
       date: normalizeDate(raw.date, raw.time),
       time: raw.time ?? (raw.date.match(/T(\d{2}:\d{2})/)?.[1] ?? null),

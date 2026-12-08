@@ -15,10 +15,12 @@ export const CULTURAL_CATEGORIES = new Set([
   'DANCA',
 ]);
 
-// "Programação", "agenda", "temporada" etc. indicam que o post pode listar
-// vários eventos, mesmo quando a legenda não traz uma data explícita.
+// "Programação", "agenda", "temporada", "baile" etc. indicam que o post pode
+// listar vários eventos, mesmo quando a legenda não traz uma data explícita.
+// Termos de dança também entram: perfis de baile costumam publicar a agenda em
+// carrossel, e o Gemini lê os slides com mais precisão que o parser.
 const PROGRAMMING_RE =
-  /\b(programacao|agenda|temporada|grade|calendario|atracoes|mostra|festival|exposicao|espetaculo|sessao|confira|divulgacao)\b/;
+  /\b(programacao|agenda|temporada|grade|calendario|atracoes|mostra|festival|exposicao|espetaculo|sessao|confira|divulgacao|danca|dancar|baile|aulao)\b/;
 
 function normalizeText(value = '') {
   return String(value)

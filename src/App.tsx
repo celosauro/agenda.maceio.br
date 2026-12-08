@@ -21,6 +21,9 @@ const CategoryCollectionPage = lazy(() =>
 const VenueCollectionPage = lazy(() =>
   import('./pages/CollectionPage').then((m) => ({ default: m.VenueCollectionPage })),
 );
+const DanceCollectionPage = lazy(() =>
+  import('./pages/CollectionPage').then((m) => ({ default: m.DanceCollectionPage })),
+);
 
 /**
  * Reseta o scroll ao trocar de rota, antes mesmo do chunk lazy carregar.
@@ -72,6 +75,8 @@ function App() {
                 element={<DateCollectionPage pageKey="next-days" />}
               />
               <Route path="/categorias/:slug" element={<CategoryCollectionPage />} />
+              {/* Rota de dança: resolve estilo e família pelo slug. */}
+              <Route path="/categorias/danca/:slug" element={<DanceCollectionPage />} />
               <Route path="/locais/:slug" element={<VenueCollectionPage />} />
               <Route path="*" element={<NotFoundPage />} />
             </Routes>

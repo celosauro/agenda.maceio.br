@@ -21,6 +21,7 @@ locais e o sitemap usa a URL final servida pelo GitHub Pages.
   - `/eventos/fim-de-semana/`
   - `/eventos/proximos-7-dias/`
 - Categorias: `/categorias/<slug>/`
+- Dança: `/categorias/danca/<estilo>/` e `/categorias/danca/<familia>/` (2+ eventos futuros)
 - Locais: `/locais/<slug>/`
 - Institucionais: `/about.html`, `/contact.html`, `/terms.html`, `/privacy-policy.html`
 
@@ -28,7 +29,7 @@ A barra final é obrigatória em páginas de diretório. O GitHub Pages responde
 `/evento/<slug>` com 301 para `/evento/<slug>/`; por isso canonical, sitemap,
 OG, JSON-LD e links internos usam a versão com barra.
 
-Filtros da home (`?categories=`, `?date=`, `?search=`) são estado de interface,
+Filtros da home (`?categories=`, `?date=`, `?search=`, `?dance=`) são estado de interface,
 não páginas de SEO: canonicalizam para `/` e recebem `noindex, follow` via
 `usePageMeta` enquanto houver query string. As combinações de categoria usam
 vírgulas legíveis (`?categories=FESTIVAL,TEATRO`), sem `%2C`.

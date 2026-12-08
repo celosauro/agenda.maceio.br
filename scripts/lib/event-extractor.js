@@ -9,6 +9,14 @@
 import { GoogleGenAI, Type } from '@google/genai';
 
 import { isCulturalVenue } from './classification.js';
+import {
+  DANCE_FORMATS,
+  DANCE_STYLES,
+  detectDanceFormat,
+  detectDanceStyles,
+  normalizeDanceFormat,
+  normalizeDanceStyles,
+} from './dance-styles.js';
 
 export const VALID_CATEGORIES = [
   'SHOW',
@@ -42,6 +50,19 @@ export const RESPONSE_SCHEMA = {
           category: {
             type: Type.STRING,
             enum: VALID_CATEGORIES,
+          },
+          danceStyles: {
+            type: Type.ARRAY,
+            items: { type: Type.STRING, enum: DANCE_STYLES.map((style) => style.key) },
+            description:
+              'Estilos de dança citados no flyer/legenda. Use [] fora de eventos de dança.',
+          },
+          danceFormat: {
+            type: Type.STRING,
+            enum: DANCE_FORMATS,
+            nullable: true,
+            description:
+              'Formato do evento de dança (baile, aula, mostra, espetáculo ou festival); null quando não for dança.',
           },
           date: {
             type: Type.STRING,
@@ -135,8 +156,10 @@ Regras:
 14. UMA ENTRADA POR DATA: quando a programação listar "11 a 14 de dezembro", "11, 12, 13 e 14/12" ou "sexta a domingo", retorne um objeto para CADA data. Se o mesmo dia tiver sessões distintas (ex.: 9h e 14h), retorne um objeto por sessão.
 15. Exposições/temporadas longas (ex.: "17/12 a 29/01"): use a data de abertura e registre o período na descrição; não crie uma entrada por dia.
 16. "slideIndex" deve ser o número do slide (1-based) de onde o evento veio. Use null se não conseguir identificar.
-17. Se não houver nenhum evento, retorne "isCulturalEvent": false e "events": [].
-18. Retorne no máximo ${MAX_EVENTS_PER_POST} eventos. Responda apenas com o JSON do schema.`;
+17. "danceStyles": preencha APENAS quando "category" for DANCA e o flyer/legenda citar o estilo de dança. Use as chaves: ${DANCE_STYLES.map((style) => style.key).join(', ')}. Nomes de ritmo em contexto de show musical NÃO são dança. Se não houver evidência, retorne [].
+18. "danceFormat": quando "category" for DANCA, use um de ${DANCE_FORMATS.join(', ')}; caso contrário, null. "Aula" vence "baile" somente quando a aula é o evento principal.
+19. Se não houver nenhum evento, retorne "isCulturalEvent": false e "events": [].
+20. Retorne no máximo ${MAX_EVENTS_PER_POST} eventos. Responda apenas com o JSON do schema.`;
 }
 
 function parseJson(text) {
@@ -205,9 +228,20 @@ function normalizeEvent(raw, profile, { slideCount = null } = {}) {
     priceNote = 'Consulte';
   }
 
+  const text = `${raw.title || ''} ${raw.description || ''}`;
+  const isDance = category === 'DANCA';
+  let danceStyles = isDance ? normalizeDanceStyles(raw.danceStyles) : [];
+  if (isDance && danceStyles.length === 0) {
+    danceStyles = detectDanceStyles(text);
+  }
+
   return {
     title: (raw.title || '').trim(),
     category,
+    danceStyles,
+    danceFormat: isDance
+      ? normalizeDanceFormat(raw.danceFormat) || detectDanceFormat(text)
+      : null,
     date,
     time,
     description: (raw.description || '').trim(),
