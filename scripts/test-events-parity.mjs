@@ -1,0 +1,60 @@
+import assert from 'node:assert/strict';
+import path from 'node:path';
+import test from 'node:test';
+import { fileURLToPath } from 'node:url';
+
+import { createServer } from 'vite';
+import { buildEvents } from './lib/events.mjs';
+
+const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+
+function comparableEvent(event) {
+  return {
+    id: event.id,
+    date: event.date,
+    time: event.time,
+    title: event.title,
+    source: event.source,
+    editorial: event.editorial,
+  };
+}
+
+async function loadSpaEvents() {
+  const server = await createServer({
+    root: ROOT,
+    appType: 'custom',
+    server: { middlewareMode: true },
+    // O teste só usa `ssrLoadModule`; desativar o scanner evita logs de
+    // "server is being restarted or closed" quando o Vite é fechado.
+    optimizeDeps: { noDiscovery: true },
+  });
+
+  try {
+    const module = await server.ssrLoadModule('/src/data/allEvents.ts');
+    return module.allEvents;
+  } finally {
+    await server.close();
+  }
+}
+
+test('SPA e gerador estático usam a mesma lista normalizada de eventos', async () => {
+  const [spaEvents, staticEvents] = await Promise.all([loadSpaEvents(), buildEvents(ROOT)]);
+  const comparableSpaEvents = spaEvents.map(comparableEvent);
+  const comparableStaticEvents = staticEvents.map(comparableEvent);
+
+  assert.equal(
+    comparableSpaEvents.length,
+    comparableStaticEvents.length,
+    'quantidade de eventos diverge',
+  );
+  assert.deepEqual(
+    comparableSpaEvents.map((event) => event.id),
+    comparableStaticEvents.map((event) => event.id),
+    'ordem ou IDs dos eventos divergem',
+  );
+  assert.deepEqual(
+    comparableSpaEvents,
+    comparableStaticEvents,
+    'campos normalizados dos eventos divergem',
+  );
+});

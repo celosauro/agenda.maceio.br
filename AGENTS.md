@@ -1,6 +1,6 @@
 # Guia de contribuição — Agenda Maceió
-- `.github/workflows/ci.yml` valida todo push e execuções manuais; ele não publica nem bloqueia merges. Executa lint, testes, build, E2E mobile e Lighthouse.
-npm run test:parity    # paridade entre os eventos da SPA e do HTML estático
+- A validação é local: rode `npm run validate` (lint + testes + build) antes do push. Não há workflow de CI por push; o deploy no GitHub Pages roda `npm run build` antes de publicar.
+- `npm run test:parity` verifica a paridade entre os eventos da SPA e do HTML estático e já está incluso em `npm test`.
 
 ## Visão geral
 
@@ -66,12 +66,15 @@ npm ci                 # instalar dependências conforme o lockfile
 npm run dev            # servidor Vite local
 npm run lint           # ESLint
 npm test               # testes Node do pipeline e utilitários
+npm run validate       # lint + testes + build (execute após qualquer alteração)
 npm run test:e2e       # testes Playwright mobile-first
 npm run build          # typecheck, Vite, imagens, HTML estático, cards e verificações
 npm run lighthouse     # gate local de Lighthouse (mobile)
 ```
 
 `npm run build` executa `tsc -b`, constrói a aplicação, otimiza imagens, gera páginas estáticas e mídias de compartilhamento, e valida compartilhamento e SEO. Execute pelo menos `npm run lint` e o teste pertinente à mudança; para mudanças em conteúdo, rotas, metadados, imagens ou build, prefira validar com `npm run build`.
+
+**Após qualquer alteração no projeto, execute `npm run validate` antes de commitar ou dar push.** Ele roda lint, testes (incluindo a paridade entre SPA e HTML estático) e build. Se a mudança afetar interface, rode também `npm run test:e2e`; se afetar performance, rode `npm run lighthouse`.
 
 Os testes Playwright usam Chromium e breakpoints móveis críticos. Em WSL, não presuma que WebKit esteja disponível localmente.
 
@@ -81,7 +84,9 @@ Os testes Playwright usam Chromium e breakpoints móveis críticos. Em WSL, não
 - Variáveis de integração incluem `APIFY_TOKEN`, `GEMINI_API_KEY`, `GOOGLE_CREDENTIALS`, `GOOGLE_SPREADSHEET_ID`, `GOOGLE_PROFILES_SPREADSHEET_ID` e `GOOGLE_PROFILES_SHEET_NAME`.
 - Variáveis públicas/configuração de build incluem `VITE_ADSENSE_CLIENT`, `VITE_ADSENSE_SLOT_HOME`, `VITE_ADSENSE_SLOT_DETAIL`, `VITE_FEEDBACK_FORM_URL`, `VITE_SHARE_VERSION` e `SITE_URL`.
 - O deploy é acionado por push em `main` e após o workflow de coleta de eventos. Os workflows de sincronização e coleta podem commitar dados automaticamente; não altere sua concorrência ou política de commits sem considerar ambos.
+- A validação de código é local (`npm run validate`); não há workflow de CI por push. O `deploy.yml` apenas constrói e publica, então um build quebrado impede a publicação.
 
 ## Convenções de colaboração
+- Depois de qualquer alteração, execute `npm run validate` antes de commitar ou dar push.
 - Ao abrir um pull request, use `[tipo]: resumo curto` no título e preencha a descrição técnica, impacto e validações do template.
 

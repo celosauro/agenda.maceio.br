@@ -1,9 +1,11 @@
 {
   "ci": {
     "collect": {
-      "staticDistDir": "./dist",
+      "startServerCommand": "npm run preview -- --port 4173 --strictPort",
+      "startServerReadyPattern": "Local:",
+      "url": ["http://localhost:4173/"],
+      "numberOfRuns": 1,
       "settings": {
-        "preset": "mobile",
         "formFactor": "mobile",
         "throttlingMethod": "simulate"
       }
@@ -16,7 +18,7 @@
         "largest-contentful-paint": ["error", { "maxNumericValue": 2500 }],
         "cumulative-layout-shift": ["error", { "maxNumericValue": 0.1 }],
         "total-byte-weight": ["warn", { "maxNumericValue": 1200000 }],
-        "tap-targets": "warn"
+        "target-size": "warn"
       }
     }
   }
