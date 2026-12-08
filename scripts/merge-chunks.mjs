@@ -20,6 +20,7 @@ import path from 'path';
 import { loadLocalEnv, PROJECT_ROOT } from './lib/env.js';
 import { mergeCaches } from './lib/chunk.js';
 import { markWeekendHighlights } from './lib/highlights.mjs';
+import { filterLocalEvents } from './lib/local-events.mjs';
 import {
   dedupeEvents,
   loadJson,
@@ -164,8 +165,8 @@ function main() {
   const baseCache = readIfExists(CACHE_FILE, {});
 
   const mergedEvents = markWeekendHighlights(
-    dedupeEvents(pruneEvents([...baseEvents, ...chunkEvents], 365)).sort((a, b) =>
-      String(a.date).localeCompare(String(b.date)),
+    dedupeEvents(filterLocalEvents(pruneEvents([...baseEvents, ...chunkEvents], 365))).sort(
+      (a, b) => String(a.date).localeCompare(String(b.date)),
     ),
   );
 

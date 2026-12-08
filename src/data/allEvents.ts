@@ -8,8 +8,9 @@ import categoryOverrides from './category-overrides.json';
 import danceStyleOverrides from './dance-style-overrides.json';
 import instagramProfiles from '../../scripts/instagram-profiles.json';
 
-// Atenção: scripts/lib/events.mjs replica esta normalização/dedupe para as
-// páginas estáticas e para os cards de compartilhamento. Mantenha em sincronia.
+// Atenção: scripts/lib/events.mjs replica esta normalização, o filtro de
+// cidade e o dedupe para as páginas estáticas e para os cards de
+// compartilhamento. Mantenha em sincronia.
 const EDITORIAL_NOTES = editorialNotes as Record<string, string>;
 const EDITORIAL_TITLES = editorialTitles as Record<string, string>;
 const HIDDEN_EVENT_IDS = new Set(hiddenEventIds as string[]);
@@ -85,6 +86,40 @@ function normalizeKey(value: string): string {
     .trim();
 }
 
+// Cidades que não pertencem à agenda de Maceió. Espelha
+// scripts/lib/local-events.mjs; mantenha a lista e a heurística em sincronia.
+const NON_LOCAL_CITIES = [
+  'garanhuns',
+  'arapiraca',
+  'recife',
+  'caruaru',
+  'petrolina',
+  'salvador',
+  'fortaleza',
+  'joao pessoa',
+  'sao paulo',
+  'rio de janeiro',
+  'belo horizonte',
+  'brasilia',
+  'porto de galinhas',
+  // Distrito de Penedo (AL): posts de visitas culturais não são eventos aqui.
+  'ilha do ferro',
+];
+
+const NON_LOCAL_KEYS = NON_LOCAL_CITIES.map((city) => normalizeKey(city));
+
+/**
+ * Detecta eventos claramente de outra cidade pelo título/local/endereço.
+ * Não usa a descrição: ela costuma citar a cidade de origem das atrações.
+ */
+function isOutsideMaceio(event: Event): boolean {
+  const haystack = ` ${normalizeKey(
+    `${event.title} ${event.location} ${event.address}`,
+  )} `;
+
+  return NON_LOCAL_KEYS.some((city) => city && haystack.includes(` ${city} `));
+}
+
 function dedupeKey(event: Event): string {
   // Inclui o horário quando existir: duas sessões no mesmo dia (9h e 14h) são
   // eventos distintos.
@@ -99,6 +134,7 @@ const seen = new Set<string>();
 
 for (const event of instagram) {
   if (HIDDEN_EVENT_IDS.has(event.id)) continue;
+  if (isOutsideMaceio(event)) continue;
 
   const key = dedupeKey(event);
   if (seen.has(key)) continue;

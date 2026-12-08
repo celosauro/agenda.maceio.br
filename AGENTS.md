@@ -49,6 +49,7 @@ Google Sheets (aba Perfis)
 ### Eventos, datas e SEO
 
 - Ao alterar normalização de datas, deduplicação, ocultação, títulos editoriais ou ordenação, mantenha `src/data/allEvents.ts` e `scripts/lib/events.mjs` com a mesma regra. A aplicação e a geração estática precisam produzir a mesma lista de eventos.
+- Eventos claramente de outra cidade são descartados na coleta e na publicação por `scripts/lib/local-events.mjs`; a regra espelhada em `src/data/allEvents.ts` precisa acompanhar. Cidades da região metropolitana seguem válidas; ajuste `NON_LOCAL_CITIES` quando a curadoria mudar.
 - Use `America/Maceio` ao decidir o que é hoje, futuro ou passado. Não dependa do fuso horário da máquina de build.
 - Preserve URLs canônicas, metatags Open Graph/Twitter, JSON-LD `Event`, sitemap e as regras de `noindex` para visualizações filtradas e eventos passados. Para mudanças que afetem isso, rode `npm run verify:seo` e `npm run verify:share`.
 - Se alterar o visual dos cards de compartilhamento, atualize `SHARE_TEMPLATE_VERSION` em `scripts/lib/share-theme.mjs` e gere novamente o fallback com `npm run share:static-og`.

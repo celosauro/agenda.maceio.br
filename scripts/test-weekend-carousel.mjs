@@ -7,7 +7,6 @@ import {
   buildCaption,
   formatDateRange,
   formatTimeShort,
-  isOutsideMaceio,
   mergeRepeatedEvents,
   nextWeekendFriday,
   selectPreviewEvents,
@@ -180,44 +179,6 @@ test('mescla o mesmo evento publicado em vários dias', () => {
   const caption = buildCaption({ events: merged, siteUrl: 'https://agenda.maceio.br' });
   assert.equal((caption.text.match(/Festival Ffortissimum/g) || []).length, 1);
   assert.match(caption.text, /11–13\/12/);
-});
-
-test('ignora eventos claramente de outra cidade', () => {
-  assert.equal(
-    isOutsideMaceio({
-      title: 'Prepare-se para uma noite eletrizante em Garanhuns',
-      location: 'FC oficial Rock em Dobro',
-      address: 'Maceió - AL',
-    }),
-    true,
-  );
-
-  assert.equal(
-    isOutsideMaceio({
-      title: 'Que noite, Arapiraca!',
-      location: 'Rock Maracatu',
-      address: '',
-    }),
-    true,
-  );
-
-  assert.equal(
-    isOutsideMaceio({
-      title: 'Natal de luz na praça',
-      location: 'Praça das Aroeiras',
-      address: 'Maceió - AL',
-    }),
-    false,
-  );
-
-  assert.equal(
-    isOutsideMaceio({
-      title: 'Forró do Mercado',
-      location: 'Mercado das Artes 31',
-      address: 'Maceió - AL',
-    }),
-    false,
-  );
 });
 
 test('seleciona três eventos de categorias diferentes para o preview', () => {

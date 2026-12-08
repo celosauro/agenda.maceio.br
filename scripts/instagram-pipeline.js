@@ -23,6 +23,7 @@ import { classifyPost, isCulturalVenue } from './lib/classification.js';
 import { extractEventsWithGemini } from './lib/event-extractor.js';
 import { collectMediaSlides } from './lib/instagram-media.js';
 import { markWeekendHighlights } from './lib/highlights.mjs';
+import { filterLocalEvents } from './lib/local-events.mjs';
 import {
   dedupeEvents,
   imageFilename,
@@ -608,6 +609,7 @@ export async function runPipeline(options = {}) {
     needsReview: 0,
     pendingGemini: 0,
     errors: 0,
+    outsideCity: 0,
     geminiInputTokens: 0,
     geminiOutputTokens: 0,
   };
@@ -662,6 +664,19 @@ export async function runPipeline(options = {}) {
           summary.geminiInputTokens += result.usage.promptTokenCount || 0;
           summary.geminiOutputTokens += result.usage.candidatesTokenCount || 0;
         }
+
+        // Posts de perfis de Maceió podem divulgar eventos em outras cidades.
+        // Descarta antes de gravar o cache para não guardar ids que não serão
+        // publicados na agenda.
+        const localEvents = filterLocalEvents(result.events);
+        const outsideCount = result.events.length - localEvents.length;
+        if (outsideCount > 0) {
+          summary.outsideCity += outsideCount;
+          console.log(
+            `  🌎 ${item.id}: ${outsideCount} evento(s) de outra cidade ignorado(s)`,
+          );
+        }
+        result.events = localEvents;
 
         if (result.method === 'heuristic') summary.heuristic += 1;
         else if (result.method === 'gemini') summary.gemini += 1;
@@ -721,8 +736,8 @@ export async function runPipeline(options = {}) {
   // Recalcula os destaques a cada coleta: o fim de semana em curso (sexta a
   // domingo, America/Maceio) define quem entra no carrossel da home.
   const merged = markWeekendHighlights(
-    dedupeEvents(pruneEvents([...baseEvents, ...newEvents], 365)).sort((a, b) =>
-      String(a.date).localeCompare(String(b.date)),
+    dedupeEvents(filterLocalEvents(pruneEvents([...baseEvents, ...newEvents], 365))).sort(
+      (a, b) => String(a.date).localeCompare(String(b.date)),
     ),
   );
 
@@ -749,6 +764,7 @@ export async function runPipeline(options = {}) {
   console.log(`   Skipped: ${summary.skipped}`);
   console.log(`   Necessitam revisão: ${summary.needsReview}`);
   console.log(`   Pendentes de Gemini: ${summary.pendingGemini}`);
+  console.log(`   Fora de Maceió ignorados: ${summary.outsideCity}`);
   console.log(`   Erros: ${summary.errors}`);
   console.log(`   Eventos ativos: ${merged.length}`);
   console.log(`   Imagens órfãs removidas: ${removedImages}`);

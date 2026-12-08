@@ -15,13 +15,16 @@ A seleção reutiliza o commit `8e01ad3` (`scripts/lib/highlights.mjs`):
    Os demais continuam na legenda e na agenda do site.
 4. Eventos com o mesmo título e local em dias diferentes (ex.: festival de sexta
    a domingo) são mesclados em um slide com o intervalo de datas.
-5. Eventos claramente de outra cidade (Garanhuns, Arapiraca, Recife…) são
-   descartados pelo título/local/endereço. A lista fica em `NON_LOCAL_CITIES`,
-   em `scripts/lib/carousel-layout.mjs`.
+5. Eventos claramente de outra cidade (Garanhuns, Arapiraca, Recife…) não entram
+   na agenda: a coleta e a publicação descartam pelo título/local/endereço. A
+   lista fica em `NON_LOCAL_CITIES`, em `scripts/lib/local-events.mjs`, e é
+   espelhada em `src/data/allEvents.ts`.
 6. O limite é o do Instagram: **10 slides** — capa + até 8 categorias + CTA.
 
 Para tirar um evento do carrossel, use `src/data/hidden-event-ids.json`. Ele
-também sai do site, mantendo a curadoria coerente.
+também sai do site, mantendo a curadoria coerente. Como o filtro de cidade já
+remove eventos de outras cidades antes da seleção do carrossel, use o arquivo de
+ocultação apenas para curadoria de eventos de Maceió.
 
 ## Como rodar
 

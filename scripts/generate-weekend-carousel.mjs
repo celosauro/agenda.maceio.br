@@ -27,12 +27,12 @@ import {
   allocateSlides,
   buildCaption,
   datePart,
-  isOutsideMaceio,
   mergeRepeatedEvents,
   nextWeekendFriday,
   selectPreviewEvents,
   weekendLabel,
 } from './lib/carousel-layout.mjs';
+import { isOutsideMaceio } from './lib/local-events.mjs';
 import {
   buildQrDataUri,
   renderCoverSlide,

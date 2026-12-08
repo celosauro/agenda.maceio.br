@@ -1,6 +1,8 @@
 import fs from 'node:fs';
 import path from 'node:path';
 
+import { isOutsideMaceio } from './local-events.mjs';
+
 export const CATEGORY_LABELS = {
   SHOW: 'Show',
   TEATRO: 'Teatro',
@@ -197,12 +199,13 @@ export function priceLabel(event) {
 }
 
 /**
- * Carrega os eventos do Instagram, remove eventos ocultos, aplica a curadoria
- * editorial (notas e títulos), remove duplicatas e ordena por data. O `root`
- * permite reutilizar a função em scripts e testes.
+ * Carrega os eventos do Instagram, remove eventos ocultos e de outras cidades,
+ * aplica a curadoria editorial (notas e títulos), remove duplicatas e ordena
+ * por data. O `root` permite reutilizar a função em scripts e testes.
  *
- * Importante: mantenha esta normalização/dedupe em sincronia com
- * src/data/allEvents.ts (mesmas regras de data, chave, ocultação e ordenação).
+ * Importante: mantenha esta normalização/dedupe/filtro de cidade em sincronia
+ * com src/data/allEvents.ts (mesmas regras de data, chave, ocultação e
+ * ordenação).
  */
 export function buildEvents(root = process.cwd()) {
   const instagram = readJson(root, 'src/data/instagram-events.json');
@@ -237,6 +240,10 @@ export function buildEvents(root = process.cwd()) {
       time: raw.time ?? (raw.date.match(/T(\d{2}:\d{2})/)?.[1] ?? null),
       editorial: editorial[raw.id] || raw.editorial,
     };
+
+    // Eventos de outra cidade não entram na agenda, mesmo quando o perfil usa
+    // o endereço padrão "Maceió - AL" para posts sem endereço próprio.
+    if (isOutsideMaceio(event)) continue;
 
     // A chave usa o título de origem; o override editorial entra depois.
     // Inclui o horário para preservar sessões distintas no mesmo dia.

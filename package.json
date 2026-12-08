@@ -24,7 +24,7 @@
     "sync:instagram": "node scripts/sync-instagram.js",
     "seed:profiles-sheet": "node scripts/seed-profiles-sheet.mjs",
     "carousel:weekend": "node scripts/generate-weekend-carousel.mjs",
-    "test": "node --test scripts/test-env.mjs scripts/test-caption-parser.mjs scripts/test-dance-styles.mjs scripts/test-profile-sync.mjs scripts/test-profile-sheet.mjs scripts/test-dedupe.mjs scripts/test-date-utils.mjs scripts/test-weekend-highlights.mjs scripts/test-highlights.mjs scripts/test-weekend-carousel.mjs scripts/test-search-params.mjs scripts/test-share-images.mjs scripts/test-chunk.mjs scripts/test-apify-client.mjs scripts/test-apify-budget.mjs scripts/test-collection-window.mjs scripts/test-instagram-media.mjs scripts/test-classification.mjs scripts/test-event-extractor.mjs && npm run test:parity",
+    "test": "node --test scripts/test-env.mjs scripts/test-caption-parser.mjs scripts/test-dance-styles.mjs scripts/test-profile-sync.mjs scripts/test-profile-sheet.mjs scripts/test-dedupe.mjs scripts/test-date-utils.mjs scripts/test-local-events.mjs scripts/test-weekend-highlights.mjs scripts/test-highlights.mjs scripts/test-weekend-carousel.mjs scripts/test-search-params.mjs scripts/test-share-images.mjs scripts/test-chunk.mjs scripts/test-apify-client.mjs scripts/test-apify-budget.mjs scripts/test-collection-window.mjs scripts/test-instagram-media.mjs scripts/test-classification.mjs scripts/test-event-extractor.mjs && npm run test:parity",
     "test:parity": "node --test scripts/test-events-parity.mjs",
     "test:e2e": "playwright test",
     "validate": "npm run lint && npm test && npm run build",
@@ -35,6 +35,7 @@
     "test:highlights": "node --test scripts/test-highlights.mjs",
     "test:carousel": "node --test scripts/test-weekend-carousel.mjs",
     "test:dedupe": "node --test scripts/test-dedupe.mjs",
+    "test:local": "node --test scripts/test-local-events.mjs",
     "test:media": "node --test scripts/test-instagram-media.mjs",
     "test:classification": "node --test scripts/test-classification.mjs",
     "test:extractor": "node --test scripts/test-event-extractor.mjs"

@@ -45,7 +45,7 @@ jobs:
         uses: actions/cache@v4
         with:
           path: .cache/share-cards
-          key: share-cards-v1-${{ hashFiles('src/data/instagram-events.json','src/data/editorial-notes.json','src/data/editorial-titles.json','src/data/hidden-event-ids.json','scripts/lib/share-theme.mjs','scripts/lib/share-card.mjs','scripts/lib/events.mjs','package-lock.json') }}
+          key: share-cards-v1-${{ hashFiles('src/data/instagram-events.json','src/data/editorial-notes.json','src/data/editorial-titles.json','src/data/hidden-event-ids.json','scripts/lib/share-theme.mjs','scripts/lib/share-card.mjs','scripts/lib/events.mjs','scripts/lib/local-events.mjs','package-lock.json') }}
           restore-keys: |
             share-cards-v1-
 

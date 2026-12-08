@@ -17,29 +17,6 @@ export const INSTAGRAM_MAX_SLIDES = 10;
 /** Limite de legenda do Instagram. */
 export const CAPTION_MAX_CHARS = 2200;
 
-/**
- * Cidades que não pertencem à agenda de Maceió. A coleta pode trazer posts de
- * perfis vizinhos (ex.: Garanhuns, Arapiraca); o carrossel filtra pelo título,
- * local e endereço para não anunciar outra cidade. Ajuste aqui se necessário.
- */
-export const NON_LOCAL_CITIES = [
-  'garanhuns',
-  'arapiraca',
-  'recife',
-  'caruaru',
-  'petrolina',
-  'salvador',
-  'fortaleza',
-  'joao pessoa',
-  'sao paulo',
-  'rio de janeiro',
-  'belo horizonte',
-  'brasilia',
-  'porto de galinhas',
-];
-
-const NON_LOCAL_KEYS = NON_LOCAL_CITIES.map((city) => normalizeKey(city));
-
 const WEEKDAY = new Intl.DateTimeFormat('pt-BR', { weekday: 'long' });
 const MONTH = new Intl.DateTimeFormat('pt-BR', { month: 'long' });
 
@@ -65,19 +42,6 @@ export function nextWeekendFriday(now = new Date()) {
   const target = new Date(`${today}T12:00:00Z`);
   target.setUTCDate(target.getUTCDate() + offset);
   return target.toISOString().slice(0, 10);
-}
-
-/**
- * Detecta eventos claramente de outra cidade pelo título/local/endereço.
- * Usa palavras inteiras para não confundir "Natal" (data) com a cidade.
- */
-export function isOutsideMaceio(event, cities = NON_LOCAL_CITIES) {
-  const haystack = ` ${normalizeKey(
-    `${event?.title || ''} ${event?.location || ''} ${event?.address || ''}`,
-  )} `;
-  const keys = cities === NON_LOCAL_CITIES ? NON_LOCAL_KEYS : cities.map((city) => normalizeKey(city));
-
-  return keys.some((city) => city && haystack.includes(` ${city} `));
 }
 
 /** Cabeçalho de um dia no formato "SEXTA · 11/12". */
