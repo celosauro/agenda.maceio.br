@@ -3,7 +3,8 @@
  *
  * Fluxo:
  *   Apify (posts) -> parser heurístico -> Gemini (programações/carrosséis e
- *   fallback) -> normalização -> dedupe -> prune -> src/data/instagram-events.json
+ *   fallback) -> normalização -> dedupe -> prune -> destaques ->
+ *   src/data/instagram-events.json
  *
  * Uso:
  *   npm run fetch:instagram
@@ -21,6 +22,7 @@ import { parseCaption } from './lib/caption-parser.js';
 import { classifyPost, isCulturalVenue } from './lib/classification.js';
 import { extractEventsWithGemini } from './lib/event-extractor.js';
 import { collectMediaSlides } from './lib/instagram-media.js';
+import { markWeekendHighlights } from './lib/highlights.mjs';
 import {
   dedupeEvents,
   imageFilename,
@@ -716,8 +718,12 @@ export async function runPipeline(options = {}) {
       ? existingEvents.filter((event) => !replacedEventIds.has(event.id))
       : existingEvents;
 
-  const merged = dedupeEvents(pruneEvents([...baseEvents, ...newEvents], 365)).sort((a, b) =>
-    String(a.date).localeCompare(String(b.date)),
+  // Recalcula os destaques a cada coleta: o fim de semana em curso (sexta a
+  // domingo, America/Maceio) define quem entra no carrossel da home.
+  const merged = markWeekendHighlights(
+    dedupeEvents(pruneEvents([...baseEvents, ...newEvents], 365)).sort((a, b) =>
+      String(a.date).localeCompare(String(b.date)),
+    ),
   );
 
   let removedImages = 0;

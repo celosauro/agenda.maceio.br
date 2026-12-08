@@ -21,15 +21,16 @@ function byProximity(a: Event, b: Event): number {
  * - a data precisa estar na janela de sexta a domingo usada pelo filtro
  *   `?date=weekend` (`isThisWeekend`);
  * - eventos já encerrados ficam de fora (`isPastEvent`);
- * - se houver eventos com `destaque: "sim"` na janela (curadoria em
- *   `src/data/featured-event-ids.json`), só eles entram — a curadoria define
- *   a lista;
- * - sem curadoria para a janela, o carrossel mostra automaticamente os eventos
+ * - se houver eventos com `destaque: "sim"` na janela (processamento da coleta
+ *   em `src/data/instagram-events.json` ou curadoria manual em
+ *   `src/data/featured-event-ids.json`), só eles entram;
+ * - sem destaques para a janela, o carrossel mostra automaticamente os eventos
  *   do fim de semana mais próximos, para nunca ficar vazio;
  * - a ordem é a de proximidade real (data + hora), com o título como desempate.
  *
  * O `now` é injetável para testes; em produção usa o relógio do navegador,
- * como os demais filtros de data da SPA.
+ * como os demais filtros de data da SPA. A coleta aplica a mesma janela em
+ * `scripts/lib/highlights.mjs`, usando explicitamente America/Maceio.
  */
 export function selectWeekendHighlights(
   events: Event[],

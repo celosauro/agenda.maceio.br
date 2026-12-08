@@ -108,9 +108,8 @@ for (const event of instagram) {
 }
 
 // Títulos editados manualmente vencem o texto extraído do Instagram. Aplicamos
-// depois do dedupe para não alterar a chave usada no agrupamento. A lista de
-// destaques alimenta o carrossel da home sem depender de editar o JSON gerado
-// pelo pipeline do Instagram.
+// depois do dedupe para não alterar a chave usada no agrupamento. A lista manual
+// de destaques complementa os eventos que a coleta já marca no JSON gerado.
 const withEditorialFields = merged.map((event) => ({
   ...event,
   title: EDITORIAL_TITLES[event.id] ?? event.title,

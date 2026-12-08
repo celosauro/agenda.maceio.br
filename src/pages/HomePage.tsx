@@ -201,9 +201,9 @@ export function HomePage() {
   };
 
   // Destaques do próximo fim de semana (sexta a domingo, mesma janela do
-  // filtro `?date=weekend`). Eventos com destaque = "sim" em
-  // featured-event-ids.json têm prioridade; sem curadoria na janela, entram
-  // automaticamente os eventos do fim de semana mais próximos.
+  // filtro `?date=weekend`). A coleta marca `destaque` no JSON gerado e a
+  // curadoria manual em featured-event-ids.json tem prioridade; sem destaques
+  // na janela, entram automaticamente os eventos do fim de semana mais próximos.
   const weekendHighlights = useMemo(
     () => selectWeekendHighlights(upcomingEvents),
     [upcomingEvents],

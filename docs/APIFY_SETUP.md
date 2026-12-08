@@ -310,7 +310,7 @@ A cada execução, `npm run sync:instagram`:
 2. Busca detalhes na Apify **apenas para perfis novos** (ou todos com `--refresh-profiles`).
 3. Adiciona os novos em `scripts/instagram-profiles.json` com `enabled: true`.
 4. Preserva categoria, local, endereço, `maxPosts` e `enabled` dos perfis já existentes.
-5. Executa o pipeline de posts e atualiza eventos, cache e imagens.
+5. Executa o pipeline de posts e atualiza eventos, cache e imagens. Ao final, recalcula os destaques do próximo fim de semana (sexta a domingo em `America/Maceio`) em `destaque: "sim" | "nao"`.
 
 O workflow `.github/workflows/sync-profiles.yml` roda apenas o sync de perfis a cada 2 horas (`--skip-posts`). O `.github/workflows/fetch-instagram.yml` continua buscando posts a cada 6 horas e já usa a configuração atualizada.
 
@@ -664,7 +664,7 @@ O workflow tem três etapas:
 
 1. `prepare` — roda o guardrail de orçamento (`scripts/apify-budget-check.mjs`), `npm test`, o sync de perfis (se solicitado) e calcula os lotes com `scripts/profile-chunks.mjs`.
 2. `fetch` — matrix com um job por lote, no máximo 2 simultâneos. Cada job usa `--profiles` e `--chunk-out` para gravar apenas seu resultado parcial.
-3. `merge` — une eventos, cache e imagens dos lotes e faz um único commit de `instagram-profiles.json`, `profile-metadata.json`, `instagram-events.json`, `instagram-cache.json` e `public/images/instagram/`.
+3. `merge` — une eventos, cache e imagens dos lotes, recalcula os destaques do próximo fim de semana (`destaque: "sim" | "nao"`) e faz um único commit de `instagram-profiles.json`, `profile-metadata.json`, `instagram-events.json`, `instagram-cache.json` e `public/images/instagram/`.
 
 O guardrail consulta `/v2/users/me/limits` antes de gastar:
 

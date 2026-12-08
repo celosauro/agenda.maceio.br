@@ -6,7 +6,8 @@
  *   cache.json   -> apenas entradas de cache novas/atualizadas
  *   images/      -> imagens baixadas pelo lote
  *
- * Este script une tudo com os dados já versionados e faz a limpeza final.
+ * Este script une tudo com os dados já versionados, recalcula os destaques do
+ * próximo fim de semana e faz a limpeza final.
  *
  * Uso:
  *   node scripts/merge-chunks.mjs
@@ -18,6 +19,7 @@ import path from 'path';
 
 import { loadLocalEnv, PROJECT_ROOT } from './lib/env.js';
 import { mergeCaches } from './lib/chunk.js';
+import { markWeekendHighlights } from './lib/highlights.mjs';
 import {
   dedupeEvents,
   loadJson,
@@ -161,14 +163,18 @@ function main() {
   const baseEvents = readIfExists(EVENTS_FILE, []);
   const baseCache = readIfExists(CACHE_FILE, {});
 
-  const mergedEvents = dedupeEvents(
-    pruneEvents([...baseEvents, ...chunkEvents], 365),
-  ).sort((a, b) => String(a.date).localeCompare(String(b.date)));
+  const mergedEvents = markWeekendHighlights(
+    dedupeEvents(pruneEvents([...baseEvents, ...chunkEvents], 365)).sort((a, b) =>
+      String(a.date).localeCompare(String(b.date)),
+    ),
+  );
 
   const mergedCache = mergeCaches(baseCache, caches);
+  const highlighted = mergedEvents.filter((event) => event.destaque === 'sim').length;
 
   console.log(`📦 Lotes encontrados: ${caches.length} cache(s), ${images.length} pasta(s) de imagem`);
   console.log(`   Eventos: ${baseEvents.length} (base) + ${chunkEvents.length} (lotes) → ${mergedEvents.length}`);
+  console.log(`   Destaques do próximo fim de semana: ${highlighted}`);
   console.log(`   Cache: ${Object.keys(mergedCache).length} entrada(s)`);
 
   if (args.dryRun) {

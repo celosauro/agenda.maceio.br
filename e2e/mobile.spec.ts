@@ -364,8 +364,8 @@ test('limpar busca restaura a home e devolve o foco ao campo', async ({ page }) 
   await page.goto('/?search=a');
   await page.locator('#search-results').getByRole('button', { name: 'Limpar busca' }).click();
 
-  // O carrossel pode estar oculto quando não há destaques curados para o fim
-  // de semana; a lista de eventos é o conteúdo permanente da home.
+  // O carrossel pode estar oculto quando não há eventos no fim de semana; a
+  // lista de eventos é o conteúdo permanente da home.
   await expect(page.getByRole('heading', { name: 'Próximos Eventos' })).toBeVisible();
   await expect(page.getByRole('searchbox', { name: 'Buscar eventos' })).toBeFocused();
   await expect.poll(() => new URL(page.url()).searchParams.has('search')).toBe(false);

@@ -14,7 +14,7 @@ Agenda Maceió é uma plataforma web para descobrir eventos culturais e de entre
 
 ### ✨ Funcionalidades
 
-- 🎪 **Carrossel de Destaques** - Eventos do próximo fim de semana (curadoria opcional), ordenados por proximidade
+- 🎪 **Carrossel de Destaques** - Eventos do próximo fim de semana processados a cada coleta (curadoria opcional), ordenados por proximidade
 - 🏷️ **Filtros por Categoria** - Shows, Teatro, Festival, Stand-up, Exposição, Cinema, Dança, Barzinho
 - 📅 **Filtros por Data** - Hoje, Fim de semana, Próximos 7 dias (padrão) e Qualquer data
 - 🔍 **Busca** - Pesquisa por título, local ou descrição em todas as datas
@@ -121,7 +121,7 @@ Cada push na branch `main` dispara automaticamente:
 Os dados são atualizados por dois workflows separados:
 
 - **Sync Instagram Profiles** — a cada 2 horas, lê a aba `Perfis` do Google Sheets e atualiza a lista de perfis monitorados (não altera o site).
-- **Fetch Instagram Events** — a cada 6 horas, coleta posts via Apify, extrai eventos e imagens e commita o resultado. Como o commit usa `[skip ci]`, o deploy é disparado pela conclusão desse workflow.
+- **Fetch Instagram Events** — a cada 6 horas, coleta posts via Apify, extrai eventos e imagens, recalcula os destaques do próximo fim de semana e commita o resultado. Como o commit usa `[skip ci]`, o deploy é disparado pela conclusão desse workflow.
 
 O gate de Lighthouse roda localmente com:
 

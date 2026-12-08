@@ -35,6 +35,7 @@ import {
   generateHomeShareImage,
   pruneShareCache,
 } from './generate-share-images.mjs';
+import { isWeekendDate } from './lib/highlights.mjs';
 import { DANCE_FAMILIES, DANCE_STYLES } from './lib/dance-styles.js';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -576,24 +577,6 @@ function addDaysISO(dateISO, days) {
   const date = new Date(`${dateISO}T12:00:00Z`);
   date.setUTCDate(date.getUTCDate() + days);
   return date.toISOString().slice(0, 10);
-}
-
-function isWeekendDate(value, today = TODAY) {
-  const date = datePart(value);
-  // Na madrugada o "dia efetivo" ainda é ontem: segunda 00:30 continua
-  // enxergando o fim de semana que acabou de terminar.
-  const reference = isMadrugada() ? addDaysISO(today, -1) : today;
-  const day = new Date(`${reference}T12:00:00Z`).getUTCDay();
-
-  let offset;
-  if (day === 5) offset = 0;
-  else if (day === 6) offset = -1;
-  else if (day === 0) offset = -2;
-  else offset = (5 - day + 7) % 7;
-
-  const start = addDaysISO(today, offset);
-  const end = addDaysISO(start, 2);
-  return date >= start && date <= end;
 }
 
 function venuePagePathFor(event, events) {
