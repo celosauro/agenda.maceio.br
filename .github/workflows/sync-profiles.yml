@@ -7,9 +7,9 @@ on:
   # Executar manualmente
   workflow_dispatch:
 
-  # Verificar novos perfis na planilha a cada 2 horas
+  # Verificar novos perfis na planilha a cada 1 hora
   schedule:
-    - cron: '0 */2 * * *'
+    - cron: '0 * * * *'
 
 concurrency:
   # Mesmo grupo do fetch-instagram para não haver corrida de commits.
