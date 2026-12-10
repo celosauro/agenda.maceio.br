@@ -2,11 +2,18 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 
 import {
+  ALT_TEXT_MAX_CHARS,
+  CAPTION_LINE_MAX,
   CAPTION_MAX_CHARS,
   allocateSlides,
   buildCaption,
+  coverAltText,
+  ctaAltText,
+  eventAltText,
+  eventLine,
   formatDateRange,
   formatTimeShort,
+  isGenericLocation,
   mergeRepeatedEvents,
   nextWeekendFriday,
   selectPreviewEvents,
@@ -125,11 +132,19 @@ test('legenda com 26 eventos inclui todos e respeita o limite', () => {
   assert.equal(caption.included, 26);
   assert.equal(caption.omitted, 0);
   assert.ok(caption.text.length <= CAPTION_MAX_CHARS);
-  assert.match(caption.text, /SEXTA · 11\/12/);
-  assert.match(caption.text, /SÁBADO · 12\/12/);
-  assert.match(caption.text, /DOMINGO · 13\/12/);
-  assert.match(caption.text, /Evento 25/);
+  assert.match(caption.text, /• 11\/12 10h Evento 0/);
+  assert.match(caption.text, /• 12\/12 \d{2}h Evento 9/);
+  assert.match(caption.text, /• 13\/12 \d{2}h Evento 22/);
+  assert.doesNotMatch(caption.text, /SEXTA ·|SÁBADO ·|DOMINGO ·/);
   assert.match(caption.text, /agenda\.maceio\.br\/eventos\/fim-de-semana\//);
+  assert.ok(caption.maxLine <= CAPTION_LINE_MAX, `maior linha: ${caption.maxLine}`);
+
+  const eventLines = caption.text.split('\n').filter((line) => line.startsWith('• '));
+  assert.equal(eventLines.length, 26);
+  for (const line of eventLines) {
+    assert.match(line, /^• \d{2}(?:–\d{2})?\/\d{2} /);
+    assert.ok(line.length <= CAPTION_LINE_MAX, `${line} (${line.length})`);
+  }
 });
 
 test('legenda longa é truncada e informa os omitidos', () => {
@@ -144,8 +159,138 @@ test('legenda longa é truncada e informa os omitidos', () => {
 
   assert.ok(caption.text.length <= CAPTION_MAX_CHARS);
   assert.ok(caption.omitted > 0);
+  assert.ok(caption.truncated.length > 0);
+  assert.ok(caption.maxLine <= CAPTION_LINE_MAX);
   assert.match(caption.text, /eventos no link/);
   assert.match(caption.text, /#Maceio/);
+});
+
+test('linha começa pela data e respeita o limite', () => {
+  const item = event(
+    '2026-12-12T19:00:00',
+    'Um show com um nome absurdamente comprido para a legenda',
+    0,
+  );
+  item.location = 'Teatro de Arena';
+
+  const line = eventLine(item);
+
+  assert.match(line, /^• 12\/12 19h /);
+  assert.ok(line.length <= CAPTION_LINE_MAX, `${line} (${line.length})`);
+  assert.ok(line.endsWith('…'));
+  assert.doesNotMatch(line, /……/);
+});
+
+test('local entra inteiro, mas não quando é genérico ou repete o título', () => {
+  const item = event('2026-12-11T18:00:00', 'Forró', 0);
+  item.location = 'Mercado das Artes 31';
+
+  const withLocation = eventLine(item);
+  assert.match(withLocation, /· Mercado das Artes 31$/);
+  assert.ok(withLocation.length <= CAPTION_LINE_MAX);
+
+  assert.ok(isGenericLocation('Maceió - AL'));
+  assert.ok(isGenericLocation('Alagoas, Maceió'));
+  assert.ok(isGenericLocation('Maceió, Alagoas, Brasil'));
+  assert.equal(isGenericLocation('Mercado das Artes 31'), false);
+
+  assert.equal(eventLine({ ...item, location: 'Maceió - AL' }).includes('·'), false);
+  assert.equal(
+    eventLine({ ...item, title: 'Forró no Mercado', location: 'Mercado' }).includes('·'),
+    false,
+  );
+});
+
+test('local é omitido quando não cabe inteiro na linha', () => {
+  const item = event('2026-12-11T18:00:00', 'Forró do Mercado com a Banda X', 0);
+  item.location = 'Mercado das Artes 31';
+
+  const line = eventLine(item);
+
+  assert.ok(line.length <= CAPTION_LINE_MAX, `${line} (${line.length})`);
+  assert.doesNotMatch(line, /Mercado das Artes/);
+  assert.doesNotMatch(line, /…/);
+});
+
+test('evento multi-dia usa o intervalo como prefixo', () => {
+  const item = {
+    ...event('2026-12-11T19:00:00', 'Festival Ffortissimum', 0),
+    carouselDates: ['2026-12-11', '2026-12-12', '2026-12-13'],
+  };
+
+  assert.match(eventLine(item), /^• 11–13\/12 19h Festival Ffortissimum/);
+});
+
+test('ordena multi-dia e eventos com horário antes dos sem horário', () => {
+  const multi = {
+    ...event('2026-12-11T20:00:00', 'Festival', 0),
+    carouselDates: ['2026-12-11', '2026-12-12'],
+  };
+  const withTime = event('2026-12-12T19:00:00', 'Show da noite', 1);
+  const withoutTime = event('2026-12-12', 'Feira sem horário', 2);
+
+  const caption = buildCaption({
+    events: [withoutTime, withTime, multi],
+    siteUrl: 'https://agenda.maceio.br',
+  });
+  const lines = caption.text.split('\n').filter((line) => line.startsWith('• '));
+  const position = (needle) => lines.findIndex((line) => line.includes(needle));
+
+  assert.ok(position('Festival') < position('Show da noite'));
+  assert.ok(position('Show da noite') < position('Feira sem horário'));
+});
+
+test('título cortado não duplica reticências', () => {
+  const item = event(
+    '2026-12-12T20:00:00',
+    'A chama está quase acendendo… e a semana do Lamparina finalmente começou…',
+    0,
+  );
+
+  const line = eventLine(item);
+
+  assert.ok(line.length <= CAPTION_LINE_MAX, `${line} (${line.length})`);
+  assert.equal((line.match(/…/g) || []).length, 1);
+});
+
+test('alt text descreve capa, eventos e CTA no limite do Instagram', () => {
+  const cover = coverAltText({ label: '11 a 13 de dezembro', count: 21 });
+  assert.match(cover, /Fim de semana em Maceió/);
+  assert.match(cover, /21 eventos/);
+  assert.ok(cover.length <= ALT_TEXT_MAX_CHARS, `${cover} (${cover.length})`);
+
+  const item = event('2026-12-11T19:00:00', 'Forró do Mercado', 0);
+  item.location = 'Mercado das Artes 31';
+  const alt = eventAltText(item);
+  assert.match(alt, /^Flyer do evento Forró do Mercado/);
+  assert.match(alt, /11\/12, 19h/);
+  assert.match(alt, /Mercado das Artes 31/);
+  assert.ok(alt.length <= ALT_TEXT_MAX_CHARS, `${alt} (${alt.length})`);
+  assert.match(eventAltText(item, { hasFlyer: false }), /^Card do evento/);
+
+  const cta = ctaAltText({ count: 21, siteUrl: 'https://agenda.maceio.br' });
+  assert.match(cta, /QR code/);
+  assert.match(cta, /agenda\.maceio\.br\/eventos\/fim-de-semana\//);
+  assert.match(cta, /21 eventos/);
+  assert.ok(cta.length <= ALT_TEXT_MAX_CHARS, `${cta} (${cta.length})`);
+});
+
+test('alt text omite local genérico e encurta título longo', () => {
+  const generic = event('2026-12-11T19:00:00', 'Forró', 0);
+  generic.location = 'Maceió - AL';
+  assert.doesNotMatch(eventAltText(generic), /Maceió - AL/);
+
+  const long = event(
+    '2026-12-12T20:00:00',
+    'Um título de evento absurdamente comprido que não caberia inteiro no texto alternativo',
+    0,
+  );
+  long.location = 'Teatro de Arena';
+  const alt = eventAltText(long);
+
+  assert.ok(alt.length <= ALT_TEXT_MAX_CHARS, `${alt} (${alt.length})`);
+  assert.match(alt, /Um título de evento/);
+  assert.ok(alt.endsWith('…'));
 });
 
 test('formata horários de forma compacta', () => {

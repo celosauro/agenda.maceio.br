@@ -6,7 +6,7 @@
  * Tudo aqui é puro e testável, sem tocar em disco ou em serviços externos.
  */
 
-import { clampText, eventTime, normalizeKey, parseLocalDate, todayISO } from './events.mjs';
+import { eventTime, normalizeKey, parseLocalDate, todayISO } from './events.mjs';
 
 export const CAROUSEL_WIDTH = 1080;
 export const CAROUSEL_HEIGHT = 1350;
@@ -16,6 +16,12 @@ export const INSTAGRAM_MAX_SLIDES = 10;
 
 /** Limite de legenda do Instagram. */
 export const CAPTION_MAX_CHARS = 2200;
+
+/**
+ * Largura máxima de cada linha de evento. Acima disso a linha quebra no meio
+ * de um local ou de um título no celular, o que atrapalha a leitura.
+ */
+export const CAPTION_LINE_MAX = 50;
 
 const WEEKDAY = new Intl.DateTimeFormat('pt-BR', { weekday: 'long' });
 const MONTH = new Intl.DateTimeFormat('pt-BR', { month: 'long' });
@@ -183,21 +189,160 @@ export function selectPreviewEvents(events, count = 3) {
   return selectOldestPerCategory(events).slice(0, count);
 }
 
-/** Linha compacta da legenda: "• 19h · Forró do Mercado · Mercado das Artes". */
-export function eventLine(event, { titleMax = 52, includeLocation = true } = {}) {
-  const dates = event.carouselDates ?? [datePart(event.date)];
-  const range = dates.length > 1 ? formatDateRange(dates) : null;
+const GENERIC_LOCATION_PARTS = new Set(['maceio', 'alagoas', 'al', 'brasil']);
+
+/**
+ * Local que não ajuda a identificar o evento: cidade, estado ou país. Nesses
+ * casos a linha da legenda fica só com o título.
+ */
+export function isGenericLocation(value) {
+  const parts = String(value || '')
+    .split(/,|\/|\s+[-–—]\s+/)
+    .map((part) => normalizeKey(part))
+    .filter(Boolean);
+
+  if (parts.length === 0) return true;
+  return parts.every((part) => GENERIC_LOCATION_PARTS.has(part));
+}
+
+function titleIncludesLocation(title, location) {
+  const titleKey = normalizeKey(title);
+  const locationKey = normalizeKey(location);
+  return titleKey.length > 0 && locationKey.length > 0 && titleKey.includes(locationKey);
+}
+
+function cleanCaptionTitle(value) {
+  return String(value || '')
+    .replace(/\s+/g, ' ')
+    .trim()
+    .replace(/\s*(?:…|\.{3})+$/, '')
+    .trim();
+}
+
+/** Corta em palavra inteira e garante um único "…" no fim. */
+function truncateCaptionTitle(title, max) {
+  if (title.length <= max) return title;
+  if (max <= 1) return '…';
+
+  const clean = title.replace(/\s*(?:…|\.{3})\s*/g, ' ').replace(/\s+/g, ' ').trim();
+  if (clean.length <= max) return clean;
+
+  const slice = clean.slice(0, max - 1);
+  const cut = slice.replace(/\s+\S*$/, '').trim();
+  return `${cut || slice.trim()}…`;
+}
+
+/**
+ * Linha compacta da legenda: "• 12/12 19h Forró do Mercado · Mercado das Artes 31".
+ *
+ * O local só entra quando cabe inteiro na linha, não é genérico e não repete o
+ * título. Se o título não couber depois da data/hora, ele é cortado em palavra
+ * inteira para a linha não quebrar no celular.
+ */
+function composeEventLine(event, { maxLength = CAPTION_LINE_MAX, includeLocation = true } = {}) {
+  const dates = event.carouselDates?.length ? event.carouselDates : [datePart(event.date)];
+  const range = formatDateRange(dates);
   const time = formatTimeShort(eventTime(event));
-  const title = clampText(event.title, titleMax);
-  const location = includeLocation ? clampText(event.location, 30) : '';
+  const prefix = `• ${range}${time ? ` ${time}` : ''}`;
+  const title = cleanCaptionTitle(event.title);
+  const location = cleanCaptionTitle(event.location);
 
-  const pieces = [];
-  if (range) pieces.push(range);
-  if (time) pieces.push(time);
-  pieces.push(title);
-  if (location) pieces.push(location);
+  if (
+    includeLocation &&
+    location &&
+    !isGenericLocation(location) &&
+    !titleIncludesLocation(title, location)
+  ) {
+    const withLocation = `${prefix} ${title} · ${location}`;
+    if (withLocation.length <= maxLength) {
+      return { text: withLocation, title, truncated: false };
+    }
+  }
 
-  return `• ${pieces.join(' · ')}`;
+  const budget = Math.max(1, maxLength - prefix.length - 1);
+  const fitted = truncateCaptionTitle(title, budget);
+
+  return {
+    text: `${prefix} ${fitted}`,
+    title,
+    truncated: fitted !== title,
+  };
+}
+
+/** Linha da legenda, ex.: "• 12/12 19h Forró do Mercado". */
+export function eventLine(event, options = {}) {
+  return composeEventLine(event, options).text;
+}
+
+/** Limite de texto alternativo do Instagram. */
+export const ALT_TEXT_MAX_CHARS = 100;
+
+function fitAltText(candidates) {
+  const fit = candidates.find((text) => text.length <= ALT_TEXT_MAX_CHARS);
+  if (fit) return fit;
+  return truncateCaptionTitle(candidates[candidates.length - 1], ALT_TEXT_MAX_CHARS);
+}
+
+function altEventDate(event) {
+  const dates = event.carouselDates?.length ? event.carouselDates : [datePart(event.date)];
+  return [formatDateRange(dates), formatTimeShort(eventTime(event))].filter(Boolean).join(', ');
+}
+
+/**
+ * Texto alternativo do slide de um evento. O local só entra se não for genérico
+ * e não repetir o título; se passar do limite, o local e depois o título são
+ * encurtados.
+ */
+export function eventAltText(event, { hasFlyer = true } = {}) {
+  const title = cleanCaptionTitle(event.title);
+  const date = altEventDate(event);
+  const location = cleanCaptionTitle(event.location);
+  const includeLocation =
+    location && !isGenericLocation(location) && !titleIncludesLocation(title, location);
+  const subject = hasFlyer ? 'Flyer do evento' : 'Card do evento';
+  const dateText = date ? `, ${date}` : '';
+
+  return fitAltText([
+    `${subject} ${title}${dateText}${includeLocation ? `, em ${location}` : ''}.`,
+    `${subject} ${title}${dateText}.`,
+    `${subject} ${title}.`,
+  ]);
+}
+
+/** Texto alternativo da capa do carrossel. */
+export function coverAltText({ label, count }) {
+  const events = `${count} ${count === 1 ? 'evento' : 'eventos'}`;
+  const period = label ? `, ${label}` : '';
+
+  return fitAltText([
+    `Capa do carrossel Fim de semana em Maceió${period}, com ${events} e flyers de destaque.`,
+    `Capa do carrossel Fim de semana em Maceió${period}, com ${events}.`,
+    `Capa do carrossel Fim de semana em Maceió${period}.`,
+  ]);
+}
+
+/** Texto alternativo da contracapa com QR code. */
+export function ctaAltText({ count, siteUrl = 'https://agenda.maceio.br' }) {
+  const url = `${String(siteUrl || '')
+    .replace(/^https?:\/\//, '')
+    .replace(/\/+$/, '')}/eventos/fim-de-semana/`;
+
+  return fitAltText([
+    `Contracapa com QR code para ${url} e ${count} eventos.`,
+    `Contracapa com QR code para ${url}.`,
+    'Contracapa com QR code para a agenda completa do fim de semana.',
+  ]);
+}
+
+/** Texto alternativo do mosaico de eventos. */
+export function gridAltText(events) {
+  const count = `${events.length} ${events.length === 1 ? 'evento' : 'eventos'}`;
+  const titles = events.map((event) => cleanCaptionTitle(event.title)).join('; ');
+
+  return fitAltText([
+    `Mosaico com ${count} do fim de semana: ${titles}.`,
+    `Mosaico com ${count} do fim de semana.`,
+  ]);
 }
 
 /** Agrupa eventos por dia preservando a ordem recebida. */
@@ -224,96 +369,101 @@ function captionHeader(events) {
 }
 
 function captionFooter(siteUrl) {
-  return `\n\n📍 Programação completa: ${siteUrl}/eventos/fim-de-semana/\n📲 Salve este post e compartilhe.\n\n#Maceio #AgendaMaceio #FimDeSemana #Cultura #Eventos`;
+  const url = `${String(siteUrl || '')
+    .replace(/^https?:\/\//, '')
+    .replace(/\/+$/, '')}/eventos/fim-de-semana/`;
+
+  return `\n\n📍 Programação completa:\n${url}\n📲 Salve este post e compartilhe.\n\n#Maceio #AgendaMaceio #FimDeSemana #Cultura #Eventos`;
 }
 
-function renderCaption(events, { siteUrl, titleMax, includeLocation }) {
-  const body = groupEventsByDay(events)
-    .map(
-      (group) =>
-        `${group.label}\n${group.events
-          .map((event) => eventLine(event, { titleMax, includeLocation }))
-          .join('\n')}`,
-    )
-    .join('\n\n');
+/** Multi-dia primeiro, depois eventos com horário e, por fim, sem horário. */
+function captionRank(event) {
+  if ((event.carouselDates?.length ?? 0) > 1) return 0;
+  return eventTime(event) ? 1 : 2;
+}
 
-  return `${captionHeader(events)}${body}${captionFooter(siteUrl)}`;
+function compareCaptionEvents(a, b) {
+  const dayDelta = datePart(a.date).localeCompare(datePart(b.date));
+  if (dayDelta !== 0) return dayDelta;
+
+  const rankDelta = captionRank(a) - captionRank(b);
+  if (rankDelta !== 0) return rankDelta;
+
+  const timeA = eventTime(a) || '';
+  const timeB = eventTime(b) || '';
+  if (timeA !== timeB) return timeA.localeCompare(timeB);
+
+  return a.title.localeCompare(b.title, 'pt-BR');
+}
+
+function renderCaptionBody(events) {
+  const ordered = [...events].sort(compareCaptionEvents);
+
+  return groupEventsByDay(ordered)
+    .map((group) => group.events.map((event) => eventLine(event)).join('\n'))
+    .join('\n\n');
+}
+
+function assembleCaption(header, body, footer, omitted) {
+  const tail = omitted > 0 ? `\n\n+ ${omitted} eventos no link` : '';
+  return `${header}${body}${tail}${footer}`;
 }
 
 /**
- * Monta a legenda priorizando incluir todos os eventos. Se nem o formato mais
- * compacto couber, corta os últimos e informa quantos ficaram no link.
+ * Monta a legenda no formato "• DD/MM hora Título", uma linha por evento.
+ *
+ * Todas as linhas respeitam `CAPTION_LINE_MAX`; se ainda assim a legenda passar
+ * do limite do Instagram, os últimos eventos são omitidos e somados no aviso do
+ * link. Devolve também a maior linha e os títulos que precisaram de corte, para
+ * o `--dry-run` pedir curadoria em `src/data/editorial-titles.json`.
  */
 export function buildCaption({
   events,
   siteUrl = 'https://agenda.maceio.br',
   maxChars = CAPTION_MAX_CHARS,
 }) {
-  const variants = [
-    { titleMax: 56, includeLocation: true },
-    { titleMax: 48, includeLocation: true },
-    { titleMax: 56, includeLocation: false },
-    { titleMax: 44, includeLocation: false },
-    { titleMax: 34, includeLocation: false },
-  ];
-
-  for (const variant of variants) {
-    const text = renderCaption(events, { siteUrl, ...variant });
-    if (text.length <= maxChars) {
-      return {
-        text,
-        included: events.length,
-        omitted: 0,
-        variant,
-        length: text.length,
-      };
-    }
-  }
-
-  const variant = variants[variants.length - 1];
   const header = captionHeader(events);
   const footer = captionFooter(siteUrl);
-  const lines = [];
+  const ordered = [...events].sort(compareCaptionEvents);
 
-  for (const group of groupEventsByDay(events)) {
-    lines.push({ type: 'day', text: group.label });
-    for (const event of group.events) {
-      lines.push({ type: 'event', text: eventLine(event, variant) });
+  let includedEvents = ordered;
+  let fullText = assembleCaption(header, renderCaptionBody(ordered), footer, 0);
+
+  if (fullText.length > maxChars) {
+    const budget = maxChars - 40; // margem para o aviso de eventos omitidos
+    includedEvents = [];
+
+    for (const event of ordered) {
+      const candidate = renderCaptionBody([...includedEvents, event]);
+      if (`${header}${candidate}${footer}`.length > budget) break;
+      includedEvents.push(event);
     }
+
+    const omitted = events.length - includedEvents.length;
+    fullText = assembleCaption(header, renderCaptionBody(includedEvents), footer, omitted);
   }
 
-  const includedLines = [];
-  let included = 0;
-  const budget = maxChars - 40; // margem para o aviso de eventos omitidos
-
-  for (const line of lines) {
-    const nextIncluded = included + (line.type === 'event' ? 1 : 0);
-    const nextLines = [...includedLines, line.text];
-    const candidate = `${header}${nextLines.join('\n')}${footer}`;
-
-    if (candidate.length > budget) break;
-
-    includedLines.push(line.text);
-    included = nextIncluded;
-  }
-
-  // Não deixa um cabeçalho de dia órfão no fim.
-  while (includedLines.length > 0) {
-    const last = lines.find((line) => line.text === includedLines[includedLines.length - 1]);
-    if (last?.type !== 'day') break;
-    includedLines.pop();
-  }
-
-  const omitted = events.length - included;
-  const tail = omitted > 0 ? `\n\n+ ${omitted} eventos no link` : '';
-  const text = `${header}${includedLines.join('\n')}${tail}${footer}`;
+  const lines = includedEvents.map((event) => ({
+    event,
+    ...composeEventLine(event),
+  }));
+  const maxLine = lines.reduce((max, line) => Math.max(max, line.text.length), 0);
+  const truncated = lines
+    .filter((line) => line.truncated)
+    .map((line) => ({
+      id: line.event.id,
+      title: line.title,
+      line: line.text,
+    }));
 
   return {
-    text,
-    included,
-    omitted,
-    variant,
-    length: text.length,
+    text: fullText,
+    included: includedEvents.length,
+    omitted: events.length - includedEvents.length,
+    variant: { format: 'date-first', lineMax: CAPTION_LINE_MAX },
+    length: fullText.length,
+    maxLine,
+    truncated,
   };
 }
 

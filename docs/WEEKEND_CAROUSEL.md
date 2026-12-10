@@ -65,6 +65,69 @@ Com 6 categorias, o post fica com 8 slides; com as 8 categorias, 10 slides. O
 restante dos eventos continua na legenda e na agenda do site. A seleção está
 coberta por `scripts/test-weekend-carousel.mjs`.
 
+## Legenda
+
+O `caption.txt` usa **uma linha por evento**, começando pela data:
+
+```text
+• 11–13/12 13º Festival de Música Ffortissimum
+• 11/12 01h40 Rock Maracatu no Museu Théo Brandão
+• 12/12 18h Lamparina Cultural na UFAL
+• 12/12 Feirinha Lamparina · Museu Théo Brandão
+```
+
+- `DD/MM` é a data do evento; eventos de vários dias usam o intervalo
+  (`11–13/12`).
+- O horário aparece quando conhecido; sem horário, a linha traz só a data e o
+  título.
+- Cada linha tem no máximo **50 caracteres** (`CAPTION_LINE_MAX`). O local só
+  entra se couber **inteiro**, não for genérico (`Maceió`, `Alagoas`, `Brasil`)
+  e não repetir o título.
+- O título que não couber é cortado em palavra inteira, com um único `…`.
+- A ordem é: multi-dia, eventos com horário e, por fim, sem horário. Uma linha
+  em branco separa os dias.
+- Se a legenda passar de 2.200 caracteres, os últimos eventos são omitidos e um
+  aviso aponta quantos estão no link.
+
+### Curadoria de títulos
+
+Títulos de post costumam ser chamadas longas ou genéricas. O `--dry-run` lista
+em **Títulos para revisar** os que não couberam na linha e os que parecem
+genéricos, curtos ou em caixa alta, além dos eventos sem horário. Para corrigir,
+cadastre o ID em `src/data/editorial-titles.json`; a curadoria vale para a
+legenda e para o site.
+
+```json
+{
+  "ig-perfil-123-0": "Título curto e específico"
+}
+```
+
+Mire em ~38 caracteres quando houver horário, para o local ainda caber quando
+fizer sentido.
+
+## Texto alternativo
+
+Cada imagem do carrossel tem um alt text de até **100 caracteres** (limite do
+Instagram), gravado em `alt-text.txt` no mesmo diretório do `caption.txt`:
+
+```text
+slide-01-capa.jpg
+Capa do carrossel Fim de semana em Maceió, 11 a 13 de dezembro, com 21 eventos e flyers de destaque.
+
+slide-02-evento-....jpg
+Flyer do evento 13º Festival de Música Ffortissimum, 11–13/12.
+```
+
+O texto usa título, data/hora e local do evento. Local genérico (`Maceió`,
+`Alagoas`, `Brasil`) ou repetido no título fica de fora; se a descrição passar do
+limite, o local e depois o título são encurtados. Slides sem flyer usam “Card do
+evento” no lugar de “Flyer do evento”.
+
+Ao publicar, cole a linha de descrição do bloco correspondente em
+**Configurações avançadas → Escrever texto alternativo** de cada imagem no
+Instagram.
+
 ## Preview
 
 Para revisar capa, contra capa e três eventos da seleção (o mais antigo por
@@ -86,20 +149,26 @@ out/instagram/2026-12-11/
   ...
   slide-09-cta.jpg
   caption.txt
+  alt-text.txt
   manifest.json
 ```
 
 `manifest.json` traz a janela, a contagem total, os eventos selecionados (um por
-categoria) e os não selecionados. A legenda é limitada a 2.200 caracteres; se
-não couber, o gerador encurta as linhas e informa quantos eventos ficaram no
-link.
+categoria) e os não selecionados. A legenda é limitada a 2.200 caracteres, com
+no máximo 50 por linha; o manifest registra `caption.maxLine` e
+`caption.truncatedTitles` para revisão. Se não couber, o gerador omite os
+últimos eventos e informa quantos ficaram no link. O `alt-text.txt` traz um
+bloco por imagem, com o nome do arquivo e o texto alternativo correspondente.
 
 ## Publicação
 
 1. Rode o script localmente.
 2. Suba as imagens de `out/instagram/<sexta>/` na ordem dos arquivos no Instagram.
 3. Copie o texto de `caption.txt`.
-4. Revise os créditos (`via @perfil`) e os direitos de uso dos flyers antes de
+4. Em cada imagem, abra **Configurações avançadas → Escrever texto alternativo**
+   e cole a descrição do bloco correspondente de `alt-text.txt` (a linha abaixo
+   do nome do arquivo).
+5. Revise os créditos (`via @perfil`) e os direitos de uso dos flyers antes de
    publicar.
 
 Não há workflow automático: o carrossel é gerado sob demanda e o diretório

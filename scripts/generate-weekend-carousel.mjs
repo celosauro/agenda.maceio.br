@@ -13,20 +13,24 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 
-import { buildEvents, slugify, todayISO } from './lib/events.mjs';
+import { buildEvents, eventTime, slugify, todayISO } from './lib/events.mjs';
 import {
   markWeekendHighlights,
   selectUpcomingWeekend,
   selectWeekendHighlights,
 } from './lib/highlights.mjs';
 import {
+  CAPTION_LINE_MAX,
   CAPTION_MAX_CHARS,
   CAROUSEL_HEIGHT,
   CAROUSEL_WIDTH,
   INSTAGRAM_MAX_SLIDES,
   allocateSlides,
   buildCaption,
+  coverAltText,
+  ctaAltText,
   datePart,
+  eventAltText,
   mergeRepeatedEvents,
   nextWeekendFriday,
   selectPreviewEvents,
@@ -108,6 +112,20 @@ function resolveNow(value) {
   return new Date(`${reference}T12:00:00-03:00`);
 }
 
+/**
+ * Títulos que costumam renderizar mal na legenda: muito curtos, com exclamação
+ * ou interrogação no fim, ou escritos inteiros em caixa alta.
+ */
+function needsTitleReview(title) {
+  const clean = String(title || '').trim();
+  if (!clean) return true;
+  if (clean.length < 12) return true;
+  if (/[!?]$/.test(clean)) return true;
+
+  const letters = clean.replace(/[^\p{L}]/gu, '');
+  return letters.length >= 8 && letters === letters.toUpperCase();
+}
+
 function slideLabel(slide, index) {
   if (slide.type === 'cover') return `${index}. capa`;
   if (slide.type === 'cta') return `${index}. CTA`;
@@ -132,7 +150,7 @@ async function loadFlyer(event, root, options) {
  * Preview enxuto para revisão visual: capa, contra capa e três eventos de
  * categorias diferentes. Não substitui o carrossel completo.
  */
-async function generatePreview({ args, root, highlights, label, agendaUrl, firstDate }) {
+async function generatePreview({ args, root, highlights, label, agendaUrl, siteUrl, firstDate }) {
   const outDir = args.out
     ? path.resolve(root, args.out)
     : path.join(root, 'out', 'preview', firstDate);
@@ -143,7 +161,7 @@ async function generatePreview({ args, root, highlights, label, agendaUrl, first
 
   fs.mkdirSync(outDir, { recursive: true });
   for (const entry of fs.readdirSync(outDir)) {
-    if (/^\d+-.*\.jpg$/.test(entry) || entry === 'manifest.json') {
+    if (/^\d+-.*\.jpg$/.test(entry) || entry === 'manifest.json' || entry === 'alt-text.txt') {
       fs.rmSync(path.join(outDir, entry), { force: true });
     }
   }
@@ -180,7 +198,7 @@ async function generatePreview({ args, root, highlights, label, agendaUrl, first
   await write(
     renderCoverSlide({ events: highlights, flyers: coverFlyers, label }),
     'capa',
-    { type: 'cover' },
+    { type: 'cover', alt: coverAltText({ label, count: highlights.length }) },
   );
 
   const qrDataUri = await buildQrDataUri(agendaUrl);
@@ -192,7 +210,7 @@ async function generatePreview({ args, root, highlights, label, agendaUrl, first
       label,
     }),
     'contracapa',
-    { type: 'cta' },
+    { type: 'cta', alt: ctaAltText({ count: highlights.length, siteUrl }) },
   );
 
   for (const [eventIndex, event] of previewEvents.entries()) {
@@ -201,7 +219,12 @@ async function generatePreview({ args, root, highlights, label, agendaUrl, first
       height: CAROUSEL_HEIGHT,
       quality: 86,
     });
-    const meta = { type: 'event', eventId: event.id, title: event.title };
+    const meta = {
+      type: 'event',
+      eventId: event.id,
+      title: event.title,
+      alt: eventAltText(event, { hasFlyer: Boolean(flyer) }),
+    };
     const suffix = `evento-${eventIndex + 1}`;
 
     try {
@@ -213,6 +236,7 @@ async function generatePreview({ args, root, highlights, label, agendaUrl, first
     } catch (error) {
       if (!flyer) throw error;
       console.warn(`  ⚠️ Falha em "${event.title}" com flyer (${error.message}); usando fallback.`);
+      meta.alt = eventAltText(event, { hasFlyer: false });
       await write(
         renderEventSlide(event, null, { index: slideIndex + 1, total }),
         suffix,
@@ -220,6 +244,9 @@ async function generatePreview({ args, root, highlights, label, agendaUrl, first
       );
     }
   }
+
+  const altText = slides.map((slide) => `${slide.file}\n${slide.alt}`).join('\n\n');
+  fs.writeFileSync(path.join(outDir, 'alt-text.txt'), `${altText}\n`, 'utf8');
 
   fs.writeFileSync(
     path.join(outDir, 'manifest.json'),
@@ -321,9 +348,37 @@ async function main() {
       );
     }
 
-    console.log(`\nLegenda: ${caption.text.length} caracteres (limite ${CAPTION_MAX_CHARS})`);
+    console.log(
+      `\nLegenda: ${caption.text.length} caracteres (limite ${CAPTION_MAX_CHARS}); ` +
+        `maior linha: ${caption.maxLine}/${CAPTION_LINE_MAX}`,
+    );
     if (caption.omitted > 0) {
       console.warn(`  ⚠️ ${caption.omitted} evento(s) não couberam na legenda.`);
+    }
+
+    const truncatedIds = new Set(caption.truncated.map((item) => item.id));
+    const reviewIds = new Set(truncatedIds);
+    for (const event of highlights) {
+      if (needsTitleReview(event.title)) reviewIds.add(event.id);
+    }
+
+    if (reviewIds.size > 0) {
+      console.log('\nTítulos para revisar (src/data/editorial-titles.json):');
+      for (const event of highlights) {
+        if (!reviewIds.has(event.id)) continue;
+        const reason = truncatedIds.has(event.id)
+          ? 'não coube na linha'
+          : 'título genérico, curto ou em caixa alta';
+        console.log(`  - ${event.id}\n    "${event.title}" (${reason})`);
+      }
+    }
+
+    const withoutTime = highlights.filter((event) => !eventTime(event));
+    if (withoutTime.length > 0) {
+      console.log('\nEventos sem horário (confira a programação):');
+      for (const event of withoutTime) {
+        console.log(`  - ${datePart(event.date)} ${event.title} (${event.id})`);
+      }
     }
 
     console.log('\n--- LEGENDA ---\n');
@@ -334,7 +389,7 @@ async function main() {
   const firstDate = datePart(highlights[0].date);
 
   if (args.preview) {
-    await generatePreview({ args, root, highlights, label, agendaUrl, firstDate });
+    await generatePreview({ args, root, highlights, label, agendaUrl, siteUrl, firstDate });
     return;
   }
 
@@ -349,7 +404,12 @@ async function main() {
   // Limpa apenas arquivos gerados por este script; não apaga o diretório.
   fs.mkdirSync(outDir, { recursive: true });
   for (const entry of fs.readdirSync(outDir)) {
-    if (/^slide-\d+.*\.jpg$/.test(entry) || entry === 'caption.txt' || entry === 'manifest.json') {
+    if (
+      /^slide-\d+.*\.jpg$/.test(entry) ||
+      entry === 'caption.txt' ||
+      entry === 'alt-text.txt' ||
+      entry === 'manifest.json'
+    ) {
       fs.rmSync(path.join(outDir, entry), { force: true });
     }
   }
@@ -392,13 +452,18 @@ async function main() {
     await renderAndWrite(
       renderCoverSlide({ events: highlights, flyers: coverFlyers, label }),
       'capa',
-      { type: 'cover', eventIds: highlights.slice(0, 3).map((event) => event.id) },
+      {
+        type: 'cover',
+        eventIds: highlights.slice(0, 3).map((event) => event.id),
+        alt: coverAltText({ label, count: highlights.length }),
+      },
     );
   } catch (error) {
     console.warn(`  ⚠️ Falha na capa com flyers (${error.message}); tentando sem flyers.`);
     await renderAndWrite(renderCoverSlide({ events: highlights, flyers: [], label }), 'capa', {
       type: 'cover',
       eventIds: [],
+      alt: coverAltText({ label, count: highlights.length }),
     });
   }
 
@@ -416,6 +481,7 @@ async function main() {
       title: event.title,
       date: event.date,
       location: event.location,
+      alt: eventAltText(event, { hasFlyer: Boolean(flyer) }),
     };
     const element = (uri) =>
       renderEventSlide(event, uri, { index: slideIndex + 1, total: allocation.totalSlides });
@@ -425,6 +491,7 @@ async function main() {
     } catch (error) {
       if (!flyer) throw error;
       console.warn(`  ⚠️ Falha em "${event.title}" com flyer (${error.message}); usando fallback.`);
+      meta.alt = eventAltText(event, { hasFlyer: false });
       await renderAndWrite(element(null), suffix, meta);
     }
   }
@@ -439,7 +506,7 @@ async function main() {
       label,
     }),
     'cta',
-    { type: 'cta' },
+    { type: 'cta', alt: ctaAltText({ count: highlights.length, siteUrl }) },
   );
 
   if (renderedSlides.length !== allocation.totalSlides) {
@@ -449,6 +516,9 @@ async function main() {
   }
 
   fs.writeFileSync(path.join(outDir, 'caption.txt'), caption.text, 'utf8');
+
+  const altText = renderedSlides.map((slide) => `${slide.file}\n${slide.alt}`).join('\n\n');
+  fs.writeFileSync(path.join(outDir, 'alt-text.txt'), `${altText}\n`, 'utf8');
 
   const selectedIds = new Set(allocation.bigEvents.map((event) => event.id));
 
@@ -485,6 +555,12 @@ async function main() {
       included: caption.included,
       omitted: caption.omitted,
       variant: caption.variant,
+      maxLine: caption.maxLine,
+      truncatedTitles: caption.truncated,
+    },
+    altText: {
+      file: 'alt-text.txt',
+      count: renderedSlides.length,
     },
     slides: renderedSlides,
     events: highlights.map((event) => ({
@@ -514,6 +590,7 @@ async function main() {
     `  ${allocation.notSelected.length} evento(s) fora dos slides (seguem na legenda)`,
   );
   console.log(`  legenda: ${caption.text.length} caracteres (${caption.included} eventos)`);
+  console.log(`  alt text: ${renderedSlides.length} imagens em alt-text.txt`);
 
   if (outsideHighlights.length > 0) {
     console.log(`  ${outsideHighlights.length} evento(s) de outra cidade foram ignorados.`);
