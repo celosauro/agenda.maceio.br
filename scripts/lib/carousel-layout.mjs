@@ -18,10 +18,11 @@ export const INSTAGRAM_MAX_SLIDES = 10;
 export const CAPTION_MAX_CHARS = 2200;
 
 /**
- * Largura máxima de cada linha de evento. Acima disso a linha quebra no meio
- * de um local ou de um título no celular, o que atrapalha a leitura.
+ * Referência de largura da linha de evento. Acima disso a linha quebra no
+ * celular; serve de aviso no `--dry-run`, não de corte — o título nunca é
+ * truncado.
  */
-export const CAPTION_LINE_MAX = 50;
+export const CAPTION_LINE_HINT = 70;
 
 const WEEKDAY = new Intl.DateTimeFormat('pt-BR', { weekday: 'long' });
 const MONTH = new Intl.DateTimeFormat('pt-BR', { month: 'long' });
@@ -219,6 +220,22 @@ function cleanCaptionTitle(value) {
     .trim();
 }
 
+/**
+ * Perfil do Instagram do local, derivado do perfil que publicou o evento.
+ * Não há um campo próprio de perfil do espaço na coleta, então a legenda usa
+ * `sourceUsername`; o `--dry-run` lista os casos para revisão, já que em
+ * eventos anunciados por produtores ou artistas o perfil não é o do local.
+ */
+export function locationHandle(event) {
+  const username = String(event?.sourceUsername || '')
+    .trim()
+    .replace(/^@+/, '')
+    .trim();
+
+  return username ? `@${username}` : null;
+}
+
+
 /** Corta em palavra inteira e garante um único "…" no fim. */
 function truncateCaptionTitle(title, max) {
   if (title.length <= max) return title;
@@ -233,39 +250,40 @@ function truncateCaptionTitle(title, max) {
 }
 
 /**
- * Linha compacta da legenda: "• 12/12 19h Forró do Mercado · Mercado das Artes 31".
+ * Linha da legenda no padrão "• data título @perfil", ex.:
+ * "• 12/12 19h Forró do Mercado @mercadodasartes31".
  *
- * O local só entra quando cabe inteiro na linha, não é genérico e não repete o
- * título. Se o título não couber depois da data/hora, ele é cortado em palavra
- * inteira para a linha não quebrar no celular.
+ * O título entra inteiro e o perfil de origem do post vem no fim da linha.
+ * Quando o evento não tem perfil, a linha usa o nome do local — e só quando ele
+ * não é genérico e não repete o título.
  */
-function composeEventLine(event, { maxLength = CAPTION_LINE_MAX, includeLocation = true } = {}) {
+function composeEventLine(event, { includeLocation = true } = {}) {
   const dates = event.carouselDates?.length ? event.carouselDates : [datePart(event.date)];
   const range = formatDateRange(dates);
   const time = formatTimeShort(eventTime(event));
   const prefix = `• ${range}${time ? ` ${time}` : ''}`;
   const title = cleanCaptionTitle(event.title);
-  const location = cleanCaptionTitle(event.location);
+  const handle = includeLocation ? locationHandle(event) : null;
 
-  if (
+  if (handle) {
+    return {
+      text: title ? `${prefix} ${title} ${handle}` : `${prefix} ${handle}`,
+      title,
+      handle,
+    };
+  }
+
+  const location = cleanCaptionTitle(event.location);
+  const includeFallback =
     includeLocation &&
     location &&
     !isGenericLocation(location) &&
-    !titleIncludesLocation(title, location)
-  ) {
-    const withLocation = `${prefix} ${title} · ${location}`;
-    if (withLocation.length <= maxLength) {
-      return { text: withLocation, title, truncated: false };
-    }
-  }
-
-  const budget = Math.max(1, maxLength - prefix.length - 1);
-  const fitted = truncateCaptionTitle(title, budget);
+    !titleIncludesLocation(title, location);
 
   return {
-    text: `${prefix} ${fitted}`,
+    text: `${prefix} ${title}${includeFallback ? ` · ${location}` : ''}`,
     title,
-    truncated: fitted !== title,
+    handle: null,
   };
 }
 
@@ -410,12 +428,13 @@ function assembleCaption(header, body, footer, omitted) {
 }
 
 /**
- * Monta a legenda no formato "• DD/MM hora Título", uma linha por evento.
+ * Monta a legenda no formato "• DD/MM hora Título @perfil", uma linha por
+ * evento.
  *
- * Todas as linhas respeitam `CAPTION_LINE_MAX`; se ainda assim a legenda passar
- * do limite do Instagram, os últimos eventos são omitidos e somados no aviso do
- * link. Devolve também a maior linha e os títulos que precisaram de corte, para
- * o `--dry-run` pedir curadoria em `src/data/editorial-titles.json`.
+ * O título nunca é cortado. Se a legenda passar do limite do Instagram, os
+ * últimos eventos são omitidos e somados no aviso do link. Devolve também a
+ * maior linha e as linhas acima de `CAPTION_LINE_HINT`, para o `--dry-run`
+ * pedir curadoria em `src/data/editorial-titles.json`.
  */
 export function buildCaption({
   events,
@@ -448,8 +467,8 @@ export function buildCaption({
     ...composeEventLine(event),
   }));
   const maxLine = lines.reduce((max, line) => Math.max(max, line.text.length), 0);
-  const truncated = lines
-    .filter((line) => line.truncated)
+  const longLines = lines
+    .filter((line) => line.text.length > CAPTION_LINE_HINT)
     .map((line) => ({
       id: line.event.id,
       title: line.title,
@@ -460,10 +479,10 @@ export function buildCaption({
     text: fullText,
     included: includedEvents.length,
     omitted: events.length - includedEvents.length,
-    variant: { format: 'date-first', lineMax: CAPTION_LINE_MAX },
+    variant: { format: 'date-title-source' },
     length: fullText.length,
     maxLine,
-    truncated,
+    longLines,
   };
 }
 

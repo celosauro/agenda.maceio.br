@@ -3,7 +3,7 @@ import test from 'node:test';
 
 import {
   ALT_TEXT_MAX_CHARS,
-  CAPTION_LINE_MAX,
+  CAPTION_LINE_HINT,
   CAPTION_MAX_CHARS,
   allocateSlides,
   buildCaption,
@@ -14,6 +14,7 @@ import {
   formatDateRange,
   formatTimeShort,
   isGenericLocation,
+  locationHandle,
   mergeRepeatedEvents,
   nextWeekendFriday,
   selectPreviewEvents,
@@ -123,7 +124,7 @@ test('lista vazia devolve capa e CTA', () => {
   assert.equal(allocation.notSelected.length, 0);
 });
 
-test('legenda com 26 eventos inclui todos e respeita o limite', () => {
+test('legenda com 26 eventos inclui todos e informa o tamanho', () => {
   const caption = buildCaption({
     events: manyEvents(26),
     siteUrl: 'https://agenda.maceio.br',
@@ -137,17 +138,17 @@ test('legenda com 26 eventos inclui todos e respeita o limite', () => {
   assert.match(caption.text, /• 13\/12 \d{2}h Evento 22/);
   assert.doesNotMatch(caption.text, /SEXTA ·|SÁBADO ·|DOMINGO ·/);
   assert.match(caption.text, /agenda\.maceio\.br\/eventos\/fim-de-semana\//);
-  assert.ok(caption.maxLine <= CAPTION_LINE_MAX, `maior linha: ${caption.maxLine}`);
+  assert.ok(caption.maxLine <= CAPTION_LINE_HINT, `maior linha: ${caption.maxLine}`);
 
   const eventLines = caption.text.split('\n').filter((line) => line.startsWith('• '));
   assert.equal(eventLines.length, 26);
   for (const line of eventLines) {
     assert.match(line, /^• \d{2}(?:–\d{2})?\/\d{2} /);
-    assert.ok(line.length <= CAPTION_LINE_MAX, `${line} (${line.length})`);
+    assert.ok(line.length <= CAPTION_LINE_HINT, `${line} (${line.length})`);
   }
 });
 
-test('legenda longa é truncada e informa os omitidos', () => {
+test('legenda longa omite eventos e informa os omitidos sem cortar títulos', () => {
   const events = Array.from({ length: 80 }, (_, index) =>
     event(
       `2026-12-${index < 40 ? '12' : '13'}T20:00:00`,
@@ -159,13 +160,13 @@ test('legenda longa é truncada e informa os omitidos', () => {
 
   assert.ok(caption.text.length <= CAPTION_MAX_CHARS);
   assert.ok(caption.omitted > 0);
-  assert.ok(caption.truncated.length > 0);
-  assert.ok(caption.maxLine <= CAPTION_LINE_MAX);
+  assert.ok(caption.longLines.length > 0);
+  assert.ok(caption.longLines[0].line.includes(caption.longLines[0].title));
   assert.match(caption.text, /eventos no link/);
   assert.match(caption.text, /#Maceio/);
 });
 
-test('linha começa pela data e respeita o limite', () => {
+test('linha começa pela data e mantém o título inteiro', () => {
   const item = event(
     '2026-12-12T19:00:00',
     'Um show com um nome absurdamente comprido para a legenda',
@@ -175,10 +176,51 @@ test('linha começa pela data e respeita o limite', () => {
 
   const line = eventLine(item);
 
-  assert.match(line, /^• 12\/12 19h /);
-  assert.ok(line.length <= CAPTION_LINE_MAX, `${line} (${line.length})`);
-  assert.ok(line.endsWith('…'));
-  assert.doesNotMatch(line, /……/);
+  assert.equal(
+    line,
+    '• 12/12 19h Um show com um nome absurdamente comprido para a legenda · Teatro de Arena',
+  );
+  assert.doesNotMatch(line, /…/);
+});
+
+test('perfil de origem entra no fim da linha, sem cortar o título', () => {
+  const item = event('2026-12-11T17:00:00', 'Dance no Mercado', 0);
+  item.location = 'Mercado das Artes 31';
+  item.sourceUsername = 'mercadodasartes31';
+
+  const line = eventLine(item);
+
+  assert.equal(line, '• 11/12 17h Dance no Mercado @mercadodasartes31');
+  assert.doesNotMatch(line, /Mercado das Artes/);
+});
+
+test('perfil de origem é normalizado e fica no fim da linha', () => {
+  const item = event(
+    '2026-12-12T19:00:00',
+    'Um show com um nome absurdamente comprido para a legenda',
+    0,
+  );
+  item.location = 'Teatro de Arena';
+  item.sourceUsername = '  @@teatrodeodoro  ';
+
+  assert.equal(locationHandle(item), '@teatrodeodoro');
+  assert.equal(locationHandle({}), null);
+  assert.equal(locationHandle({ sourceUsername: '   ' }), null);
+
+  const line = eventLine(item);
+
+  assert.equal(
+    line,
+    '• 12/12 19h Um show com um nome absurdamente comprido para a legenda @teatrodeodoro',
+  );
+  assert.doesNotMatch(line, /…/);
+});
+
+test('sem perfil de origem a linha cai para o nome do local', () => {
+  const item = event('2026-12-11T18:00:00', 'Forró', 0);
+  item.location = 'Mercado das Artes 31';
+
+  assert.equal(eventLine(item), '• 11/12 18h Forró · Mercado das Artes 31');
 });
 
 test('local entra inteiro, mas não quando é genérico ou repete o título', () => {
@@ -187,7 +229,6 @@ test('local entra inteiro, mas não quando é genérico ou repete o título', ()
 
   const withLocation = eventLine(item);
   assert.match(withLocation, /· Mercado das Artes 31$/);
-  assert.ok(withLocation.length <= CAPTION_LINE_MAX);
 
   assert.ok(isGenericLocation('Maceió - AL'));
   assert.ok(isGenericLocation('Alagoas, Maceió'));
@@ -201,15 +242,14 @@ test('local entra inteiro, mas não quando é genérico ou repete o título', ()
   );
 });
 
-test('local é omitido quando não cabe inteiro na linha', () => {
+test('título longo não é cortado e convive com o local', () => {
   const item = event('2026-12-11T18:00:00', 'Forró do Mercado com a Banda X', 0);
   item.location = 'Mercado das Artes 31';
 
-  const line = eventLine(item);
-
-  assert.ok(line.length <= CAPTION_LINE_MAX, `${line} (${line.length})`);
-  assert.doesNotMatch(line, /Mercado das Artes/);
-  assert.doesNotMatch(line, /…/);
+  assert.equal(
+    eventLine(item),
+    '• 11/12 18h Forró do Mercado com a Banda X · Mercado das Artes 31',
+  );
 });
 
 test('evento multi-dia usa o intervalo como prefixo', () => {
@@ -240,7 +280,7 @@ test('ordena multi-dia e eventos com horário antes dos sem horário', () => {
   assert.ok(position('Show da noite') < position('Feira sem horário'));
 });
 
-test('título cortado não duplica reticências', () => {
+test('título com reticências não duplica o sinal', () => {
   const item = event(
     '2026-12-12T20:00:00',
     'A chama está quase acendendo… e a semana do Lamparina finalmente começou…',
@@ -249,8 +289,9 @@ test('título cortado não duplica reticências', () => {
 
   const line = eventLine(item);
 
-  assert.ok(line.length <= CAPTION_LINE_MAX, `${line} (${line.length})`);
   assert.equal((line.match(/…/g) || []).length, 1);
+  assert.match(line, /finalmente começou/);
+  assert.doesNotMatch(line, /……/);
 });
 
 test('alt text descreve capa, eventos e CTA no limite do Instagram', () => {

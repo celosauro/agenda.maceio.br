@@ -70,32 +70,39 @@ eventos continua na legenda e na agenda do site. A seleção está coberta por
 O `caption.txt` usa **uma linha por evento**, começando pela data:
 
 ```text
-• 11–13/12 13º Festival de Música Ffortissimum
-• 11/12 01h40 Rock Maracatu no Museu Théo Brandão
-• 12/12 18h Lamparina Cultural na UFAL
-• 12/12 Feirinha Lamparina · Museu Théo Brandão
+• 11–13/12 13º Festival de Música Ffortissimum @teatrodeodoro
+• 11/12 16h Abertura do Lamparina Cultural @museutheobrandao
+• 12/12 18h Lamparina Cultural na UFAL @museutheobrandao
+• 12/12 Feirinha Lamparina @museutheobrandao
 ```
 
 - `DD/MM` é a data do evento; eventos de vários dias usam o intervalo
   (`11–13/12`).
 - O horário aparece quando conhecido; sem horário, a linha traz só a data e o
   título.
-- Cada linha tem no máximo **50 caracteres** (`CAPTION_LINE_MAX`). O local só
-  entra se couber **inteiro**, não for genérico (`Maceió`, `Alagoas`, `Brasil`)
-  e não repetir o título.
-- O título que não couber é cortado em palavra inteira, com um único `…`.
+- Cada linha segue o padrão `• data título @perfil`. O título entra **inteiro**,
+  sem corte; o perfil de origem fica no fim da linha. Linhas acima de
+  **70 caracteres** (`CAPTION_LINE_HINT`) são só um aviso no `--dry-run` para
+  revisar o título — nada é truncado automaticamente.
+- O perfil vem de `sourceUsername`, o perfil que publicou o evento. Sem esse
+  dado, a linha usa o nome do local, e só quando ele não é genérico (`Maceió`,
+  `Alagoas`, `Brasil`) e não repete o título.
 - A ordem é: multi-dia, eventos com horário e, por fim, sem horário. Uma linha
   em branco separa os dias.
 - Se a legenda passar de 2.200 caracteres, os últimos eventos são omitidos e um
   aviso aponta quantos estão no link.
 
+> O `sourceUsername` é o perfil de origem do post, que pode ser o do local, o do
+> organizador ou o do artista. O `--dry-run` lista todos os perfis usados para
+> revisão antes de publicar.
+
 ### Curadoria de títulos
 
 Títulos de post costumam ser chamadas longas ou genéricas. O `--dry-run` lista
-em **Títulos para revisar** os que não couberam na linha e os que parecem
-genéricos, curtos ou em caixa alta, além dos eventos sem horário. Para corrigir,
-cadastre o ID em `src/data/editorial-titles.json`; a curadoria vale para a
-legenda e para o site.
+em **Títulos para revisar** os que deixam a linha com mais de 70 caracteres e os
+que parecem genéricos, curtos ou em caixa alta, além dos eventos sem horário.
+Para corrigir, cadastre o ID em `src/data/editorial-titles.json`; a curadoria
+vale para a legenda e para o site.
 
 ```json
 {
@@ -103,8 +110,8 @@ legenda e para o site.
 }
 ```
 
-Mire em ~38 caracteres quando houver horário, para o local ainda caber quando
-fizer sentido.
+Mire em até ~40 caracteres quando houver horário e perfil, para a linha ficar
+confortável no celular — ela nunca é cortada automaticamente.
 
 ## Texto alternativo
 
@@ -155,8 +162,9 @@ out/instagram/2026-12-11/
 
 `manifest.json` traz a janela, a contagem total, os eventos selecionados (um por
 categoria) e os não selecionados. A legenda é limitada a 2.200 caracteres, com
-no máximo 50 por linha; o manifest registra `caption.maxLine` e
-`caption.truncatedTitles` para revisão. Se não couber, o gerador omite os
+no máximo 60 por linha; o manifest registra `caption.maxLine`,
+`caption.longLines` e `caption.handles` (quantos eventos saíram com `@`),
+além de `locationInstagram` por evento. Se não couber, o gerador omite os
 últimos eventos e informa quantos ficaram no link. O `alt-text.txt` traz um
 bloco por imagem, com o nome do arquivo e o texto alternativo correspondente.
 

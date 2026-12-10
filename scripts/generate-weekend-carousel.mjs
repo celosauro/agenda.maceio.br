@@ -20,7 +20,7 @@ import {
   selectWeekendHighlights,
 } from './lib/highlights.mjs';
 import {
-  CAPTION_LINE_MAX,
+  CAPTION_LINE_HINT,
   CAPTION_MAX_CHARS,
   CAROUSEL_HEIGHT,
   CAROUSEL_WIDTH,
@@ -31,6 +31,7 @@ import {
   ctaAltText,
   datePart,
   eventAltText,
+  locationHandle,
   mergeRepeatedEvents,
   nextWeekendFriday,
   selectPreviewEvents,
@@ -350,14 +351,15 @@ async function main() {
 
     console.log(
       `\nLegenda: ${caption.text.length} caracteres (limite ${CAPTION_MAX_CHARS}); ` +
-        `maior linha: ${caption.maxLine}/${CAPTION_LINE_MAX}`,
+        `maior linha: ${caption.maxLine} (referência ${CAPTION_LINE_HINT}); ` +
+        `${highlights.filter((event) => locationHandle(event)).length}/${highlights.length} com @ do local`,
     );
     if (caption.omitted > 0) {
       console.warn(`  ⚠️ ${caption.omitted} evento(s) não couberam na legenda.`);
     }
 
-    const truncatedIds = new Set(caption.truncated.map((item) => item.id));
-    const reviewIds = new Set(truncatedIds);
+    const longLines = new Map(caption.longLines.map((item) => [item.id, item.line]));
+    const reviewIds = new Set(longLines.keys());
     for (const event of highlights) {
       if (needsTitleReview(event.title)) reviewIds.add(event.id);
     }
@@ -366,8 +368,9 @@ async function main() {
       console.log('\nTítulos para revisar (src/data/editorial-titles.json):');
       for (const event of highlights) {
         if (!reviewIds.has(event.id)) continue;
-        const reason = truncatedIds.has(event.id)
-          ? 'não coube na linha'
+        const longLine = longLines.get(event.id);
+        const reason = longLine
+          ? `linha com ${longLine.length} caracteres`
           : 'título genérico, curto ou em caixa alta';
         console.log(`  - ${event.id}\n    "${event.title}" (${reason})`);
       }
@@ -379,6 +382,15 @@ async function main() {
       for (const event of withoutTime) {
         console.log(`  - ${datePart(event.date)} ${event.title} (${event.id})`);
       }
+    }
+
+    console.log('\nPerfis de origem (confira se o @ é o local do evento):');
+    for (const event of highlights) {
+      const handle = locationHandle(event);
+      console.log(
+        `  - ${datePart(event.date)} ${event.title} → ${handle || 'sem perfil'} ` +
+          `(${event.location})`,
+      );
     }
 
     console.log('\n--- LEGENDA ---\n');
@@ -556,7 +568,8 @@ async function main() {
       omitted: caption.omitted,
       variant: caption.variant,
       maxLine: caption.maxLine,
-      truncatedTitles: caption.truncated,
+      longLines: caption.longLines,
+      handles: highlights.filter((event) => locationHandle(event)).length,
     },
     altText: {
       file: 'alt-text.txt',
@@ -571,6 +584,7 @@ async function main() {
       time: event.time,
       category: event.category,
       location: event.location,
+      locationInstagram: locationHandle(event),
       sourceUsername: event.sourceUsername,
       sourceUrl: event.sourceUrl,
       thumbnail: event.thumbnail,
@@ -590,6 +604,10 @@ async function main() {
     `  ${allocation.notSelected.length} evento(s) fora dos slides (seguem na legenda)`,
   );
   console.log(`  legenda: ${caption.text.length} caracteres (${caption.included} eventos)`);
+  console.log(
+    `  ${highlights.filter((event) => locationHandle(event)).length}/${highlights.length} ` +
+      'eventos com @ do local',
+  );
   console.log(`  alt text: ${renderedSlides.length} imagens em alt-text.txt`);
 
   if (outsideHighlights.length > 0) {
