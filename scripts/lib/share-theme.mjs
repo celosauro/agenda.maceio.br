@@ -45,6 +45,9 @@ export const COLORS = {
 
 export const CATEGORY_THEME = {
   SHOW: { bg: '#FECDD3', text: '#881337', solid: '#E11D48', label: 'Show' },
+  SAMBA: { bg: '#A7F3D0', text: '#064E3B', solid: '#059669', label: 'Samba' },
+  PAGODE: { bg: '#99F6E4', text: '#134E4A', solid: '#0D9488', label: 'Pagode' },
+  FORRO: { bg: '#FECACA', text: '#7F1D1D', solid: '#DC2626', label: 'Forró' },
   TEATRO: { bg: '#E9D5FF', text: '#4C1D95', solid: '#7C3AED', label: 'Teatro' },
   FESTIVAL: { bg: '#FED7AA', text: '#7C2D12', solid: '#EA580C', label: 'Festival' },
   STANDUP: { bg: '#FEF08A', text: '#713F12', solid: '#CA8A04', label: 'Stand-up' },

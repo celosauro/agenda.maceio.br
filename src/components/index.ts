@@ -2,6 +2,7 @@ export { Header } from './Header';
 export { Footer } from './Footer';
 export { Wordmark, BrandMark } from './Wordmark';
 export { CategoryFilter, DanceStyleFilter, DateFilterBar, ClearFiltersButton } from './FilterBar';
+export { ChipRail } from './ChipRail';
 export { MobileFiltersSheet } from './MobileFiltersSheet';
 export { EventCard } from './EventCard';
 export { FeaturedCarousel } from './FeaturedCarousel';

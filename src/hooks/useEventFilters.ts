@@ -39,6 +39,7 @@ interface UseEventFiltersReturn {
   danceFamilyOptions: DanceFilterOption[];
   setSearch: (value: string) => void;
   toggleCategory: (value: EventCategory) => void;
+  clearCategories: () => void;
   toggleDanceStyle: (value: string) => void;
   setDateFilter: (value: DateFilter) => void;
   clearFilters: () => void;
@@ -212,6 +213,10 @@ export function useEventFilters(): UseEventFiltersReturn {
     updateParams({ categories: newCategories.length > 0 ? newCategories.join(',') : null });
   }, [updateParams, categories]);
 
+  const clearCategories = useCallback(() => {
+    updateParams({ categories: null });
+  }, [updateParams]);
+
   const toggleDanceStyle = useCallback((value: string) => {
     const next = danceStyles.includes(value)
       ? danceStyles.filter((item) => item !== value)
@@ -263,6 +268,7 @@ export function useEventFilters(): UseEventFiltersReturn {
     danceFamilyOptions,
     setSearch,
     toggleCategory,
+    clearCategories,
     toggleDanceStyle,
     setDateFilter,
     clearFilters,

@@ -10,8 +10,9 @@ categorias novas e não alteram a taxonomia de `EventCategory`.
 - Perfis de dança são classificados apenas como `DANCA`. Nunca gravamos
   `FORRO`, `BACHATA` etc. em `instagram-profiles.json`.
 - Um nome de ritmo isolado não classifica o evento como dança: “Forró do
-  Mercado” e “Samba do Mercado” continuam `SHOW`. É preciso contexto de dança
-  (aula, baile, dançar, mostra, espetáculo) para virar `DANCA`.
+  Mercado” e “Samba do Mercado” viram `FORRO`/`SAMBA` (categorias de ritmo), não
+  `DANCA`. É preciso contexto de dança (aula, baile, dançar, mostra, espetáculo)
+  para virar `DANCA`.
 - Quando o evento é de dança, o nome do ritmo serve de evidência para detectar o
   estilo e, com contexto, para decidir a categoria.
 - “Dança de salão” é uma família (`SALAO`), não um estilo.
@@ -25,7 +26,24 @@ categorias novas e não alteram a taxonomia de `EventCategory`.
 4. Categoria padrão do perfil.
 
 Dentro de cada método, um sinal explícito de dança vence “espetáculo”, “mostra”
-ou “festival”.
+ou “festival”. Na sequência, um ritmo musical explícito (samba, pagode ou forró)
+vence os formatos genéricos: “festival de forró” é `FORRO`, não `FESTIVAL`.
+
+## Ritmo como categoria × dança
+
+- `SAMBA`, `PAGODE` e `FORRO` são categorias de topo para shows, rodas e noites
+  desses ritmos.
+- Eventos com contexto explícito de dança continuam em `DANCA` e guardam o
+  estilo em `danceStyles`.
+- `musicCategory` em `src/data/dance-styles.json` liga os estilos `SAMBA` e
+  `FORRO` às categorias de mesmo nome. Pagode não tem estilo de dança
+  correspondente.
+- A partir desse mapa, SPA e gerador estático criam cross-links:
+  `/categorias/forro/` ↔ `/categorias/danca/forro/`,
+  `/categorias/samba/` ↔ `/categorias/danca/samba/` e o hub
+  `/categorias/danca/` aponta para as três categorias de ritmo.
+- O link de ritmo para dança cai para a família (`SALAO`, `POPULAR`) ou para
+  `/categorias/danca/` quando a página de estilo não atinge 2 eventos futuros.
 
 ## Onde ficam os dados
 
@@ -56,11 +74,14 @@ fica `null` quando não há sinal suficiente.
 - A página da categoria `DANCA` lista apenas os estilos/famílias que possuem
   página gerada.
 - A SPA usa a mesma regra antes de criar links para essas páginas.
+- Os cross-links entre ritmo e dança usam o mesmo mapa e a mesma regra de
+  publicação nos dois lados.
 
 ## Ao adicionar um estilo
 
 1. Inclua a entrada em `src/data/dance-styles.json` com `key`, `label`, `slug`,
-   `family`, `aliases`, `title`, `description` e `intro`.
+   `family`, `aliases`, `title`, `description` e `intro`. Se o ritmo também for
+   uma categoria de topo, preencha `musicCategory`.
 2. Rode `npm test` (o teste do registro verifica família válida, slug único e
    textos obrigatórios).
 3. Se necessário, ajuste aliases para evitar falsos positivos em nomes de show.

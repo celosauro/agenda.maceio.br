@@ -15,7 +15,7 @@ Agenda Maceió é uma plataforma web para descobrir eventos culturais e de entre
 ### ✨ Funcionalidades
 
 - 🎪 **Carrossel de Destaques** - Eventos do próximo fim de semana processados a cada coleta (curadoria opcional), ordenados por proximidade
-- 🏷️ **Filtros por Categoria** - Shows, Teatro, Festival, Stand-up, Exposição, Cinema, Dança, Barzinho
+- 🏷️ **Filtros por Categoria** - Shows, Samba, Pagode, Forró, Teatro, Festival, Stand-up, Exposição, Cinema, Dança, Barzinho
 - 📅 **Filtros por Data** - Hoje, Fim de semana, Próximos 7 dias (padrão) e Qualquer data
 - 🔍 **Busca** - Pesquisa por título, local ou descrição em todas as datas
 - 📍 **Landing pages de SEO** - Agenda por data, categoria e local, com HTML pré-renderizado

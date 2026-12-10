@@ -20,6 +20,12 @@ export interface DanceStyle {
   label: string;
   slug: string;
   family: string;
+  /**
+   * Categoria musical de topo equivalente a este estilo (ex.: FORRO, SAMBA).
+   * Usado apenas para cross-links entre Dança e as categorias de ritmo; não
+   * altera a categoria do evento.
+   */
+  musicCategory?: string;
   aliases?: string[];
   title: string;
   description: string;
@@ -67,6 +73,19 @@ export function danceFilterPath(value: string): string {
 
 export function danceStyleLabel(key: string): string {
   return getDanceStyle(key)?.label ?? key;
+}
+
+/** Categoria musical associada ao estilo (ex.: FORRO -> FORRO). */
+export function musicCategoryForDanceStyle(key?: string | null): string | undefined {
+  return getDanceStyle(key)?.musicCategory;
+}
+
+/** Estilo de dança correspondente a uma categoria musical de topo. */
+export function danceStyleForMusicCategory(
+  category?: string | null,
+): DanceStyle | undefined {
+  if (!category) return undefined;
+  return DANCE_STYLES.find((style) => style.musicCategory === category);
 }
 
 /**

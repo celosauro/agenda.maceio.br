@@ -2,11 +2,23 @@ import { EventCategory, CATEGORY_CONFIG } from '../types/event';
 import type { DateFilter } from '../types/event';
 import type { DanceFilterOption } from '../hooks/useEventFilters';
 import { DATE_FILTERS } from '../utils/dateFilters';
+import { ChipRail } from './ChipRail';
 
 interface CategoryFilterProps {
   selectedCategories: EventCategory[];
   onCategoryToggle: (category: EventCategory) => void;
+  onClearCategories: () => void;
 }
+
+const chipClassName = (isSelected: boolean) => `
+  inline-flex min-h-11 shrink-0 snap-start items-center whitespace-nowrap rounded-full border px-4 text-sm font-medium transition-colors
+  focus:outline-none focus-visible:ring-2 focus-visible:ring-sky-400 focus-visible:ring-offset-2 dark:focus-visible:ring-offset-slate-950
+  ${
+    isSelected
+      ? 'border-sky-500 bg-sky-500 text-white shadow-sm'
+      : 'border-gray-200 bg-white text-gray-700 hover:border-sky-300 hover:bg-sky-50 hover:text-sky-700 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-300 dark:hover:border-sky-600 dark:hover:bg-sky-900/20 dark:hover:text-sky-300'
+  }
+`;
 
 interface DanceStyleFilterProps {
   selected: string[];
@@ -59,73 +71,44 @@ export function ClearFiltersButton({ onClear }: ClearFiltersButtonProps) {
 export function CategoryFilter({
   selectedCategories,
   onCategoryToggle,
+  onClearCategories,
 }: CategoryFilterProps) {
   const categories = Object.values(EventCategory);
 
   return (
-    <fieldset>
-      <legend className="text-sm font-semibold text-gray-700 dark:text-slate-300 mb-3">
+    <fieldset className="min-w-0">
+      <legend className="mb-3 text-sm font-semibold text-gray-700 dark:text-slate-300">
         Explore por categoria
       </legend>
-      
-      {/* Grid de Categorias - preenche todo o espaço */}
-      <div 
-        className="grid grid-cols-4 sm:grid-cols-8 gap-2"
-        role="group" 
-        aria-label="Filtrar por categorias"
-      >
+
+      <ChipRail label="categorias" contentKey={categories.join(',')}>
+        <button
+          type="button"
+          onClick={onClearCategories}
+          aria-pressed={selectedCategories.length === 0}
+          aria-label="Todas as categorias"
+          className={chipClassName(selectedCategories.length === 0)}
+        >
+          Todas
+        </button>
+
         {categories.map((category) => {
           const isSelected = selectedCategories.includes(category);
           const config = CATEGORY_CONFIG[category];
-          
+
           return (
             <button
               key={category}
               type="button"
               onClick={() => onCategoryToggle(category)}
-              className={`
-                flex flex-col items-center justify-center gap-1.5 p-2 sm:p-3 rounded-xl border transition-colors duration-200
-                focus:outline-none focus-visible:ring-2 focus-visible:ring-sky-400 focus-visible:ring-offset-2 dark:focus-visible:ring-offset-slate-950
-                aspect-square
-                ${isSelected
-                  ? 'border-sky-400 bg-gradient-to-br from-sky-100 to-sky-200 dark:border-sky-500 dark:from-sky-900/50 dark:to-sky-900/30'
-                  : 'border-gray-200 bg-white hover:border-sky-300 hover:bg-sky-50 dark:border-slate-700 dark:bg-slate-900 dark:hover:border-sky-600 dark:hover:bg-sky-900/20'
-                }
-              `}
               aria-pressed={isSelected}
+              className={chipClassName(isSelected)}
             >
-              {/* Ícone SVG com fundo colorido */}
-              <div className={`
-                w-8 h-8 sm:w-10 sm:h-10 rounded-lg flex items-center justify-center transition-colors duration-200
-                ${isSelected ? 'bg-sky-500' : 'bg-gray-100 dark:bg-slate-800'}
-              `}>
-                <svg
-                  className={`w-4 h-4 sm:w-5 sm:h-5 ${isSelected ? 'text-white' : 'text-sky-600 dark:text-sky-400'}`}
-                  fill="none"
-                  stroke="currentColor"
-                  viewBox="0 0 24 24"
-                  aria-hidden="true"
-                >
-                  <path
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    strokeWidth={1.5}
-                    d={config.icon}
-                  />
-                </svg>
-              </div>
-              
-              {/* Label */}
-              <span className={`
-                text-[11px] sm:text-xs font-medium text-center leading-tight
-                ${isSelected ? 'text-gray-800 dark:text-slate-100' : 'text-gray-600 dark:text-slate-300'}
-              `}>
-                {config.label}
-              </span>
+              {config.label}
             </button>
           );
         })}
-      </div>
+      </ChipRail>
     </fieldset>
   );
 }
@@ -144,6 +127,8 @@ export function DanceStyleFilter({
   if (styles.length === 0) return null;
 
   const visibleFamilies = families.filter((family) => family.count >= 2);
+  const options = [...visibleFamilies, ...styles];
+  const contentKey = options.map((option) => `${option.value}:${option.count}`).join('|');
 
   const renderChip = (option: DanceFilterOption, hint: string) => {
     const isSelected = selected.includes(option.value);
@@ -155,7 +140,7 @@ export function DanceStyleFilter({
         onClick={() => onToggle(option.value)}
         aria-pressed={isSelected}
         className={`
-          inline-flex min-h-11 items-center gap-2 rounded-full border px-4 text-sm font-medium transition-colors
+          inline-flex min-h-11 shrink-0 snap-start items-center gap-2 whitespace-nowrap rounded-full border px-4 text-sm font-medium transition-colors
           focus:outline-none focus-visible:ring-2 focus-visible:ring-sky-400 focus-visible:ring-offset-2 dark:focus-visible:ring-offset-slate-950
           ${
             isSelected
@@ -178,18 +163,15 @@ export function DanceStyleFilter({
   };
 
   return (
-    <fieldset>
+    <fieldset className="min-w-0">
       <legend className="mb-3 text-sm font-semibold text-gray-700 dark:text-slate-300">
         Estilo de dança
       </legend>
-      <div
-        className="flex flex-wrap gap-2"
-        role="group"
-        aria-label="Filtrar por estilo de dança"
-      >
+
+      <ChipRail label="estilos de dança" contentKey={contentKey}>
         {visibleFamilies.map((family) => renderChip(family, 'eventos nesta família de dança'))}
         {styles.map((style) => renderChip(style, 'eventos neste estilo de dança'))}
-      </div>
+      </ChipRail>
     </fieldset>
   );
 }

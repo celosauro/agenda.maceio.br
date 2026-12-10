@@ -4,9 +4,11 @@ import assert from 'node:assert/strict';
 import {
   DANCE_FAMILIES,
   DANCE_STYLES,
+  danceStyleForMusicCategory,
   detectDanceFormat,
   detectDanceStyles,
   hasDanceEvidence,
+  musicCategoryForDanceStyle,
   normalizeDanceStyles,
 } from './lib/dance-styles.js';
 import { detectCategory } from './lib/caption-parser.js';
@@ -50,13 +52,34 @@ test('nome de ritmo isolado não basta para classificar como dança', () => {
   assert.equal(hasDanceEvidence('Show de forró com Trio Nordestino'), false);
   assert.equal(hasDanceEvidence('Oswaldo Montenegro - A Dança dos Signos'), false);
 
-  assert.equal(detectCategory('forro do mercado', 'SHOW'), 'SHOW');
-  assert.equal(detectCategory('samba do mercado', 'SHOW'), 'SHOW');
-  assert.equal(detectCategory('show de forro com trio nordestino', 'SHOW'), 'SHOW');
+  assert.equal(detectCategory('forro do mercado', 'SHOW'), 'FORRO');
+  assert.equal(detectCategory('samba do mercado', 'SHOW'), 'SAMBA');
+  assert.equal(detectCategory('show de forro com trio nordestino', 'SHOW'), 'FORRO');
   assert.equal(
     detectCategory('oswaldo montenegro - a danca dos signos', 'SHOW'),
     'SHOW',
   );
+});
+
+test('ritmo musical vence os formatos genéricos', () => {
+  assert.equal(detectCategory('pagode do mercado', 'SHOW'), 'PAGODE');
+  assert.equal(detectCategory('festival de forro', 'FESTIVAL'), 'FORRO');
+  assert.equal(detectCategory('mostra de samba', 'EXPOSICAO'), 'DANCA');
+  assert.equal(detectCategory('roda de samba', 'SHOW'), 'SAMBA');
+  assert.equal(detectCategory('samba de gafieira', 'SHOW'), 'SAMBA');
+  assert.equal(detectCategory('aulão de forró', 'SHOW'), 'DANCA');
+});
+
+test('estilos de dança mapeiam para as categorias de ritmo', () => {
+  assert.equal(musicCategoryForDanceStyle('FORRO'), 'FORRO');
+  assert.equal(musicCategoryForDanceStyle('SAMBA'), 'SAMBA');
+  assert.equal(musicCategoryForDanceStyle('BALLET'), null);
+  assert.equal(musicCategoryForDanceStyle('INEXISTENTE'), null);
+
+  assert.equal(danceStyleForMusicCategory('FORRO')?.key, 'FORRO');
+  assert.equal(danceStyleForMusicCategory('SAMBA')?.key, 'SAMBA');
+  assert.equal(danceStyleForMusicCategory('PAGODE'), null);
+  assert.equal(danceStyleForMusicCategory(), null);
 });
 
 test('verbo dançar é evidência mesmo sem formato explícito', () => {

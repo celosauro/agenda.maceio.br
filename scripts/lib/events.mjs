@@ -5,6 +5,9 @@ import { isOutsideMaceio } from './local-events.mjs';
 
 export const CATEGORY_LABELS = {
   SHOW: 'Show',
+  SAMBA: 'Samba',
+  PAGODE: 'Pagode',
+  FORRO: 'Forró',
   TEATRO: 'Teatro',
   FESTIVAL: 'Festival',
   STANDUP: 'Stand-up',
@@ -37,7 +40,15 @@ export const MADRUGADA_CUTOFF_HOUR = 6;
 export const NIGHT_START_HOUR = 18;
 
 /** Categorias que podem se estender pela madrugada (espelha src/utils/date.ts). */
-export const MADRUGADA_CATEGORIES = new Set(['BARZINHO', 'SHOW', 'FESTIVAL', 'DANCA']);
+export const MADRUGADA_CATEGORIES = new Set([
+  'BARZINHO',
+  'SHOW',
+  'SAMBA',
+  'PAGODE',
+  'FORRO',
+  'FESTIVAL',
+  'DANCA',
+]);
 
 /** Hora atual (0-23) no fuso de Maceió. */
 export function hourInMaceio(now = new Date()) {

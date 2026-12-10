@@ -12,12 +12,20 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-import { todayISO } from './lib/events.mjs';
+import {
+  buildEvents,
+  generateEventSlug,
+  isUpcomingDate,
+  todayISO,
+} from './lib/events.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const DIST = path.join(ROOT, 'dist');
 const SITE_URL = (process.env.SITE_URL || 'https://agenda.maceio.br').replace(/\/+$/, '');
 const TODAY = todayISO();
+const EVENT_BY_SLUG = new Map(
+  buildEvents(ROOT).map((event) => [generateEventSlug(event.date, event.title), event]),
+);
 
 const errors = [];
 const warnings = [];
@@ -236,7 +244,15 @@ function main() {
         fail(`JSON-LD de BreadcrumbList ausente em ${label}`);
       }
 
-      if (date && date < TODAY) {
+      // Durante a madrugada o gerador mantém indexáveis shows, festivais,
+      // barzinhos e dança da noite anterior até as 06:00 de Maceió. Consulta o
+      // evento para aplicar a mesma regra em vez de comparar só a data.
+      const event = EVENT_BY_SLUG.get(slug);
+      const isPast = event
+        ? !isUpcomingDate(event, TODAY)
+        : Boolean(date && date < TODAY);
+
+      if (isPast) {
         if (!robots || !/\bnoindex\b/i.test(robots)) {
           fail(`evento passado sem noindex: ${label}`);
         }

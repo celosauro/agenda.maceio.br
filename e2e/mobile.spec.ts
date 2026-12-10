@@ -237,6 +237,41 @@ test('sheet de filtros: abre, aplica e devolve o foco ao gatilho', async ({ page
   await expect(page).toHaveURL(/date=today/);
 });
 
+test('filtros de categoria: faixa única e "Todas" limpa a seleção', async ({ page }) => {
+  await page.goto('/');
+  await page.getByRole('button', { name: /Filtros/ }).click();
+
+  const dialog = page.getByRole('dialog', { name: 'Filtros' });
+  const group = dialog.getByRole('group', { name: 'Explore por categoria' });
+  await expect(group).toBeVisible();
+
+  const chips = group.getByRole('button');
+  const all = group.getByRole('button', { name: 'Todas as categorias' });
+  await expect(all).toHaveAttribute('aria-pressed', 'true');
+
+  // Todos os chips ficam na mesma linha; o restante é alcançado por rolagem.
+  const tops = await chips.evaluateAll((buttons) =>
+    buttons.map((button) => Math.round(button.getBoundingClientRect().top)),
+  );
+  expect(new Set(tops).size).toBe(1);
+
+  const railOverflows = await group
+    .locator('div[id]')
+    .first()
+    .evaluate((rail) => rail.scrollWidth > rail.clientWidth);
+  expect(railOverflows).toBe(true);
+
+  const samba = group.getByRole('button', { name: 'Samba', exact: true });
+  await samba.click();
+  await expect(samba).toHaveAttribute('aria-pressed', 'true');
+  await expect(all).toHaveAttribute('aria-pressed', 'false');
+  await expect.poll(() => new URL(page.url()).searchParams.get('categories')).toBe('SAMBA');
+
+  await all.click();
+  await expect(samba).toHaveAttribute('aria-pressed', 'false');
+  await expect.poll(() => new URL(page.url()).searchParams.has('categories')).toBe(false);
+});
+
 test('página de detalhes: CTA "Como chegar" e "Calendário" presentes', async ({ page }) => {
   await page.goto('/');
   await page.locator('article a[href^="/evento/"]:visible').first().click();
@@ -638,6 +673,39 @@ test('landing pages de data e categoria têm canonical próprio e conteúdo', as
     'href',
     /\/locais\/centro-cultural-arte-pajucara\/$/,
   );
+});
+
+test('categorias de ritmo têm página própria e cross-link com dança', async ({ page }) => {
+  await page.goto('/categorias/forro/');
+  await expect(page.getByRole('heading', { name: 'Forró em Maceió' })).toBeVisible();
+  await expect(page.locator('link[rel="canonical"]')).toHaveAttribute(
+    'href',
+    /\/categorias\/forro\/$/,
+  );
+
+  const related = page.getByRole('complementary', { name: 'Veja também' });
+  await expect(related).toBeVisible();
+  await expect(
+    related.getByRole('navigation', { name: 'Links relacionados' }).getByRole('link'),
+  ).toHaveAttribute('href', /^\/categorias\/danca\//);
+
+  await page.goto('/categorias/danca/');
+  const danceRelated = page.getByRole('complementary', { name: 'Veja também' });
+  await expect(danceRelated.getByRole('link', { name: 'Samba', exact: true })).toHaveAttribute(
+    'href',
+    '/categorias/samba/',
+  );
+  await expect(danceRelated.getByRole('link', { name: 'Pagode', exact: true })).toHaveAttribute(
+    'href',
+    '/categorias/pagode/',
+  );
+  await expect(danceRelated.getByRole('link', { name: 'Forró', exact: true })).toHaveAttribute(
+    'href',
+    '/categorias/forro/',
+  );
+
+  await page.goto('/categorias/pagode/');
+  await expect(page.getByRole('heading', { name: 'Pagode em Maceió' })).toBeVisible();
 });
 
 test('volta dos detalhes restaura o card com filtro ativo na URL', async ({ page }) => {

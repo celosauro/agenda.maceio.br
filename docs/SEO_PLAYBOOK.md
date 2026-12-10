@@ -14,6 +14,9 @@ recorrente. O checklist técnico está em [`SEO_VALIDATION.md`](./SEO_VALIDATION
 | `/eventos/fim-de-semana/` | planejamento curto | fim de semana em Maceió, o que fazer no fim de semana |
 | `/eventos/proximos-7-dias/` | planejamento | próximos eventos Maceió |
 | `/categorias/shows/` | categoria | shows em Maceió, shows hoje Maceió |
+| `/categorias/samba/` | categoria de ritmo | samba em Maceió, roda de samba Maceió |
+| `/categorias/pagode/` | categoria de ritmo | pagode em Maceió, pagode hoje Maceió |
+| `/categorias/forro/` | categoria de ritmo | forró em Maceió, forró hoje Maceió |
 | `/categorias/teatro/` | categoria | teatro em Maceió, peças em Maceió |
 | `/categorias/stand-up/` | categoria | stand-up Maceió |
 | `/categorias/barzinhos/` | categoria | barzinhos Maceió, música ao vivo Maceió |
@@ -23,6 +26,12 @@ recorrente. O checklist técnico está em [`SEO_VALIDATION.md`](./SEO_VALIDATION
 Regra: cada intenção deve ter **uma URL estável**, com canonical próprio e
 conteúdo único. Filtros por query string (`?categories=`, `?date=`) continuam
 sendo atalhos de interface, não páginas de SEO.
+
+Links internos entre categorias de ritmo e dança: as páginas de `SAMBA` e
+`FORRO` apontam para o recorte equivalente em Dança (estilo, família ou hub) e
+as páginas de estilo de dança fazem o caminho inverso. O hub `/categorias/danca/`
+lista as três categorias de ritmo. A regra de publicação (2+ eventos futuros) é
+a mesma na SPA e no HTML estático.
 
 Nota: o H1 da home (`Eventos em Maceió`) é `sr-only` — o topo visual começa no
 carrossel, como na Sympla — e o texto de apoio vive no rodapé. Não remova o H1

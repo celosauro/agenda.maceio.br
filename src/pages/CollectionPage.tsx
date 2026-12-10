@@ -1,7 +1,7 @@
 import { useMemo } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { ArrowLeft } from 'lucide-react';
-import { EventCard, Footer, ThemeToggle, Wordmark } from '../components';
+import { EventCard, Footer, ThemeToggle, Wordmark, ChipRail } from '../components';
 import { allEvents } from '../data/allEvents';
 import { usePageMeta } from '../hooks/usePageMeta';
 import type { Event, EventCategory } from '../types/event';
@@ -16,8 +16,14 @@ import {
   DANCE_STYLES,
   danceFamilyPath,
   danceStylePath,
-  getDanceStyle,
 } from '../utils/danceStyles';
+import { getPublishedDancePages } from '../utils/dancePages';
+import {
+  danceHubLinks,
+  danceLinkForCategory,
+  musicLinkForDanceStyle,
+  type RelatedLinksBlock,
+} from '../utils/genreLinks';
 import { slugify } from '../utils/slug';
 import { NotFoundPage } from './NotFoundPage';
 
@@ -46,32 +52,23 @@ function eventsForDate(pageKey: string): Event[] {
  */
 function DanceStyleLinks() {
   const { families, styles } = useMemo(() => {
-    const upcoming = upcomingEvents().filter((event) => event.category === 'DANCA');
-    const styleCounts = new Map<string, number>();
-    const familyCounts = new Map<string, number>();
-
-    for (const event of upcoming) {
-      const seenStyles = new Set(event.danceStyles ?? []);
-      const seenFamilies = new Set<string>();
-
-      for (const key of seenStyles) {
-        styleCounts.set(key, (styleCounts.get(key) ?? 0) + 1);
-        const family = getDanceStyle(key)?.family;
-        if (family) seenFamilies.add(family);
-      }
-
-      for (const family of seenFamilies) {
-        familyCounts.set(family, (familyCounts.get(family) ?? 0) + 1);
-      }
-    }
+    const published = getPublishedDancePages(
+      upcomingEvents().filter((event) => event.category === 'DANCA'),
+    );
 
     return {
-      families: DANCE_FAMILIES.filter(
-        (family) => (familyCounts.get(family.key) ?? 0) >= 2,
-      ).map((family) => ({ family, count: familyCounts.get(family.key) ?? 0 })),
-      styles: DANCE_STYLES.filter(
-        (style) => (styleCounts.get(style.key) ?? 0) >= 2,
-      ).map((style) => ({ style, count: styleCounts.get(style.key) ?? 0 })),
+      families: DANCE_FAMILIES.filter((family) =>
+        published.familyKeys.has(family.key),
+      ).map((family) => ({
+        family,
+        count: published.familyCounts.get(family.key) ?? 0,
+      })),
+      styles: DANCE_STYLES.filter((style) => published.styleKeys.has(style.key)).map(
+        (style) => ({
+          style,
+          count: published.styleCounts.get(style.key) ?? 0,
+        }),
+      ),
     };
   }, []);
 
@@ -122,9 +119,10 @@ interface CollectionPageProps {
   page: LandingPageCopy;
   events: Event[];
   venueAddress?: string;
+  relatedLinks?: RelatedLinksBlock | null;
 }
 
-function CollectionPage({ page, events, venueAddress }: CollectionPageProps) {
+function CollectionPage({ page, events, venueAddress, relatedLinks }: CollectionPageProps) {
   usePageMeta({
     title: page.title,
     description: page.description,
@@ -192,6 +190,26 @@ function CollectionPage({ page, events, venueAddress }: CollectionPageProps) {
           </p>
         )}
 
+        {relatedLinks && relatedLinks.links.length > 0 && (
+          <aside
+            aria-label="Veja também"
+            className="mt-4 rounded-xl border border-gray-200 bg-white p-3 text-sm dark:border-slate-700 dark:bg-slate-900"
+          >
+            <p className="text-gray-600 dark:text-slate-300">{relatedLinks.intro}</p>
+            <nav aria-label="Links relacionados" className="mt-2 flex flex-wrap gap-2">
+              {relatedLinks.links.map((link) => (
+                <Link
+                  key={link.to}
+                  to={link.to}
+                  className="inline-flex min-h-11 items-center rounded-full border border-sky-200 bg-sky-50 px-4 font-medium text-sky-800 transition-colors hover:border-sky-300 hover:bg-sky-100 dark:border-sky-900/60 dark:bg-sky-950/40 dark:text-sky-100 dark:hover:bg-sky-900/60"
+                >
+                  {link.label}
+                </Link>
+              ))}
+            </nav>
+          </aside>
+        )}
+
         <div className="mt-4 flex flex-wrap gap-2 text-sm">
           {LANDING_PAGES.dates.map((item) => (
             <Link
@@ -242,16 +260,18 @@ function CollectionPage({ page, events, venueAddress }: CollectionPageProps) {
           <h2 className="text-sm font-semibold uppercase tracking-wide text-gray-500 dark:text-slate-400">
             Explore por categoria
           </h2>
-          <nav aria-label="Categorias de eventos" className="mt-3 flex flex-wrap gap-2">
-            {otherCategories.map((item) => (
-              <Link
-                key={item.path}
-                to={item.path}
-                className="inline-flex min-h-11 items-center rounded-lg border border-gray-200 bg-white px-3 text-sm text-gray-700 hover:border-sky-300 hover:text-sky-700 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-300 dark:hover:border-sky-600 dark:hover:text-sky-300"
-              >
-                {item.h1}
-              </Link>
-            ))}
+          <nav aria-label="Categorias de eventos" className="mt-3">
+            <ChipRail label="categorias">
+              {otherCategories.map((item) => (
+                <Link
+                  key={item.path}
+                  to={item.path}
+                  className="inline-flex min-h-11 shrink-0 snap-start items-center whitespace-nowrap rounded-full border border-gray-200 bg-white px-4 text-sm text-gray-700 hover:border-sky-300 hover:text-sky-700 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-300 dark:hover:border-sky-600 dark:hover:text-sky-300"
+                >
+                  {item.h1}
+                </Link>
+              ))}
+            </ChipRail>
           </nav>
         </section>
 
@@ -273,12 +293,27 @@ export function DateCollectionPage({ pageKey }: { pageKey: string }) {
 export function CategoryCollectionPage() {
   const { slug } = useParams<{ slug: string }>();
   const page = LANDING_PAGES.categories.find((item) => item.slug === slug);
-  if (!page) return <NotFoundPage />;
+  const category = page?.key as EventCategory | undefined;
 
-  const category = page.key as EventCategory;
+  const relatedLinks = useMemo(() => {
+    if (!category) return null;
+    if (category === 'DANCA') return danceHubLinks();
+    if (category === 'SAMBA' || category === 'FORRO') {
+      const published = getPublishedDancePages(
+        upcomingEvents().filter((event) => event.category === 'DANCA'),
+      );
+      return danceLinkForCategory(category, published);
+    }
+    return null;
+  }, [category]);
+
+  if (!page || !category) return <NotFoundPage />;
+
   const events = upcomingEvents().filter((event) => event.category === category);
 
-  return <CollectionPage page={page} events={events} />;
+  return (
+    <CollectionPage page={page} events={events} relatedLinks={relatedLinks} />
+  );
 }
 
 /**
@@ -290,6 +325,11 @@ export function CategoryCollectionPage() {
 export function DanceStyleCollectionPage() {
   const { slug } = useParams<{ slug: string }>();
   const style = DANCE_STYLES.find((item) => item.slug === slug);
+  const relatedLinks = useMemo(
+    () => (style ? musicLinkForDanceStyle(style.key) : null),
+    [style],
+  );
+
   if (!style) return <NotFoundPage />;
 
   const events = upcomingEvents().filter(
@@ -307,7 +347,9 @@ export function DanceStyleCollectionPage() {
     intro: style.intro,
   };
 
-  return <CollectionPage page={page} events={events} />;
+  return (
+    <CollectionPage page={page} events={events} relatedLinks={relatedLinks} />
+  );
 }
 
 /**

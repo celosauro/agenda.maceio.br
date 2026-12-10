@@ -37,6 +37,12 @@ import {
 } from './generate-share-images.mjs';
 import { isWeekendDate } from './lib/highlights.mjs';
 import { DANCE_FAMILIES, DANCE_STYLES } from './lib/dance-styles.js';
+import {
+  danceGenreBlock,
+  danceHubBlock,
+  dancePageKeys,
+  genreDanceBlock,
+} from './lib/genre-links.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const DIST = path.join(ROOT, 'dist');
@@ -617,7 +623,14 @@ function filterEventsForCollection(events, pageKey, kind) {
   }
 }
 
-function renderCollectionContent({ h1, intro, events, address, danceLinks = [] }) {
+function renderCollectionContent({
+  h1,
+  intro,
+  events,
+  address,
+  danceLinks = [],
+  relatedLinks = null,
+}) {
   const eventItems = events
     .map((event) => {
       const slug = generateEventSlug(event.date, event.title);
@@ -652,6 +665,21 @@ function renderCollectionContent({ h1, intro, events, address, danceLinks = [] }
         .join(' · ')}</nav>`
     : '';
 
+  const relatedAside =
+    relatedLinks && relatedLinks.links.length
+      ? `<aside aria-label="Veja também" style="margin:0 0 16px;padding:12px 14px;border:1px solid #e2e8f0;border-radius:12px;background:#fff;font-size:0.95rem">
+        <p style="margin:0 0 8px;color:#475569">${escapeHtml(relatedLinks.intro)}</p>
+        <nav aria-label="Links relacionados" style="display:flex;flex-wrap:wrap;gap:8px">
+          ${relatedLinks.links
+            .map(
+              (item) =>
+                `<a href="${escapeHtml(item.path)}" style="display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border:1px solid #bae6fd;border-radius:999px;background:#f0f9ff;color:#075985;text-decoration:none;font-weight:600">${escapeHtml(item.label)}</a>`,
+            )
+            .join('')}
+        </nav>
+      </aside>`
+      : '';
+
   return `<div style="max-width:1100px;margin:0 auto;padding:24px 20px;font-family:system-ui,-apple-system,'Segoe UI',sans-serif;color:#0f172a;line-height:1.6">
   <header style="display:flex;align-items:center;justify-content:space-between;gap:16px;padding-bottom:20px;border-bottom:1px solid #e2e8f0">
     <a href="/" style="color:#e11d48;text-decoration:none;font-weight:800;font-size:1.2rem">Agenda Maceió</a>
@@ -662,6 +690,7 @@ function renderCollectionContent({ h1, intro, events, address, danceLinks = [] }
     <h1 style="margin:0 0 12px;font-size:2rem;line-height:1.2">${escapeHtml(h1)}</h1>
     <p style="margin:0 0 16px;max-width:780px;color:#475569">${escapeHtml(intro)}</p>
     ${address ? `<p style="margin:0 0 16px;color:#64748b;font-size:0.9rem">Endereço: ${escapeHtml(address)}</p>` : ''}
+    ${relatedAside}
     <nav aria-label="Datas" style="margin:0 0 10px;font-size:0.95rem"><strong>Datas:</strong> ${dateLinks}</nav>
     <nav aria-label="Categorias" style="margin:0 0 28px;font-size:0.95rem"><strong>Categorias:</strong> ${categoryLinks}</nav>
     ${danceNav}
@@ -727,6 +756,7 @@ function writeCollectionPage(baseHtml, page, events, options = {}) {
     events,
     address: options.address,
     danceLinks: options.danceLinks,
+    relatedLinks: options.relatedLinks,
   });
 
   let html = baseHtml;
@@ -851,7 +881,7 @@ function danceNavigationLinks(events) {
  * páginas são recortes secundários. Para evitar conteúdo raso, só geramos a
  * página quando há pelo menos 2 eventos futuros daquele recorte.
  */
-function generateDancePages(events, baseHtml) {
+function generateDancePages(events, baseHtml, publishedDance) {
   const entries = [];
   const upcomingDance = events.filter(
     (event) => event.category === 'DANCA' && isUpcomingDate(event, TODAY),
@@ -910,7 +940,11 @@ function generateDancePages(events, baseHtml) {
           intro: style.intro,
         },
         styleEvents,
-        { changefreq: 'weekly', priority: '0.7' },
+        {
+          changefreq: 'weekly',
+          priority: '0.7',
+          relatedLinks: danceGenreBlock(style.key),
+        },
       ),
     );
   }
@@ -920,6 +954,9 @@ function generateDancePages(events, baseHtml) {
 
 function generateLandingPages(events, baseHtml) {
   const entries = [];
+  const publishedDance = dancePageKeys(
+    events.filter((event) => isUpcomingDate(event, TODAY)),
+  );
 
   for (const page of LANDING_PAGES.dates) {
     const pageEvents = filterEventsForCollection(events, page.key, 'date');
@@ -933,16 +970,24 @@ function generateLandingPages(events, baseHtml) {
 
   for (const page of LANDING_PAGES.categories) {
     const pageEvents = filterEventsForCollection(events, page.key, 'category');
+    const relatedLinks =
+      page.key === 'DANCA'
+        ? danceHubBlock()
+        : page.key === 'SAMBA' || page.key === 'FORRO'
+          ? genreDanceBlock(page.key, publishedDance)
+          : null;
+
     entries.push(
       writeCollectionPage(baseHtml, page, pageEvents, {
         changefreq: 'daily',
         priority: '0.8',
         danceLinks: page.key === 'DANCA' ? danceNavigationLinks(events) : [],
+        relatedLinks,
       }),
     );
   }
 
-  entries.push(...generateDancePages(events, baseHtml));
+  entries.push(...generateDancePages(events, baseHtml, publishedDance));
 
   const venues = new Map();
   for (const event of events.filter((item) => isUpcomingDate(item, TODAY))) {

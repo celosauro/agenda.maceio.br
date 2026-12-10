@@ -10,6 +10,33 @@
       "intro": "Shows, música ao vivo e apresentações na capital alagoana. Confira a agenda atualizada, os locais e as informações de cada evento."
     },
     {
+      "key": "SAMBA",
+      "slug": "samba",
+      "path": "/categorias/samba/",
+      "h1": "Samba em Maceió",
+      "title": "Samba em Maceió: rodas e shows — Agenda Maceió",
+      "description": "Rodas de samba, sambas de roda e shows de samba em Maceió: veja datas, locais, horários e como chegar.",
+      "intro": "O samba de Maceió em um só lugar: rodas, noites de samba e apresentações ao vivo. Confira a agenda atualizada e programe-se."
+    },
+    {
+      "key": "PAGODE",
+      "slug": "pagode",
+      "path": "/categorias/pagode/",
+      "h1": "Pagode em Maceió",
+      "title": "Pagode em Maceió: agenda de shows — Agenda Maceió",
+      "description": "Shows e noites de pagode em Maceió: veja a agenda, os locais, horários e como chegar.",
+      "intro": "Pagode na capital alagoana: rodas, shows e noites de resenha reunidos na agenda. Veja o que está confirmado e programe-se."
+    },
+    {
+      "key": "FORRO",
+      "slug": "forro",
+      "path": "/categorias/forro/",
+      "h1": "Forró em Maceió",
+      "title": "Forró em Maceió: shows e agenda — Agenda Maceió",
+      "description": "Shows e noites de forró em Maceió: datas, locais, horários e informações de cada evento.",
+      "intro": "Forró em Maceió: shows, forrozões e noites de forró reunidos na agenda. Confira o que está confirmado e programe-se."
+    },
+    {
       "key": "TEATRO",
       "slug": "teatro",
       "path": "/categorias/teatro/",

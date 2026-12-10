@@ -20,6 +20,9 @@ import {
 
 export const VALID_CATEGORIES = [
   'SHOW',
+  'SAMBA',
+  'PAGODE',
+  'FORRO',
   'TEATRO',
   'FESTIVAL',
   'STANDUP',
@@ -148,7 +151,7 @@ Regras:
 6. Resolva datas relativas usando a data de publicação e o fuso America/Maceio.
 7. "date" deve ser YYYY-MM-DD ou YYYY-MM-DDTHH:MM:00 quando houver horário.
 8. "time" deve ser HH:MM ou null.
-9. "category" deve ser exatamente uma de: ${VALID_CATEGORIES.join(', ')}.
+9. "category" deve ser exatamente uma de: ${VALID_CATEGORIES.join(', ')}. Use SAMBA, PAGODE ou FORRO para shows, rodas e noites desses ritmos; se houver contexto explícito de dança (baile, aula, dançar, mostra, espetáculo), use DANCA.
 10. Use o local/endereço do flyer/legenda; se omitido, use os padrões do perfil.
 11. "price": menor valor numérico se houver preço explícito; null se gratuito ou não informado.
 12. "priceNote": "Gratuito" se entrada franca; "Consulte" se o valor não foi informado; caso contrário, detalhes de lote.

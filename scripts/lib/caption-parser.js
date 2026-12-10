@@ -436,18 +436,34 @@ export function extractPrice(normalizedText) {
 }
 
 /**
+ * Detecta o ritmo musical explícito no texto normalizado. É avaliado depois da
+ * dança e das artes com sinal forte (teatro, stand-up) e antes dos formatos
+ * genéricos (festival, mostra, sessão), para que "Samba do Mercado" vire
+ * Samba em vez de Show e "Festival de Forró" vire Forró em vez de Festival.
+ */
+function detectMusicGenre(normalizedText) {
+  if (/\bpagod\w*\b/.test(normalizedText)) return 'PAGODE';
+  if (/\bsamba\w*\b/.test(normalizedText)) return 'SAMBA';
+  if (/\bforro\w*\b/.test(normalizedText)) return 'FORRO';
+  return null;
+}
+
+/**
  * Detecta a categoria a partir de palavras-chave. Mantém a categoria do
  * perfil quando não há um sinal forte de outra categoria.
  *
  * A dança é avaliada primeiro: "espetáculo de dança" e "mostra de dança" são
  * Dança, não Teatro nem Exposição. Nomes de dança isolados não bastam — é
  * preciso contexto (aula, baile, dançar, mostra, espetáculo) para não
- * transformar show de forró em Dança.
+ * transformar show de forró em Dança. Depois entram os ritmos musicais, que
+ * também são categorias de topo (Samba, Pagode e Forró).
  */
 export function detectCategory(normalizedText, defaultCategory = 'SHOW') {
   if (hasDanceEvidence(normalizedText)) return 'DANCA';
   if (/\bstand[- ]?up\b|\bcomedia\b/.test(normalizedText)) return 'STANDUP';
   if (/\bteatro\b|\bpeca\b|\bespetaculo\b/.test(normalizedText)) return 'TEATRO';
+  const genre = detectMusicGenre(normalizedText);
+  if (genre) return genre;
   if (/\bfestival\b/.test(normalizedText)) return 'FESTIVAL';
   if (/\bexposicao\b|\bmostra\b/.test(normalizedText)) return 'EXPOSICAO';
   if (/\bcinema\b|\bfilme\b|\bsessao\b/.test(normalizedText)) return 'CINEMA';

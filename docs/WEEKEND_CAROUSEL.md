@@ -61,9 +61,9 @@ semana seguinte. O script é executado manualmente; as saídas em `out/` estão 
 - **Fallback sem flyer**: card tipográfico claro, no mesmo estilo da capa.
 - **CTA**: QR code para `agenda.maceio.br/eventos/fim-de-semana/`.
 
-Com 6 categorias, o post fica com 8 slides; com as 8 categorias, 10 slides. O
-restante dos eventos continua na legenda e na agenda do site. A seleção está
-coberta por `scripts/test-weekend-carousel.mjs`.
+Com o limite de 10 slides, o post mostra até 8 categorias; o restante dos
+eventos continua na legenda e na agenda do site. A seleção está coberta por
+`scripts/test-weekend-carousel.mjs`.
 
 ## Legenda
 

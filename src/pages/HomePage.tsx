@@ -39,6 +39,7 @@ export function HomePage() {
     danceFamilyOptions,
     setSearch,
     toggleCategory,
+    clearCategories,
     toggleDanceStyle,
     setDateFilter,
     clearFilters,
@@ -215,6 +216,7 @@ export function HomePage() {
       <CategoryFilter
         selectedCategories={categories}
         onCategoryToggle={toggleCategory}
+        onClearCategories={clearCategories}
       />
 
       {showDanceFilter && (

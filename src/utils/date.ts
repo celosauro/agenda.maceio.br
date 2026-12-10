@@ -118,6 +118,9 @@ export const NIGHT_START_HOUR = 18;
 export const MADRUGADA_CATEGORIES: ReadonlySet<string> = new Set([
   'BARZINHO',
   'SHOW',
+  'SAMBA',
+  'PAGODE',
+  'FORRO',
   'FESTIVAL',
   'DANCA',
 ]);

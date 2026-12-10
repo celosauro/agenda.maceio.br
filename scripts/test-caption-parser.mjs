@@ -45,7 +45,7 @@ test('extrai data relativa, horário, título e categoria de um post do Maikai',
   const event = result.events[0];
   assert.equal(event.date, '2026-11-27T21:00:00');
   assert.equal(event.time, '21:00');
-  assert.equal(event.category, 'BARZINHO');
+  assert.equal(event.category, 'PAGODE');
   assert.equal(event.location, 'MAIKAI');
   assert.match(event.title, /^SEXTOU NO MAIKAI/);
   assert.equal(event.price, null);
@@ -67,6 +67,7 @@ test('resolve "Domingooo" para o próximo domingo', () => {
   assert.equal(result.needsGemini, false);
   assert.equal(result.events.length, 1);
   assert.equal(result.events[0].date, '2026-11-29');
+  assert.equal(result.events[0].category, 'PAGODE');
   assert.match(result.events[0].title, /^Domingooo/);
 });
 

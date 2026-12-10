@@ -2,6 +2,9 @@
 // Usando "as const" para compatibilidade com configuração TypeScript strict
 export const EventCategory = {
   SHOW: 'SHOW',
+  SAMBA: 'SAMBA',
+  PAGODE: 'PAGODE',
+  FORRO: 'FORRO',
   TEATRO: 'TEATRO',
   FESTIVAL: 'FESTIVAL',
   STANDUP: 'STANDUP',
@@ -36,6 +39,27 @@ export const CATEGORY_CONFIG: Record<EventCategory, CategoryConfig> = {
     textColor: 'text-rose-900 dark:text-rose-100',
     borderColor: 'border-rose-300 dark:border-rose-700',
     icon: 'M9 19V6l12-3v13M9 19c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2zm12-3c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2zM9 10l12-3',
+  },
+  [EventCategory.SAMBA]: {
+    label: 'Samba',
+    bgColor: 'bg-emerald-200 dark:bg-emerald-900/50',
+    textColor: 'text-emerald-900 dark:text-emerald-100',
+    borderColor: 'border-emerald-300 dark:border-emerald-700',
+    icon: 'M9 9l10.5-3m0 6.553v3.75a2.25 2.25 0 01-1.632 2.163l-1.32.377a1.803 1.803 0 11-.99-3.467l2.31-.66a2.25 2.25 0 001.632-2.163zm0 0V2.25L9 5.25v10.303m0 0v3.75a2.25 2.25 0 01-1.632 2.163l-1.32.377a1.803 1.803 0 01-.99-3.467l2.31-.66A2.25 2.25 0 009 15.553z',
+  },
+  [EventCategory.PAGODE]: {
+    label: 'Pagode',
+    bgColor: 'bg-teal-200 dark:bg-teal-900/50',
+    textColor: 'text-teal-900 dark:text-teal-100',
+    borderColor: 'border-teal-300 dark:border-teal-700',
+    icon: 'M15.362 5.214A8.252 8.252 0 0112 21 8.25 8.25 0 016.038 7.048 8.287 8.287 0 009 9.6a8.983 8.983 0 013.361-6.867 8.21 8.21 0 003 2.48zM12 18a3.75 3.75 0 00.495-7.467 5.99 5.99 0 00-1.925 3.546 5.974 5.974 0 01-2.133-1.001A3.75 3.75 0 0012 18z',
+  },
+  [EventCategory.FORRO]: {
+    label: 'Forró',
+    bgColor: 'bg-red-200 dark:bg-red-900/50',
+    textColor: 'text-red-900 dark:text-red-100',
+    borderColor: 'border-red-300 dark:border-red-700',
+    icon: 'M3.75 13.5l10.5-11.25L12 10.5h8.25L9.75 21.75 12 13.5H3.75z',
   },
   [EventCategory.TEATRO]: {
     label: 'Teatro',

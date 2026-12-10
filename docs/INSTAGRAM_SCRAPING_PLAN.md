@@ -110,7 +110,7 @@ Para cada item novo, `scripts/lib/event-extractor.js` envia uma chamada ao **Gem
   3. **Uma entrada por data**: “11 a 14 de dezembro” gera quatro eventos; sessões distintas no mesmo dia (9h e 14h) geram eventos separados. Exposições/temporadas longas usam a data de abertura e mantêm o período na descrição.
   4. **Mapeamento estrito de campos (`responseSchema`)**:
      - `title`: título conciso do evento/atração.
-     - `category`: obrigatoriamente um dos valores de `EventCategory` (`SHOW`, `TEATRO`, `FESTIVAL`, `STANDUP`, `EXPOSICAO`, `CINEMA`, `DANCA`, `BARZINHO`).
+     - `category`: obrigatoriamente um dos valores de `EventCategory` (`SHOW`, `SAMBA`, `PAGODE`, `FORRO`, `TEATRO`, `FESTIVAL`, `STANDUP`, `EXPOSICAO`, `CINEMA`, `DANCA`, `BARZINHO`). Samba, pagode e forró são categorias de ritmo; quando houver contexto explícito de dança (baile, aula, dançar, mostra, espetáculo), a categoria é `DANCA`.
      - `date`: data normalizada `YYYY-MM-DD` (ou `YYYY-MM-DDTHH:MM:00` quando houver horário).
      - `time`: horário `HH:MM` (ou `null` se não informado).
      - `description`: resumo claro com atrações, line-up e observações relevantes extraídas do flyer e da legenda.

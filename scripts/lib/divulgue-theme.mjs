@@ -21,6 +21,9 @@ export const QR_URLS = {
 
 export const CATEGORIES = [
   'Shows',
+  'Samba',
+  'Pagode',
+  'Forró',
   'Teatro',
   'Festivais',
   'Stand-up',

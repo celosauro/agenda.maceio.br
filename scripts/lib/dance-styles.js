@@ -149,15 +149,18 @@ export function hasDanceEvidence(value = '') {
 
   const danceWord = /\bdanc/.test(text) || /\bballet\b|\bbale\b/.test(text);
   const danceVerb = /\bdancar\b|\bdancando\b/.test(text);
-  const danceContext =
-    /\b(aula|aulas|aulao|workshop|oficina|imersao|curso|baile|bailes|social|pista|mostra|espetaculo|apresentacao|festival|danceteria|balada|ritmos?|danca de salao)\b/.test(
+  // Contexto que classifica um ritmo como dança mesmo sem a palavra "dança":
+  // festival sozinho não basta ("festival de forró" é música, não dança).
+  const danceStyleContext =
+    /\b(aula|aulas|aulao|workshop|oficina|imersao|curso|baile|bailes|social|pista|mostra|espetaculo|apresentacao|danceteria|balada|ritmos?|danca de salao)\b/.test(
       text,
     );
+  const danceContext = danceStyleContext || /\bfestival\b/.test(text);
 
   if (danceVerb) return true;
   if (danceWord && danceContext) return true;
 
-  return detectDanceStyles(text).length > 0 && danceContext;
+  return detectDanceStyles(text).length > 0 && danceStyleContext;
 }
 
 export function danceStylePath(key) {
@@ -175,4 +178,16 @@ export function danceFamilyOf(key) {
 
 export function danceStyleLabel(key) {
   return danceStyleByKey(key)?.label ?? null;
+}
+
+/** Categoria musical associada ao estilo (ex.: FORRO -> FORRO). */
+export function musicCategoryForDanceStyle(key) {
+  return danceStyleByKey(key)?.musicCategory ?? null;
+}
+
+/** Estilo de dança correspondente a uma categoria musical de topo. */
+export function danceStyleForMusicCategory(category) {
+  const normalized = String(category || '').toUpperCase();
+  if (!normalized) return null;
+  return DANCE_STYLES.find((style) => style.musicCategory === normalized) ?? null;
 }
