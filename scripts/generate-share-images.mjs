@@ -1,3 +1,13 @@
+/**
+ * Gera os cards de compartilhamento (Open Graph) em dist/share/:
+ *  - home quadrada (1200×1200) e uma imagem larga (1200×630) por evento;
+ *  - aliases estáveis home.jpg e evento/<slug>.jpg;
+ *  - cache em .cache/share-cards (fora do dist), indexado pelo hash do
+ *    template; SHARE_CACHE=off desliga o cache.
+ *
+ * É importado por generate-static-pages.mjs (etapa do `npm run build`); rodar
+ * `npm run share:generate` executa apenas esta geração sobre um dist existente.
+ */
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';

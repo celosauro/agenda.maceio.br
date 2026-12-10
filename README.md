@@ -65,21 +65,49 @@ O site estará disponível em `http://localhost:5173`
 
 ### Scripts Disponíveis
 
+> O `package.json` é JSON e não aceita comentários; a função de cada script está documentada aqui.
+
+**Desenvolvimento e validação**
+
 | Comando | Descrição |
 |---------|-----------|
-| `npm run dev` | Inicia o servidor de desenvolvimento |
-| `npm run build` | Gera build, otimiza imagens, páginas estáticas, cards de compartilhamento e valida OG + SEO |
-| `npm run generate:static` | Regenera páginas de evento/landing pages/sitemap após um build existente |
-| `npm run optimize:images` | Reencoda as imagens de evento no `dist` |
-| `npm run share:generate` | Gera apenas os cards (home + eventos) em `dist/share/` |
-| `npm run share:static-og` | Regenera o fallback `public/og-image.png` |
-| `npm run verify:share` | Valida OG (home 1200×1200, eventos 1200×630), JPEG e limite de 300 KB |
-| `npm run verify:seo` | Valida canonical, sitemap, H1, title/description, Event e noindex |
-| `npm run preview` | Preview do build de produção |
+| `npm run dev` | Inicia o servidor Vite de desenvolvimento em `http://localhost:5173` |
+| `npm run lint` | Executa o ESLint em todo o projeto |
+| `npm test` | Roda todos os testes Node do pipeline (`scripts/test-*.mjs`) e, ao final, `test:parity` |
+| `npm run test:parity` | Verifica se a SPA e o HTML estático produzem a mesma lista de eventos (já incluso em `npm test`) |
+| `npm run test:carousel` | Testa a seleção e o layout do carrossel do fim de semana (alias isolado de `test-weekend-carousel.mjs`) |
+| `npm run test:e2e` | Executa os testes Playwright mobile-first contra o dev server |
+| `npm run validate` | Gate completo antes de commit: `lint` + `test` + `build` |
+| `npm run lighthouse` | Roda o gate de Lighthouse/LHCI localmente (mobile) sobre o `preview` |
+
+**Build e conteúdo estático**
+
+| Comando | Descrição |
+|---------|-----------|
+| `npm run build` | Pipeline de produção: `tsc -b`, Vite, otimização de imagens, páginas estáticas, cards de compartilhamento e validações de OG + SEO |
+| `npm run preview` | Sobe o preview do build de produção (usado pelo `npm run lighthouse`) |
+| `npm run generate:static` | Regenera apenas páginas de evento, landing pages e sitemap sobre um `dist/` já construído |
+| `npm run optimize:images` | Reencoda as imagens de evento já copiadas para `dist/` |
+| `npm run share:generate` | Gera apenas os cards de compartilhamento (home + eventos) em `dist/share/` |
+| `npm run share:static-og` | Regenera o fallback `public/og-image.png` — rode após mudar o template de cards |
+| `npm run verify:share` | Valida OG (home 1200×1200, eventos 1200×630), formato JPEG e limite de 300 KB |
+| `npm run verify:seo` | Valida canonical, sitemap, H1, title/description, JSON-LD `Event` e regras de `noindex` |
+
+**Coleta de conteúdo**
+
+| Comando | Descrição |
+|---------|-----------|
+| `npm run sync:instagram` | Sincroniza os perfis da aba Perfis do Google Sheets para `scripts/instagram-profiles.json` e `profile-metadata.json` |
+| `npm run fetch:instagram` | Coleta e processa posts do Instagram (Apify/Playwright + Gemini), atualizando `src/data/instagram-events.json` e as imagens |
+| `npm run seed:profiles-sheet` | Popula a aba Perfis do Google Sheets a partir de `scripts/instagram-profiles.json` |
 | `npm run carousel:weekend` | Gera o carrossel de Instagram do próximo fim de semana em `out/instagram/` (execução local) |
-| `npm run test:carousel` | Testa a seleção e o layout do carrossel do fim de semana |
-| `npm run lint` | Executa o ESLint |
-| `npm run lighthouse` | Roda o gate de Lighthouse/LHCI localmente (mobile) |
+
+**Divulgação**
+
+| Comando | Descrição |
+|---------|-----------|
+| `npm run generate:divulgue` | Gera os kits de divulgação com QR Code em `public/divulgue/` |
+| `npm run validate:divulgue` | Decodifica todos os QR Codes dos kits e confere se apontam para a URL esperada |
 
 ---
 

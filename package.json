@@ -28,17 +28,7 @@
     "test:parity": "node --test scripts/test-events-parity.mjs",
     "test:e2e": "playwright test",
     "validate": "npm run lint && npm test && npm run build",
-    "test:env": "node --test scripts/test-env.mjs",
-    "test:parser": "node --test scripts/test-caption-parser.mjs",
-    "test:profiles": "node --test scripts/test-profile-sync.mjs",
-    "test:sheet": "node --test scripts/test-profile-sheet.mjs",
-    "test:highlights": "node --test scripts/test-highlights.mjs",
-    "test:carousel": "node --test scripts/test-weekend-carousel.mjs",
-    "test:dedupe": "node --test scripts/test-dedupe.mjs",
-    "test:local": "node --test scripts/test-local-events.mjs",
-    "test:media": "node --test scripts/test-instagram-media.mjs",
-    "test:classification": "node --test scripts/test-classification.mjs",
-    "test:extractor": "node --test scripts/test-event-extractor.mjs"
+    "test:carousel": "node --test scripts/test-weekend-carousel.mjs"
   },
   "dependencies": {
     "@google/genai": "^3.6.1",
