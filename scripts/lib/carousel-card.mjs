@@ -25,6 +25,7 @@ import {
   formatDateRange,
   formatTimeShort,
 } from './carousel-layout.mjs';
+import { WEEKEND_COPY } from './carousel-copy.mjs';
 
 const h = React.createElement;
 
@@ -314,7 +315,8 @@ function coverFlyerCard(event, flyerDataUri) {
 /**
  * Capa: mesma paleta clara da contra capa, com faixa de três flyers.
  */
-export function renderCoverSlide({ events, flyers = [], label }) {
+export function renderCoverSlide({ events, flyers = [], label, copy = WEEKEND_COPY }) {
+  const [titleFirst, titleSecond] = copy.cover.title;
   const cards = events.slice(0, 3).map((event, index) =>
     h(
       'div',
@@ -371,7 +373,7 @@ export function renderCoverSlide({ events, flyers = [], label }) {
               textTransform: 'uppercase',
             },
           },
-          'Destaques do fim de semana',
+          copy.cover.pill,
         ),
       ),
       h(
@@ -388,7 +390,7 @@ export function renderCoverSlide({ events, flyers = [], label }) {
           letterSpacing: 5,
           color: COLORS.coral,
         }),
-        text('Fim de semana', {
+        text(titleFirst, {
           marginTop: 16,
           fontSize: 96,
           lineHeight: 0.94,
@@ -396,7 +398,7 @@ export function renderCoverSlide({ events, flyers = [], label }) {
           letterSpacing: -5,
           color: COLORS.ink,
         }),
-        text('em Maceió', {
+        text(titleSecond, {
           fontSize: 96,
           lineHeight: 0.94,
           fontWeight: 900,
@@ -425,7 +427,7 @@ export function renderCoverSlide({ events, flyers = [], label }) {
               fontWeight: 800,
             },
           },
-          `${events.length} ${events.length === 1 ? 'evento' : 'eventos'} no fim de semana`,
+          copy.cover.badge(events.length),
         ),
         text('arraste para o lado', {
           marginTop: 22,
@@ -618,7 +620,7 @@ export function renderEventSlide(event, flyerDataUri, { index, total }) {
 /**
  * Mosaico "E tem mais" com os destaques que não couberam nos slides grandes.
  */
-export function renderGridSlide({ events, flyers = [], index, total }) {
+export function renderGridSlide({ events, flyers = [], index, total, copy = WEEKEND_COPY }) {
   const gap = 14;
   const columns = events.length <= 2 ? events.length : events.length <= 4 ? 2 : 3;
   const rows = Math.max(1, Math.ceil(events.length / columns));
@@ -646,13 +648,13 @@ export function renderGridSlide({ events, flyers = [], index, total }) {
       h(
         'div',
         { style: { display: 'flex', flexDirection: 'column' } },
-        text('E TEM MAIS', {
+        text(copy.grid.kicker, {
           fontSize: 21,
           fontWeight: 900,
           letterSpacing: 4.5,
           color: COLORS.coral,
         }),
-        text('No fim de semana', {
+        text(copy.grid.title, {
           marginTop: 8,
           fontSize: 60,
           lineHeight: 1,
@@ -731,7 +733,9 @@ export async function buildQrDataUri(url) {
 }
 
 /** Slide final com QR code e chamada para a agenda completa. */
-export function renderCtaSlide({ url, qrDataUri, count, label }) {
+export function renderCtaSlide({ url, qrDataUri, count, label, copy = WEEKEND_COPY }) {
+  const [titleFirst, titleSecond] = copy.cta.title;
+
   return h(
     'div',
     { style: rootStyle(COLORS.rose50) },
@@ -793,13 +797,13 @@ export function renderCtaSlide({ url, qrDataUri, count, label }) {
           textAlign: 'center',
         },
       },
-      text('AGENDA COMPLETA', {
+      text(copy.cta.kicker, {
         fontSize: 22,
         fontWeight: 900,
         letterSpacing: 5,
         color: COLORS.coral,
       }),
-      text('Programe seu', {
+      text(titleFirst, {
         marginTop: 18,
         fontSize: 80,
         lineHeight: 0.98,
@@ -807,7 +811,7 @@ export function renderCtaSlide({ url, qrDataUri, count, label }) {
         letterSpacing: -3.5,
         color: COLORS.ink,
       }),
-      text('fim de semana', {
+      text(titleSecond, {
         fontSize: 80,
         lineHeight: 0.98,
         fontWeight: 900,

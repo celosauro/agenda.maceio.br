@@ -4,6 +4,10 @@ Gera o post carrossel semanal com os destaques do próximo fim de semana em Mace
 As imagens e a legenda são produzidas localmente e a publicação no Instagram é
 manual.
 
+O fluxo comum (argumentos, `--preview`, renderização e manifest) fica em
+`scripts/lib/carousel-run.mjs`; o post diário “Rola hoje” tem guia próprio em
+[TODAY_CAROUSEL.md](TODAY_CAROUSEL.md).
+
 ## De onde vêm os eventos
 
 A seleção reutiliza o commit `8e01ad3` (`scripts/lib/highlights.mjs`):

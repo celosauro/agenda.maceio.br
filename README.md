@@ -102,6 +102,7 @@ O site estará disponível em `http://localhost:5173`
 | `npm run fetch:instagram` | Coleta e processa posts do Instagram (Apify/Playwright + Gemini), atualizando `src/data/instagram-events.json` e as imagens |
 | `npm run seed:profiles-sheet` | Popula a aba Perfis do Google Sheets a partir de `scripts/instagram-profiles.json` |
 | `npm run carousel:weekend` | Gera o carrossel de Instagram do próximo fim de semana em `out/instagram/` (execução local) |
+| `npm run carousel:today` | Gera o carrossel de Instagram dos eventos de hoje em `out/instagram/hoje/` (execução local) |
 
 **Divulgação**
 
@@ -125,14 +126,15 @@ O site estará disponível em `http://localhost:5173`
 
 ---
 
-## 📸 Carrossel do fim de semana
+## 📸 Carrosséis de Instagram
 
 - Execução manual: `npm run carousel:weekend` usa a próxima sexta-feira em Maceió e grava em `out/instagram/<sexta>/`.
-- `npm run carousel:weekend -- --preview` gera capa, contra capa e três eventos para revisão.
+- Execução manual: `npm run carousel:today` usa o dia corrente em Maceió e grava em `out/instagram/hoje/<data>/`.
+- `npm run carousel:weekend -- --preview` e `npm run carousel:today -- --preview` geram capa, contra capa e três eventos para revisão.
 - Limite de 10 slides: capa + um evento por categoria (o mais antigo de cada) + CTA com QR.
-- A legenda lista todos os eventos do fim de semana; os demais continuam fora dos slides.
-- `out/` e `output/` são ignorados pelo Git; o script não envia nada ao repositório.
-- Guia: [`docs/WEEKEND_CAROUSEL.md`](docs/WEEKEND_CAROUSEL.md).
+- A legenda lista todos os eventos da janela; os demais continuam fora dos slides.
+- `out/` e `output/` são ignorados pelo Git; os scripts não enviam nada ao repositório.
+- Guias: [`docs/WEEKEND_CAROUSEL.md`](docs/WEEKEND_CAROUSEL.md) e [`docs/TODAY_CAROUSEL.md`](docs/TODAY_CAROUSEL.md).
 
 ---
 

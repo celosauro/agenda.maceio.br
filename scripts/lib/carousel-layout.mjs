@@ -7,6 +7,7 @@
  */
 
 import { eventTime, normalizeKey, parseLocalDate, todayISO } from './events.mjs';
+import { WEEKEND_COPY } from './carousel-copy.mjs';
 
 export const CAROUSEL_WIDTH = 1080;
 export const CAROUSEL_HEIGHT = 1350;
@@ -327,39 +328,50 @@ export function eventAltText(event, { hasFlyer = true } = {}) {
   ]);
 }
 
+/** Host sem protocolo e sem barra final, como aparece na legenda. */
+function siteHost(siteUrl) {
+  return String(siteUrl || '')
+    .replace(/^https?:\/\//, '')
+    .replace(/\/+$/, '');
+}
+
+/** URL pública da agenda usada no QR code e na legenda. */
+export function agendaUrl(siteUrl = 'https://agenda.maceio.br', copy = WEEKEND_COPY) {
+  return `${String(siteUrl || '').replace(/\/+$/, '')}${copy.agendaPath}`;
+}
+
 /** Texto alternativo da capa do carrossel. */
-export function coverAltText({ label, count }) {
+export function coverAltText({ label, count, copy = WEEKEND_COPY }) {
   const events = `${count} ${count === 1 ? 'evento' : 'eventos'}`;
   const period = label ? `, ${label}` : '';
+  const name = copy.cover.altName;
 
   return fitAltText([
-    `Capa do carrossel Fim de semana em Maceió${period}, com ${events} e flyers de destaque.`,
-    `Capa do carrossel Fim de semana em Maceió${period}, com ${events}.`,
-    `Capa do carrossel Fim de semana em Maceió${period}.`,
+    `Capa do carrossel ${name}${period}, com ${events} e flyers de destaque.`,
+    `Capa do carrossel ${name}${period}, com ${events}.`,
+    `Capa do carrossel ${name}${period}.`,
   ]);
 }
 
 /** Texto alternativo da contracapa com QR code. */
-export function ctaAltText({ count, siteUrl = 'https://agenda.maceio.br' }) {
-  const url = `${String(siteUrl || '')
-    .replace(/^https?:\/\//, '')
-    .replace(/\/+$/, '')}/eventos/fim-de-semana/`;
+export function ctaAltText({ count, siteUrl = 'https://agenda.maceio.br', copy = WEEKEND_COPY }) {
+  const url = `${siteHost(siteUrl)}${copy.agendaPath}`;
 
   return fitAltText([
     `Contracapa com QR code para ${url} e ${count} eventos.`,
     `Contracapa com QR code para ${url}.`,
-    'Contracapa com QR code para a agenda completa do fim de semana.',
+    copy.cta.altFallback,
   ]);
 }
 
 /** Texto alternativo do mosaico de eventos. */
-export function gridAltText(events) {
+export function gridAltText(events, copy = WEEKEND_COPY) {
   const count = `${events.length} ${events.length === 1 ? 'evento' : 'eventos'}`;
   const titles = events.map((event) => cleanCaptionTitle(event.title)).join('; ');
 
   return fitAltText([
-    `Mosaico com ${count} do fim de semana: ${titles}.`,
-    `Mosaico com ${count} do fim de semana.`,
+    `Mosaico com ${count} ${copy.grid.altSuffix}: ${titles}.`,
+    `Mosaico com ${count} ${copy.grid.altSuffix}.`,
   ]);
 }
 
@@ -380,18 +392,14 @@ export function groupEventsByDay(events) {
   }));
 }
 
-function captionHeader(events) {
+function captionHeader(events, copy, label) {
   const count = events.length;
   const noun = count === 1 ? 'evento' : 'eventos';
-  return `🎭 FIM DE SEMANA EM MACEIÓ\n${weekendLabel(events)} · ${count} ${noun}\n\n`;
+  return `🎭 ${copy.caption.header}\n${label || weekendLabel(events)} · ${count} ${noun}\n\n`;
 }
 
-function captionFooter(siteUrl) {
-  const url = `${String(siteUrl || '')
-    .replace(/^https?:\/\//, '')
-    .replace(/\/+$/, '')}/eventos/fim-de-semana/`;
-
-  return `\n\n📍 Programação completa:\n${url}\n📲 Salve este post e compartilhe.\n\n#Maceio #AgendaMaceio #FimDeSemana #Cultura #Eventos`;
+function captionFooter(siteUrl, copy) {
+  return `\n\n📍 Programação completa:\n${siteHost(siteUrl)}${copy.agendaPath}\n📲 Salve este post e compartilhe.\n\n${copy.caption.hashtags}`;
 }
 
 /** Multi-dia primeiro, depois eventos com horário e, por fim, sem horário. */
@@ -440,9 +448,11 @@ export function buildCaption({
   events,
   siteUrl = 'https://agenda.maceio.br',
   maxChars = CAPTION_MAX_CHARS,
+  copy = WEEKEND_COPY,
+  label = null,
 }) {
-  const header = captionHeader(events);
-  const footer = captionFooter(siteUrl);
+  const header = captionHeader(events, copy, label);
+  const footer = captionFooter(siteUrl, copy);
   const ordered = [...events].sort(compareCaptionEvents);
 
   let includedEvents = ordered;
