@@ -87,7 +87,7 @@ test('marca como needsGemini quando não encontra data', () => {
   assert.equal(result.reason, 'missing-date');
 });
 
-test('extrai data explícita, horário, preço e categoria de teatro', () => {
+test('extrai data explícita, horário, preço e categoria de um show', () => {
   const result = parseCaption(
     {
       id: 'teatro-1',
@@ -103,8 +103,108 @@ test('extrai data explícita, horário, preço e categoria de teatro', () => {
   assert.equal(event.date, '2026-11-28T20:30:00');
   assert.equal(event.time, '20:30');
   assert.equal(event.price, 40);
-  assert.equal(event.category, 'TEATRO');
+  // O Teatro Deodoro é o espaço: um show com banda continua sendo show.
+  assert.equal(event.category, 'SHOW');
   assert.match(event.title, /Banda X/);
+});
+
+test('"espetáculo" na divulgação de show musical não vira Teatro', () => {
+  const elporteno = {
+    username: 'elportenopub',
+    category: 'BARZINHO',
+    name: 'El Porteño Pub',
+    defaultLocation: 'El Porteño Pub',
+    defaultAddress: 'Maceió - AL',
+  };
+
+  const result = parseCaption(
+    {
+      id: 'royal-garden',
+      timestamp: '2026-12-03T12:00:00.000Z',
+      caption:
+        'Prepare-se para a ROYAL GARDEN!\n\n' +
+        'Uma banda que chega trazendo uma proposta musical diferenciada, passeando por Pop, Rock e Indie.\n\n' +
+        'A banda chega a Maceió para apresentar esse espetáculo em uma nova etapa da sua trajetória.\n\n' +
+        '📍 El Portenho Pub\n📅 11 de dezembro\n⏰ A partir das 20h',
+    },
+    elporteno,
+  );
+
+  assert.equal(result.needsGemini, false);
+  assert.equal(result.events[0].category, 'BARZINHO');
+});
+
+test('"peça" (verbo pedir) não vira Teatro', () => {
+  assert.equal(
+    detectCategory('nao perca tempo e ja peca as suas tortas para a familia', 'BARZINHO'),
+    'BARZINHO',
+  );
+  assert.equal(detectCategory('peca de teatro no teatro deodoro', 'SHOW'), 'TEATRO');
+  assert.equal(detectCategory('espetaculo teatral as 20h', 'SHOW'), 'TEATRO');
+});
+
+test('exposição e show no Teatro X não herdam a categoria do espaço', () => {
+  assert.equal(
+    detectCategory('exposicao una na galeria do teatro deodoro', 'SHOW'),
+    'EXPOSICAO',
+  );
+  assert.equal(
+    detectCategory('show da banda x ao vivo no teatro gustavo leite', 'SHOW'),
+    'SHOW',
+  );
+});
+
+test('não coleta post de encomenda como evento', () => {
+  const result = parseCaption(
+    {
+      id: 'encomenda-natal',
+      timestamp: '2026-12-07T12:00:00.000Z',
+      caption:
+        'Atenção : últimas dias para a sua encomenda de Natal e ano novo ! ' +
+        'A sua ceia precisa ter uma torta ou bolo da amor e sabor. ' +
+        'Não perca tempo e já peça as suas tortas para se deliciar com a família dia 24,25 - 31 e 01. ' +
+        'Clica no link da bio e vai no número do whats, estamos te aguardando !!!',
+    },
+    { ...maikai, category: 'BARZINHO' },
+  );
+
+  assert.equal(result.events.length, 0);
+  assert.equal(result.needsGemini, false);
+  assert.equal(result.reason, 'commerce-post');
+});
+
+test('não coleta promoção de cardápio como evento', () => {
+  const result = parseCaption(
+    {
+      id: 'espetinho',
+      timestamp: '2026-12-04T12:00:00.000Z',
+      caption:
+        'Sextou com cerveja gelada e aquele espetinho de moela que não pode faltar! 🍻\n\n' +
+        'No Escritório Botequim, nossa moela combina perfeitamente com a cerveja de sexta-feira.\n' +
+        'Chame os amigos, escolha sua cerveja e peça nosso espetinho de moela para completar a noite.\n' +
+        'Sexta-feira combina com Escritório Botequim!',
+    },
+    { ...maikai, category: 'BARZINHO' },
+  );
+
+  assert.equal(result.events.length, 0);
+  assert.equal(result.reason, 'commerce-post');
+});
+
+test('post com cardápio e atração continua sendo evento', () => {
+  const result = parseCaption(
+    {
+      id: 'combo-show',
+      timestamp: '2026-11-25T12:00:00.000Z',
+      caption:
+        'Sexta tem show com Banda X às 21h! E já sabe: peça o seu combo no balcão. Ingressos R$ 30.',
+    },
+    maikai,
+  );
+
+  assert.equal(result.needsGemini, false);
+  assert.equal(result.events.length, 1);
+  assert.equal(result.events[0].date, '2026-11-27T21:00:00');
 });
 
 test('reconhece entrada franca e exposição', () => {

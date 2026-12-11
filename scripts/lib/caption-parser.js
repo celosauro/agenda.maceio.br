@@ -60,6 +60,37 @@ const EMOJI_RE =
 const EVENT_SIGNAL_RE =
   /\b(show|evento|festa|pagode|forro|samba|teatro|peca|festival|stand|comedia|exposicao|cinema|danca|dancar|dancando|baile|ingresso|entrada|atracao|apresentacao|lote|aberto|programacao|flyer|agenda|sexta|sabado|domingo|segunda|terca|quarta|quinta|hoje|amanha|dia \d|as \d+h)\b/;
 
+// Sinais de música/show. Servem para desempatar palavras que também aparecem na
+// divulgação de shows: "apresentar esse espetáculo", "no Teatro Gustavo Leite".
+const MUSIC_SIGNAL_RE =
+  /\b(banda|show|shows|turne|turnes|ao vivo|tributo|cantor|cantora|album|single|repertorio|acustico|cover|setlist|dj)\b/;
+
+// Termos que só indicam teatro quando vêm junto do formato ou da linguagem
+// teatral. Isolados são ambíguos: depois de remover acentos, "peça" (verbo
+// pedir) vira "peca", e "espetáculo" é usado em show musical.
+const THEATER_STRONG_RE =
+  /\b(peca de teatro|espetaculo de teatro|teatral|encenacao|dramaturgia)\b/;
+
+// Palavras teatrais que só valem sem sinal de música/show no texto.
+const THEATER_AMBIGUOUS_RE = /\bteatro\b|\bespetaculo\b/;
+
+// Post de venda/atendimento (encomenda, cardápio, reserva) não é evento, mesmo
+// quando a legenda cita uma data ("dia 24", "sexta-feira"). O descarte só
+// acontece quando nenhuma atração é anunciada, para não perder um show
+// divulgado junto do cardápio.
+const COMMERCE_RE =
+  /\b(encomenda\w*|delivery|cardapio|menu|reserva\w*|pedido|faca seu pedido|peca (?:o|a|as|os|seu|sua|seus|suas|nosso|nossa|ja|agora|pelo|no whats)|porcao|porcoes|prato|pratos)\b/;
+
+const ATTRACTION_RE =
+  /\b(show|shows|banda|cantor\w*|dj|pagode|samba|forro|teatro|espetaculo|festival|stand[- ]?up|comedia|exposicao|mostra|cinema|danca|baile|apresentacao|atracao\w*|ingresso\w*|turne|ao vivo|tributo|cover|sarau|roda de|feirinha|oficina|workshop|palestra|encontro|evento)\b/;
+
+/**
+ * Legenda que só vende/pede algo, sem atração cultural anunciada.
+ */
+function isCommerceCaption(normalizedText = '') {
+  return COMMERCE_RE.test(normalizedText) && !ATTRACTION_RE.test(normalizedText);
+}
+
 const TITLE_SKIP_RE =
   /^(r\$|gratuito|gratis|entrada|ingressos?|informacoes|informacao|link na bio|siga|compartilhe|programacao|confira|cardapio|menu)\b/i;
 
@@ -455,17 +486,32 @@ function detectMusicGenre(normalizedText) {
  * A dança é avaliada primeiro: "espetáculo de dança" e "mostra de dança" são
  * Dança, não Teatro nem Exposição. Nomes de dança isolados não bastam — é
  * preciso contexto (aula, baile, dançar, mostra, espetáculo) para não
- * transformar show de forró em Dança. Depois entram os ritmos musicais, que
- * também são categorias de topo (Samba, Pagode e Forró).
+ * transformar show de forró em Dança.
+ *
+ * Teatro exige sinal real: formato/linguagem teatral explícita
+ * (THEATER_STRONG_RE) ou, no máximo, uma palavra ambígua ("teatro",
+ * "espetáculo") sem nenhum sinal de música ou show. Isso evita transformar
+ * "apresentar esse espetáculo" (show musical) e "no Teatro Gustavo Leite"
+ * (nome do espaço) em Teatro, e também o falso positivo de "peça" (verbo
+ * pedir) depois da remoção de acentos.
+ *
+ * Depois entram os ritmos musicais, que também são categorias de topo (Samba,
+ * Pagode e Forró).
  */
 export function detectCategory(normalizedText, defaultCategory = 'SHOW') {
   if (hasDanceEvidence(normalizedText)) return 'DANCA';
   if (/\bstand[- ]?up\b|\bcomedia\b/.test(normalizedText)) return 'STANDUP';
-  if (/\bteatro\b|\bpeca\b|\bespetaculo\b/.test(normalizedText)) return 'TEATRO';
+  if (THEATER_STRONG_RE.test(normalizedText)) return 'TEATRO';
+  // "Exposição" vence o nome do espaço: "Exposição UNA, na Galeria do Teatro
+  // Deodoro" é uma exposição, não uma peça.
+  if (/\bexposicao\b/.test(normalizedText)) return 'EXPOSICAO';
   const genre = detectMusicGenre(normalizedText);
   if (genre) return genre;
+  if (THEATER_AMBIGUOUS_RE.test(normalizedText) && !MUSIC_SIGNAL_RE.test(normalizedText)) {
+    return 'TEATRO';
+  }
   if (/\bfestival\b/.test(normalizedText)) return 'FESTIVAL';
-  if (/\bexposicao\b|\bmostra\b/.test(normalizedText)) return 'EXPOSICAO';
+  if (/\bmostra\b/.test(normalizedText)) return 'EXPOSICAO';
   if (/\bcinema\b|\bfilme\b|\bsessao\b/.test(normalizedText)) return 'CINEMA';
   return defaultCategory || 'SHOW';
 }
@@ -542,6 +588,18 @@ export function parseCaption(item, profile = {}) {
   const normalizedText = stripAccents(caption.toLowerCase());
   const matchText = collapseRepeatedLetters(normalizedText);
   const post = localDateFromTimestamp(item?.timestamp);
+
+  // Post de venda/atendimento não é evento cultural, mesmo citando data
+  // ("dia 24", "sexta-feira"). Fica antes de qualquer extração para não gerar
+  // evento nem consumir Gemini.
+  if (isCommerceCaption(matchText)) {
+    return {
+      events: [],
+      needsGemini: false,
+      reason: 'commerce-post',
+      post,
+    };
+  }
 
   const hasEventSignal = EVENT_SIGNAL_RE.test(matchText);
   const dateInfo = extractDate(matchText, post.date);

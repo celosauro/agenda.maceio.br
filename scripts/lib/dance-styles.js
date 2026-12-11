@@ -147,7 +147,11 @@ export function hasDanceEvidence(value = '') {
   const text = normalizeDanceText(value);
   if (!text) return false;
 
-  const danceWord = /\bdanc/.test(text) || /\bballet\b|\bbale\b/.test(text);
+  // Só as formas de "dança" no português: `\bdanc` sozinho casaria com nomes de
+  // música em inglês ("Tiny Dancer"), o que transformava show em Dança.
+  const danceWord =
+    /\bdanca\b|\bdancas\b|\bdancar\b|\bdancando\b|\bdancante\b|\bdancinha\b/.test(text) ||
+    /\bballet\b|\bbale\b/.test(text);
   const danceVerb = /\bdancar\b|\bdancando\b/.test(text);
   // Contexto que classifica um ritmo como dança mesmo sem a palavra "dança":
   // festival sozinho não basta ("festival de forró" é música, não dança).

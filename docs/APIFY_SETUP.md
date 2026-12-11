@@ -507,6 +507,30 @@ Para backfills em lote, `--posts url1,url2` ou `--posts-file caminho.txt`
 (uma URL por linha) processam vários posts em uma única chamada à Apify. O
 arquivo aceita URLs de post/reel e ignora linhas inválidas.
 
+### 4.6 Categoria heurística e posts que não são eventos
+
+O parser heurístico (`scripts/lib/caption-parser.js`) decide a categoria pela
+legenda inteira, já sem acentos. Duas armadilhas valem atenção:
+
+- **Palavras ambíguas não bastam para Teatro.** `peça` depois da normalização
+  vira `peca` e também é o verbo pedir ("peça as suas tortas"); `espetáculo`
+  aparece na divulgação de shows ("apresentar esse espetáculo") e `teatro` quase
+  sempre é o nome do espaço ("Teatro Gustavo Leite"). Por isso Teatro exige
+  formato/linguagem teatral explícita (`peça de teatro`, `espetáculo teatral`,
+  `montagem teatral`, `encenação`, `teatral`) ou, no máximo, uma dessas palavras
+  ambíguas **sem** sinal de música/show (`banda`, `show`, `turnê`, `tributo`,
+  `cantor`, `ao vivo`, `álbum`, `single`, `cover`, `DJ`).
+- **Post de venda/atendimento não é evento.** Legendas com `encomenda`,
+  `delivery`, `cardápio`, `menu`, `reserva`, `pedido` ou "peça o seu …" são
+  descartadas (`reason: "commerce-post"`) quando não anunciam nenhuma atração,
+  mesmo citando data ("dia 24", "sexta-feira"). Um show divulgado junto do
+  cardápio continua sendo coletado.
+
+Para corrigir a categoria de um evento já publicado, use
+`src/data/category-overrides.json` (chave = `event.id`); para despublicar, use
+`src/data/hidden-event-ids.json`. Ambos valem para a SPA e para as páginas
+estáticas.
+
 ---
 
 ## 5. Secrets no GitHub Actions

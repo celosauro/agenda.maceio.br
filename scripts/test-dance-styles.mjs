@@ -87,6 +87,19 @@ test('verbo dançar é evidência mesmo sem formato explícito', () => {
   assert.equal(detectCategory('simbora dancar', 'SHOW'), 'DANCA');
 });
 
+test('palavras em inglês com "danc" não são evidência de dança', () => {
+  // "Tiny Dancer" é nome de música; com "espetáculo" no texto a regra antiga
+  // classificava o tributo ao Elton John como Dança.
+  assert.equal(
+    hasDanceEvidence('Tributo a Elton John com Tiny Dancer em um espetaculo completo'),
+    false,
+  );
+  assert.equal(
+    detectCategory('elton john diamonds - tiny dancer - espetaculo', 'TEATRO'),
+    'TEATRO',
+  );
+});
+
 test('contexto explícito de dança vence teatro, mostra e festival', () => {
   assert.equal(detectCategory('mostra de danca do ventre', 'TEATRO'), 'DANCA');
   assert.equal(detectCategory('espetaculo de ballet', 'TEATRO'), 'DANCA');
