@@ -52,6 +52,29 @@ Eventos passados continuam acessíveis por links/backlinks, mas:
 - não emitem JSON-LD de `Event`;
 - mostram o aviso “Evento encerrado”.
 
+### Motivos do Search Console que são esperados
+
+Os três motivos abaixo aparecem em “Indexação de páginas” como problema, mas
+são o comportamento correto do site. **Não exigem correção.**
+
+| Motivo no GSC | URLs típicas | Causa | Ação |
+|---|---|---|---|
+| Excluída pela tag "noindex" | `/evento/<slug>/` de evento encerrado | `isUpcomingDate` → `noindex, follow` no build | nenhuma |
+| Página alternativa com tag canônica adequada | `/?categories=SHOW&date=all`, `/?date=today`, `http://agenda.maceio.br/` | filtros da home e variante de esquema canonicalizam para `/` | nenhuma |
+| Página com redirecionamento | `https://www.agenda.maceio.br/`, `/evento/<slug>` | `www` → apex e inclusão da barra final | nenhuma |
+
+> Não use **“Validar correção”** nesses buckets: o `noindex`/redirect é o
+> comportamento correto e a validação falhará sempre. Só há problema quando uma
+> URL **do `sitemap.xml`** (evento futuro ou landing page) aparece com
+> `noindex`.
+
+O ciclo é automático: o evento entra no sitemap como futuro e, quando a data
+passa, o build seguinte o remove do sitemap, troca para `noindex, follow` e
+remove o JSON-LD de `Event`. Por isso a contagem de “Excluída pela tag noindex”
+cresce toda semana (129 de 193 páginas de evento no build de 10/12/2026), e
+eventos que estavam em “Rastreada, mas não indexada no momento” migram para esse
+bucket depois que acontecem.
+
 ### Meta tags e dados estruturados
 
 Home:
@@ -243,10 +266,9 @@ Validar:
 ☐ Core Web Vitals dentro da meta
 ```
 
-> **HTTPS:** o “Enforce HTTPS” foi ativado no GitHub Pages. O apex já
-> redireciona HTTP → HTTPS. O `www` ainda depende de certificado/DNS; a opção
-> mais simples é colocar Cloudflare na frente e redirecionar
-> `www.agenda.maceio.br` → `agenda.maceio.br` com 301.
+> **HTTPS:** o “Enforce HTTPS” está ativo no GitHub Pages. O apex redireciona
+> HTTP → HTTPS e `https://www.agenda.maceio.br/` redireciona para o apex
+> (confirmado no GSC em 03/12/2026, no bucket “Página com redirecionamento”).
 
 ---
 

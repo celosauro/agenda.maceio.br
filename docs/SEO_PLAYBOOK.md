@@ -50,6 +50,10 @@ exatamente 1 H1 por página, inclusive no HTML pré-renderizado.
    - ocultar duplicatas/fora de escopo em `src/data/hidden-event-ids.json`.
 3. Conferir no Search Console:
    - páginas novas descobertas/indexadas;
+   - **esperados, não investigar:** “Excluída pela tag noindex” (eventos
+     encerrados), “Página alternativa com tag canônica adequada” (filtros
+     `?categories`/`?date` da home) e “Página com redirecionamento” (`www`,
+     barra final). Só investigue se a URL estiver no `sitemap.xml`;
    - soft 404 ou canonical diferente;
    - consultas não-marca com impressões e CTR baixos.
 4. Verificar se eventos passados saíram do sitemap e receberam `noindex`
