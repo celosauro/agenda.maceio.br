@@ -102,17 +102,46 @@ const NON_LOCAL_CITIES = [
   'belo horizonte',
   'brasilia',
   'porto de galinhas',
+  'curitiba',
   // Distrito de Penedo (AL): posts de visitas culturais não são eventos aqui.
   'ilha do ferro',
 ];
 
 const NON_LOCAL_KEYS = NON_LOCAL_CITIES.map((city) => normalizeKey(city));
 
+// Linhas de legenda que costumam trazer o endereço do evento. Usadas apenas
+// como trava de segurança dos posts curados; menções a convidados não contam.
+const DESCRIPTION_ADDRESS_RE =
+  /(?:📍|endere[cç]o|localiza[cç][aã]o|local\s*:|address\s*:)/i;
+
+function descriptionAddressHaystack(event: Event): string {
+  return normalizeKey(
+    String(event.description || '')
+      .split(/\r?\n/)
+      .filter((line) => DESCRIPTION_ADDRESS_RE.test(line))
+      .join(' '),
+  );
+}
+
 /**
  * Detecta eventos claramente de outra cidade pelo título/local/endereço.
  * Não usa a descrição: ela costuma citar a cidade de origem das atrações.
+ *
+ * Posts curados da aba `Posts` chegam com `cityOverride: true`: a curadoria já
+ * confirmou que o evento é em Maceió. Espelha scripts/lib/local-events.mjs,
+ * inclusive a trava de endereço na legenda.
  */
 function isOutsideMaceio(event: Event): boolean {
+  if (event.cityOverride === true) {
+    const addressText = descriptionAddressHaystack(event);
+    if (!addressText) return false;
+
+    const addressHaystack = ` ${addressText} `;
+    return NON_LOCAL_KEYS.some(
+      (city) => city && addressHaystack.includes(` ${city} `),
+    );
+  }
+
   const haystack = ` ${normalizeKey(
     `${event.title} ${event.location} ${event.address}`,
   )} `;

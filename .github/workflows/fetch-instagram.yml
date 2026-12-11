@@ -166,8 +166,56 @@ jobs:
           if-no-files-found: warn
           retention-days: 1
 
+  curated:
+    needs: prepare
+    if: ${{ needs.prepare.outputs.should_fetch != 'false' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          token: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: 'npm'
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Download synced profile config
+        uses: actions/download-artifact@v4
+        with:
+          name: profile-config
+          path: scripts
+
+      - name: Fetch curated posts
+        env:
+          APIFY_TOKEN: ${{ secrets.APIFY_TOKEN }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          CHUNK_DIR: scripts/.chunk-output/chunk-curated
+        run: |
+          ARGS=(--curated-posts --chunk-out "$CHUNK_DIR")
+          if [ "${{ inputs.dry_run }}" = "true" ]; then
+            ARGS+=(--dry-run)
+          fi
+          npm run fetch:instagram -- "${ARGS[@]}"
+
+      - name: Upload curated result
+        if: ${{ always() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: chunk-curated
+          path: scripts/.chunk-output/chunk-curated
+          if-no-files-found: warn
+          retention-days: 1
+
   merge:
-    needs: [prepare, fetch]
+    needs: [prepare, fetch, curated]
     # Mesmo se um lote falhar, os demais resultados são preservados.
     # Se o orçamento bloqueou a coleta, nem fetch nem merge rodam.
     if: ${{ always() && needs.prepare.result == 'success' && needs.prepare.outputs.should_fetch != 'false' }}

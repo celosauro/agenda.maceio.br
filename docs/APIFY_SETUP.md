@@ -439,6 +439,32 @@ npm run fetch:instagram -- --post https://www.instagram.com/p/CODIGO/
 
 O evento gerado passa pelo mesmo dedupe. Se for o mesmo evento de um post já existente, a versão de imagem substitui a de vídeo na exibição.
 
+**Posts curados de perfis sazonais**:
+
+Perfis de outras cidades que trazem eventos para Maceió de forma sazonal não
+precisam ser monitorados por inteiro. Cadastre apenas as URLs na aba **Posts**
+da planilha (veja `docs/GOOGLE_SHEETS_SETUP.md`). O workflow de sincronização
+exporta a aba para `src/data/curated-posts.json` e o job `curated` do
+**Fetch Instagram Events** processa esses posts a cada 6 horas.
+
+```bash
+# Atualiza o JSON a partir da planilha
+npm run sync:curated-posts
+
+# Testa a coleta sem gravar (usa o JSON já sincronizado)
+npm run fetch:instagram -- --curated-posts --dry-run
+```
+
+- Todos os eventos extraídos de um post curado recebem `cityOverride: true` e
+  **dispensam o filtro automático de cidade**.
+- Posts já capturados com sucesso ficam no cache e não são rebuscados; posts
+  sem eventos (`skipped`, `needs-review`, `error` ou `eventIds` vazio) são
+  reprocessados automaticamente.
+- Para forçar o reprocessamento de um post curado, use `--force` junto com
+  `--curated-posts`.
+- A lista controla a coleta, não a publicação: para despublicar um evento já
+  capturado, use `src/data/hidden-event-ids.json`.
+
 ### 4.5 Carrosséis e programações de espaços culturais
 
 Posts de teatros, museus, festivais, centros culturais e instituições afins não

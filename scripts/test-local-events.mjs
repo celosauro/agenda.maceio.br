@@ -97,6 +97,50 @@ test('filtra apenas os eventos de outra cidade', () => {
   );
 });
 
+test('cityOverride dispensa o filtro de cidade para posts curados', () => {
+  const curated = {
+    id: 'curado',
+    title: 'Prepare-se para uma noite eletrizante em Garanhuns',
+    location: 'FC oficial Rock em Dobro',
+    address: 'Maceió - AL',
+    cityOverride: true,
+  };
+
+  assert.equal(isOutsideMaceio(curated), false);
+  assert.deepEqual(
+    filterLocalEvents([curated]).map((event) => event.id),
+    ['curado'],
+  );
+});
+
+test('curadoria ainda descarta evento com endereço em outra cidade', () => {
+  const curitiba = {
+    id: 'curitiba',
+    title: 'Alô, criançada do Pinheirinho',
+    location: 'Praça Zumbi dos Palmares',
+    address: 'Maceió - AL',
+    description:
+      '📍 Praça Zumbi dos Palmares, Pinheirinho, Curitiba\nEvento gratuito.',
+    cityOverride: true,
+  };
+
+  const convidado = {
+    id: 'convidado',
+    title: 'MACEIÓ, A GAIA VAI GIRAR!',
+    location: 'REX BAR',
+    address: 'Maceió - AL',
+    description: 'Diretamente do Rio de Janeiro, DJ Costa.',
+    cityOverride: true,
+  };
+
+  assert.equal(isOutsideMaceio(curitiba), true);
+  assert.equal(isOutsideMaceio(convidado), false);
+  assert.deepEqual(
+    filterLocalEvents([curitiba, convidado]).map((event) => event.id),
+    ['convidado'],
+  );
+});
+
 test('buildEvents não publica eventos de outra cidade', () => {
   const events = buildEvents(ROOT);
   const outside = events.filter((event) => isOutsideMaceio(event));

@@ -98,6 +98,7 @@ O site estará disponível em `http://localhost:5173`
 | Comando | Descrição |
 |---------|-----------|
 | `npm run sync:instagram` | Sincroniza os perfis da aba Perfis do Google Sheets para `scripts/instagram-profiles.json` e `profile-metadata.json` |
+| `npm run sync:curated-posts` | Sincroniza a aba Posts (posts curados de perfis sazonais) para `src/data/curated-posts.json` |
 | `npm run fetch:instagram` | Coleta e processa posts do Instagram (Apify/Playwright + Gemini), atualizando `src/data/instagram-events.json` e as imagens |
 | `npm run seed:profiles-sheet` | Popula a aba Perfis do Google Sheets a partir de `scripts/instagram-profiles.json` |
 | `npm run carousel:weekend` | Gera o carrossel de Instagram do próximo fim de semana em `out/instagram/` (execução local) |

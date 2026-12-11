@@ -32,6 +32,7 @@ export const NON_LOCAL_CITIES = [
   'belo horizonte',
   'brasilia',
   'porto de galinhas',
+  'curitiba',
   // Distrito de Penedo (AL): posts de visitas culturais não são eventos aqui.
   'ilha do ferro',
 ];
@@ -47,18 +48,45 @@ function normalizeKey(value) {
 
 const NON_LOCAL_KEYS = NON_LOCAL_CITIES.map((city) => normalizeKey(city));
 
+// Linhas de legenda que costumam trazer o endereço do evento. Usadas apenas
+// como trava de segurança dos posts curados: menções a convidados ("do Recife")
+// não contam, mas uma linha "📍 ..., Curitiba" conta.
+const DESCRIPTION_ADDRESS_RE =
+  /(?:📍|endere[cç]o|localiza[cç][aã]o|local\s*:|address\s*:)/i;
+
+function descriptionAddressHaystack(event) {
+  const lines = String(event?.description || '').split(/\r?\n/);
+  const addressLines = lines.filter((line) => DESCRIPTION_ADDRESS_RE.test(line));
+  return normalizeKey(addressLines.join(' '));
+}
+
 /**
  * Detecta eventos claramente de outra cidade pelo título/local/endereço.
  * Usa palavras inteiras para não confundir "Natal" (data) com a cidade.
+ *
+ * Eventos de posts curados (aba `Posts` da planilha) chegam com
+ * `cityOverride: true`: a curadoria já verificou que o evento é em Maceió e o
+ * filtro automático não deve descartá-lo. A exceção é uma linha de endereço na
+ * legenda apontando para outra cidade — nesse caso o post foi listado por
+ * engano ou lista vários eventos, e o evento é descartado.
  */
 export function isOutsideMaceio(event, cities = NON_LOCAL_CITIES) {
-  const haystack = ` ${normalizeKey(
-    `${event?.title || ''} ${event?.location || ''} ${event?.address || ''}`,
-  )} `;
   const keys =
     cities === NON_LOCAL_CITIES
       ? NON_LOCAL_KEYS
       : cities.map((city) => normalizeKey(city));
+
+  if (event?.cityOverride === true) {
+    const addressText = descriptionAddressHaystack(event);
+    if (!addressText) return false;
+
+    const addressHaystack = ` ${addressText} `;
+    return keys.some((city) => city && addressHaystack.includes(` ${city} `));
+  }
+
+  const haystack = ` ${normalizeKey(
+    `${event?.title || ''} ${event?.location || ''} ${event?.address || ''}`,
+  )} `;
 
   return keys.some((city) => city && haystack.includes(` ${city} `));
 }

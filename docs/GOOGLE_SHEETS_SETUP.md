@@ -45,6 +45,41 @@ novos na Apify e atualiza `scripts/instagram-profiles.json`.
 - Perfis removidos da aba **não** são removidos automaticamente (política aditiva). Use `--prune` manualmente para desativá-los.
 - A ativação/desativação individual continua em `scripts/instagram-profiles.json` (`enabled`).
 
+## ⭐ Aba Posts (posts curados de perfis sazonais)
+
+Perfis de outras cidades às vezes anunciam eventos em Maceió apenas de forma
+sazonal. Em vez de monitorar todos os posts desses perfis, crie a aba **Posts**
+e liste somente as URLs que devem ser capturadas.
+
+A aba aceita cabeçalho opcional. Sem cabeçalho, a ordem é:
+`url, perfil, categoria, local, endereco, observacao, expira_em, ativo`.
+
+| url | perfil | categoria | local | endereco | observacao | expira_em | ativo |
+|---|---|---|---|---|---|---|---|
+| `https://www.instagram.com/p/CODIGO/` | `artistarecife` | `SHOW` | `Teatro Deodoro` | `Praça Multieventos, Maceió - AL` | `Turnê Maceió` | `31/01/2027` | `sim` |
+
+Regras:
+
+- `url` é obrigatória; aceita `p`, `reel` e `reels`, com ou sem username e query string.
+- `perfil`, `categoria`, `local` e `endereco` são opcionais. Quando informados,
+  viram o contexto padrão da extração e podem sobrescrever o que veio do post.
+- `ativo` aceita `sim/nao`, `true/false`, `1/0`; vazio significa ativo.
+- `expira_em` aceita `DD/MM/AAAA` ou `AAAA-MM-DD` e é inclusivo, no fuso
+  `America/Maceio`. Depois da data, o post deixa de ser processado.
+- A última linha vence em caso de URL repetida.
+- Todos os eventos desses posts são marcados como `cityOverride` e **dispensam
+  o filtro automático de cidade**. Cuide para listar apenas posts dedicados ao
+  evento em Maceió; um post que liste várias cidades publicará todas.
+
+O workflow **Sync Instagram Profiles** lê a aba a cada hora e grava
+`src/data/curated-posts.json`. O workflow **Fetch Instagram Events** processa
+esses posts a cada 6 horas pelo job `curated`. Para atualizar manualmente:
+
+```bash
+npm run sync:curated-posts
+npm run fetch:instagram -- --curated-posts --dry-run
+```
+
 ## 🔗 Passo 3: Compartilhar a Planilha com a Conta de Serviço
 
 1. Abra o JSON baixado no Passo 1 e copie o valor de `client_email`
@@ -77,6 +112,10 @@ novos na Apify e atualiza `scripts/instagram-profiles.json`.
 ### `GOOGLE_PROFILES_SHEET_NAME` (opcional)
 - Nome da aba com a lista de perfis (padrão: `Perfis`)
 - Pode ser definido como **variable** do repositório (`vars.GOOGLE_PROFILES_SHEET_NAME`)
+
+### `GOOGLE_CURATED_POSTS_SHEET_NAME` (opcional)
+- Nome da aba com os posts curados (padrão: `Posts`)
+- Pode ser definido como **variable** do repositório (`vars.GOOGLE_CURATED_POSTS_SHEET_NAME`)
 
 ### `GOOGLE_PROFILES_SPREADSHEET_ID` (opcional)
 - Use apenas se a lista de perfis ficar em uma planilha diferente de `GOOGLE_SPREADSHEET_ID`
@@ -111,6 +150,7 @@ continua a cada 6 horas, usando a configuração atualizada.
 ```env
 GOOGLE_SPREADSHEET_ID=seu_id_da_planilha
 GOOGLE_PROFILES_SHEET_NAME=Perfis
+GOOGLE_CURATED_POSTS_SHEET_NAME=Posts
 GOOGLE_CREDENTIALS={"type":"service_account",...}
 ```
 

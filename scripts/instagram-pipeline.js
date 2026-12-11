@@ -20,6 +20,16 @@ import { loadLocalEnv, PROJECT_ROOT } from './lib/env.js';
 import { runActor } from './lib/apify-client.js';
 import { parseCaption } from './lib/caption-parser.js';
 import { classifyPost, isCulturalVenue } from './lib/classification.js';
+import {
+  applyCuratedContext,
+  buildCuratedCacheIndex,
+  curatedCacheEntrySatisfied,
+  isCuratedPostActive,
+  loadCuratedPosts,
+  mergeCuratedProfiles,
+  postShortcode,
+  shouldReprocessCuratedCacheEntry,
+} from './lib/curated-posts.js';
 import { extractEventsWithGemini } from './lib/event-extractor.js';
 import { collectMediaSlides } from './lib/instagram-media.js';
 import { markWeekendHighlights } from './lib/highlights.mjs';
@@ -32,6 +42,7 @@ import {
   pruneEvents,
   removeOrphanImages,
   saveJson,
+  todayInMaceio,
 } from './lib/normalize.js';
 import { normalizeUsername } from './lib/profile-sync.js';
 import {
@@ -43,6 +54,7 @@ import {
 const PROFILES_FILE = path.join(PROJECT_ROOT, 'scripts', 'instagram-profiles.json');
 const OUTPUT_FILE = path.join(PROJECT_ROOT, 'src', 'data', 'instagram-events.json');
 const CACHE_FILE = path.join(PROJECT_ROOT, 'src', 'data', 'instagram-cache.json');
+const CURATED_POSTS_FILE = path.join(PROJECT_ROOT, 'src', 'data', 'curated-posts.json');
 const IMAGES_DIR = path.join(PROJECT_ROOT, 'public', 'images', 'instagram');
 
 // Versão do formato/classificação do cache. Entradas antigas continuam válidas;
@@ -64,6 +76,8 @@ function parseArgs(argv) {
     post: null,
     posts: null,
     postsFile: null,
+    curatedPosts: false,
+    curatedFile: null,
     since: null,
     chunkOut: null,
     imagesOut: null,
@@ -76,6 +90,7 @@ function parseArgs(argv) {
     if (arg === '--dry-run') args.dryRun = true;
     else if (arg === '--force') args.force = true;
     else if (arg === '--reprocess-skipped') args.reprocessSkipped = true;
+    else if (arg === '--curated-posts') args.curatedPosts = true;
     else if (arg === '--help' || arg === '-h') args.help = true;
     else if (arg === '--limit') args.limit = Number(argv[++i]);
     else if (arg.startsWith('--limit=')) args.limit = Number(arg.split('=')[1]);
@@ -89,6 +104,8 @@ function parseArgs(argv) {
     else if (arg.startsWith('--posts=')) args.posts = parsePostList(arg.split('=')[1]);
     else if (arg === '--posts-file') args.postsFile = argv[++i];
     else if (arg.startsWith('--posts-file=')) args.postsFile = arg.split('=')[1];
+    else if (arg === '--curated-file') args.curatedFile = argv[++i];
+    else if (arg.startsWith('--curated-file=')) args.curatedFile = arg.split('=')[1];
     else if (arg === '--since') args.since = argv[++i];
     else if (arg.startsWith('--since=')) args.since = arg.split('=')[1];
     else if (arg === '--chunk-out') args.chunkOut = argv[++i];
@@ -118,6 +135,21 @@ function parsePostList(value = '') {
     .filter((url) => /instagram\.com\/(?:[^/\s]+\/)?(?:p|reel|reels)\//i.test(url));
 }
 
+/** Remove URLs repetidas comparando o shortcode do post, não a query string. */
+function dedupePostUrls(urls = []) {
+  const seen = new Set();
+  const result = [];
+
+  for (const url of urls) {
+    const key = postShortcode(url) || String(url);
+    if (seen.has(key)) continue;
+    seen.add(key);
+    result.push(url);
+  }
+
+  return result;
+}
+
 function printHelp() {
   console.log(`Uso: npm run fetch:instagram -- [opções]
 
@@ -128,6 +160,8 @@ Opções:
   --post URL         Processa um post/reel avulso (backfill)
   --posts a,b        Processa vários posts/reels avulsos (backfill em lote)
   --posts-file FILE  Lê URLs de posts/reels de um arquivo (um por linha)
+  --curated-posts    Processa os posts da aba "Posts" (src/data/curated-posts.json)
+  --curated-file F   Usa outro JSON de posts curados (teste/local)
   --since JANELA     Força a janela de coleta (ex.: "7 hours", "2 days", 2026-12-01)
   --chunk-out DIR    Modo parcial: grava eventos/cache do lote em DIR
   --images-out DIR   Salva imagens em DIR (padrão: public/images/instagram)
@@ -319,12 +353,17 @@ async function processPost({
   geminiModel,
   geminiCarouselModel,
   imagesDir,
+  curated = false,
 }) {
   const heuristic = parseCaption(item, profile);
   const slides = collectMediaSlides(item);
   const slideCount = slides.length;
   const classification = classifyPost({ profile, item, heuristic, slideCount });
-  const useGemini = classification.method === 'gemini';
+  // Um post curado foi escolhido a dedo: se o parser não encontrou evento,
+  // vale a pena mandar a imagem para o Gemini em vez de descartar de imediato.
+  const useGemini =
+    classification.method === 'gemini' ||
+    (curated && classification.method === 'skip');
 
   // Carrosséis/programações precisam de todos os slides; posts heurísticos só
   // precisam da capa para a thumbnail.
@@ -468,6 +507,8 @@ export async function runPipeline(options = {}) {
     post: options.post ?? null,
     posts: Array.isArray(options.posts) ? options.posts : null,
     postsFile: options.postsFile ?? null,
+    curatedPosts: Boolean(options.curatedPosts),
+    curatedFile: options.curatedFile ?? null,
     since: options.since ?? null,
     chunkOut: options.chunkOut ?? null,
     imagesOut: options.imagesOut ?? null,
@@ -487,6 +528,34 @@ export async function runPipeline(options = {}) {
   if (!apifyToken) {
     throw new Error('APIFY_TOKEN não definido. Configure no .env ou como variável de ambiente.');
   }
+
+  // A curadoria lista posts específicos de perfis que não ficam em Maceió.
+  // O JSON é gerado por `npm run sync:curated-posts` a partir da aba "Posts".
+  const curatedFile = args.curatedFile
+    ? path.resolve(args.curatedFile)
+    : CURATED_POSTS_FILE;
+  const curatedData = loadCuratedPosts(curatedFile);
+  const today = todayInMaceio();
+  const activeCuratedPosts = (curatedData.posts || []).filter((post) =>
+    isCuratedPostActive(post, today),
+  );
+  const curatedByShortcode = new Map(
+    activeCuratedPosts
+      .map((post) => [post.shortcode || postShortcode(post.url), post])
+      .filter(([shortcode]) => shortcode),
+  );
+
+  const cliPostUrls = [];
+  if (args.post) cliPostUrls.push(String(args.post).trim());
+  if (Array.isArray(args.posts)) cliPostUrls.push(...args.posts);
+  if (args.postsFile) {
+    const postsFile = path.resolve(args.postsFile);
+    if (!fs.existsSync(postsFile)) {
+      throw new Error(`Arquivo de posts não encontrado: ${postsFile}`);
+    }
+    cliPostUrls.push(...parsePostList(fs.readFileSync(postsFile, 'utf-8')));
+  }
+  const uniqueCliPostUrls = dedupePostUrls(cliPostUrls.filter(Boolean));
 
   let profiles = Array.isArray(options.profiles) ? options.profiles : loadProfiles();
   profiles = profiles.filter((profile) => profile.enabled !== false);
@@ -508,19 +577,62 @@ export async function runPipeline(options = {}) {
     profiles = profiles.filter((profile) => profile.username === args.profile);
   }
 
-  const postUrls = [];
-  if (args.post) postUrls.push(String(args.post).trim());
-  if (Array.isArray(args.posts)) postUrls.push(...args.posts);
-  if (args.postsFile) {
-    const postsFile = path.resolve(args.postsFile);
-    if (!fs.existsSync(postsFile)) {
-      throw new Error(`Arquivo de posts não encontrado: ${postsFile}`);
+  // O cache também serve para não gastar Apify/Gemini em posts curados que já
+  // renderam eventos. Posts sem eventos precisam ser reprocessados: podem ter
+  // sido descartados pelo filtro de cidade antes da curadoria existir.
+  const cache = loadJson(CACHE_FILE, {});
+  const curatedCacheIndex = buildCuratedCacheIndex(cache);
+  const pendingCuratedUrls = [];
+  let curatedCached = 0;
+
+  if (args.curatedPosts) {
+    for (const post of activeCuratedPosts) {
+      const shortcode = post.shortcode || postShortcode(post.url);
+      const cachedEntry = curatedCacheIndex.get(shortcode);
+      const satisfied = curatedCacheEntrySatisfied(cachedEntry);
+      // Sem GEMINI_API_KEY não há como concluir um post pendente; evita gastar
+      // Apify a cada execução até a chave estar disponível.
+      const pendingWithoutGemini =
+        cachedEntry?.method === 'pending-gemini' && !geminiKey;
+
+      if (!args.force && (satisfied || pendingWithoutGemini)) {
+        curatedCached += 1;
+        continue;
+      }
+
+      pendingCuratedUrls.push(post.url);
     }
-    postUrls.push(...parsePostList(fs.readFileSync(postsFile, 'utf-8')));
   }
 
-  const uniquePostUrls = [...new Set(postUrls.filter(Boolean))];
-  const postMode = uniquePostUrls.length > 0;
+  // `--curated-posts` nunca cai no modo de perfis: sem posts ativos/pendentes,
+  // a execução termina sem varrer todos os perfis monitorados.
+  if (args.curatedPosts && activeCuratedPosts.length === 0) {
+    console.log('⚠️ Nenhum post curado ativo para processar.');
+    return { profiles: 0, activeEvents: 0, dryRun: args.dryRun, curated: 0, curatedCached };
+  }
+
+  const requestPostUrls = dedupePostUrls([...uniqueCliPostUrls, ...pendingCuratedUrls]);
+
+  if (args.curatedPosts && requestPostUrls.length === 0) {
+    console.log(
+      `✅ Nenhum post curado pendente (${curatedCached} já capturado(s) no cache).`,
+    );
+    return {
+      profiles: 0,
+      activeEvents: 0,
+      dryRun: args.dryRun,
+      curated: activeCuratedPosts.length,
+      curatedCached,
+    };
+  }
+
+  const postMode = requestPostUrls.length > 0;
+
+  // Perfis de posts curados podem não estar na lista monitorada. Nesse caso,
+  // a planilha fornece categoria/local/endereço padrão para a extração.
+  if (postMode && activeCuratedPosts.length > 0) {
+    profiles = mergeCuratedProfiles(profiles, curatedData.profiles);
+  }
 
   const chunkMode = Boolean(args.chunkOut);
   const imagesDir = args.imagesOut
@@ -550,11 +662,17 @@ export async function runPipeline(options = {}) {
 
   console.log(
     postMode
-      ? `🚀 Instagram pipeline (apify) — ${uniquePostUrls.length} post(s) avulso(s)`
+      ? `🚀 Instagram pipeline (apify) — ${requestPostUrls.length} post(s) avulso(s)`
       : `🚀 Instagram pipeline (apify) — ${profiles.length} perfil(is)`,
   );
   console.log(`   Modo: ${args.dryRun ? 'dry-run' : 'gravação'}${args.force ? ' | force' : ''}${args.reprocessSkipped ? ' | reprocess-skipped' : ''}${chunkMode ? ' | chunk' : ''}`);
   console.log(`   Gemini: ${geminiKey ? `${geminiModel} (carrossel: ${geminiCarouselModel})` : 'desativado (sem GEMINI_API_KEY)'}`);
+  if (args.curatedPosts) {
+    console.log(
+      `   Curadoria: ${activeCuratedPosts.length} ativo(s), ${curatedCached} no cache, ` +
+        `${pendingCuratedUrls.length} a processar`,
+    );
+  }
   if (!postMode) {
     console.log(`   Janela: ${postsNewerThan} | limite por perfil: ${args.limit ?? maxPostsCap}`);
   }
@@ -562,7 +680,7 @@ export async function runPipeline(options = {}) {
 
   const input = postMode
     ? {
-        directUrls: uniquePostUrls,
+        directUrls: requestPostUrls,
         resultsType: 'posts',
         resultsLimit: 1,
       }
@@ -575,7 +693,7 @@ export async function runPipeline(options = {}) {
 
   console.log(
     postMode
-      ? `\n☁️ Apify: ${uniquePostUrls.length} post(s) avulso(s)...`
+      ? `\n☁️ Apify: ${requestPostUrls.length} post(s) avulso(s)...`
       : `\n☁️ Apify: ${input.directUrls.length} perfil(is), janela ${postsNewerThan}...`,
   );
   const items = await runActor({ token: apifyToken, actorId, input });
@@ -593,7 +711,6 @@ export async function runPipeline(options = {}) {
     postMode,
   });
 
-  const cache = loadJson(CACHE_FILE, {});
   const existingEvents = args.dryRun || chunkMode ? [] : loadJson(OUTPUT_FILE, []);
   const cacheUpdates = {};
 
@@ -603,6 +720,7 @@ export async function runPipeline(options = {}) {
     posts: 0,
     cached: 0,
     outOfScope: 0,
+    curated: 0,
     heuristic: 0,
     gemini: 0,
     skipped: 0,
@@ -624,6 +742,9 @@ export async function runPipeline(options = {}) {
       summary.posts += 1;
 
       const cacheEntry = cache[item.id];
+      const curatedPost = curatedByShortcode.get(
+        postShortcode(item.url || item.permalink || item.inputUrl),
+      );
 
       // No modo de reprocessamento, só entram posts que já foram marcados como
       // skipped. Posts nunca vistos ficam para uma coleta normal.
@@ -639,7 +760,10 @@ export async function runPipeline(options = {}) {
         args.reprocessSkipped &&
         cacheEntry?.method === 'skipped' &&
         isCulturalVenue(profile);
-      const ignoreCache = args.force || reprocessSkipped;
+      // Posts curados sem eventos no cache são reprocessados: o descarte pode
+      // ter vindo do filtro de cidade antes da curadoria existir.
+      const retryCurated = curatedPost && shouldReprocessCuratedCacheEntry(cacheEntry);
+      const ignoreCache = args.force || reprocessSkipped || retryCurated;
       const retryPending =
         cacheEntry?.method === 'pending-gemini' && Boolean(geminiKey) && !args.force;
 
@@ -658,6 +782,7 @@ export async function runPipeline(options = {}) {
           geminiModel,
           geminiCarouselModel,
           imagesDir,
+          curated: Boolean(curatedPost),
         });
 
         if (result.usage) {
@@ -665,9 +790,15 @@ export async function runPipeline(options = {}) {
           summary.geminiOutputTokens += result.usage.candidatesTokenCount || 0;
         }
 
+        if (curatedPost) {
+          result.events = result.events.map((event) => applyCuratedContext(event, curatedPost));
+          summary.curated += 1;
+        }
+
         // Posts de perfis de Maceió podem divulgar eventos em outras cidades.
         // Descarta antes de gravar o cache para não guardar ids que não serão
-        // publicados na agenda.
+        // publicados na agenda. Eventos de posts curados já chegam com
+        // `cityOverride` e passam pelo filtro.
         const localEvents = filterLocalEvents(result.events);
         const outsideCount = result.events.length - localEvents.length;
         if (outsideCount > 0) {
@@ -712,6 +843,8 @@ export async function runPipeline(options = {}) {
             reason: result.reason || null,
             classification: result.classification || null,
             eventIds: result.events.map((event) => event.id),
+            outsideCity: outsideCount > 0,
+            curated: Boolean(curatedPost),
             username: profile.username,
             permalink: item.url || item.permalink || null,
             mediaType: item.type || null,
@@ -766,6 +899,10 @@ export async function runPipeline(options = {}) {
   console.log(`   Pendentes de Gemini: ${summary.pendingGemini}`);
   console.log(`   Fora de Maceió ignorados: ${summary.outsideCity}`);
   console.log(`   Erros: ${summary.errors}`);
+  if (args.curatedPosts) {
+    console.log(`   Posts curados processados: ${summary.curated}`);
+    console.log(`   Posts curados já no cache: ${curatedCached}`);
+  }
   console.log(`   Eventos ativos: ${merged.length}`);
   console.log(`   Imagens órfãs removidas: ${removedImages}`);
 
@@ -793,6 +930,7 @@ export async function runPipeline(options = {}) {
     activeEvents: merged.length,
     removedImages,
     dryRun: args.dryRun,
+    curatedCached,
   };
 }
 

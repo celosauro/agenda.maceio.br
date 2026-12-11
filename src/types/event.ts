@@ -149,6 +149,12 @@ export interface Event {
   /** Slide do carrossel (1-based) de onde o evento foi extraído. */
   sourceSlide?: number | null;
   extraction?: 'heuristic' | 'gemini';
+  /**
+   * Evento capturado de um post da curadoria (aba `Posts` da planilha).
+   * A curadoria confirma que o evento é em Maceió, então o filtro automático
+   * de cidade não se aplica.
+   */
+  cityOverride?: boolean;
 }
 
 // Tipo para filtro de data

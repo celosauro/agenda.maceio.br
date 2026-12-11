@@ -2347,5 +2347,64 @@
     "permalink": "https://www.instagram.com/p/DgKfiYHxmoS/",
     "mediaType": "Video",
     "slideCount": 1
+  },
+  "4048341102523972699": {
+    "version": 2,
+    "processedAt": "2026-12-11T13:36:54.424Z",
+    "method": "heuristic",
+    "reason": null,
+    "classification": "heuristic",
+    "eventIds": [],
+    "outsideCity": true,
+    "username": "souacolorida",
+    "permalink": "https://www.instagram.com/p/DgumMihjfxb/",
+    "mediaType": "Sidecar",
+    "slideCount": 10
+  },
+  "4033373417490740930": {
+    "version": 2,
+    "processedAt": "2026-12-11T13:36:56.630Z",
+    "method": "heuristic",
+    "reason": null,
+    "classification": "heuristic",
+    "eventIds": [
+      "ig-cepecal-4033373417490740930-0"
+    ],
+    "outsideCity": false,
+    "username": "cepecal",
+    "permalink": "https://www.instagram.com/p/Df5a8DkCfbC/",
+    "mediaType": "Sidecar",
+    "slideCount": 2
+  },
+  "4033192273974316018": {
+    "version": 2,
+    "processedAt": "2026-12-11T13:36:58.168Z",
+    "method": "heuristic",
+    "reason": null,
+    "classification": "heuristic",
+    "eventIds": [
+      "ig-cepecal-4033192273974316018-0"
+    ],
+    "outsideCity": false,
+    "username": "cepecal",
+    "permalink": "https://www.instagram.com/p/Df4xwEhFsvy/",
+    "mediaType": "Sidecar",
+    "slideCount": 2
+  },
+  "4049122821299928781": {
+    "version": 2,
+    "processedAt": "2026-12-11T13:41:44.420Z",
+    "method": "gemini",
+    "reason": null,
+    "classification": "non-event",
+    "eventIds": [
+      "ig-almatalks_-4049122821299928781-0"
+    ],
+    "outsideCity": false,
+    "curated": true,
+    "username": "almatalks_",
+    "permalink": "https://www.instagram.com/p/DgxX8C3gn7N/",
+    "mediaType": "Image",
+    "slideCount": 1
   }
 }

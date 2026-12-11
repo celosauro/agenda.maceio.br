@@ -10,8 +10,24 @@ import { google } from 'googleapis';
 import { normalizeUsername } from './profile-sync.js';
 
 export const DEFAULT_PROFILES_SHEET = 'Perfis';
+export const DEFAULT_CURATED_POSTS_SHEET = 'Posts';
 export const READONLY_SCOPE = 'https://www.googleapis.com/auth/spreadsheets.readonly';
 export const WRITE_SCOPE = 'https://www.googleapis.com/auth/spreadsheets';
+
+/**
+ * Cabeçalho criado quando a aba `Posts` ainda não existe. A ordem também é a
+ * usada pelo parser quando a aba não tem cabeçalho.
+ */
+export const CURATED_POST_HEADERS = [
+  'url',
+  'perfil',
+  'categoria',
+  'local',
+  'endereco',
+  'observacao',
+  'expira_em',
+  'ativo',
+];
 
 const HEADER_LABELS = new Set([
   'profile',
@@ -94,12 +110,18 @@ export function mergeProfileList(existing = [], additions = []) {
 /**
  * Valida e extrai a configuração da planilha a partir do ambiente.
  * Falha com mensagem explícita quando algo obrigatório está faltando.
+ *
+ * `sheetEnvKey` e `defaultSheetName` permitem reutilizar a configuração para
+ * outras abas (ex.: a aba `Posts`, dos posts curados).
  */
-export function resolveSheetConfig(env = process.env) {
+export function resolveSheetConfig(
+  env = process.env,
+  { sheetEnvKey = 'GOOGLE_PROFILES_SHEET_NAME', defaultSheetName = DEFAULT_PROFILES_SHEET } = {},
+) {
   const spreadsheetId = String(
     env.GOOGLE_PROFILES_SPREADSHEET_ID || env.GOOGLE_SPREADSHEET_ID || '',
   ).trim();
-  const sheetName = String(env.GOOGLE_PROFILES_SHEET_NAME || DEFAULT_PROFILES_SHEET).trim();
+  const sheetName = String(env[sheetEnvKey] || defaultSheetName).trim();
   const credentialsRaw = String(env.GOOGLE_CREDENTIALS || '').trim();
 
   const missing = [];
@@ -109,7 +131,7 @@ export function resolveSheetConfig(env = process.env) {
   if (missing.length > 0) {
     throw new Error(
       `Google Sheets não configurado. Defina ${missing.join(' e ')} ` +
-        '(no .env ou como secret/variável de ambiente) para ler a lista de perfis. ' +
+        '(no .env ou como secret/variável de ambiente) para ler a planilha. ' +
         'A planilha precisa estar compartilhada com a conta de serviço.',
     );
   }
@@ -124,21 +146,35 @@ export function resolveSheetConfig(env = process.env) {
   return { credentials, spreadsheetId, sheetName };
 }
 
+/** Configuração da aba de posts curados (mesma planilha dos perfis). */
+export function resolveCuratedSheetConfig(env = process.env) {
+  return resolveSheetConfig(env, {
+    sheetEnvKey: 'GOOGLE_CURATED_POSTS_SHEET_NAME',
+    defaultSheetName: DEFAULT_CURATED_POSTS_SHEET,
+  });
+}
+
 function createSheetsClient(credentials, scopes) {
   const auth = new google.auth.GoogleAuth({ credentials, scopes });
   return google.sheets({ version: 'v4', auth });
 }
 
 /**
- * Lê as linhas de dados (a partir da linha 2) da aba de perfis.
+ * Lê um intervalo da planilha. O range é relativo à aba (ex.: `A1:H`).
  */
-export async function fetchProfileRows({ credentials, spreadsheetId, sheetName }) {
-  const sheets = createSheetsClient(credentials, [READONLY_SCOPE]);
+export async function fetchSheetRows({
+  credentials,
+  spreadsheetId,
+  sheetName,
+  range = 'A1:Z',
+  scope = READONLY_SCOPE,
+}) {
+  const sheets = createSheetsClient(credentials, [scope]);
 
   try {
     const response = await sheets.spreadsheets.values.get({
       spreadsheetId,
-      range: sheetRange(sheetName, 'A2:A'),
+      range: sheetRange(sheetName, range),
     });
 
     return response.data.values || [];
@@ -146,12 +182,26 @@ export async function fetchProfileRows({ credentials, spreadsheetId, sheetName }
     if (/unable to parse range/i.test(error.message)) {
       throw new Error(
         `Aba "${sheetName}" não encontrada na planilha. ` +
-          'Crie a aba ou ajuste GOOGLE_PROFILES_SHEET_NAME.',
+          'Crie a aba ou ajuste o nome configurado no ambiente.',
       );
     }
 
     throw error;
   }
+}
+
+/**
+ * Lê as linhas de dados (a partir da linha 2) da aba de perfis.
+ */
+export async function fetchProfileRows({ credentials, spreadsheetId, sheetName }) {
+  return fetchSheetRows({ credentials, spreadsheetId, sheetName, range: 'A2:A' });
+}
+
+/**
+ * Lê a aba de posts curados, incluindo o cabeçalho (quando existir).
+ */
+export async function fetchCuratedPostRows({ credentials, spreadsheetId, sheetName }) {
+  return fetchSheetRows({ credentials, spreadsheetId, sheetName, range: 'A1:H' });
 }
 
 /**
@@ -168,7 +218,7 @@ export async function loadProfileUsernames(env = process.env) {
 /**
  * Garante que a aba exista, criando-a se necessário.
  */
-export async function ensureProfileSheet({ credentials, spreadsheetId, sheetName }) {
+export async function ensureSheet({ credentials, spreadsheetId, sheetName }) {
   const sheets = createSheetsClient(credentials, [WRITE_SCOPE]);
 
   const meta = await sheets.spreadsheets.get({
@@ -190,6 +240,28 @@ export async function ensureProfileSheet({ credentials, spreadsheetId, sheetName
   });
 
   return true;
+}
+
+export async function ensureProfileSheet({ credentials, spreadsheetId, sheetName }) {
+  return ensureSheet({ credentials, spreadsheetId, sheetName });
+}
+
+/**
+ * Cria a aba de posts curados (se necessário) e grava o cabeçalho.
+ * Não apaga dados existentes: use apenas quando a aba estiver ausente/vazia.
+ */
+export async function writeCuratedPostSheet({ credentials, spreadsheetId, sheetName }) {
+  const created = await ensureSheet({ credentials, spreadsheetId, sheetName });
+  const sheets = createSheetsClient(credentials, [WRITE_SCOPE]);
+
+  await sheets.spreadsheets.values.update({
+    spreadsheetId,
+    range: sheetRange(sheetName, 'A1'),
+    valueInputOption: 'RAW',
+    requestBody: { values: [CURATED_POST_HEADERS] },
+  });
+
+  return { created };
 }
 
 /**
