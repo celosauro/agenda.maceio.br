@@ -2406,5 +2406,37 @@
     "permalink": "https://www.instagram.com/p/DgxX8C3gn7N/",
     "mediaType": "Image",
     "slideCount": 1
+  },
+  "4049117458953862452": {
+    "version": 2,
+    "processedAt": "2026-12-11T14:07:39.399Z",
+    "method": "heuristic",
+    "reason": null,
+    "classification": "heuristic",
+    "eventIds": [
+      "ig-centrodeconvencoesmaceio-4049117458953862452-0"
+    ],
+    "outsideCity": false,
+    "curated": false,
+    "username": "centrodeconvencoesmaceio",
+    "permalink": "https://www.instagram.com/p/DgxWuAyxv00/",
+    "mediaType": "Video",
+    "slideCount": 1
+  },
+  "4045434783526768619": {
+    "version": 2,
+    "processedAt": "2026-12-11T14:08:12.524Z",
+    "method": "gemini",
+    "reason": null,
+    "classification": "cultural-program",
+    "eventIds": [
+      "ig-centrodeconvencoesmaceio-4045434783526768619-0"
+    ],
+    "outsideCity": false,
+    "curated": false,
+    "username": "centrodeconvencoesmaceio",
+    "permalink": "https://www.instagram.com/p/DgkRYCCH0_r/",
+    "mediaType": "Sidecar",
+    "slideCount": 2
   }
 }

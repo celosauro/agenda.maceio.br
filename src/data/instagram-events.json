@@ -4009,12 +4009,12 @@
   },
   {
     "id": "ig-centrodeconvencoesmaceio-4043415075853489606-0",
-    "title": "A tour de férias tá on meu povo!",
+    "title": "A mala dele ja tá pronta!",
     "category": "TEATRO",
     "thumbnail": "/images/instagram/2026-12-02-centrodeconvencoesmaceio-4043415075853489606.jpg",
     "date": "2027-01-10T19:00:00",
     "time": "19:00",
-    "description": "A tour de férias tá on meu povo!\n\nPara começar 2027 daquele jeito, o @rodrigoomarques vem com tudo com seu novo show!\n\nSimbora curti essas férias junto com ele? Nem precisa de mala, só garante seu ingresso, colocar uma roupa bem levinha e vamo simbora!\n\nIngressos no link da bio \n\n🔴 Maceió \n🗓️ 10 de Janeiro \n🕗 19h\n📍 Teatro Gustavo Leite\n🎫 Ingressos: disponível no link da bio\n•••\nMais informações: (82) 98880-8182\nProdução local: G.A Produções e Villela Produções\nRealização: Casa dos Artistas Produções",
+    "description": "A mala dele ja tá pronta!\n\nE você, já garantiu seu ingresso para o novo show do @rodrigoomarques? Não? Vai perder a chance de começar o ano já fazendo uma das melhores coisas da vida que é dar boas gargalhadas e ser feliz?\n\nAvia povo, corre no link da bio ou no Viva Alagaos no Maceió shopping e garante o teu ingresso, tenha o melhor começo de ano da vida, depois desse show, o seu 2027 vai ser lindo!\n\n🔴 Maceió \n🗓️ 10 de Janeiro \n🕗 19h\n📍 Teatro Gustavo Leite\n🎫 Ingressos: disponível no link da bio\n•••\nMais informações: (82) 98880-8182\nProdução local: G.A Produções e Villela Produções\nRealização: Casa dos Artistas Produções",
     "location": "Maceió, Alagoas, Brasil",
     "address": "Maceió - AL",
     "price": null,
@@ -4026,7 +4026,8 @@
     "sourceUsername": "centrodeconvencoesmaceio",
     "sourceUrl": "https://www.instagram.com/p/DgdGJartNXG/",
     "mediaType": "Image",
-    "extraction": "heuristic"
+    "extraction": "heuristic",
+    "sourceSlide": null
   },
   {
     "id": "ig-tocadocalangogastrobar-4046342058905282458-0",
@@ -4068,6 +4069,28 @@
     "sourceUsername": "mercadodasartes31",
     "sourceUrl": "https://www.instagram.com/p/DgXrxnIIfTK/",
     "mediaType": "Sidecar",
+    "extraction": "gemini"
+  },
+  {
+    "id": "ig-centrodeconvencoesmaceio-4045434783526768619-0",
+    "title": "Bee Gees Alive",
+    "category": "SHOW",
+    "thumbnail": "/images/instagram/2026-12-05-centrodeconvencoesmaceio-4045434783526768619.jpg",
+    "date": "2027-02-13T21:00:00",
+    "time": "21:00",
+    "description": "O espetáculo Bee Gees Alive, a banda tributo aos Bee Gees mais aclamada do mundo, se apresenta em única apresentação em Maceió.",
+    "location": "Teatro Gustavo Leite",
+    "address": "Maceió - AL",
+    "price": null,
+    "priceNote": "Consulte",
+    "ticketUrl": null,
+    "destaque": "nao",
+    "source": "instagram",
+    "sourceType": "post",
+    "sourceUsername": "centrodeconvencoesmaceio",
+    "sourceUrl": "https://www.instagram.com/p/DgkRYCCH0_r/",
+    "mediaType": "Sidecar",
+    "sourceSlide": 1,
     "extraction": "gemini"
   },
   {
