@@ -21,6 +21,8 @@ recorrente. O checklist técnico está em [`SEO_VALIDATION.md`](./SEO_VALIDATION
 | `/categorias/stand-up/` | categoria | stand-up Maceió |
 | `/categorias/barzinhos/` | categoria | barzinhos Maceió, música ao vivo Maceió |
 | `/locais/<venue>/` | marca + local | programação Kanoa, eventos Centro Cultural Arte Pajuçara |
+| `/guias/` | hub de conteúdo editorial | dicas de Maceió, o que fazer em Maceió |
+| `/guias/<slug>/` | long tail informacional | o que fazer em dezembro em Maceió, réveillon Maceió, forró em Maceió |
 | `/evento/<slug>/` | long tail | show X em Maceió, evento Y dia Z |
 
 Regra: cada intenção deve ter **uma URL estável**, com canonical próprio e
@@ -46,8 +48,14 @@ exatamente 1 H1 por página, inclusive no HTML pré-renderizado.
 2. Para cada evento novo:
    - revisar o título no `src/data/editorial-titles.json`;
    - adicionar uma nota própria no `src/data/editorial-notes.json`;
-   - confirmar data, horário, local, endereço, preço e link de ingresso;
-   - ocultar duplicatas/fora de escopo em `src/data/hidden-event-ids.json`.
+   - escrever um resumo próprio no `src/data/editorial-descriptions.json`
+     (a legenda do Instagram nunca deve ser a description da página);
+   - corrigir data, horário, local, endereço ou ingresso em
+     `src/data/event-overrides.json` quando a extração errar;
+   - confirmar categoria em `src/data/category-overrides.json` quando o
+     classificador errar;
+   - ocultar duplicatas/fora de escopo em `src/data/hidden-event-ids.json`
+     (fotos, editais, inscrições, cursos e teasers não são eventos).
 3. Conferir no Search Console:
    - páginas novas descobertas/indexadas;
    - **esperados, não investigar:** “Excluída pela tag noindex” (eventos
@@ -63,17 +71,24 @@ exatamente 1 H1 por página, inclusive no HTML pré-renderizado.
 
 ## 3. Rotina mensal
 
-1. Publicar 1–2 guias editoriais:
+1. Publicar ou atualizar 1–2 guias editoriais em `src/data/guides.json`:
    - “O que fazer em Maceió em <mês>”;
    - “Réveillon/Carnaval/São João em Maceió”;
    - “Shows gratuitos do mês”;
    - “Onde ouvir jazz/pagode/forró em Maceió”.
-2. Cada guia deve linkar para eventos e landing pages relacionadas.
-3. Revisar CWV no PageSpeed Insights e no relatório do Search Console.
-4. Revisar títulos/descrições das 10 páginas com mais impressões e CTR baixo.
-5. Atualizar a lista de locais com 2+ eventos e conferir se as páginas de venue
+2. Cada guia declara `categories`; o bloco “Próximos eventos para programar”
+   é gerado em tempo de build com os eventos futuros dessas categorias, então
+   o guia não envelhece nem cria links para eventos passados. Ajuste
+   `relatedGuides` para manter a malha interna.
+3. Ao revisar um guia, atualize `updated` — a data aparece na página, no
+   `dateModified` do JSON-LD `Article` e no `lastmod` do sitemap. O hub
+   `/guias/` é uma `CollectionPage`; cada guia é um `Article` com
+   `BreadcrumbList`.
+4. Revisar CWV no PageSpeed Insights e no relatório do Search Console.
+5. Revisar títulos/descrições das 10 páginas com mais impressões e CTR baixo.
+6. Atualizar a lista de locais com 2+ eventos e conferir se as páginas de venue
    estão no sitemap.
-6. Medir:
+7. Medir:
    - sessões orgânicas;
    - cliques em “Ver ingressos”/“Como chegar”;
    - páginas indexadas;

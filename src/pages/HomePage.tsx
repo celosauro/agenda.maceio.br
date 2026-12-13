@@ -12,6 +12,7 @@ import {
   FeaturedCarousel,
   Footer,
   AdSlot,
+  GuidesSection,
   PAGE_SIZE,
 } from '../components';
 import { useEventFilters } from '../hooks/useEventFilters';
@@ -390,6 +391,10 @@ export function HomePage() {
                 }
                 initialVisibleCount={initialVisibleCount}
               />
+
+              {/* Conteúdo editorial próprio: guias da curadoria com links
+                  estáveis para a seção /guias/. */}
+              <GuidesSection />
             </>
           )}
 

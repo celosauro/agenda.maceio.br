@@ -25,6 +25,7 @@ import {
   isMadrugada,
   isUpcomingDate,
   normalizeKey,
+  parseLocalDate,
   priceLabel,
   slugify,
   todayISO,
@@ -48,6 +49,9 @@ const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const DIST = path.join(ROOT, 'dist');
 const LANDING_PAGES = JSON.parse(
   fs.readFileSync(path.join(ROOT, 'src/data/landing-pages.json'), 'utf8'),
+);
+const GUIDES_DATA = JSON.parse(
+  fs.readFileSync(path.join(ROOT, 'src/data/guides.json'), 'utf8'),
 );
 const CATEGORY_PATHS = new Map(
   LANDING_PAGES.categories.map((page) => [page.key, page.path]),
@@ -193,11 +197,19 @@ function renderEventContent(
     : '';
 
   const sourceBlock = source
-    ? `<p style="margin:24px 0 0;font-size:0.85rem;color:#64748b">Fonte: ${
-        event.sourceUrl
-          ? `<a href="${escapeHtml(event.sourceUrl)}" rel="noopener noreferrer">${escapeHtml(source)}</a>`
-          : escapeHtml(source)
-      }. Solicitações de correção ou remoção podem ser feitas em <a href="/contact.html">Contato</a>.</p>`
+    ? `<p style="margin:24px 0 0;font-size:0.85rem;color:#64748b">${
+        event.descriptionEditorial
+          ? `Resumo elaborado pela curadoria da Agenda Maceió a partir da divulgação original. Fonte: ${
+              event.sourceUrl
+                ? `<a href="${escapeHtml(event.sourceUrl)}" rel="noopener noreferrer">${escapeHtml(source)}</a>`
+                : escapeHtml(source)
+            }.`
+          : `Fonte: ${
+              event.sourceUrl
+                ? `<a href="${escapeHtml(event.sourceUrl)}" rel="noopener noreferrer">${escapeHtml(source)}</a>`
+                : escapeHtml(source)
+            }.`
+      } Solicitações de correção ou remoção podem ser feitas em <a href="/contact.html">Contato</a>.</p>`
     : '';
 
   const relatedBlock =
@@ -492,6 +504,13 @@ function renderHomeContent(events) {
     )
     .join(' · ');
 
+  const guideLinks = GUIDES_DATA.guides
+    .map(
+      (guide) =>
+        `<a href="/guias/${escapeHtml(guide.slug)}/" style="color:#0369a1;text-decoration:none">${escapeHtml(guide.title)}</a>`,
+    )
+    .join(' · ');
+
   const eventItems = highlights
     .map((event) => {
       const slug = generateEventSlug(event.date, event.title);
@@ -511,7 +530,8 @@ function renderHomeContent(events) {
   <main style="padding:32px 0">
     <h1 style="position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0">Eventos em Maceió</h1>
     <nav aria-label="Categorias de eventos" style="margin:0 0 8px;font-size:0.95rem"><strong>Categorias:</strong> ${categoryLinks}</nav>
-    <p style="margin:0 0 28px;font-size:0.95rem"><strong>Atalhos:</strong> <a href="${escapeHtml(DATE_PATHS.get('today') || '/eventos-hoje/')}" style="color:#0369a1">Eventos de hoje</a> · <a href="${escapeHtml(DATE_PATHS.get('weekend') || '/eventos/fim-de-semana/')}" style="color:#0369a1">Fim de semana</a> · <a href="${escapeHtml(DATE_PATHS.get('next-days') || '/eventos/proximos-7-dias/')}" style="color:#0369a1">Próximos 7 dias</a> · <a href="${escapeHtml(DATE_PATHS.get('all') || '/eventos/')}" style="color:#0369a1">Todos os eventos</a></p>
+    <p style="margin:0 0 8px;font-size:0.95rem"><strong>Atalhos:</strong> <a href="${escapeHtml(DATE_PATHS.get('today') || '/eventos-hoje/')}" style="color:#0369a1">Eventos de hoje</a> · <a href="${escapeHtml(DATE_PATHS.get('weekend') || '/eventos/fim-de-semana/')}" style="color:#0369a1">Fim de semana</a> · <a href="${escapeHtml(DATE_PATHS.get('next-days') || '/eventos/proximos-7-dias/')}" style="color:#0369a1">Próximos 7 dias</a> · <a href="${escapeHtml(DATE_PATHS.get('all') || '/eventos/')}" style="color:#0369a1">Todos os eventos</a></p>
+    <p style="margin:0 0 28px;font-size:0.95rem"><strong>Guias:</strong> ${guideLinks}</p>
     <h2 style="margin:0 0 8px;font-size:1.35rem">Próximos eventos</h2>
     ${
       eventItems
@@ -1037,6 +1057,359 @@ function generateLandingPages(events, baseHtml) {
   return entries;
 }
 
+/**
+ * Guias editoriais (`/guias/`): conteúdo original da curadoria. O hub é uma
+ * CollectionPage; cada guia é um Article com data de publicação/atualização.
+ * A lista de eventos relacionados usa os mesmos critérios da SPA (futuros
+ * das categorias do guia, até 6), para não criar links para eventos passados.
+ */
+const GUIDE_DATE_FORMATTER = new Intl.DateTimeFormat('pt-BR', {
+  day: 'numeric',
+  month: 'long',
+  year: 'numeric',
+});
+
+/** Mesma data usada no `GuidePage` da SPA: 12 de dezembro de 2026. */
+function formatGuideDate(value) {
+  return GUIDE_DATE_FORMATTER.format(parseLocalDate(value));
+}
+
+function guideRelatedEvents(guide, events) {
+  return events
+    .filter(
+      (event) =>
+        isUpcomingDate(event, TODAY) && guide.categories.includes(event.category),
+    )
+    .slice(0, 6);
+}
+
+function renderGuideContent(guide, events) {
+  const related = guideRelatedEvents(guide, events);
+  const relatedGuides = guide.relatedGuides
+    .map((slug) => GUIDES_DATA.guides.find((item) => item.slug === slug))
+    .filter(Boolean);
+
+  const eventItems = related
+    .map((event) => {
+      const slug = generateEventSlug(event.date, event.title);
+      const time = eventTime(event);
+      return `<li style="padding:14px 0;border-bottom:1px solid #e2e8f0">
+        <a href="/evento/${escapeHtml(slug)}/" style="color:#0f172a;text-decoration:none;font-weight:700">${escapeHtml(event.title)}</a>
+        <p style="margin:4px 0 0;color:#475569;font-size:0.9rem">${escapeHtml(formatDate(event.date))}${time ? `, às ${escapeHtml(time)}` : ''} · ${escapeHtml(event.location)} · ${escapeHtml(priceLabel(event))}</p>
+      </li>`;
+    })
+    .join('');
+
+  const sections = guide.sections
+    .map(
+      (section) => `<section style="margin:28px 0 0">
+      <h2 style="margin:0 0 8px;font-size:1.35rem;line-height:1.3">${escapeHtml(section.heading)}</h2>
+      ${section.paragraphs
+        .map((paragraph) => `<p style="margin:12px 0 0;color:#334155">${escapeHtml(paragraph)}</p>`)
+        .join('\n      ')}
+    </section>`,
+    )
+    .join('\n    ');
+
+  const categoryLinks = guide.categories
+    .map(
+      (key) =>
+        `<a href="${escapeHtml(CATEGORY_PATHS.get(key) || '/eventos/')}" style="display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border:1px solid #e2e8f0;border-radius:999px;background:#fff;color:#334155;text-decoration:none;font-weight:600">${escapeHtml(CATEGORY_LABELS[key] || key)}</a>`,
+    )
+    .join(' ');
+
+  const guideLinks = relatedGuides
+    .map(
+      (item) =>
+        `<li style="padding:8px 0"><a href="/guias/${escapeHtml(item.slug)}/" style="color:#0369a1;font-weight:600;text-decoration:none">${escapeHtml(item.title)}</a></li>`,
+    )
+    .join('');
+
+  return `<div style="max-width:800px;margin:0 auto;padding:24px 20px;font-family:system-ui,-apple-system,'Segoe UI',sans-serif;color:#0f172a;line-height:1.65">
+  <header style="display:flex;align-items:center;justify-content:space-between;gap:16px;padding-bottom:20px;border-bottom:1px solid #e2e8f0">
+    <a href="/" style="color:#e11d48;text-decoration:none;font-weight:800;font-size:1.2rem">Agenda Maceió</a>
+    <a href="/" style="color:#0369a1;text-decoration:none;font-size:0.9rem">Ir para a agenda</a>
+  </header>
+  <main style="padding:32px 0">
+    <p style="margin:0 0 16px;font-size:0.9rem"><a href="/" style="color:#0369a1;text-decoration:none">Agenda Maceió</a> › <a href="/guias/" style="color:#0369a1;text-decoration:none">Guias</a> › ${escapeHtml(guide.title)}</p>
+    <h1 style="margin:0 0 12px;font-size:2rem;line-height:1.2">${escapeHtml(guide.title)}</h1>
+    <p style="margin:0 0 16px;color:#64748b;font-size:0.9rem">Por Curadoria Agenda Maceió · <time datetime="${escapeHtml(guide.updated)}">Atualizado em ${escapeHtml(formatGuideDate(guide.updated))}</time></p>
+    <p style="margin:0;color:#334155;font-size:1.05rem">${escapeHtml(guide.lead)}</p>
+    ${sections}
+    ${
+      related.length > 0
+        ? `<h2 style="margin:36px 0 8px;font-size:1.35rem">Próximos eventos para programar</h2>
+    <ul style="list-style:none;margin:0;padding:0">${eventItems}</ul>`
+        : ''
+    }
+    <h2 style="margin:36px 0 12px;font-size:1.1rem;text-transform:uppercase;letter-spacing:0.04em;color:#64748b">Continue explorando</h2>
+    <nav aria-label="Categorias relacionadas" style="display:flex;flex-wrap:wrap;gap:8px">${categoryLinks}</nav>
+    ${
+      guideLinks
+        ? `<nav aria-label="Guias relacionados"><ul style="list-style:none;margin:12px 0 0;padding:0">${guideLinks}</ul></nav>`
+        : ''
+    }
+    <p style="margin:28px 0 0"><a href="/guias/" style="color:#0369a1;font-weight:600">Todos os guias</a> · <a href="/eventos/" style="color:#0369a1;font-weight:600">Ver todos os eventos em Maceió</a></p>
+  </main>
+  <footer style="padding-top:20px;border-top:1px solid #e2e8f0;color:#64748b;font-size:0.85rem">
+    <p style="margin:0">Agenda Maceió · <a href="/about.html" style="color:#0369a1">Sobre</a> · <a href="/contact.html" style="color:#0369a1">Contato</a> · <a href="/privacy-policy.html" style="color:#0369a1">Privacidade</a></p>
+  </footer>
+</div>`;
+}
+
+function buildGuideJsonLd(guide, canonical, imageUrl) {
+  return JSON.stringify({
+    '@context': 'https://schema.org',
+    '@type': 'Article',
+    headline: guide.title,
+    description: guide.description,
+    datePublished: guide.published,
+    dateModified: guide.updated,
+    inLanguage: 'pt-BR',
+    url: canonical,
+    image: imageUrl,
+    author: {
+      '@type': 'Organization',
+      name: 'Agenda Maceió',
+      url: `${SITE_URL}/`,
+    },
+    publisher: {
+      '@type': 'Organization',
+      name: 'Agenda Maceió',
+      logo: { '@type': 'ImageObject', url: `${SITE_URL}/logo.svg` },
+    },
+    mainEntityOfPage: { '@type': 'WebPage', '@id': canonical },
+  }).replace(/</g, '\\u003c');
+}
+
+function buildGuideBreadcrumbJsonLd(guide, canonical) {
+  return JSON.stringify({
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'Agenda Maceió', item: `${SITE_URL}/` },
+      { '@type': 'ListItem', position: 2, name: 'Guias', item: `${SITE_URL}/guias/` },
+      { '@type': 'ListItem', position: 3, name: guide.title, item: canonical },
+    ],
+  }).replace(/</g, '\\u003c');
+}
+
+function writeGuidePage(baseHtml, guide, events, imageUrl) {
+  const canonical = `${SITE_URL}/guias/${guide.slug}/`;
+  const title = `${guide.title} — Agenda Maceió`;
+  const content = renderGuideContent(guide, events);
+
+  let html = baseHtml;
+  html = removeJsonLdByType(html, 'WebApplication');
+  html = replaceTag(html, /<title>[\s\S]*?<\/title>/i, `<title>${escapeHtml(title)}</title>`);
+  html = replaceTag(
+    html,
+    /<meta\s+name="description"[^>]*>/i,
+    `<meta name="description" content="${escapeHtml(guide.description)}" />`,
+  );
+  html = replaceTag(
+    html,
+    /<link\s+rel="canonical"[^>]*>/i,
+    `<link rel="canonical" href="${escapeHtml(canonical)}" />`,
+  );
+  html = replaceTag(
+    html,
+    /<meta\s+name="robots"[^>]*>/i,
+    '<meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1" />',
+  );
+  html = replaceTag(
+    html,
+    /<meta\s+property="og:type"[^>]*>/i,
+    '<meta property="og:type" content="article" />',
+  );
+  html = replaceTag(
+    html,
+    /<meta\s+property="og:url"[^>]*>/i,
+    `<meta property="og:url" content="${escapeHtml(canonical)}" />`,
+  );
+  html = replaceTag(
+    html,
+    /<meta\s+property="og:title"[^>]*>/i,
+    `<meta property="og:title" content="${escapeHtml(title)}" />`,
+  );
+  html = replaceTag(
+    html,
+    /<meta\s+property="og:description"[^>]*>/i,
+    `<meta property="og:description" content="${escapeHtml(guide.description)}" />`,
+  );
+  html = replaceTag(
+    html,
+    /<meta\s+name="twitter:title"[^>]*>/i,
+    `<meta name="twitter:title" content="${escapeHtml(title)}" />`,
+  );
+  html = replaceTag(
+    html,
+    /<meta\s+name="twitter:description"[^>]*>/i,
+    `<meta name="twitter:description" content="${escapeHtml(guide.description)}" />`,
+  );
+
+  const jsonLd = [
+    `<script type="application/ld+json">${buildGuideJsonLd(guide, canonical, imageUrl)}</script>`,
+    `<script type="application/ld+json">${buildGuideBreadcrumbJsonLd(guide, canonical)}</script>`,
+  ].join('\n  ');
+
+  if (html.includes('</head>')) {
+    html = html.replace('</head>', `  ${jsonLd}\n  </head>`);
+  }
+
+  if (/<div id="root"><\/div>/.test(html)) {
+    html = html.replace(/<div id="root"><\/div>/, `<div id="root">${content}</div>`);
+  } else {
+    html = html.replace('<div id="root">', `<div id="root">${content}`);
+  }
+
+  html = html.replace(/<noscript>[\s\S]*?<\/noscript>/, '');
+
+  const outputDir = path.join(DIST, 'guias', guide.slug);
+  fs.mkdirSync(outputDir, { recursive: true });
+  fs.writeFileSync(path.join(outputDir, 'index.html'), html, 'utf8');
+
+  return {
+    loc: canonical,
+    lastmod: guide.updated,
+    changefreq: 'monthly',
+    priority: '0.7',
+  };
+}
+
+function renderGuidesHubContent() {
+  const items = GUIDES_DATA.guides
+    .map(
+      (guide) => `<li style="padding:16px 0;border-bottom:1px solid #e2e8f0">
+        <a href="/guias/${escapeHtml(guide.slug)}/" style="color:#0f172a;text-decoration:none;font-weight:700;font-size:1.1rem">${escapeHtml(guide.title)}</a>
+        <p style="margin:6px 0 0;color:#475569;font-size:0.95rem">${escapeHtml(guide.description)}</p>
+        <p style="margin:6px 0 0;color:#64748b;font-size:0.85rem"><time datetime="${escapeHtml(guide.updated)}">Atualizado em ${escapeHtml(formatGuideDate(guide.updated))}</time></p>
+      </li>`,
+    )
+    .join('');
+
+  return `<div style="max-width:800px;margin:0 auto;padding:24px 20px;font-family:system-ui,-apple-system,'Segoe UI',sans-serif;color:#0f172a;line-height:1.65">
+  <header style="display:flex;align-items:center;justify-content:space-between;gap:16px;padding-bottom:20px;border-bottom:1px solid #e2e8f0">
+    <a href="/" style="color:#e11d48;text-decoration:none;font-weight:800;font-size:1.2rem">Agenda Maceió</a>
+    <a href="/" style="color:#0369a1;text-decoration:none;font-size:0.9rem">Ir para a agenda</a>
+  </header>
+  <main style="padding:32px 0">
+    <p style="margin:0 0 16px;font-size:0.9rem"><a href="/" style="color:#0369a1;text-decoration:none">Agenda Maceió</a> › Guias</p>
+    <h1 style="margin:0 0 12px;font-size:2rem;line-height:1.2">${escapeHtml(GUIDES_DATA.hub.h1)}</h1>
+    <p style="margin:0 0 16px;max-width:780px;color:#475569">${escapeHtml(GUIDES_DATA.hub.intro)}</p>
+    <ul style="list-style:none;margin:0;padding:0">${items}</ul>
+    <p style="margin:28px 0 0"><a href="/eventos/" style="color:#0369a1;font-weight:600">Ver todos os eventos em Maceió</a></p>
+  </main>
+  <footer style="padding-top:20px;border-top:1px solid #e2e8f0;color:#64748b;font-size:0.85rem">
+    <p style="margin:0">Agenda Maceió · <a href="/about.html" style="color:#0369a1">Sobre</a> · <a href="/contact.html" style="color:#0369a1">Contato</a> · <a href="/privacy-policy.html" style="color:#0369a1">Privacidade</a></p>
+  </footer>
+</div>`;
+}
+
+function generateGuidePages(events, baseHtml, imageUrl) {
+  const entries = [];
+
+  // Hub /guias/: CollectionPage com a lista de guias publicados.
+  const hubCanonical = `${SITE_URL}/guias/`;
+  const hubContent = renderGuidesHubContent();
+  let hubHtml = baseHtml;
+  hubHtml = removeJsonLdByType(hubHtml, 'WebApplication');
+  hubHtml = replaceTag(hubHtml, /<title>[\s\S]*?<\/title>/i, `<title>${escapeHtml(GUIDES_DATA.hub.title)}</title>`);
+  hubHtml = replaceTag(
+    hubHtml,
+    /<meta\s+name="description"[^>]*>/i,
+    `<meta name="description" content="${escapeHtml(GUIDES_DATA.hub.description)}" />`,
+  );
+  hubHtml = replaceTag(
+    hubHtml,
+    /<link\s+rel="canonical"[^>]*>/i,
+    `<link rel="canonical" href="${escapeHtml(hubCanonical)}" />`,
+  );
+  hubHtml = replaceTag(
+    hubHtml,
+    /<meta\s+name="robots"[^>]*>/i,
+    '<meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1" />',
+  );
+  hubHtml = replaceTag(
+    hubHtml,
+    /<meta\s+property="og:type"[^>]*>/i,
+    '<meta property="og:type" content="website" />',
+  );
+  hubHtml = replaceTag(
+    hubHtml,
+    /<meta\s+property="og:url"[^>]*>/i,
+    `<meta property="og:url" content="${escapeHtml(hubCanonical)}" />`,
+  );
+  hubHtml = replaceTag(
+    hubHtml,
+    /<meta\s+property="og:title"[^>]*>/i,
+    `<meta property="og:title" content="${escapeHtml(GUIDES_DATA.hub.title)}" />`,
+  );
+  hubHtml = replaceTag(
+    hubHtml,
+    /<meta\s+property="og:description"[^>]*>/i,
+    `<meta property="og:description" content="${escapeHtml(GUIDES_DATA.hub.description)}" />`,
+  );
+  hubHtml = replaceTag(
+    hubHtml,
+    /<meta\s+name="twitter:title"[^>]*>/i,
+    `<meta name="twitter:title" content="${escapeHtml(GUIDES_DATA.hub.title)}" />`,
+  );
+  hubHtml = replaceTag(
+    hubHtml,
+    /<meta\s+name="twitter:description"[^>]*>/i,
+    `<meta name="twitter:description" content="${escapeHtml(GUIDES_DATA.hub.description)}" />`,
+  );
+
+  const hubJsonLd = [
+    `<script type="application/ld+json">${JSON.stringify({
+      '@context': 'https://schema.org',
+      '@type': 'CollectionPage',
+      name: GUIDES_DATA.hub.h1,
+      description: GUIDES_DATA.hub.description,
+      url: hubCanonical,
+      inLanguage: 'pt-BR',
+      mainEntity: {
+        '@type': 'ItemList',
+        itemListElement: GUIDES_DATA.guides.map((guide, index) => ({
+          '@type': 'ListItem',
+          position: index + 1,
+          url: `${SITE_URL}/guias/${guide.slug}/`,
+          name: guide.title,
+        })),
+      },
+    }).replace(/</g, '\\u003c')}</script>`,
+    `<script type="application/ld+json">${buildPageBreadcrumbJsonLd('Guias', hubCanonical)}</script>`,
+  ].join('\n  ');
+
+  if (hubHtml.includes('</head>')) {
+    hubHtml = hubHtml.replace('</head>', `  ${hubJsonLd}\n  </head>`);
+  }
+  if (/<div id="root"><\/div>/.test(hubHtml)) {
+    hubHtml = hubHtml.replace(/<div id="root"><\/div>/, `<div id="root">${hubContent}</div>`);
+  } else {
+    hubHtml = hubHtml.replace('<div id="root">', `<div id="root">${hubContent}`);
+  }
+  hubHtml = hubHtml.replace(/<noscript>[\s\S]*?<\/noscript>/, '');
+
+  const hubDir = path.join(DIST, 'guias');
+  fs.mkdirSync(hubDir, { recursive: true });
+  fs.writeFileSync(path.join(hubDir, 'index.html'), hubHtml, 'utf8');
+
+  entries.push({
+    loc: hubCanonical,
+    lastmod: TODAY,
+    changefreq: 'weekly',
+    priority: '0.7',
+  });
+
+  for (const guide of GUIDES_DATA.guides) {
+    entries.push(writeGuidePage(baseHtml, guide, events, imageUrl));
+  }
+
+  return entries;
+}
+
 function generateSitemap(events, landingPages = []) {
   // Só eventos futuros entram no sitemap. Páginas de eventos passados
   // continuam acessíveis por links/backlinks, mas não devem ser anunciadas
@@ -1138,7 +1511,8 @@ async function main() {
   fs.writeFileSync(baseHtmlPath, injectHomeContent(baseHtml, events), 'utf8');
 
   const landingPages = generateLandingPages(events, baseHtml);
-  const sitemap = generateSitemap(generated, landingPages);
+  const guidePages = generateGuidePages(events, baseHtml, homeShare.absoluteUrl);
+  const sitemap = generateSitemap(generated, [...landingPages, ...guidePages]);
   generateAdsTxt();
 
   const prunedCards = pruneShareCache({
@@ -1158,6 +1532,7 @@ async function main() {
     }`,
   );
   console.log(`  ✓ ${landingPages.length} landing pages geradas`);
+  console.log(`  ✓ ${guidePages.length} páginas de guias geradas`);
   console.log(`  ✓ sitemap.xml com ${sitemap.total} URLs`);
 }
 

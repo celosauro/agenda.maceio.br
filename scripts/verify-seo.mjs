@@ -196,10 +196,22 @@ function main() {
       fail(`WebApplication não deveria estar em ${loc}`);
     }
 
-    const isLanding = !isEvent && !loc.endsWith('.html') && loc !== `${SITE_URL}/`;
+    // Guias são artigos editoriais; o hub /guias/ continua uma CollectionPage.
+    const isGuideHub = loc === `${SITE_URL}/guias/`;
+    const isGuide = loc.startsWith(`${SITE_URL}/guias/`) && !isGuideHub;
+    const isLanding =
+      !isEvent && !isGuide && !loc.endsWith('.html') && loc !== `${SITE_URL}/`;
     if (isLanding) {
       if (!/"@type"\s*:\s*"CollectionPage"/.test(html)) {
         fail(`JSON-LD de CollectionPage ausente em ${loc}`);
+      }
+      if (!/"@type"\s*:\s*"BreadcrumbList"/.test(html)) {
+        fail(`JSON-LD de BreadcrumbList ausente em ${loc}`);
+      }
+    }
+    if (isGuide) {
+      if (!/"@type"\s*:\s*"Article"/.test(html)) {
+        fail(`JSON-LD de Article ausente em ${loc}`);
       }
       if (!/"@type"\s*:\s*"BreadcrumbList"/.test(html)) {
         fail(`JSON-LD de BreadcrumbList ausente em ${loc}`);

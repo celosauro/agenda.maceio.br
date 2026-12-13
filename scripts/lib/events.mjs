@@ -222,6 +222,8 @@ export function buildEvents(root = process.cwd()) {
   const instagram = readJson(root, 'src/data/instagram-events.json');
   const editorial = readJson(root, 'src/data/editorial-notes.json');
   const editorialTitles = readJson(root, 'src/data/editorial-titles.json');
+  const editorialDescriptions = readJson(root, 'src/data/editorial-descriptions.json');
+  const eventOverrides = readJson(root, 'src/data/event-overrides.json');
   const hiddenEventIds = new Set(readJson(root, 'src/data/hidden-event-ids.json'));
   const featuredEventIds = new Set(readJson(root, 'src/data/featured-event-ids.json'));
   const categoryOverrides = readJson(root, 'src/data/category-overrides.json');
@@ -233,23 +235,31 @@ export function buildEvents(root = process.cwd()) {
   for (const raw of instagram) {
     if (hiddenEventIds.has(raw.id)) continue;
 
-    const category = categoryOverrides[raw.id] || raw.category;
+    // Correções de curadoria (local/endereço/data/hora/ingresso) entram antes
+    // da normalização e do dedupe, como em src/data/allEvents.ts.
+    const override = eventOverrides[raw.id];
+    const base = override ? { ...raw, ...override } : raw;
+
+    const category = categoryOverrides[raw.id] || base.category;
     const dance = danceOverrides[raw.id];
+    const editorialDescription = editorialDescriptions[raw.id];
 
     const event = {
-      ...raw,
+      ...base,
       category,
       // Mesma regra de src/data/allEvents.ts: estilo/formato só em Dança.
       ...(category === 'DANCA'
         ? {
-            danceStyles: dance?.styles ?? raw.danceStyles ?? [],
-            danceFormat: dance?.format ?? raw.danceFormat ?? null,
+            danceStyles: dance?.styles ?? base.danceStyles ?? [],
+            danceFormat: dance?.format ?? base.danceFormat ?? null,
           }
-        : {}),
-      source: raw.source || 'instagram',
-      date: normalizeDate(raw.date, raw.time),
-      time: raw.time ?? (raw.date.match(/T(\d{2}:\d{2})/)?.[1] ?? null),
-      editorial: editorial[raw.id] || raw.editorial,
+        : { danceStyles: undefined, danceFormat: undefined }),
+      source: base.source || 'instagram',
+      date: normalizeDate(base.date, base.time),
+      time: base.time ?? (base.date.match(/T(\d{2}:\d{2})/)?.[1] ?? null),
+      description: editorialDescription ?? base.description,
+      descriptionEditorial: Boolean(editorialDescription),
+      editorial: editorial[raw.id] || base.editorial,
     };
 
     // Eventos de outra cidade não entram na agenda, mesmo quando o perfil usa

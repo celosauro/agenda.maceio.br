@@ -15,8 +15,12 @@ function comparableEvent(event) {
     time: event.time,
     title: event.title,
     source: event.source,
+    description: event.description,
+    descriptionEditorial: event.descriptionEditorial ?? false,
     editorial: event.editorial,
     category: event.category,
+    location: event.location,
+    address: event.address,
     danceStyles: event.danceStyles ?? null,
     danceFormat: event.danceFormat ?? null,
   };

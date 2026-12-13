@@ -13,6 +13,7 @@ export { ThemeToggle } from './ThemeToggle';
 export { EventImage } from './EventImage';
 export { ToastHost } from './Toast';
 export { AdSlot } from './AdSlot';
+export { GuidesSection } from './GuidesSection';
 export { CookieConsent } from './CookieConsent';
 export { FeedbackWidget } from './FeedbackWidget';
 export { DATE_FILTERS } from '../utils/dateFilters';

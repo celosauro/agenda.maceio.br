@@ -516,7 +516,7 @@ export function EventDetailsPage() {
             </div>
           )}
 
-          {/* Descrição original da fonte */}
+          {/* Descrição do evento: resumo da curadoria ou texto da fonte */}
           <div className="border-t border-gray-100 px-5 sm:px-8 py-6 dark:border-slate-800">
             <h2 className="text-lg font-semibold text-gray-800 mb-3 dark:text-slate-100">
               Sobre o evento
@@ -526,8 +526,9 @@ export function EventDetailsPage() {
             </p>
             {event.source === 'instagram' && (
               <p className="mt-4 text-xs leading-relaxed text-gray-500 dark:text-slate-400">
-                Texto reproduzido da publicação original. Créditos e direitos pertencem ao
-                perfil{' '}
+                {event.descriptionEditorial
+                  ? 'Resumo elaborado pela curadoria da Agenda Maceió a partir da divulgação original. Créditos e direitos pertencem ao perfil'
+                  : 'Texto reproduzido da publicação original. Créditos e direitos pertencem ao perfil'}{' '}
                 {event.sourceUrl ? (
                   <a
                     href={event.sourceUrl}

@@ -24,6 +24,12 @@ const VenueCollectionPage = lazy(() =>
 const DanceCollectionPage = lazy(() =>
   import('./pages/CollectionPage').then((m) => ({ default: m.DanceCollectionPage })),
 );
+const GuidesHubPage = lazy(() =>
+  import('./pages/GuidePage').then((m) => ({ default: m.GuidesHubPage })),
+);
+const GuidePage = lazy(() =>
+  import('./pages/GuidePage').then((m) => ({ default: m.GuidePage })),
+);
 
 /**
  * Reseta o scroll ao trocar de rota, antes mesmo do chunk lazy carregar.
@@ -78,6 +84,8 @@ function App() {
               {/* Rota de dança: resolve estilo e família pelo slug. */}
               <Route path="/categorias/danca/:slug" element={<DanceCollectionPage />} />
               <Route path="/locais/:slug" element={<VenueCollectionPage />} />
+              <Route path="/guias" element={<GuidesHubPage />} />
+              <Route path="/guias/:slug" element={<GuidePage />} />
               <Route path="*" element={<NotFoundPage />} />
             </Routes>
           </Suspense>

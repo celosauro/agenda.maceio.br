@@ -675,6 +675,43 @@ test('landing pages de data e categoria têm canonical próprio e conteúdo', as
   );
 });
 
+test('guias: hub lista os guias e cada página tem canonical próprio', async ({ page }) => {
+  await page.goto('/guias/');
+  await expect(
+    page.getByRole('heading', { name: 'Guias da Agenda Maceió', level: 1 }),
+  ).toBeVisible();
+  await expect(page.locator('link[rel="canonical"]')).toHaveAttribute(
+    'href',
+    /\/guias\/$/,
+  );
+
+  await page
+    .getByRole('link', { name: /O que fazer em Maceió em dezembro de 2026/ })
+    .first()
+    .click();
+  await expect(page).toHaveURL(/\/guias\/o-que-fazer-em-maceio-em-dezembro\/$/);
+  await expect(
+    page.getByRole('heading', {
+      name: 'O que fazer em Maceió em dezembro de 2026',
+      level: 1,
+    }),
+  ).toBeVisible();
+  await expect(page.locator('link[rel="canonical"]')).toHaveAttribute(
+    'href',
+    /\/guias\/o-que-fazer-em-maceio-em-dezembro\/$/,
+  );
+
+  // O guia volta para o hub pelo breadcrumb e mostra eventos futuros reais.
+  const breadcrumb = page.getByRole('navigation', { name: 'Breadcrumb' });
+  await expect(breadcrumb.getByRole('link', { name: 'Guias' })).toHaveAttribute(
+    'href',
+    '/guias/',
+  );
+  await expect(
+    page.getByRole('heading', { name: 'Próximos eventos para programar' }),
+  ).toBeVisible();
+});
+
 test('categorias de ritmo têm página própria e cross-link com dança', async ({ page }) => {
   await page.goto('/categorias/forro/');
   await expect(page.getByRole('heading', { name: 'Forró em Maceió' })).toBeVisible();

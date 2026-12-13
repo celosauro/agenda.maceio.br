@@ -2,6 +2,8 @@ import type { DanceFormat, Event } from '../types/event';
 import instagramEvents from './instagram-events.json';
 import editorialNotes from './editorial-notes.json';
 import editorialTitles from './editorial-titles.json';
+import editorialDescriptions from './editorial-descriptions.json';
+import eventOverrides from './event-overrides.json';
 import hiddenEventIds from './hidden-event-ids.json';
 import featuredEventIds from './featured-event-ids.json';
 import categoryOverrides from './category-overrides.json';
@@ -13,6 +15,7 @@ import instagramProfiles from '../../scripts/instagram-profiles.json';
 // compartilhamento. Mantenha em sincronia.
 const EDITORIAL_NOTES = editorialNotes as Record<string, string>;
 const EDITORIAL_TITLES = editorialTitles as Record<string, string>;
+const EDITORIAL_DESCRIPTIONS = editorialDescriptions as Record<string, string>;
 const HIDDEN_EVENT_IDS = new Set(hiddenEventIds as string[]);
 const FEATURED_EVENT_IDS = new Set(featuredEventIds as string[]);
 
@@ -25,6 +28,21 @@ interface DanceOverride {
 }
 
 const DANCE_OVERRIDES = danceStyleOverrides as Record<string, DanceOverride>;
+
+/**
+ * Correções pontuais de dados extraídos (local/endereço/data/hora/link de
+ * ingresso). Aplicadas antes da normalização de data e do dedupe, nos dois
+ * lados (SPA e estático). Chaves são `event.id`.
+ */
+interface EventOverride {
+  location?: string;
+  address?: string;
+  date?: string;
+  time?: string | null;
+  ticketUrl?: string | null;
+}
+
+const EVENT_OVERRIDES = eventOverrides as Record<string, EventOverride>;
 
 // Nome de exibição usado na busca textual. O JSON de perfis é atualizado pelo
 // workflow de sincronização; o handle continua sendo o fallback.
@@ -52,28 +70,35 @@ function normalizeDate(date: string, time?: string | null): string {
 }
 
 function normalizeEvent(event: Event, source: Event['source']): Event {
-  const timeFromDate = event.date.match(/T(\d{2}:\d{2})/)?.[1] ?? null;
-  const category = CATEGORY_OVERRIDES[event.id] ?? event.category;
+  // Correções de curadoria entram antes de tudo: data/hora corrigidas mudam
+  // a normalização e o dedupe; local corrigido muda o filtro de cidade.
+  const override = EVENT_OVERRIDES[event.id];
+  const base = override ? { ...event, ...override } : event;
+  const timeFromDate = base.date.match(/T(\d{2}:\d{2})/)?.[1] ?? null;
+  const category = CATEGORY_OVERRIDES[event.id] ?? base.category;
   const dance = DANCE_OVERRIDES[event.id];
+  const editorialDescription = EDITORIAL_DESCRIPTIONS[event.id];
 
   return {
-    ...event,
+    ...base,
     category,
     // Só eventos de dança carregam estilo/formato; o estilo nunca é herdado
     // do perfil nem aplicado a outras categorias.
     ...(category === 'DANCA'
       ? {
-          danceStyles: dance?.styles ?? event.danceStyles ?? [],
-          danceFormat: dance?.format ?? event.danceFormat ?? null,
+          danceStyles: dance?.styles ?? base.danceStyles ?? [],
+          danceFormat: dance?.format ?? base.danceFormat ?? null,
         }
-      : {}),
-    date: normalizeDate(event.date, event.time),
-    time: event.time ?? timeFromDate,
-    source: event.source ?? source,
+      : { danceStyles: undefined, danceFormat: undefined }),
+    date: normalizeDate(base.date, base.time),
+    time: base.time ?? timeFromDate,
+    source: base.source ?? source,
     sourceName:
-      event.sourceName ??
-      (event.sourceUsername ? PROFILE_NAMES.get(event.sourceUsername) : undefined),
-    editorial: EDITORIAL_NOTES[event.id] ?? event.editorial,
+      base.sourceName ??
+      (base.sourceUsername ? PROFILE_NAMES.get(base.sourceUsername) : undefined),
+    description: editorialDescription ?? base.description,
+    descriptionEditorial: Boolean(editorialDescription),
+    editorial: EDITORIAL_NOTES[event.id] ?? base.editorial,
   };
 }
 

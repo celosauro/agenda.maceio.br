@@ -27,6 +27,7 @@ const EXPLORE_LINKS = [
   { label: 'Eventos de hoje', to: datePath('today') },
   { label: 'Fim de semana', to: datePath('weekend') },
   { label: 'Próximos 7 dias', to: datePath('next-days') },
+  { label: 'Guias', to: '/guias/' },
 ] as const;
 
 // Categorias saem do enum central: incluir uma nova no tipo já a publica aqui.
