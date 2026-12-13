@@ -2966,5 +2966,83 @@
     "permalink": "https://www.instagram.com/p/DgXo-IiBpn-/",
     "mediaType": "Image",
     "slideCount": 1
+  },
+  "4051038908065670553": {
+    "version": 2,
+    "processedAt": "2026-12-13T12:13:39.981Z",
+    "method": "heuristic",
+    "reason": null,
+    "classification": "heuristic",
+    "eventIds": [
+      "ig-botecodocervejeiro_-4051038908065670553-0"
+    ],
+    "outsideCity": false,
+    "curated": false,
+    "username": "botecodocervejeiro_",
+    "permalink": "https://www.instagram.com/p/Dg4LmxuimWZ/",
+    "mediaType": "Video",
+    "slideCount": 1
+  },
+  "4049144322640403248": {
+    "version": 2,
+    "processedAt": "2026-12-13T12:13:40.939Z",
+    "method": "heuristic",
+    "reason": null,
+    "classification": "heuristic",
+    "eventIds": [
+      "ig-orakulochopperia-4049144322640403248-0"
+    ],
+    "outsideCity": false,
+    "curated": false,
+    "username": "orakulochopperia",
+    "permalink": "https://www.instagram.com/p/Dgxc07jRVsw/",
+    "mediaType": "Image",
+    "slideCount": 1
+  },
+  "4048691839469604976": {
+    "version": 2,
+    "processedAt": "2026-12-13T12:13:41.466Z",
+    "method": "heuristic",
+    "reason": null,
+    "classification": "heuristic",
+    "eventIds": [
+      "ig-rexjazzbar-4048691839469604976-0"
+    ],
+    "outsideCity": false,
+    "curated": false,
+    "username": "rexjazzbar",
+    "permalink": "https://www.instagram.com/p/Dgv18bwm9Bw/",
+    "mediaType": "Sidecar",
+    "slideCount": 6
+  },
+  "4051225277300953171": {
+    "version": 2,
+    "processedAt": "2026-12-13T12:13:52.815Z",
+    "method": "skipped",
+    "reason": "not-a-cultural-event",
+    "classification": "gemini",
+    "eventIds": [],
+    "outsideCity": false,
+    "curated": false,
+    "username": "espaco.naturezaeventos",
+    "permalink": "https://www.instagram.com/p/Dg41-zmm1BT/",
+    "mediaType": "Sidecar",
+    "slideCount": 4
+  },
+  "4047864593000136131": {
+    "version": 2,
+    "processedAt": "2026-12-13T12:15:04.623Z",
+    "method": "heuristic",
+    "reason": null,
+    "classification": "heuristic",
+    "eventIds": [
+      "ig-rcrockmaracatu-4047864593000136131-0"
+    ],
+    "outsideCity": false,
+    "curated": false,
+    "username": "rcrockmaracatu",
+    "permalink": "https://www.instagram.com/p/Dgs52acp33D/",
+    "mediaType": "Image",
+    "slideCount": 1
   }
 }
