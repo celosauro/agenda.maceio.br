@@ -186,6 +186,10 @@ bloco por imagem, com o nome do arquivo e o texto alternativo correspondente.
 Não há workflow automático: o carrossel é gerado sob demanda e o diretório
 `out/` fica fora do Git.
 
+As credenciais da API oficial de publicação (app Meta, token e secrets) estão em
+[INSTAGRAM_META_SETUP.md](INSTAGRAM_META_SETUP.md). O token é obtido e renovado
+com `npm run ig:token`.
+
 ## Testes
 
 ```bash
