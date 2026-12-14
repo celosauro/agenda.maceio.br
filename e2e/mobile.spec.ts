@@ -63,9 +63,13 @@ test('sem overflow horizontal na home e no detalhe', async ({ page }) => {
 
 test('nenhum alvo de toque < 44x44 (skip links fora — expandem no foco)', async ({ page }) => {
   await page.goto('/');
+  // Espera a home lazy montar: medir antes deixaria passar alvos ainda ausentes.
+  await expect(page.getByRole('heading', { name: 'Próximos Eventos' })).toBeVisible();
+
   const small = await page.evaluate(() => {
     const selector = 'a[href], button, input, select, textarea, [role="radio"], [role="tab"]';
     return Array.from(document.querySelectorAll(selector) as NodeListOf<HTMLElement>)
+      .filter((el) => !el.classList.contains('skip-link'))
       .filter((el) => {
         const r = el.getBoundingClientRect();
         return r.width > 0 && r.height > 0;
@@ -406,6 +410,93 @@ test('limpar busca restaura a home e devolve o foco ao campo', async ({ page }) 
   await expect.poll(() => new URL(page.url()).searchParams.has('search')).toBe(false);
 });
 
+test('busca por local mostra o REX BAR e leva à página canônica', async ({ page }) => {
+  await page.goto('/?search=rex');
+
+  const results = page.locator('#search-results');
+  // Resumo em linhas separadas: eventos e locais não disputam a mesma frase.
+  await expect(results.locator('#search-results-count p')).toHaveText([
+    /eventos? encontrados? em todas as datas/,
+    /local.* encontrado/,
+  ]);
+  await expect(results.getByRole('heading', { name: 'Eventos encontrados' })).toBeVisible();
+
+  const venues = page.getByRole('region', { name: 'Locais encontrados' });
+  await expect(venues).toBeVisible();
+  await expect(venues.getByRole('heading', { name: 'REX BAR' })).toBeVisible();
+  await expect(venues.getByRole('link', { name: '@rexjazzbar' })).toHaveAttribute(
+    'href',
+    'https://www.instagram.com/rexjazzbar/',
+  );
+
+  await venues.getByRole('link', { name: 'Ver programação de REX BAR' }).click();
+  await expect(page).toHaveURL(/\/locais\/rex-bar\/$/);
+  await expect(page.getByRole('heading', { name: 'REX BAR em Maceió' })).toBeVisible();
+});
+
+test('cards de local mantêm a altura fixa mesmo com descrições diferentes', async ({ page }) => {
+  await page.goto('/?search=teatro');
+
+  const venues = page.getByRole('region', { name: 'Locais encontrados' });
+  await expect(venues).toBeVisible();
+  const cards = venues.locator('article');
+  const count = await cards.count();
+  test.skip(count < 2, 'A busca por "teatro" não retornou mais de um local');
+
+  const heights = await cards.evaluateAll((nodes) =>
+    nodes.map((node) => Math.round(node.getBoundingClientRect().height)),
+  );
+  expect(new Set(heights).size).toBe(1);
+});
+
+test('?local resolve alias, restringe os eventos e não é indexado', async ({ page }) => {
+  await page.goto('/?local=rex');
+
+  const view = page.locator('#venue-view');
+  await expect(view.getByRole('heading', { name: 'REX BAR', level: 2 })).toBeVisible();
+  await expect(view.getByRole('link', { name: 'REX BAR', exact: true }).first()).toHaveAttribute(
+    'href',
+    '/locais/rex-bar/',
+  );
+  await expect(page.locator('link[rel="canonical"]')).toHaveAttribute(
+    'href',
+    /\/locais\/rex-bar\/$/,
+  );
+  await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', /noindex/);
+  expect(
+    await page.evaluate(
+      () => document.documentElement.scrollWidth > document.documentElement.clientWidth,
+    ),
+  ).toBe(false);
+});
+
+test('local com um evento usa a home como fallback (?local=<slug>)', async ({ page }) => {
+  await page.goto('/?search=quintal');
+
+  const venues = page.getByRole('region', { name: 'Locais encontrados' });
+  await expect(venues.getByRole('heading', { name: 'Quintal da Hop' })).toBeVisible();
+  const fallbackLink = venues.getByRole('link', { name: 'Ver eventos de Quintal da Hop' });
+  test.skip(
+    (await fallbackLink.count()) === 0,
+    'Quintal da Hop passou a ter página canônica',
+  );
+
+  await fallbackLink.click();
+  await expect(page).toHaveURL(/\/\?local=quintal-da-hop$/);
+  await expect(
+    page.locator('#venue-view').getByRole('heading', { name: 'Quintal da Hop', level: 2 }),
+  ).toBeVisible();
+});
+
+test('?local desconhecido mostra estado vazio com recuperação', async ({ page }) => {
+  await page.goto('/?local=nao-existe');
+
+  await expect(page.getByRole('heading', { name: 'Local não encontrado' })).toBeVisible();
+  await page.getByRole('button', { name: 'Ver todos os eventos' }).click();
+  await expect(page).toHaveURL(/^[^?]*\/$/);
+  await expect(page.getByRole('heading', { name: 'Próximos Eventos' })).toBeVisible();
+});
+
 test('filtros de data: quatro opções e Próximos 7 dias como padrão', async ({ page }) => {
   await page.goto('/');
   await page.getByRole('button', { name: /Filtros/ }).click();
@@ -665,14 +756,21 @@ test('landing pages de data e categoria têm canonical próprio e conteúdo', as
     /\/categorias\/teatro\/$/,
   );
 
-  await page.goto('/locais/centro-cultural-arte-pajucara/');
+  await page.goto('/locais/arte-pajucara/');
   await expect(
-    page.getByRole('heading', { name: 'Centro Cultural Arte Pajuçara em Maceió' }),
+    page.getByRole('heading', { name: 'Arte Pajuçara em Maceió' }),
   ).toBeVisible();
   await expect(page.locator('link[rel="canonical"]')).toHaveAttribute(
     'href',
-    /\/locais\/centro-cultural-arte-pajucara\/$/,
+    /\/locais\/arte-pajucara\/$/,
   );
+
+  // Alias antigo redireciona para a URL canônica do local.
+  await page.goto('/locais/centro-cultural-arte-pajucara/');
+  await expect(page).toHaveURL(/\/locais\/arte-pajucara\/$/);
+  await expect(
+    page.getByRole('heading', { name: 'Arte Pajuçara em Maceió' }),
+  ).toBeVisible();
 });
 
 test('guias: hub lista os guias e cada página tem canonical próprio', async ({ page }) => {

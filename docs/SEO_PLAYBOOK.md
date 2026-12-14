@@ -20,7 +20,7 @@ recorrente. O checklist técnico está em [`SEO_VALIDATION.md`](./SEO_VALIDATION
 | `/categorias/teatro/` | categoria | teatro em Maceió, peças em Maceió |
 | `/categorias/stand-up/` | categoria | stand-up Maceió |
 | `/categorias/barzinhos/` | categoria | barzinhos Maceió, música ao vivo Maceió |
-| `/locais/<venue>/` | marca + local | programação Kanoa, eventos Centro Cultural Arte Pajuçara |
+| `/locais/<venue>/` | marca + local | programação do REX BAR, eventos Arte Pajuçara |
 | `/guias/` | hub de conteúdo editorial | dicas de Maceió, o que fazer em Maceió |
 | `/guias/<slug>/` | long tail informacional | o que fazer em dezembro em Maceió, réveillon Maceió, forró em Maceió |
 | `/evento/<slug>/` | long tail | show X em Maceió, evento Y dia Z |

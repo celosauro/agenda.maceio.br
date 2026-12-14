@@ -1,8 +1,9 @@
 import { useMemo } from 'react';
-import { Link, useParams } from 'react-router-dom';
+import { Link, Navigate, useParams } from 'react-router-dom';
 import { ArrowLeft } from 'lucide-react';
 import { EventCard, Footer, ThemeToggle, Wordmark, ChipRail } from '../components';
 import { allEvents } from '../data/allEvents';
+import { getVenueBySlug } from '../data/venues';
 import { usePageMeta } from '../hooks/usePageMeta';
 import type { Event, EventCategory } from '../types/event';
 import { isPastEvent, isThisWeekend, isToday, isWithinNextDays } from '../utils/date';
@@ -24,7 +25,6 @@ import {
   musicLinkForDanceStyle,
   type RelatedLinksBlock,
 } from '../utils/genreLinks';
-import { slugify } from '../utils/slug';
 import { NotFoundPage } from './NotFoundPage';
 
 function upcomingEvents(): Event[] {
@@ -119,10 +119,11 @@ interface CollectionPageProps {
   page: LandingPageCopy;
   events: Event[];
   venueAddress?: string;
+  venueInstagram?: string | null;
   relatedLinks?: RelatedLinksBlock | null;
 }
 
-function CollectionPage({ page, events, venueAddress, relatedLinks }: CollectionPageProps) {
+function CollectionPage({ page, events, venueAddress, venueInstagram, relatedLinks }: CollectionPageProps) {
   usePageMeta({
     title: page.title,
     description: page.description,
@@ -187,6 +188,18 @@ function CollectionPage({ page, events, venueAddress, relatedLinks }: Collection
         {venueAddress && (
           <p className="mt-2 text-sm text-gray-500 dark:text-slate-400">
             Endereço: {venueAddress}
+          </p>
+        )}
+        {venueInstagram && (
+          <p className="mt-1 text-sm">
+            <a
+              href={`https://www.instagram.com/${venueInstagram}/`}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex min-h-11 items-center font-medium text-sky-600 hover:underline dark:text-sky-400"
+            >
+              @{venueInstagram}
+            </a>
           </p>
         )}
 
@@ -398,45 +411,25 @@ export function DanceCollectionPage() {
 
 export function VenueCollectionPage() {
   const { slug } = useParams<{ slug: string }>();
-  const venues = useMemo(() => {
-    const map = new Map<string, { name: string; address: string; events: Event[] }>();
-    const cityOnly = new Set([
-      'maceio',
-      'maceio al',
-      'maceio alagoas',
-      'maceio alagoas brasil',
-      'maceio brasil',
-      'maceio brazil',
-      'alagoas',
-      'brasil',
-    ]);
+  const venue = getVenueBySlug(slug);
 
-    for (const event of upcomingEvents()) {
-      const name = event.location?.trim();
-      if (!name) continue;
-
-      const key = slugify(name);
-      if (!key || cityOnly.has(key.replace(/-/g, ' '))) continue;
-
-      const current = map.get(key) ?? { name, address: event.address || '', events: [] };
-      if (!current.address && event.address) current.address = event.address;
-      current.events.push(event);
-      map.set(key, current);
-    }
-
-    return [...map.entries()]
-      .filter(([, venue]) => venue.events.length >= 2)
-      .map(([venueSlug, venue]) => ({ slug: venueSlug, ...venue }))
-      .sort((a, b) => b.events.length - a.events.length || a.name.localeCompare(b.name));
-  }, []);
-
-  const venue = venues.find((item) => item.slug === slug);
   if (!venue) return <NotFoundPage />;
+
+  // Slugs alternativos (`/locais/rex-jazz-bar/`) levam à URL canônica.
+  if (venue.slug !== slug) {
+    return <Navigate to={venue.path ?? `/?local=${venue.slug}`} replace />;
+  }
+
+  // A página estática só existe com 2+ eventos futuros. Abaixo disso, o
+  // fallback é a home com o filtro de local.
+  if (!venue.hasPage || !venue.path) {
+    return <Navigate to={`/?local=${venue.slug}`} replace />;
+  }
 
   const page: LandingPageCopy = {
     key: `venue:${venue.slug}`,
     slug: venue.slug,
-    path: `/locais/${venue.slug}/`,
+    path: venue.path,
     h1: `${venue.name} em Maceió`,
     title: `${venue.name} em Maceió: programação — Agenda Maceió`,
     description: `Programação do ${venue.name} em Maceió: veja os próximos eventos, datas, horários e como chegar.`,
@@ -448,6 +441,7 @@ export function VenueCollectionPage() {
       page={page}
       events={venue.events}
       venueAddress={venue.address}
+      venueInstagram={venue.instagram}
     />
   );
 }

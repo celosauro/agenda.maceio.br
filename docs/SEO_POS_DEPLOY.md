@@ -63,7 +63,7 @@ Marcar todos antes de considerar o deploy validado:
 | Evento sem barra | `curl -I https://agenda.maceio.br/evento/<slug-futuro>` | `301` para barra final |
 | Landing de data | `curl -I https://agenda.maceio.br/eventos-hoje/` | `200` |
 | Landing de categoria | `curl -I https://agenda.maceio.br/categorias/shows/` | `200` |
-| Landing de local | `curl -I https://agenda.maceio.br/locais/centro-cultural-arte-pajucara/` | `200` |
+| Landing de local | `curl -I https://agenda.maceio.br/locais/arte-pajucara/` | `200` |
 | Rota inexistente | `curl -I https://agenda.maceio.br/rota-inexistente` | `404` |
 | `www` | `curl -I https://www.agenda.maceio.br/` | `301` para apex * |
 
@@ -163,7 +163,7 @@ Inspecionar e, se necessário, solicitar indexação:
 - [ ] `https://agenda.maceio.br/`
 - [ ] `https://agenda.maceio.br/eventos-hoje/`
 - [ ] `https://agenda.maceio.br/categorias/shows/`
-- [ ] `https://agenda.maceio.br/locais/centro-cultural-arte-pajucara/`
+- [ ] `https://agenda.maceio.br/locais/arte-pajucara/`
 - [ ] 2 ou 3 eventos futuros importantes.
 - [ ] 1 evento passado — confirmar `noindex`.
 

@@ -16,18 +16,11 @@ import { CATEGORY_CONFIG } from '../types/event';
 import { usePageMeta } from '../hooks/usePageMeta';
 import { categoryPath } from '../utils/landingPages';
 import { DANCE_FORMAT_LABELS, danceStylePath, getDanceStyle } from '../utils/danceStyles';
-import { slugify } from '../utils/slug';
-
-const CITY_ONLY_LOCATIONS = new Set([
-  'maceio',
-  'maceio al',
-  'maceio alagoas',
-  'maceio alagoas brasil',
-  'maceio brasil',
-  'maceio brazil',
-  'alagoas',
-  'brasil',
-]);
+import {
+  venueNameForEvent,
+  venuePathForEvent,
+  venueSlugForEvent,
+} from '../data/venues';
 import {
   formatFullDate,
   formatEventTime,
@@ -65,7 +58,9 @@ export function EventDetailsPage() {
 
   const isPast = event ? isPastEvent(event) : false;
   const eventSlug = event ? generateEventSlug(event.date, event.title) : null;
-  const venueSlug = event ? slugify(event.location) : null;
+  const venuePath = event ? venuePathForEvent(event) : null;
+  const venueLabel = event ? venueNameForEvent(event) : null;
+  const eventVenueSlug = event ? venueSlugForEvent(event) : null;
 
   // Só linkamos para páginas de estilo que a build estática realmente gera
   // (2+ eventos futuros). Caso contrário o chip seria um link quebrado.
@@ -85,19 +80,6 @@ export function EventDetailsPage() {
         .map(([key]) => key),
     );
   }, []);
-
-  const venuePath = useMemo(() => {
-    if (!event || !venueSlug || CITY_ONLY_LOCATIONS.has(venueSlug.replace(/-/g, ' '))) {
-      return null;
-    }
-
-    const upcomingAtVenue = allEvents.filter(
-      (candidate) =>
-        !isPastEvent(candidate) && slugify(candidate.location) === venueSlug,
-    );
-
-    return upcomingAtVenue.length >= 2 ? `/locais/${venueSlug}/` : null;
-  }, [event, venueSlug]);
 
   const metaDescription = event
     ? (event.editorial || event.description).replace(/\s+/g, ' ').trim().slice(0, 160)
@@ -126,11 +108,16 @@ export function EventDetailsPage() {
     const relatedEvents = others
       .filter(
         (candidate) =>
-          candidate.category === event.category || candidate.location === event.location,
+          candidate.category === event.category ||
+          (eventVenueSlug && venueSlugForEvent(candidate) === eventVenueSlug),
       )
       .sort((a, b) => {
-        const scoreA = (a.location === event.location ? 2 : 0) + (a.category === event.category ? 1 : 0);
-        const scoreB = (b.location === event.location ? 2 : 0) + (b.category === event.category ? 1 : 0);
+        const scoreA =
+          (eventVenueSlug && venueSlugForEvent(a) === eventVenueSlug ? 2 : 0) +
+          (a.category === event.category ? 1 : 0);
+        const scoreB =
+          (eventVenueSlug && venueSlugForEvent(b) === eventVenueSlug ? 2 : 0) +
+          (b.category === event.category ? 1 : 0);
         return scoreB - scoreA || a.date.localeCompare(b.date);
       })
       .slice(0, 3);
@@ -140,7 +127,7 @@ export function EventDetailsPage() {
     }
 
     return { title: 'Próximos eventos', events: others.slice(0, 3) };
-  }, [event]);
+  }, [event, eventVenueSlug]);
 
   // Back resiliente: em deep-links (compartilhado/aberto direto) volta para a agenda.
   const canGoBack =
@@ -461,10 +448,10 @@ export function EventDetailsPage() {
                           to={venuePath}
                           className="hover:text-sky-600 hover:underline dark:hover:text-sky-400"
                         >
-                          {event.location}
+                          {venueLabel}
                         </Link>
                       ) : (
-                        event.location
+                        venueLabel
                       )}
                     </dd>
                   </div>

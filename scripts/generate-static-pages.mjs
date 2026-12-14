@@ -24,13 +24,13 @@ import {
   hasMadrugadaExtension,
   isMadrugada,
   isUpcomingDate,
-  normalizeKey,
   parseLocalDate,
   priceLabel,
   slugify,
   todayISO,
   truncate,
 } from './lib/events.mjs';
+import { buildVenues, resolveVenue, resolveVenueSlug } from './lib/venues.mjs';
 import {
   generateEventShareImage,
   generateHomeShareImage,
@@ -57,16 +57,6 @@ const CATEGORY_PATHS = new Map(
   LANDING_PAGES.categories.map((page) => [page.key, page.path]),
 );
 const DATE_PATHS = new Map(LANDING_PAGES.dates.map((page) => [page.key, page.path]));
-const CITY_ONLY_LOCATIONS = new Set([
-  'maceio',
-  'maceio al',
-  'maceio alagoas',
-  'maceio alagoas brasil',
-  'maceio brasil',
-  'maceio brazil',
-  'alagoas',
-  'brasil',
-]);
 
 // Carrega .env antes de resolver SITE_URL: o build local e o CI devem usar a
 // mesma URL nos cards, no canonical e no sitemap.
@@ -161,6 +151,14 @@ function applyShareMeta(html, share, altText) {
   );
 }
 
+/**
+ * Nome canônico do local para exibição. Mantém a mesma identidade usada pelos
+ * agrupamentos e páginas de local (ex.: "Rex Jazz Bar novasraizes_" → REX BAR).
+ */
+function eventVenueName(event) {
+  return resolveVenue(event)?.name ?? event.location;
+}
+
 function renderEventContent(
   event,
   canonical,
@@ -169,9 +167,10 @@ function renderEventContent(
 ) {
   const category = CATEGORY_LABELS[event.category] || event.category;
   const categoryPath = CATEGORY_PATHS.get(event.category) || '/eventos/';
+  const venueName = eventVenueName(event);
   const locationHtml = venuePath
-    ? `<a href="${escapeHtml(venuePath)}" style="color:#0369a1;text-decoration:none">${escapeHtml(event.location)}</a>`
-    : escapeHtml(event.location);
+    ? `<a href="${escapeHtml(venuePath)}" style="color:#0369a1;text-decoration:none">${escapeHtml(venueName)}</a>`
+    : escapeHtml(venueName);
   const time = eventTime(event);
   const isShareImage = image.startsWith('/share/');
   const imageWidth = isShareImage ? 1200 : 800;
@@ -218,7 +217,7 @@ function renderEventContent(
   <ul style="margin:0;padding:0;list-style:none">${related
     .map((item) => {
       const slug = generateEventSlug(item.date, item.title);
-      return `<li style="padding:10px 0;border-bottom:1px solid #e2e8f0"><a href="/evento/${escapeHtml(slug)}/" style="color:#0369a1;font-weight:600;text-decoration:none">${escapeHtml(item.title)}</a><br><span style="color:#64748b;font-size:0.85rem">${escapeHtml(formatDate(item.date))} · ${escapeHtml(item.location)}</span></li>`;
+      return `<li style="padding:10px 0;border-bottom:1px solid #e2e8f0"><a href="/evento/${escapeHtml(slug)}/" style="color:#0369a1;font-weight:600;text-decoration:none">${escapeHtml(item.title)}</a><br><span style="color:#64748b;font-size:0.85rem">${escapeHtml(formatDate(item.date))} · ${escapeHtml(eventVenueName(item))}</span></li>`;
     })
     .join('')}</ul>`
       : '';
@@ -267,7 +266,7 @@ function buildPostalAddress(event) {
   };
 }
 
-function buildEventJsonLd(event, canonical, share) {
+function buildEventJsonLd(event, canonical, share, venuePath = null) {
   const time = eventTime(event);
   const dateOnly = event.date.slice(0, 10);
   // Sem horário confirmado, uma data pura é mais honesta que 00:00.
@@ -290,7 +289,8 @@ function buildEventJsonLd(event, canonical, share) {
     inLanguage: 'pt-BR',
     location: {
       '@type': 'Place',
-      name: event.location,
+      name: eventVenueName(event),
+      ...(venuePath ? { url: `${SITE_URL}${venuePath}` } : {}),
       address: buildPostalAddress(event),
     },
   };
@@ -353,6 +353,13 @@ async function generateEventPages(events, baseHtml) {
 
   const usedSlugs = new Set();
   const generated = [];
+  // Páginas de local publicadas (2+ eventos futuros). O mesmo mapa serve
+  // para o link de endereço na página do evento.
+  const venuePaths = new Map(
+    buildVenues(events.filter((candidate) => isUpcomingDate(candidate, TODAY)))
+      .filter((venue) => venue.hasPage && venue.path)
+      .map((venue) => [venue.slug, venue.path]),
+  );
 
   for (const event of events) {
     const slug = generateEventSlug(event.date, event.title);
@@ -371,32 +378,39 @@ async function generateEventPages(events, baseHtml) {
     const share = await generateEventShareImage(event, { root: ROOT, siteUrl: SITE_URL });
     const time = eventTime(event);
     const shareAlt = truncate(
-      `${event.title} — ${formatDate(event.date)}${time ? `, às ${time}` : ''} — ${event.location}`,
+      `${event.title} — ${formatDate(event.date)}${time ? `, às ${time}` : ''} — ${eventVenueName(event)}`,
       200,
     );
     const pageImage = event.thumbnail && !share.fallback ? event.thumbnail : share.url;
     const isPast = !isUpcomingDate(event, TODAY);
+    const eventVenueSlug = resolveVenueSlug(event);
     const related = events
       .filter(
         (candidate) =>
           candidate.id !== event.id &&
           isUpcomingDate(candidate, TODAY) &&
-          (candidate.location === event.location || candidate.category === event.category),
+          (candidate.category === event.category ||
+            (eventVenueSlug && resolveVenueSlug(candidate) === eventVenueSlug)),
       )
       .sort((a, b) => {
-        const scoreA = (a.location === event.location ? 2 : 0) + (a.category === event.category ? 1 : 0);
-        const scoreB = (b.location === event.location ? 2 : 0) + (b.category === event.category ? 1 : 0);
+        const scoreA =
+          (eventVenueSlug && resolveVenueSlug(a) === eventVenueSlug ? 2 : 0) +
+          (a.category === event.category ? 1 : 0);
+        const scoreB =
+          (eventVenueSlug && resolveVenueSlug(b) === eventVenueSlug ? 2 : 0) +
+          (b.category === event.category ? 1 : 0);
         return scoreB - scoreA || a.date.localeCompare(b.date);
       })
       .slice(0, 3);
+    const venuePath = venuePathForEvent(event, venuePaths);
     const content = renderEventContent(event, canonical, pageImage, {
       isPast,
       related,
-      venuePath: venuePagePathFor(event, events),
+      venuePath,
     });
     // Evento passado não deve disputar rich result nem aparecer como
     // “EventScheduled”; a página continua útil para quem chega por link.
-    const jsonLd = isPast ? null : buildEventJsonLd(event, canonical, share);
+    const jsonLd = isPast ? null : buildEventJsonLd(event, canonical, share, venuePath);
     const breadcrumbJsonLd = buildBreadcrumbJsonLd(event, canonical);
 
     let html = baseHtml;
@@ -517,7 +531,7 @@ function renderHomeContent(events) {
       const time = eventTime(event);
       return `<li style="padding:14px 0;border-bottom:1px solid #e2e8f0">
         <a href="/evento/${escapeHtml(slug)}/" style="color:#0f172a;text-decoration:none;font-weight:700">${escapeHtml(event.title)}</a>
-        <p style="margin:4px 0 0;color:#475569;font-size:0.9rem">${escapeHtml(formatDate(event.date))}${time ? `, às ${escapeHtml(time)}` : ''} · ${escapeHtml(event.location)} · ${escapeHtml(priceLabel(event))}</p>
+        <p style="margin:4px 0 0;color:#475569;font-size:0.9rem">${escapeHtml(formatDate(event.date))}${time ? `, às ${escapeHtml(time)}` : ''} · ${escapeHtml(eventVenueName(event))} · ${escapeHtml(priceLabel(event))}</p>
       </li>`;
     })
     .join('');
@@ -605,17 +619,9 @@ function addDaysISO(dateISO, days) {
   return date.toISOString().slice(0, 10);
 }
 
-function venuePagePathFor(event, events) {
-  const name = String(event.location || '').trim();
-  const key = normalizeKey(name);
-  if (!name || !key || CITY_ONLY_LOCATIONS.has(key)) return null;
-
-  const upcomingAtVenue = events.filter(
-    (candidate) =>
-      isUpcomingDate(candidate, TODAY) && normalizeKey(candidate.location) === key,
-  );
-
-  return upcomingAtVenue.length >= 2 ? `/locais/${slugify(name)}/` : null;
+function venuePathForEvent(event, venuePaths) {
+  const identity = resolveVenue(event);
+  return identity ? (venuePaths.get(identity.slug) ?? null) : null;
 }
 
 function filterEventsForCollection(events, pageKey, kind) {
@@ -648,6 +654,7 @@ function renderCollectionContent({
   intro,
   events,
   address,
+  instagram = null,
   danceLinks = [],
   relatedLinks = null,
 }) {
@@ -657,7 +664,7 @@ function renderCollectionContent({
       const time = eventTime(event);
       return `<li style="padding:14px 0;border-bottom:1px solid #e2e8f0">
         <a href="/evento/${escapeHtml(slug)}/" style="color:#0f172a;text-decoration:none;font-weight:700">${escapeHtml(event.title)}</a>
-        <p style="margin:4px 0 0;color:#475569;font-size:0.9rem">${escapeHtml(formatDate(event.date))}${time ? `, às ${escapeHtml(time)}` : ''} · ${escapeHtml(event.location)} · ${escapeHtml(priceLabel(event))}</p>
+        <p style="margin:4px 0 0;color:#475569;font-size:0.9rem">${escapeHtml(formatDate(event.date))}${time ? `, às ${escapeHtml(time)}` : ''} · ${escapeHtml(eventVenueName(event))} · ${escapeHtml(priceLabel(event))}</p>
       </li>`;
     })
     .join('');
@@ -710,6 +717,7 @@ function renderCollectionContent({
     <h1 style="margin:0 0 12px;font-size:2rem;line-height:1.2">${escapeHtml(h1)}</h1>
     <p style="margin:0 0 16px;max-width:780px;color:#475569">${escapeHtml(intro)}</p>
     ${address ? `<p style="margin:0 0 16px;color:#64748b;font-size:0.9rem">Endereço: ${escapeHtml(address)}</p>` : ''}
+    ${instagram ? `<p style="margin:0 0 16px;font-size:0.9rem"><a href="https://www.instagram.com/${escapeHtml(instagram)}/" rel="noopener noreferrer" style="color:#0369a1;text-decoration:none">@${escapeHtml(instagram)}</a></p>` : ''}
     ${relatedAside}
     <nav aria-label="Datas" style="margin:0 0 10px;font-size:0.95rem"><strong>Datas:</strong> ${dateLinks}</nav>
     <nav aria-label="Categorias" style="margin:0 0 28px;font-size:0.95rem"><strong>Categorias:</strong> ${categoryLinks}</nav>
@@ -775,6 +783,7 @@ function writeCollectionPage(baseHtml, page, events, options = {}) {
     intro: page.intro,
     events,
     address: options.address,
+    instagram: options.instagram,
     danceLinks: options.danceLinks,
     relatedLinks: options.relatedLinks,
   });
@@ -855,6 +864,30 @@ function writeCollectionPage(baseHtml, page, events, options = {}) {
     changefreq: options.changefreq || 'weekly',
     priority: options.priority || '0.8',
   };
+}
+
+function writeVenueRedirect(slug, targetPath) {
+  const canonical = `${SITE_URL}${targetPath}`;
+  const safeUrl = escapeHtml(canonical);
+  const html = `<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8" />
+  <title>Redirecionando… — Agenda Maceió</title>
+  <meta name="robots" content="noindex, follow" />
+  <link rel="canonical" href="${safeUrl}" />
+  <meta http-equiv="refresh" content="0; url=${safeUrl}" />
+  <script>window.location.replace(${JSON.stringify(canonical).replace(/</g, '\\u003c')});</script>
+</head>
+<body>
+  <p>Este local mudou de endereço. <a href="${safeUrl}">Continuar para ${escapeHtml(targetPath)}</a>.</p>
+</body>
+</html>
+`;
+
+  const outputDir = path.join(DIST, 'locais', slug);
+  fs.mkdirSync(outputDir, { recursive: true });
+  fs.writeFileSync(path.join(outputDir, 'index.html'), html, 'utf8');
 }
 
 function danceNavigationLinks(events) {
@@ -1009,36 +1042,18 @@ function generateLandingPages(events, baseHtml) {
 
   entries.push(...generateDancePages(events, baseHtml, publishedDance));
 
-  const venues = new Map();
-  for (const event of events.filter((item) => isUpcomingDate(item, TODAY))) {
-    const name = String(event.location || '').trim();
-    const key = normalizeKey(name);
-    if (!name || !key || CITY_ONLY_LOCATIONS.has(key)) continue;
+  const upcomingVenues = buildVenues(
+    events.filter((item) => isUpcomingDate(item, TODAY)),
+  );
+  const usedVenueSlugs = new Set(upcomingVenues.map((venue) => venue.slug));
 
-    const current = venues.get(key) ?? { name, address: '', events: [] };
-    if (
-      !current.address &&
-      event.address &&
-      !CITY_ONLY_LOCATIONS.has(normalizeKey(event.address))
-    ) {
-      current.address = event.address;
-    }
-    current.events.push(event);
-    venues.set(key, current);
-  }
-
-  const usedVenueSlugs = new Set();
-  for (const [, venue] of venues) {
-    if (venue.events.length < 2) continue;
-
-    const slug = slugify(venue.name);
-    if (!slug || usedVenueSlugs.has(slug)) continue;
-    usedVenueSlugs.add(slug);
+  for (const venue of upcomingVenues) {
+    if (!venue.hasPage || !venue.path) continue;
 
     const page = {
-      key: `venue:${slug}`,
-      slug,
-      path: `/locais/${slug}/`,
+      key: `venue:${venue.slug}`,
+      slug: venue.slug,
+      path: venue.path,
       h1: `${venue.name} em Maceió`,
       title: `${venue.name} em Maceió: programação — Agenda Maceió`,
       description: `Programação do ${venue.name} em Maceió: veja os próximos eventos, datas, horários e como chegar.`,
@@ -1048,10 +1063,22 @@ function generateLandingPages(events, baseHtml) {
     entries.push(
       writeCollectionPage(baseHtml, page, venue.events, {
         address: venue.address,
+        instagram: venue.instagram,
         changefreq: 'weekly',
         priority: '0.7',
       }),
     );
+
+    // Aliases (`/locais/rex-jazz-bar/`) existem como páginas de redirect
+    // noindex para links antigos, sem entrar no sitemap.
+    for (const alias of venue.aliases) {
+      const aliasSlug = slugify(alias);
+      if (!aliasSlug || aliasSlug === venue.slug || usedVenueSlugs.has(aliasSlug)) {
+        continue;
+      }
+      usedVenueSlugs.add(aliasSlug);
+      writeVenueRedirect(aliasSlug, venue.path);
+    }
   }
 
   return entries;
@@ -1095,7 +1122,7 @@ function renderGuideContent(guide, events) {
       const time = eventTime(event);
       return `<li style="padding:14px 0;border-bottom:1px solid #e2e8f0">
         <a href="/evento/${escapeHtml(slug)}/" style="color:#0f172a;text-decoration:none;font-weight:700">${escapeHtml(event.title)}</a>
-        <p style="margin:4px 0 0;color:#475569;font-size:0.9rem">${escapeHtml(formatDate(event.date))}${time ? `, às ${escapeHtml(time)}` : ''} · ${escapeHtml(event.location)} · ${escapeHtml(priceLabel(event))}</p>
+        <p style="margin:4px 0 0;color:#475569;font-size:0.9rem">${escapeHtml(formatDate(event.date))}${time ? `, às ${escapeHtml(time)}` : ''} · ${escapeHtml(eventVenueName(event))} · ${escapeHtml(priceLabel(event))}</p>
       </li>`;
     })
     .join('');

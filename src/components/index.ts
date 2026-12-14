@@ -5,6 +5,7 @@ export { CategoryFilter, DanceStyleFilter, DateFilterBar, ClearFiltersButton } f
 export { ChipRail } from './ChipRail';
 export { MobileFiltersSheet } from './MobileFiltersSheet';
 export { EventCard } from './EventCard';
+export { VenueSearchResultCard } from './VenueSearchResult';
 export { FeaturedCarousel } from './FeaturedCarousel';
 export { EventList, PAGE_SIZE } from './EventList';
 export { CategoryBadge } from './CategoryBadge';

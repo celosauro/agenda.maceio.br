@@ -1,7 +1,12 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { serializeSearchParams } from '../src/utils/searchParams.ts';
-import { eventMatchesSearch, normalizeSearchText } from '../src/utils/search.ts';
+import {
+  eventMatchesSearch,
+  normalizeSearchText,
+  searchVenues,
+  venueMatchesSearch,
+} from '../src/utils/search.ts';
 
 test('mantém vírgulas legíveis em categorias múltiplas', () => {
   const params = new URLSearchParams({
@@ -84,4 +89,42 @@ test('busca retorna falso para termo inexistente e verdadeiro para consulta vazi
   assert.equal(eventMatchesSearch(sampleEvent, 'sertanejo'), false);
   assert.equal(eventMatchesSearch(sampleEvent, ''), true);
   assert.equal(eventMatchesSearch(sampleEvent, '@@___'), true);
+});
+
+const sampleVenue = {
+  slug: 'rex-bar',
+  name: 'REX BAR',
+  instagram: 'rexjazzbar',
+  aliases: ['REX BAR', 'rex', 'Rex Jazz Bar'],
+  address: '',
+  events: [],
+  eventCount: 3,
+  hasPage: true,
+  path: '/locais/rex-bar/',
+};
+
+test('busca de locais encontra por nome, alias e perfil', () => {
+  assert.equal(venueMatchesSearch(sampleVenue, 'rex'), true);
+  assert.equal(venueMatchesSearch(sampleVenue, 'Rex Jazz Bar'), true);
+  assert.equal(venueMatchesSearch(sampleVenue, '@rexjazzbar'), true);
+  assert.equal(venueMatchesSearch(sampleVenue, 'sertanejo'), false);
+});
+
+test('busca de locais ignora consulta vazia e ordena por relevância', () => {
+  assert.deepEqual(searchVenues([sampleVenue], ''), []);
+
+  const otherVenue = {
+    ...sampleVenue,
+    slug: 'rex-bar-2',
+    name: 'Rex Bar 2',
+    instagram: null,
+    aliases: ['rex bar 2'],
+    eventCount: 1,
+    path: null,
+  };
+
+  assert.deepEqual(
+    searchVenues([otherVenue, sampleVenue], 'rex').map((venue) => venue.slug),
+    ['rex-bar', 'rex-bar-2'],
+  );
 });

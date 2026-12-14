@@ -8,6 +8,7 @@ import { EventImage } from './EventImage';
 import { getDanceStyle } from '../utils/danceStyles';
 import { eventShareImageUrl, shareEvent } from '../utils/share';
 import { saveLastVisited } from '../utils/lastVisited';
+import { venueNameForEvent, venuePathForEvent } from '../data/venues';
 import {
   formatShortDate,
   formatEventTime,
@@ -67,6 +68,8 @@ export function EventCard({ event, variant = 'default', priority = false }: Even
   // O GitHub Pages serve cada evento como diretório (index.html); a barra
   // final evita um 301 em todo clique/compartilhamento.
   const eventUrl = `/evento/${eventSlug}/`;
+  const venuePath = venuePathForEvent(event);
+  const venueLabel = venueNameForEvent(event);
 
   // Query da lista atual (não `window.location`: o Link já navegou quando o
   // clique borbulha até o card). Usada para restaurar só a mesma lista.
@@ -131,7 +134,18 @@ export function EventCard({ event, variant = 'default', priority = false }: Even
 
               <div className="flex items-center gap-2 text-gray-500 mb-3 dark:text-slate-400">
                 <MapPin className="w-4 h-4 text-sky-600 dark:text-sky-400" />
-                <address className="text-sm not-italic truncate">{event.location}</address>
+                <address className="text-sm not-italic truncate">
+                  {venuePath ? (
+                    <Link
+                      to={venuePath}
+                      className="tap-zone -my-3 max-w-full min-w-0 justify-start text-left hover:text-sky-600 hover:underline dark:hover:text-sky-400"
+                    >
+                      <span className="min-w-0 truncate">{venueLabel}</span>
+                    </Link>
+                  ) : (
+                    venueLabel
+                  )}
+                </address>
               </div>
             </div>
 
@@ -180,45 +194,49 @@ export function EventCard({ event, variant = 'default', priority = false }: Even
       onClick={handleCardClick}
       className="group bg-white rounded-2xl shadow-sm hover:shadow-lg transition-all duration-300 overflow-hidden border border-gray-100 hover:border-sky-200 flex flex-col h-full focus:outline-none dark:border-slate-800 dark:bg-slate-900 dark:hover:border-sky-700"
     >
-      <Link to={eventUrl} className="block flex-1 flex flex-col">
-        {/* Imagem — moldura acompanha a proporção real do flyer (sem corte) */}
-        <div
-          className="relative w-full overflow-hidden bg-gradient-to-br from-sky-100 to-sky-50 dark:from-sky-900/40 dark:to-slate-900"
-          style={{ aspectRatio: imageAspect }}
-        >
-          <EventImage
-            src={event.thumbnail}
-            className="w-full h-full object-contain group-hover:scale-105 transition-transform duration-500"
-            priority={priority}
-            aspectRatio={imageAspect}
-            onLoad={(e) => {
-              const img = e.currentTarget;
-              if (img.naturalWidth && img.naturalHeight) {
-                setImageAspect(`${img.naturalWidth} / ${img.naturalHeight}`);
-              }
-            }}
-          />
-          {/* Badge sobreposto */}
-          <div className="absolute top-3 left-3">
-            <CategoryBadge category={event.category} size="sm" />
+      <div className="flex flex-1 flex-col">
+        <Link to={eventUrl} className="block">
+          {/* Imagem — moldura acompanha a proporção real do flyer (sem corte) */}
+          <div
+            className="relative w-full overflow-hidden bg-gradient-to-br from-sky-100 to-sky-50 dark:from-sky-900/40 dark:to-slate-900"
+            style={{ aspectRatio: imageAspect }}
+          >
+            <EventImage
+              src={event.thumbnail}
+              className="w-full h-full object-contain group-hover:scale-105 transition-transform duration-500"
+              priority={priority}
+              aspectRatio={imageAspect}
+              onLoad={(e) => {
+                const img = e.currentTarget;
+                if (img.naturalWidth && img.naturalHeight) {
+                  setImageAspect(`${img.naturalWidth} / ${img.naturalHeight}`);
+                }
+              }}
+            />
+            {/* Badge sobreposto */}
+            <div className="absolute top-3 left-3">
+              <CategoryBadge category={event.category} size="sm" />
+            </div>
+            {/* Preço no canto */}
+            <div className="absolute bottom-3 right-3">
+              <span className={`px-3 py-1 rounded-full text-sm font-bold shadow-lg ${
+                event.price === 0
+                  ? 'bg-emerald-500 text-white' 
+                  : 'bg-white text-gray-900 dark:bg-slate-800 dark:text-slate-100'
+              }`}>
+                {formatEventPrice(event)}
+              </span>
+            </div>
           </div>
-          {/* Preço no canto */}
-          <div className="absolute bottom-3 right-3">
-            <span className={`px-3 py-1 rounded-full text-sm font-bold shadow-lg ${
-              event.price === 0
-                ? 'bg-emerald-500 text-white' 
-                : 'bg-white text-gray-900 dark:bg-slate-800 dark:text-slate-100'
-            }`}>
-              {formatEventPrice(event)}
-            </span>
-          </div>
-        </div>
+        </Link>
 
         {/* Conteúdo */}
         <div className="p-4 flex-1 flex flex-col">
-          <h3 className="text-base font-bold text-gray-900 group-hover:text-sky-600 transition-colors line-clamp-2 min-h-[2.6em] mb-3 dark:text-slate-100 dark:group-hover:text-sky-400">
-            {event.title}
-          </h3>
+          <Link to={eventUrl} className="block">
+            <h3 className="text-base font-bold text-gray-900 group-hover:text-sky-600 transition-colors line-clamp-2 min-h-[2.6em] mb-3 dark:text-slate-100 dark:group-hover:text-sky-400">
+              {event.title}
+            </h3>
+          </Link>
 
           <DanceStyleChips styles={event.danceStyles} />
 
@@ -232,11 +250,22 @@ export function EventCard({ event, variant = 'default', priority = false }: Even
 
             <div className="flex items-center gap-2 text-gray-500 dark:text-slate-400">
               <MapPin className="w-4 h-4 text-sky-600 dark:text-sky-400 flex-shrink-0" />
-              <address className="text-sm not-italic truncate">{event.location}</address>
+              <address className="text-sm not-italic truncate">
+                {venuePath ? (
+                  <Link
+                    to={venuePath}
+                    className="tap-zone -my-3 max-w-full min-w-0 justify-start text-left hover:text-sky-600 hover:underline dark:hover:text-sky-400"
+                  >
+                    <span className="min-w-0 truncate">{venueLabel}</span>
+                  </Link>
+                ) : (
+                  venueLabel
+                )}
+              </address>
             </div>
           </div>
         </div>
-      </Link>
+      </div>
 
       {/* Footer com ações */}
       <div className="px-4 py-3 border-t border-gray-100 flex items-center justify-between bg-gray-50/50 dark:border-slate-800 dark:bg-slate-900/50">

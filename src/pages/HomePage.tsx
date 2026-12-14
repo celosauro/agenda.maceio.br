@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import type { MouseEvent } from 'react';
-import { SlidersHorizontal, X } from 'lucide-react';
+import { Link } from 'react-router-dom';
+import { MapPin, SlidersHorizontal, X } from 'lucide-react';
 import {
   Header,
   CategoryFilter,
@@ -14,6 +15,7 @@ import {
   AdSlot,
   GuidesSection,
   PAGE_SIZE,
+  VenueSearchResultCard,
 } from '../components';
 import { useEventFilters } from '../hooks/useEventFilters';
 import { usePageMeta } from '../hooks/usePageMeta';
@@ -38,11 +40,16 @@ export function HomePage() {
     danceStyles,
     danceStyleOptions,
     danceFamilyOptions,
+    venueFilter,
+    venueResults,
+    venueActive,
+    isVenueView,
     setSearch,
     toggleCategory,
     clearCategories,
     toggleDanceStyle,
     setDateFilter,
+    clearVenueFilter,
     clearFilters,
     hasActiveFilters,
     isFilteredView,
@@ -50,9 +57,18 @@ export function HomePage() {
   } = useEventFilters();
 
   usePageMeta({
-    title: HOME_TITLE,
-    description: HOME_DESCRIPTION,
-    canonical: `${window.location.origin}/`,
+    title:
+      isVenueView && venueFilter
+        ? `${venueFilter.name} em Maceió — Agenda Maceió`
+        : HOME_TITLE,
+    description:
+      isVenueView && venueFilter
+        ? `Próximos eventos no ${venueFilter.name}, em Maceió: datas, horários e informações de acesso.`
+        : HOME_DESCRIPTION,
+    canonical:
+      isVenueView && venueFilter?.path
+        ? `${window.location.origin}${venueFilter.path}`
+        : `${window.location.origin}/`,
     image: `${window.location.origin}/share/home.jpg`,
     // A home filtrada é uma view de interface; canonicaliza para a home e
     // evita indexar combinações de query string.
@@ -89,6 +105,11 @@ export function HomePage() {
       document.getElementById('search-events')?.focus({ preventScroll: true });
     });
   }, [reducedMotion, setSearch]);
+
+  const handleVenueClear = useCallback(() => {
+    clearVenueFilter();
+    window.scrollTo({ top: 0, behavior: reducedMotion ? 'auto' : 'smooth' });
+  }, [clearVenueFilter, reducedMotion]);
 
   // Restauração ao retornar dos detalhes: qualquer caminho (botão Voltar,
   // browser back, link do rodapé/logo) continua a partir do card detalhado.
@@ -301,8 +322,13 @@ export function HomePage() {
           {/* H1 apenas para leitores de tela e crawlers: o topo visual da home
               começa no carrossel (padrão Sympla). O texto de apoio vive no
               rodapé; manter o H1 no DOM preserva a âncora de SEO da home e a
-              regra de 1 H1 por página do verify-seo. */}
-          <h1 className="sr-only">Eventos em Maceió</h1>
+              regra de 1 H1 por página do verify-seo. Na visão de local, o H1
+              acompanha o título exibido para leitores de tela. */}
+          <h1 className="sr-only">
+            {isVenueView && venueFilter
+              ? `${venueFilter.name} em Maceió`
+              : 'Eventos em Maceió'}
+          </h1>
 
           {isSearching ? (
             <>
@@ -322,15 +348,23 @@ export function HomePage() {
                     >
                       Resultados para “{search.trim()}”
                     </h2>
-                    <p
+                    <div
                       id="search-results-count"
                       role="status"
-                      className="mt-1 text-sm text-gray-500 dark:text-slate-400"
+                      className="mt-1 space-y-0.5 text-sm text-gray-500 dark:text-slate-400"
                     >
-                      {filteredCount}{' '}
-                      {filteredCount === 1 ? 'evento encontrado' : 'eventos encontrados'} em
-                      todas as datas
-                    </p>
+                      <p>
+                        {filteredCount}{' '}
+                        {filteredCount === 1 ? 'evento encontrado' : 'eventos encontrados'} em
+                        todas as datas
+                      </p>
+                      {venueResults.length > 0 && (
+                        <p>
+                          {venueResults.length}{' '}
+                          {venueResults.length === 1 ? 'local encontrado' : 'locais encontrados'}
+                        </p>
+                      )}
+                    </div>
                   </div>
                   <button
                     type="button"
@@ -342,14 +376,46 @@ export function HomePage() {
                   </button>
                 </div>
 
-                <EventList
-                  key={`${search}|${categories.join(',')}|${danceStyles.join(',')}|${dateFilter}`}
-                  events={filteredEvents}
-                  isFiltered={hasActiveFilters}
-                  onClearFilters={clearFilters}
-                  initialVisibleCount={initialVisibleCount}
-                  heading={null}
-                />
+                {venueResults.length > 0 && (
+                  <section aria-labelledby="search-venues-heading" className="mb-6">
+                    <h3
+                      id="search-venues-heading"
+                      className="mb-3 text-xs font-semibold uppercase tracking-wide text-gray-500 dark:text-slate-400"
+                    >
+                      Locais encontrados
+                    </h3>
+                    <ul className="grid list-none grid-cols-1 gap-3 p-0 lg:grid-cols-2">
+                      {venueResults.map((venue) => (
+                        <li key={venue.slug} className="min-w-0">
+                          <VenueSearchResultCard venue={venue} />
+                        </li>
+                      ))}
+                    </ul>
+                  </section>
+                )}
+
+                <section
+                  aria-labelledby={
+                    filteredEvents.length > 0 ? 'search-events-heading' : undefined
+                  }
+                >
+                  {filteredEvents.length > 0 && (
+                    <h3
+                      id="search-events-heading"
+                      className="mb-3 text-xs font-semibold uppercase tracking-wide text-gray-500 dark:text-slate-400"
+                    >
+                      Eventos encontrados
+                    </h3>
+                  )}
+                  <EventList
+                    key={`${search}|${categories.join(',')}|${danceStyles.join(',')}|${dateFilter}`}
+                    events={filteredEvents}
+                    isFiltered={hasActiveFilters}
+                    onClearFilters={clearFilters}
+                    initialVisibleCount={initialVisibleCount}
+                    heading={null}
+                  />
+                </section>
               </section>
 
               <section aria-labelledby="refine-search-heading" className="mt-10 hidden lg:block">
@@ -365,6 +431,125 @@ export function HomePage() {
                 {searchFilters}
               </section>
             </>
+          ) : isVenueView && venueFilter ? (
+            <>
+              <section
+                id="venue-view"
+                ref={resultsRef}
+                tabIndex={-1}
+                aria-labelledby="venue-view-heading"
+                className="focus:outline-none"
+              >
+                <nav aria-label="Breadcrumb" className="mb-3">
+                  <ol className="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-gray-500 dark:text-slate-400">
+                    <li>
+                      <Link
+                        to="/"
+                        className="hover:text-sky-600 hover:underline dark:hover:text-sky-400"
+                      >
+                        Agenda Maceió
+                      </Link>
+                    </li>
+                    <li aria-hidden="true">›</li>
+                    <li aria-current="page" className="text-gray-700 dark:text-slate-200">
+                      {venueFilter.name}
+                    </li>
+                  </ol>
+                </nav>
+
+                <div className="rounded-2xl border border-sky-200 bg-gradient-to-br from-sky-50 to-white p-4 shadow-sm dark:border-sky-900/60 dark:from-sky-950/40 dark:to-slate-900 sm:p-5">
+                  <div className="flex items-start gap-3">
+                    <div
+                      className="flex h-12 w-12 flex-shrink-0 items-center justify-center rounded-xl bg-sky-500 text-white shadow-sm"
+                      aria-hidden="true"
+                    >
+                      <MapPin className="h-6 w-6" />
+                    </div>
+
+                    <div className="min-w-0 flex-1">
+                      <p className="text-[10px] font-bold uppercase tracking-[0.12em] text-sky-700 dark:text-sky-300">
+                        Local
+                      </p>
+                      <h2
+                        id="venue-view-heading"
+                        className="mt-0.5 break-words text-xl font-bold text-gray-900 sm:text-2xl dark:text-slate-100"
+                      >
+                        {venueFilter.name}
+                      </h2>
+                      {venueFilter.instagram && (
+                        <a
+                          href={`https://www.instagram.com/${venueFilter.instagram}/`}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="inline-flex min-h-11 items-center text-xs font-semibold text-sky-700 hover:underline dark:text-sky-300"
+                        >
+                          @{venueFilter.instagram}
+                        </a>
+                      )}
+                      <p className="mt-1 text-xs text-gray-500 dark:text-slate-400">
+                        {venueFilter.eventCount}{' '}
+                        {venueFilter.eventCount === 1 ? 'evento futuro' : 'eventos futuros'}
+                        {venueFilter.address ? ` · ${venueFilter.address}` : ''}
+                      </p>
+                    </div>
+
+                    <button
+                      type="button"
+                      onClick={handleVenueClear}
+                      className="inline-flex min-h-11 flex-shrink-0 items-center gap-1.5 rounded-full border border-gray-200 bg-white px-3 text-xs font-semibold text-gray-700 shadow-sm transition-colors hover:border-sky-300 hover:bg-sky-50 hover:text-sky-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-sky-400 focus-visible:ring-offset-2 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-300 dark:hover:border-sky-600 dark:hover:bg-sky-900/20 dark:hover:text-sky-300 dark:focus-visible:ring-offset-slate-950"
+                    >
+                      <X className="h-4 w-4" aria-hidden="true" />
+                      Limpar
+                    </button>
+                  </div>
+                </div>
+
+                <div className="mt-6 mb-3 flex flex-wrap items-end justify-between gap-3">
+                  <div>
+                    <h3 className="text-lg font-bold text-gray-900 dark:text-slate-100">
+                      Próximos eventos
+                    </h3>
+                    <p role="status" className="mt-1 text-sm text-gray-500 dark:text-slate-400">
+                      {filteredCount}{' '}
+                      {filteredCount === 1 ? 'evento encontrado' : 'eventos encontrados'}
+                    </p>
+                  </div>
+                </div>
+
+                <EventList
+                  key={`local|${venueFilter.slug}|${categories.join(',')}|${danceStyles.join(',')}|${dateFilter}`}
+                  events={filteredEvents}
+                  isFiltered={hasActiveFilters}
+                  onClearFilters={clearFilters}
+                  initialVisibleCount={initialVisibleCount}
+                  heading={null}
+                  emptyMessage={`Nenhum evento no ${venueFilter.name} no momento.`}
+                />
+              </section>
+            </>
+          ) : venueActive ? (
+            <section
+              aria-labelledby="venue-not-found-heading"
+              className="rounded-2xl border border-gray-200 bg-white p-8 text-center shadow-sm dark:border-slate-700 dark:bg-slate-900"
+            >
+              <h2
+                id="venue-not-found-heading"
+                className="text-xl font-bold text-gray-900 dark:text-slate-100"
+              >
+                Local não encontrado
+              </h2>
+              <p className="mx-auto mt-2 max-w-xl text-sm text-gray-600 dark:text-slate-300">
+                Não encontramos esse local na agenda. Ele pode ter sido removido ou o link
+                está incorreto.
+              </p>
+              <button
+                type="button"
+                onClick={handleVenueClear}
+                className="mt-5 inline-flex min-h-11 items-center justify-center rounded-full bg-sky-500 px-5 text-sm font-semibold text-white transition-colors hover:bg-sky-600 focus:outline-none focus-visible:ring-2 focus-visible:ring-sky-400 focus-visible:ring-offset-2 dark:focus-visible:ring-offset-slate-950"
+              >
+                Ver todos os eventos
+              </button>
+            </section>
           ) : (
             <>
               {/* Carrossel de destaques no formato Sympla */}
@@ -408,7 +593,7 @@ export function HomePage() {
             returnFocusTo={mobileTriggerRef}
           >
             <div className="space-y-6">
-              {!isSearching && (
+              {!isSearching && !venueActive && (
                 <>
                   <DateFilterBar
                     selectedDateFilter={dateFilter}

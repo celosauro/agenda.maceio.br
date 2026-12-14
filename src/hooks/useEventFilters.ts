@@ -5,7 +5,9 @@ import type { Event, DateFilter } from '../types/event';
 import { isWithinNextDays, isThisWeekend, isPastEvent, isToday, parseLocalDate } from '../utils/date';
 import { DEFAULT_DATE_FILTER, resolveDateFilter } from '../utils/dateFilters';
 import { serializeSearchParams } from '../utils/searchParams';
-import { eventMatchesSearch, normalizeSearchText } from '../utils/search';
+import { eventMatchesSearch, normalizeSearchText, searchVenues } from '../utils/search';
+import { resolveVenue } from '../utils/venues';
+import type { Venue } from '../utils/venues';
 import {
   DANCE_FAMILIES,
   DANCE_FAMILY_BY_KEY,
@@ -15,6 +17,7 @@ import {
   getDanceStyle,
 } from '../utils/danceStyles';
 import { allEvents } from '../data/allEvents';
+import { getVenueBySlug, upcomingVenues } from '../data/venues';
 
 export interface DanceFilterOption {
   value: string;
@@ -33,6 +36,14 @@ interface UseEventFiltersReturn {
   dateFilter: DateFilter;
   /** Estilos e famílias de dança selecionados (chaves do registro). */
   danceStyles: string[];
+  /** Local selecionado via `?local=<slug>`, se existir. */
+  venueFilter: Venue | undefined;
+  /** Locais que correspondem à busca textual. */
+  venueResults: Venue[];
+  /** Há um filtro de local ativo (mesmo que o slug não exista no índice). */
+  venueActive: boolean;
+  /** Modo de visualização da página do local, sem busca textual. */
+  isVenueView: boolean;
   /** Estilos com eventos futuros, para exibir só chips úteis. */
   danceStyleOptions: DanceFilterOption[];
   /** Famílias com eventos futuros (ex.: Dança de salão). */
@@ -42,6 +53,7 @@ interface UseEventFiltersReturn {
   clearCategories: () => void;
   toggleDanceStyle: (value: string) => void;
   setDateFilter: (value: DateFilter) => void;
+  clearVenueFilter: () => void;
   clearFilters: () => void;
   hasActiveFilters: boolean;
   /** Há query string de filtro na URL. */
@@ -57,6 +69,10 @@ export function useEventFilters(): UseEventFiltersReturn {
   const search = searchParams.get('search') || '';
   // A busca é um modo sem data: ignora (e limpa) qualquer `date` da URL.
   const searchActive = search.trim() !== '';
+  const localParam = searchParams.get('local') || '';
+  const venueActive = localParam.trim() !== '';
+  const venueFilter = venueActive ? getVenueBySlug(localParam) : undefined;
+  const isVenueView = Boolean(venueFilter) && !searchActive;
   const categoryParam = searchParams.get('categories');
   const categories: EventCategory[] = useMemo(
     () =>
@@ -78,9 +94,10 @@ export function useEventFilters(): UseEventFiltersReturn {
     [danceParam],
   );
   const dateFilterParam = searchParams.get('date');
-  const dateFilter: DateFilter = searchActive
-    ? 'all'
-    : resolveDateFilter(dateFilterParam);
+  const dateFilter: DateFilter =
+    searchActive || venueActive
+      ? 'all'
+      : resolveDateFilter(dateFilterParam);
 
   // Eventos do Instagram
   const events = useMemo(() => allEvents, []);
@@ -89,6 +106,12 @@ export function useEventFilters(): UseEventFiltersReturn {
   const upcomingEvents = useMemo(() => {
     return events.filter((event) => !isPastEvent(event));
   }, [events]);
+
+  // Locais que casam com a busca. O índice usa os mesmos aliases da página
+  // canônica; a consulta vazia não retorna locais.
+  const venueResults = useMemo(() => {
+    return searchActive ? searchVenues(upcomingVenues, search) : [];
+  }, [searchActive, search]);
 
   // Opções de dança com pelo menos um evento futuro. Estilos e famílias são
   // derivados dos dados; nada é exibido sem evento correspondente.
@@ -142,14 +165,22 @@ export function useEventFilters(): UseEventFiltersReturn {
       result = result.filter((event) => categories.includes(event.category));
     }
 
+    // Filtro por local canônico (`?local=rex-bar`). O slug resolve aliases
+    // como "Rex Jazz Bar" e "@rexjazzbar" para o mesmo local. A busca textual
+    // vence e ignora o local até a URL ser normalizada.
+    if (venueActive && !searchActive) {
+      const targetSlug = venueFilter?.slug ?? localParam;
+      result = result.filter((event) => resolveVenue(event)?.slug === targetSlug);
+    }
+
     // Filtro por estilo/família de dança (múltiplos)
     if (danceStyles.length > 0) {
       result = result.filter((event) => eventMatchesDanceSelection(event, danceStyles));
     }
 
-    // Filtro por data. No modo busca não há recorte de data: todos os eventos
-    // futuros entram, independentemente do parâmetro `date` da URL.
-    if (!searchActive && dateFilter !== 'all') {
+    // Filtro por data. Nos modos busca e local não há recorte de data: todos
+    // os eventos futuros entram, independentemente do parâmetro `date`.
+    if (!searchActive && !venueActive && dateFilter !== 'all') {
       result = result.filter((event) => {
         switch (dateFilter) {
           case 'today':
@@ -175,7 +206,17 @@ export function useEventFilters(): UseEventFiltersReturn {
     });
 
     return result;
-  }, [upcomingEvents, search, searchActive, categories, danceStyles, dateFilter]);
+  }, [
+    upcomingEvents,
+    search,
+    searchActive,
+    venueActive,
+    localParam,
+    venueFilter,
+    categories,
+    danceStyles,
+    dateFilter,
+  ]);
 
   // Funções para atualizar filtros
   const updateParams = useCallback((updates: Record<string, string | null>) => {
@@ -194,16 +235,29 @@ export function useEventFilters(): UseEventFiltersReturn {
     navigate({ search: serializeSearchParams(newParams) }, { replace: true });
   }, [searchParams, navigate]);
 
-  // Links antigos/diretos podem trazer `search` e `date` juntos. Como a busca
-  // é um modo sem data, normaliza a URL removendo o `date`.
+  // Links antigos/diretos podem trazer `search`/`local` e `date` juntos. Como
+  // esses modos não usam data, normaliza a URL removendo o `date`.
   useEffect(() => {
-    if (!searchActive || !searchParams.has('date')) return;
+    if ((!searchActive && !venueActive) || !searchParams.has('date')) return;
     updateParams({ date: null });
+  }, [searchActive, venueActive, searchParams, updateParams]);
+
+  // Busca textual é global: um `local` remanescente na URL limitaria os
+  // resultados sem o usuário perceber. A busca sempre vence.
+  useEffect(() => {
+    if (!searchActive || !searchParams.has('local')) return;
+    updateParams({ local: null });
   }, [searchActive, searchParams, updateParams]);
 
   const setSearch = useCallback((value: string) => {
-    // A busca é um modo sem data: qualquer `date` anterior é descartado.
-    updateParams({ search: value.trim() ? value : null, date: null });
+    const next = value.trim();
+    // A busca é um modo sem data e sem local: qualquer filtro anterior de
+    // local/data é descartado para a consulta valer em toda a agenda.
+    updateParams({
+      search: next ? value : null,
+      date: null,
+      ...(next ? { local: null } : {}),
+    });
   }, [updateParams]);
 
   const toggleCategory = useCallback((value: EventCategory) => {
@@ -225,10 +279,14 @@ export function useEventFilters(): UseEventFiltersReturn {
   }, [updateParams, danceStyles]);
 
   const setDateFilter = useCallback((value: DateFilter) => {
-    // No modo busca não existe filtro de data; a UI nem renderiza o controle.
-    if (searchActive) return;
+    // Nos modos busca/local a data não existe: a UI nem renderiza o controle.
+    if (searchActive || venueActive) return;
     updateParams({ date: value === DEFAULT_DATE_FILTER ? null : value });
-  }, [searchActive, updateParams]);
+  }, [searchActive, venueActive, updateParams]);
+
+  const clearVenueFilter = useCallback(() => {
+    updateParams({ local: null, date: null });
+  }, [updateParams]);
 
   const clearFilters = useCallback(() => {
     navigate({ search: '' }, { replace: true });
@@ -239,9 +297,10 @@ export function useEventFilters(): UseEventFiltersReturn {
   // No modo busca a data é ignorada por completo.
   const hasActiveFilters =
     searchActive ||
+    venueActive ||
     categories.length > 0 ||
     danceStyles.length > 0 ||
-    (!searchActive && dateFilter !== DEFAULT_DATE_FILTER);
+    (!searchActive && !venueActive && dateFilter !== DEFAULT_DATE_FILTER);
 
   // Qualquer query string representa uma view filtrada/shareable; canonical
   // continua sendo a home, mas não queremos indexar combinações de filtros.
@@ -251,8 +310,9 @@ export function useEventFilters(): UseEventFiltersReturn {
   const activeFilterCount =
     categories.length +
     danceStyles.length +
-    (!searchActive && dateFilter !== DEFAULT_DATE_FILTER ? 1 : 0) +
-    (searchActive ? 1 : 0);
+    (!searchActive && !venueActive && dateFilter !== DEFAULT_DATE_FILTER ? 1 : 0) +
+    (searchActive ? 1 : 0) +
+    (venueActive ? 1 : 0);
 
   return {
     events,
@@ -266,11 +326,16 @@ export function useEventFilters(): UseEventFiltersReturn {
     danceStyles,
     danceStyleOptions,
     danceFamilyOptions,
+    venueFilter,
+    venueResults,
+    venueActive,
+    isVenueView,
     setSearch,
     toggleCategory,
     clearCategories,
     toggleDanceStyle,
     setDateFilter,
+    clearVenueFilter,
     clearFilters,
     hasActiveFilters,
     isFilteredView,

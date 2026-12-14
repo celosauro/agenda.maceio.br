@@ -1,0 +1,80 @@
+{
+  "venues": [
+    {
+      "slug": "rex-bar",
+      "name": "REX BAR",
+      "instagram": "rexjazzbar",
+      "aliases": ["rex", "rex bar", "rex jazz bar", "rexjazzbar"]
+    },
+    {
+      "slug": "arte-pajucara",
+      "name": "Arte Pajuçara",
+      "instagram": "artepajucara",
+      "aliases": ["arte pajucara", "centro cultural arte pajucara"]
+    },
+    {
+      "slug": "teatro-gustavo-leite",
+      "name": "Teatro Gustavo Leite",
+      "aliases": ["teatro gustavo leite", "centro de convencoes teatro gustavo leite"]
+    },
+    {
+      "slug": "estacionamento-do-jaragua",
+      "name": "Estacionamento do Jaraguá",
+      "instagram": "maceioreggaefestival",
+      "aliases": ["estacionamento do jaragua"]
+    },
+    {
+      "slug": "teatro-de-arena-sergio-cardoso",
+      "name": "Teatro de Arena Sérgio Cardoso",
+      "aliases": ["teatro de arena sergio cardoso"]
+    },
+    {
+      "slug": "popfuzz-pub",
+      "name": "Popfuzz Pub",
+      "instagram": "popfuzzpub",
+      "aliases": ["popfuzz pub", "coletivo popfuzz"]
+    },
+    {
+      "slug": "associacao-cultural-gajuru",
+      "name": "Associação Cultural Gajuru",
+      "instagram": "gajuru_",
+      "aliases": ["associacao cultural gajuru", "gajuru"]
+    },
+    {
+      "slug": "toca-do-calango",
+      "name": "Toca do Calango",
+      "instagram": "tocadocalangogastrobar",
+      "aliases": ["toca do calango", "jaragua centro historico de maceio"]
+    },
+    {
+      "slug": "cafe-de-la-musique-maceio",
+      "name": "Café de la Musique Maceió",
+      "instagram": "cafedelamusiquemaceio",
+      "aliases": ["cafe de la musique maceio"]
+    },
+    {
+      "slug": "mercado-das-artes-31",
+      "name": "Mercado das Artes 31",
+      "instagram": "mercadodasartes31",
+      "aliases": ["mercado das artes 31"]
+    },
+    {
+      "slug": "orakulo",
+      "name": "Orákulo",
+      "instagram": "orakulochopperia",
+      "aliases": ["orakulo", "orakulo chopperia"]
+    },
+    {
+      "slug": "boteco-do-cervejeiro",
+      "name": "Boteco do Cervejeiro",
+      "instagram": "botecodocervejeiro_",
+      "aliases": ["boteco do cervejeiro"]
+    },
+    {
+      "slug": "quintal-da-hop",
+      "name": "Quintal da Hop",
+      "instagram": "quintaldahop",
+      "aliases": ["quintal da hop"]
+    }
+  ]
+}
