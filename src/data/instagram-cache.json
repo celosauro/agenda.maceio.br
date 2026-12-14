@@ -3044,5 +3044,69 @@
     "permalink": "https://www.instagram.com/p/Dgs52acp33D/",
     "mediaType": "Image",
     "slideCount": 1
+  },
+  "4050582213648572540": {
+    "version": 2,
+    "processedAt": "2026-12-14T07:30:30.690Z",
+    "method": "heuristic",
+    "reason": null,
+    "classification": "heuristic",
+    "eventIds": [
+      "ig-novasraizes_-4050582213648572540-0"
+    ],
+    "outsideCity": false,
+    "curated": false,
+    "username": "novasraizes_",
+    "permalink": "https://www.instagram.com/p/Dg2jw_6CeB8/",
+    "mediaType": "Image",
+    "slideCount": 1
+  },
+  "4049837875351847505": {
+    "version": 2,
+    "processedAt": "2026-12-14T07:30:16.799Z",
+    "method": "heuristic",
+    "reason": null,
+    "classification": "heuristic",
+    "eventIds": [
+      "ig-nakan-pub-4049837875351847505-0"
+    ],
+    "outsideCity": false,
+    "curated": false,
+    "username": "nakan.pub",
+    "permalink": "https://www.instagram.com/p/Dgz6hc2RQJR/",
+    "mediaType": "Video",
+    "slideCount": 1
+  },
+  "4018922039317836114": {
+    "version": 2,
+    "processedAt": "2026-12-14T07:30:17.206Z",
+    "method": "heuristic",
+    "reason": null,
+    "classification": "heuristic",
+    "eventIds": [
+      "ig-rockmaceio-4018922039317836114-0"
+    ],
+    "outsideCity": false,
+    "curated": false,
+    "username": "rockmaceio",
+    "permalink": "https://www.instagram.com/p/DfGFE01hzFS/",
+    "mediaType": "Video",
+    "slideCount": 1
+  },
+  "4046291149840026815": {
+    "version": 2,
+    "processedAt": "2026-12-14T07:30:36.933Z",
+    "method": "gemini",
+    "reason": null,
+    "classification": "gemini",
+    "eventIds": [
+      "ig-quintaldahop-4046291149840026815-0"
+    ],
+    "outsideCity": false,
+    "curated": false,
+    "username": "quintaldahop",
+    "permalink": "https://www.instagram.com/p/DgnUFzUBYy_/",
+    "mediaType": "Image",
+    "slideCount": 1
   }
 }
