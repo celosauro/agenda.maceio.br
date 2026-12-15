@@ -203,6 +203,17 @@ Teste de ponta a ponta com `out/instagram/hoje/2026-12-15`:
 | Idempotência | novo `--dry-run`/`--approve` → exit 3 “Já publicado” |
 | Cota | 0/50 → 1/50 nas últimas 24 h |
 
+Validação dos workflows no GitHub (15/12/2026):
+
+- `gh workflow run publish-today.yml -f dry_run=true` → `prepare` ok e `publish`
+  pulado (`today:2026-12-15` já estava no estado);
+- `gh workflow run publish-weekend.yml -f dry_run=true` → `prepare` gerou,
+  hospedou os 7 slides em `public/social/weekend/2026-12-18/`, disparou o
+  `deploy.yml` e confirmou as URLs públicas; `publish` pulado pelo `dry_run`.
+  A primeira tentativa falhou porque o push feito com `GITHUB_TOKEN` não
+  dispara o `deploy.yml`; o workflow agora aciona o deploy explicitamente
+  (`gh workflow run deploy.yml --ref main`, permissão `actions: write`).
+
 ## Guardrails
 
 | Guarda | Regra |
@@ -233,6 +244,10 @@ Teste de ponta a ponta com `out/instagram/hoje/2026-12-15`:
 - **Dependência do Pages**: as imagens precisam estar públicas em
   `https://agenda.maceio.br/social/...`; o workflow espera o deploy antes de
   pedir aprovação.
+- **Run não aprovado**: se ninguém aprovar nem rejeitar, os slides de
+  `public/social/<kind>/<data>/` ficam hospedados (URLs não divulgadas) até o
+  próximo run do mesmo kind sobrescrever a pasta ou alguém removê-la. Ainda não
+  há job automático de limpeza de órfãos.
 
 ## Solução de problemas
 
