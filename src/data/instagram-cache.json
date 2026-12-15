@@ -3108,5 +3108,87 @@
     "permalink": "https://www.instagram.com/p/DgnUFzUBYy_/",
     "mediaType": "Image",
     "slideCount": 1
+  },
+  "4052446239054428165": {
+    "version": 2,
+    "processedAt": "2026-12-15T09:42:50.975Z",
+    "method": "skipped",
+    "reason": "no-event-signal",
+    "classification": "non-event",
+    "eventIds": [],
+    "outsideCity": false,
+    "curated": false,
+    "username": "rexjazzbar",
+    "permalink": "https://www.instagram.com/p/Dg9LmI2NPgF/",
+    "mediaType": "Video",
+    "slideCount": 1
+  },
+  "4052169873994984378": {
+    "version": 2,
+    "processedAt": "2026-12-15T09:44:17.601Z",
+    "method": "heuristic",
+    "reason": null,
+    "classification": "heuristic",
+    "eventIds": [
+      "ig-rockemdobrofc-4052169873994984378-0"
+    ],
+    "outsideCity": false,
+    "curated": false,
+    "username": "rockemdobrofc",
+    "permalink": "https://www.instagram.com/p/Dg8Mwf1Aqu6/",
+    "mediaType": "Image",
+    "slideCount": 1
+  },
+  "4052236646016780615": {
+    "version": 2,
+    "processedAt": "2026-12-15T09:44:18.082Z",
+    "method": "heuristic",
+    "reason": null,
+    "classification": "heuristic",
+    "eventIds": [
+      "ig-rockmaceio-4052236646016780615-0"
+    ],
+    "outsideCity": false,
+    "curated": false,
+    "username": "rockmaceio",
+    "permalink": "https://www.instagram.com/p/Dg8b8KHpolH/",
+    "mediaType": "Image",
+    "slideCount": 1
+  },
+  "4052200473450200594": {
+    "version": 2,
+    "processedAt": "2026-12-15T09:44:51.135Z",
+    "method": "gemini",
+    "reason": null,
+    "classification": "cultural-program",
+    "eventIds": [
+      "ig-mercadodasartes31-4052200473450200594-0",
+      "ig-mercadodasartes31-4052200473450200594-1",
+      "ig-mercadodasartes31-4052200473450200594-2",
+      "ig-mercadodasartes31-4052200473450200594-3",
+      "ig-mercadodasartes31-4052200473450200594-4"
+    ],
+    "outsideCity": false,
+    "curated": false,
+    "username": "mercadodasartes31",
+    "permalink": "https://www.instagram.com/p/Dg8Ttxyqz4S/",
+    "mediaType": "Image",
+    "slideCount": 1
+  },
+  "4042633015625524735": {
+    "version": 2,
+    "processedAt": "2026-12-15T09:43:55.138Z",
+    "method": "heuristic",
+    "reason": null,
+    "classification": "heuristic",
+    "eventIds": [
+      "ig-txomacrew-4042633015625524735-0"
+    ],
+    "outsideCity": false,
+    "curated": false,
+    "username": "txomacrew",
+    "permalink": "https://www.instagram.com/p/DgaUU8VoCX_/",
+    "mediaType": "Video",
+    "slideCount": 1
   }
 }
