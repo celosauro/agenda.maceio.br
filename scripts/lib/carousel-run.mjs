@@ -52,7 +52,17 @@ Opções:
   --out DIR           ${config.outHelp}
   --preview           ${config.previewHelp}
   --dry-run           Lista a seleção e a legenda sem gerar imagens
+  --allow-empty       Sai com código 0 sem gerar arquivos quando a janela está vazia
+                      (usado pelo workflow de publicação para pular o dia sem falhar)
   --help              Mostra esta ajuda`);
+}
+
+/**
+ * Código de saída quando a janela não tem eventos. Com `--allow-empty` o
+ * workflow segue para o passo de checagem do manifest e trata como skip.
+ */
+export function emptyWindowExitCode(allowEmpty) {
+  return allowEmpty ? 0 : 1;
 }
 
 export function parseArgs(config, argv) {
@@ -62,6 +72,7 @@ export function parseArgs(config, argv) {
     out: null,
     dryRun: false,
     preview: false,
+    allowEmpty: false,
   };
 
   for (let index = 0; index < argv.length; index += 1) {
@@ -71,6 +82,8 @@ export function parseArgs(config, argv) {
       args.dryRun = true;
     } else if (arg === '--preview') {
       args.preview = true;
+    } else if (arg === '--allow-empty') {
+      args.allowEmpty = true;
     } else if (arg === '--date') {
       args.date = argv[index + 1];
       index += 1;
@@ -315,8 +328,13 @@ export async function runCarousel(config) {
   const sourceCount = selection.sourceCount ?? rawHighlights.length;
 
   if (rawHighlights.length === 0) {
-    console.error(selection.emptyMessage || 'Nenhum evento na janela. O carrossel não foi gerado.');
-    process.exitCode = 1;
+    const message = selection.emptyMessage || 'Nenhum evento na janela. O carrossel não foi gerado.';
+    if (args.allowEmpty) {
+      console.log(`SKIP: ${message}`);
+    } else {
+      console.error(message);
+    }
+    process.exitCode = emptyWindowExitCode(args.allowEmpty);
     return;
   }
 
@@ -329,8 +347,12 @@ export async function runCarousel(config) {
   }
 
   if (localHighlights.length === 0) {
-    console.error(config.allOutsideMessage);
-    process.exitCode = 1;
+    if (args.allowEmpty) {
+      console.log(`SKIP: ${config.allOutsideMessage}`);
+    } else {
+      console.error(config.allOutsideMessage);
+    }
+    process.exitCode = emptyWindowExitCode(args.allowEmpty);
     return;
   }
 
