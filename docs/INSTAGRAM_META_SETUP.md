@@ -71,14 +71,84 @@ Referência: <https://help.instagram.com/502981923235522>
 7. Mantenha o app em **Development mode**. Para publicar na própria conta não é
    necessário App Review (Standard Access + conta com papel no app bastam).
 
-> Não automatize o dashboard. Não há API pública para criar app/produto nem
-> para cadastrar redirect URI, e automação de navegador é frágil.
+> Não há API pública para criar o app, adicionar o produto nem cadastrar a
+> Redirect URI: esses passos são manuais ou feitos pelo script assistido da
+> seção 4.1, sempre em uma sessão já autenticada.
 
 Referências:
 
 - <https://developers.facebook.com/docs/instagram-platform/create-an-instagram-app>
 - <https://developers.facebook.com/docs/instagram-platform/instagram-api-with-instagram-login>
 - <https://developers.facebook.com/docs/instagram-platform/instagram-api-with-instagram-login/business-login>
+
+### 4.1 Automação assistida com Playwright (opcional)
+
+`npm run meta:setup` abre o Chromium em uma **sessão persistente** e tenta
+executar os passos acima: detecta se você está logado, cria o app (Outro →
+Empresa), adiciona o produto Instagram, cadastra a Redirect URI do Business
+Login e lê o Instagram App ID/Secret (gravando no `.env` com `--write-env`).
+O painel da Meta muda com frequência; quando um seletor falha, o script salva
+um print em `.cache/meta-setup/artifacts/`, pausa e pede para você concluir a
+etapa na janela aberta. Ao pressionar Enter, ele retoma.
+
+Requisitos:
+
+- Chromium do Playwright instalado (`npx playwright install chromium`);
+- terminal interativo (no WSL a janela abre via WSLg);
+- `.cache/` já é ignorado pelo Git — o perfil e os prints ficam fora do
+  repositório.
+
+Uso:
+
+```bash
+# 1ª execução: faça login manualmente na janela aberta (o script só espera)
+npm run meta:setup -- --email voce@exemplo.com
+
+# Só verifica a sessão e lista os apps visíveis, sem clicar em nada
+npm run meta:setup -- --dry-run
+
+# Também grava IG_APP_ID/IG_APP_SECRET no .env quando conseguir lê-los na tela
+npm run meta:setup -- --email voce@exemplo.com --write-env
+```
+
+| Opção | Descrição |
+|---|---|
+| `--profile DIR` | Perfil persistente (padrão: `.cache/meta-setup/profile`). Guarda a sessão logada |
+| `--cdp URL` | Conecta a um Chrome já aberto com `--remote-debugging-port=9222` e usa uma aba nova |
+| `--channel NOME` | Canal do Chromium (ex.: `chrome`, `msedge`); ignorado com `--cdp` |
+| `--app-name NOME` | Nome do app a reutilizar ou criar (padrão: `Agenda Maceió Publisher`) |
+| `--email EMAIL` | E-mail de contato usado na criação do app |
+| `--redirect-uri URL` | Redirect URI (padrão: `http://127.0.0.1:8765/callback`) |
+| `--write-env` | Grava App ID/Secret no `.env` se conseguir lê-los na tela |
+| `--dry-run` | Não clica em nada; só mostra se está logado e lista os apps |
+| `--no-interactive` | Nunca pausa para etapas manuais; falha com print |
+| `--login-timeout MIN` | Espera pelo login manual (padrão: 10 min; `0` não espera) |
+
+Para usar uma sessão já logada em outro navegador, inicie o Chrome com
+depuração remota em um perfil dedicado e conecte o script:
+
+```bash
+# No Windows (PowerShell), em um perfil separado do Chrome
+& "C:\Program Files\Google\Chrome\Application\chrome.exe" `
+  --remote-debugging-port=9222 `
+  --user-data-dir="$env:LOCALAPPDATA\meta-setup-chrome"
+
+# No WSL/Windows, conecte o script à sessão
+npm run meta:setup -- --cdp http://127.0.0.1:9222 --email voce@exemplo.com
+```
+
+> Em WSL2, o Chrome do Windows precisa escutar em uma interface alcançável pelo
+> WSL (ou use o perfil persistente padrão, que já funciona via WSLg). O
+> `--cdp` também funciona com o Chrome/Edge abertos no próprio Windows.
+
+O que continua manual, por segurança:
+
+- login, senha, 2FA e eventuais captchas: o script nunca digita credenciais;
+- adicionar a conta do Instagram (*Add account*): o login é feito no popup;
+- confirmar etapas em que o layout da Meta mudou (o script avisa e pausa).
+
+O script nunca imprime o App Secret (usa `maskSecret`), não é usado em CI e não
+substitui a revisão do app no dashboard.
 
 ## 5. Gerar o token de 60 dias
 
@@ -88,6 +158,10 @@ Coloque as credenciais do app no `.env` (ignorado pelo Git):
 IG_APP_ID=1234567890
 IG_APP_SECRET=abcdef0123456789
 ```
+
+> Se você rodou `npm run meta:setup -- --write-env`, o script pode ter lido o
+> Instagram App ID e o App Secret da tela e preenchido essas duas linhas. Confira
+> o `.env` antes de continuar.
 
 Rode:
 
@@ -259,6 +333,7 @@ Facebook Login. Para publicar via API, não é preciso.
 
 - [ ] Conta profissional, pública, categoria definida
 - [ ] App Business criado com o produto Instagram
+- [ ] (Opcional) `npm run meta:setup` executado em sessão logada
 - [ ] Conta adicionada como testadora
 - [ ] Redirect URI `http://127.0.0.1:8765/callback` cadastrada
 - [ ] `IG_APP_ID` e `IG_APP_SECRET` no `.env`
