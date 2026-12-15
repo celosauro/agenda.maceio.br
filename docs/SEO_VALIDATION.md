@@ -114,13 +114,21 @@ Landing pages:
 `scripts/optimize-images.mjs` roda depois do `vite build`:
 
 - reencoda as imagens de `dist/images/instagram` para até 1200 px de largura e
-  qualidade 78;
-- mantém os mesmos caminhos, sem mudar URLs;
-- adiciona preload da imagem provável de LCP na home e no detalhe.
+  qualidade 78 (fallback JPEG, mesmos caminhos e URLs);
+- gera variantes WebP em 320/640/960/1200 px ao lado da base
+  (`foto-640.webp`), sem ampliar o original;
+- a SPA (`EventImage`) e as páginas estáticas usam `<picture>` + `srcset` +
+  `sizes`; em desenvolvimento não há variantes e a base JPEG é usada;
+- o preload da home usa o primeiro destaque do fim de semana (o slide ativo do
+  carrossel) com `imagesrcset`/`imagesizes`, e o do detalhe usa o flyer do
+  evento; o carrossel só baixa o slide ativo e os vizinhos;
+- o hero pré-renderizado (home e evento) usa `decoding="sync"` e `src/main.tsx`
+  só monta o React depois que o `PerformanceObserver` confirma o hero como
+  candidato a LCP (com timeout de 800 ms e fallback para navegadores sem LCP).
 
 ### Acessibilidade e performance
 
-- H1 visível na home, nos eventos e nas landing pages;
+- H1 na home (apenas para leitores de tela), visível nos eventos e nas landing pages;
 - skip links, landmarks e foco gerenciado;
 - imagens com dimensões explícitas e lazy/eager conforme prioridade;
 - `prefers-reduced-motion` desativa scroll suave e animações de sheet/toast;
@@ -240,6 +248,16 @@ Validar:
 - Lighthouse mobile;
 - comparar antes/depois da otimização de imagens.
 
+Referência local (Lighthouse mobile 13.8, `vite preview` sem GA4/AdSense):
+
+- antes (15/12/2026): performance 0,69–0,72, LCP 7,1–8,7 s, imagens ~1,6 MB;
+- depois do pipeline responsivo + hero pré-renderizado + entrada enxuta:
+  performance 0,95–0,99 em execuções sem carga concorrente, LCP **1,19–1,64 s**
+  (hero estático nas três execuções), FCP 0,81 s, CLS < 0,03 e total ~555 KiB;
+- o TBT é sensível a outros apps disputando CPU/GPU no Windows; rode
+  `npm run lighthouse` com a máquina ociosa e sem processos Chrome
+  `lighthouse.*` órfãos de execuções anteriores.
+
 ---
 
 ## 4. Checklist pré-deploy
@@ -296,19 +314,15 @@ Validar:
 
 ## 7. Lacunas conhecidas / próximos passos
 
-1. **`srcset`/WebP/AVIF:** hoje há uma versão JPEG otimizada por imagem; gerar
-   variantes 400/800/1200 e usar `<picture>` reduziria ainda mais o mobile.
-   Medição de 15/12/2026 (mediana de 3 execuções): o gate `npm run lighthouse`
-   já falhava no `HEAD` — performance 0,72, LCP 7,1 s — e a fase 1 ficou em
-   0,69/7,9 s, com o mesmo `preload` e 60 KB a menos no total. O relatório aponta
-   o LCP no carrossel, entregando JPEG de 800×1067 para um slot de ~204×271 px:
-   1,2 MB de economia possível com `srcset` e 426 KB com WebP/AVIF.
-   Há também um erro de alvo no `preload`: `injectHomeContent` pré-carrega o
-   `thumbnail` do primeiro evento futuro, mas o hero mostra os destaques do fim
-   de semana (outra imagem), então a imagem do LCP só é descoberta depois do JS.
-   É o próximo trabalho de performance; não foi incluído na fase 1 de SEO.
-2. **Carrossel:** os clones triplicam o DOM; virtualizar evita carregar imagens
-   fora da dobra.
+1. **Imagens responsivas:** o pipeline gera quatro variantes WebP
+   (320/640/960/1200) e o preload usa o mesmo `selectWeekendHighlights` do
+   carrossel; o hero pré-renderizado da home pinta antes de o React montar (ver
+   `src/main.tsx`). Ainda restam dois pontos: (a) a variante 960w é escolhida
+   para cards de 378 px em DPR 1,75 (660 px reais); uma variante ~768w evitaria
+   ~47 KB por card; (b) o CSS de entrada ainda bloqueia a renderização (~180 ms
+   no Lighthouse) e pode ser inlinado no HTML crítico.
+2. **Carrossel:** os clones triplicam o DOM e as imagens vizinhas carregam
+   mesmo com `LOAD_RADIUS = 1`; virtualizar evita manter 24 slides no DOM.
 3. **Cobertura editorial:** nem todos os eventos têm título/nota próprios;
    ampliar a curadoria reduz conteúdo duplicado do Instagram.
 4. **Preço/ingresso:** a maior parte dos eventos está como “Consulte”; enriquecer

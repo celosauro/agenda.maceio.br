@@ -1,6 +1,8 @@
 import { lazy, Suspense, useEffect, useLayoutEffect } from 'react';
 import { BrowserRouter, Routes, Route, useLocation } from 'react-router-dom';
-import { CookieConsent, FeedbackWidget, ToastHost } from './components';
+import { CookieConsent } from './components/CookieConsent';
+import { FeedbackWidget } from './components/FeedbackWidget';
+import { ToastHost } from './components/Toast';
 import { ConsentProvider } from './context/ConsentProvider';
 import { ThemeProvider } from './context/ThemeProvider';
 import { NotFoundPage } from './pages/NotFoundPage';

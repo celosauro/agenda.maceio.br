@@ -88,7 +88,7 @@ test('card mobile: imagem sem corte na proporção real e título alcançável',
   // Opção B: moldura segue a proporção natural (object-contain, sem corte)
   const img = page.locator('article img:visible').first();
   const info = await img.evaluate((el: HTMLImageElement) => {
-    const box = el.parentElement as HTMLElement;
+    const box = el.closest('[data-event-image-frame]') as HTMLElement;
     return {
       fit: getComputedStyle(el).objectFit,
       ratio: box.style.aspectRatio,
@@ -122,8 +122,10 @@ test('carrossel de destaques: só fim de semana, proporção preservada e navega
 
   await expect(carousel).toBeVisible();
 
-  // Sem label visível e posicionado antes do bloco de filtros.
-  await expect(page.getByRole('heading', { name: 'Em destaque' })).toHaveCount(0);
+  // Sem label visível e posicionado antes do bloco de filtros. O H2 do
+  // carrossel existe só para leitores de tela (heading-order).
+  await expect(page.getByRole('heading', { name: /^Em destaque$/i })).toHaveCount(0);
+  await expect(page.getByRole('heading', { name: 'Eventos em destaque' })).toHaveClass(/sr-only/);
   const beforeFilters = await page.evaluate(() => {
     const region = document.querySelector('[aria-roledescription="carrossel"]');
     const filters = document.querySelector('#event-filters');
@@ -158,6 +160,28 @@ test('carrossel de destaques: só fim de semana, proporção preservada e navega
     '',
   );
   await expect(carousel.locator('h3')).toHaveText(firstTitle);
+
+  // O onLoad do flyer atualiza a proporção do slide e recentraliza; sob carga
+  // (suíte completa) a imagem ainda pode estar carregando neste ponto.
+  await expect
+    .poll(async () =>
+      carousel.evaluate((region) => {
+        const rail = region.querySelector('[tabindex="0"]') as HTMLElement;
+        const slide = rail.querySelector('[data-active="true"]') as HTMLElement;
+        const img = slide.querySelector('img') as HTMLImageElement;
+        const slideBox = slide.getBoundingClientRect();
+        const railBox = rail.getBoundingClientRect();
+        const ratioDelta =
+          img.naturalWidth && img.naturalHeight
+            ? Math.abs(slideBox.width / slideBox.height - img.naturalWidth / img.naturalHeight)
+            : 1;
+        const centerDelta = Math.abs(
+          slideBox.left + slideBox.width / 2 - (railBox.left + railBox.width / 2),
+        );
+        return ratioDelta < 0.02 && centerDelta <= 2;
+      }),
+    )
+    .toBe(true);
 
   const initial = await carousel.evaluate((region) => {
     const rail = region.querySelector('[tabindex="0"]') as HTMLElement;
@@ -298,7 +322,8 @@ test('página de detalhes: imagem sem corte na proporção real (Opção B)', as
   const info = await page.evaluate(() => {
     const img = document.querySelector('article img') as HTMLImageElement | null;
     if (!img) return null;
-    const box = img.parentElement as HTMLElement;
+    const box = img.closest('[data-event-image-frame]') as HTMLElement | null;
+    if (!box) return null;
     return {
       fit: getComputedStyle(img).objectFit,
       ratio: box.style.aspectRatio,
@@ -865,7 +890,7 @@ test('rodapé compartilhado: aparece também no detalhe e no 404', async ({ page
   await page.waitForURL(/\/evento\//);
 
   const detailFooter = page.getByRole('contentinfo');
-  await expect(detailFooter.getByRole('link', { name: 'Agenda Maceió — ir para o início' })).toBeVisible();
+  await expect(detailFooter.getByRole('link', { name: 'agenda Maceió — ir para o início' })).toBeVisible();
   await expect(detailFooter.getByRole('link', { name: /Voltar para a agenda/ })).toBeVisible();
 
   await page.goto('/rota-que-nao-existe');

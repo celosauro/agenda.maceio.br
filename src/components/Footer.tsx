@@ -107,7 +107,7 @@ export function Footer({ backLink = false, mobileBar = 'lg', shareAgenda = false
           <div className="md:col-span-2 lg:col-span-1">
             <Link
               to="/"
-              aria-label="Agenda Maceió — ir para o início"
+              aria-label="agenda Maceió — ir para o início"
               className="inline-flex min-h-11 items-center gap-3 rounded-lg"
             >
               {/* Cor fixa da marca (#E11D48, a mesma do logo.svg): não depende

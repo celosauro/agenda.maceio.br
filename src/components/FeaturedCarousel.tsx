@@ -15,6 +15,10 @@ import {
 const AUTOPLAY_MS = 5000;
 const TALL_HEIGHT = 330;
 const WIDE_HEIGHT = 480;
+/** Slides vizinhos que já carregam a imagem antes de virarem ativos. */
+const LOAD_RADIUS = 1;
+/** Largura ocupada pelo slide ativo (mesma referência do layout). */
+const SLIDE_SIZES = '(min-width: 1024px) 480px, (min-width: 640px) 360px, 248px';
 
 interface FeaturedCarouselProps {
   events: Event[];
@@ -309,6 +313,8 @@ export function FeaturedCarousel({ events }: FeaturedCarouselProps) {
 
   return (
     <section className="mb-6">
+      {/* Dá hierarquia ao h3 de cada slide (h1 > h2 > h3) sem mudar o visual. */}
+      <h2 className="sr-only">Eventos em destaque</h2>
       <div
         role="region"
         aria-roledescription="carrossel"
@@ -337,6 +343,10 @@ export function FeaturedCarousel({ events }: FeaturedCarouselProps) {
               const slug = generateEventSlug(event.date, event.title);
               const isActive = index === position;
               const isClone = copies > 1 && copy !== 1;
+              // Só o slide ativo e os vizinhos baixam o flyer. As cópias
+              // distantes e os slides fora da janela ficam no placeholder até
+              // a navegação chegar perto — evita 8 imagens na primeira carga.
+              const shouldLoad = Math.abs(index - position) <= LOAD_RADIUS;
 
               return (
                 <div
@@ -378,14 +388,18 @@ export function FeaturedCarousel({ events }: FeaturedCarouselProps) {
                     className="block h-full w-full rounded-2xl bg-gradient-to-br from-sky-50 to-sky-100 shadow-[0_22px_45px_-28px_rgba(15,23,42,0.55)] focus:outline-none focus-visible:ring-2 focus-visible:ring-sky-400 focus-visible:ring-offset-2 dark:from-slate-900 dark:to-sky-900/30 dark:shadow-[0_22px_45px_-28px_rgba(0,0,0,0.85)] dark:focus-visible:ring-offset-slate-950"
                   >
                     <EventImage
-                      src={event.thumbnail}
+                      src={shouldLoad ? event.thumbnail : null}
                       alt={`Flyer — ${event.title}`}
-                      priority={copy === 1 && logicalIndex === 0}
+                      priority={isActive}
+                      sizes={SLIDE_SIZES}
                       className="h-full w-full rounded-2xl object-contain"
                       aspectRatio={`${width} / ${height}`}
                       onLoad={(loadEvent) => {
                         const image = loadEvent.currentTarget;
                         if (!image.naturalWidth || !image.naturalHeight) return;
+                        // Cópias fora da janela carregam o placeholder; ele não
+                        // pode sobrescrever a proporção real do flyer.
+                        if (image.currentSrc.endsWith('/images/placeholder.svg')) return;
 
                         const nextRatio = image.naturalWidth / image.naturalHeight;
                         setRatios((previous) =>

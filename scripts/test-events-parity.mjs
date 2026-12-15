@@ -105,3 +105,39 @@ test('SPA e gerador estático montam o mesmo title/description de evento', async
     await server.close();
   }
 });
+
+test('SPA e scripts geram o mesmo srcset das imagens responsivas', async () => {
+  const server = await createServer({
+    root: ROOT,
+    appType: 'custom',
+    server: { middlewareMode: true },
+    optimizeDeps: { noDiscovery: true },
+  });
+
+  try {
+    const spaImages = await server.ssrLoadModule('/src/utils/responsiveImage.ts');
+    const scriptImages = await import('./lib/images.mjs');
+    const samples = [
+      '/images/instagram/2026-12-14-mercadodasartes31-4052200473450200594.jpg',
+      '/images/instagram/foto.webp',
+      '/share/home.jpg',
+      'https://exemplo.com/foto.jpg',
+    ];
+
+    assert.deepEqual(
+      [...spaImages.RESPONSIVE_IMAGE_WIDTHS],
+      [...scriptImages.RESPONSIVE_IMAGE_WIDTHS],
+      'larguras publicadas divergem',
+    );
+
+    for (const src of samples) {
+      assert.equal(
+        spaImages.responsiveSrcSet(src),
+        scriptImages.responsiveSrcSet(src),
+        `srcset diverge em ${src}`,
+      );
+    }
+  } finally {
+    await server.close();
+  }
+});

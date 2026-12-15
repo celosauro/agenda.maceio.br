@@ -104,12 +104,16 @@ export function EventCard({ event, variant = 'default', priority = false }: Even
       >
         <div className="flex flex-col sm:flex-row">
           {/* Imagem lateral */}
-          <div className="relative sm:w-48 aspect-[3/4] sm:aspect-auto overflow-hidden bg-gradient-to-br from-sky-100 to-sky-50 flex-shrink-0 dark:from-sky-900/40 dark:to-slate-900">
+          <div
+            data-event-image-frame
+            className="relative sm:w-48 aspect-[3/4] sm:aspect-auto overflow-hidden bg-gradient-to-br from-sky-100 to-sky-50 flex-shrink-0 dark:from-sky-900/40 dark:to-slate-900"
+          >
             <Link to={eventUrl} className="block w-full h-full">
               <EventImage
                 src={event.thumbnail}
                 className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
                 priority={priority}
+                sizes="(min-width: 640px) 192px, 100vw"
               />
             </Link>
           </div>
@@ -198,6 +202,7 @@ export function EventCard({ event, variant = 'default', priority = false }: Even
         <Link to={eventUrl} className="block">
           {/* Imagem — moldura acompanha a proporção real do flyer (sem corte) */}
           <div
+            data-event-image-frame
             className="relative w-full overflow-hidden bg-gradient-to-br from-sky-100 to-sky-50 dark:from-sky-900/40 dark:to-slate-900"
             style={{ aspectRatio: imageAspect }}
           >
@@ -206,6 +211,7 @@ export function EventCard({ event, variant = 'default', priority = false }: Even
               className="w-full h-full object-contain group-hover:scale-105 transition-transform duration-500"
               priority={priority}
               aspectRatio={imageAspect}
+              sizes="(min-width: 1024px) 380px, (min-width: 640px) 45vw, 92vw"
               onLoad={(e) => {
                 const img = e.currentTarget;
                 if (img.naturalWidth && img.naturalHeight) {

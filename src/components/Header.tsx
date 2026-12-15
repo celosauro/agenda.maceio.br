@@ -75,7 +75,7 @@ export function Header({ searchValue, onSearchChange, onSearchSubmit, onSearchCl
           {/* Assinatura da marca */}
           <Link
             to="/"
-            aria-label="Agenda Maceió — página inicial"
+            aria-label="agenda Maceió — página inicial"
             className="tap-zone rounded-lg focus:outline-none focus:ring-2 focus:ring-sky-400 focus:ring-offset-2 dark:focus:ring-offset-slate-950"
           >
             {/* Mobile: empilhado, para preservar espaço da busca */}

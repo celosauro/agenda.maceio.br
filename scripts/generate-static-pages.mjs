@@ -39,7 +39,12 @@ import {
   generateHomeShareImage,
   pruneShareCache,
 } from './generate-share-images.mjs';
-import { isWeekendDate } from './lib/highlights.mjs';
+import { isWeekendDate, selectWeekendHighlights } from './lib/highlights.mjs';
+import {
+  isResponsiveImage,
+  responsivePreloadHref,
+  responsiveSrcSet,
+} from './lib/images.mjs';
 import { DANCE_FAMILIES, DANCE_STYLES } from './lib/dance-styles.js';
 import {
   danceGenreBlock,
@@ -112,12 +117,73 @@ function replaceTag(html, pattern, replacement) {
 }
 
 /** Adianta o download da imagem provável de LCP (home e detalhe). */
-function injectImagePreload(html, image) {
+function injectImagePreload(html, image, sizes = null) {
   if (!image) return html;
+
+  // Flyer de evento: preload responsivo em WebP. O `href` é o fallback para
+  // navegadores sem suporte a `imagesrcset`; o tipo WebP evita baixar a
+  // variante em navegadores antigos, que descobrem a imagem pelo <picture>.
+  if (sizes && isResponsiveImage(image)) {
+    return html.replace(
+      '</head>',
+      `  <link rel="preload" as="image" type="image/webp" href="${escapeHtml(responsivePreloadHref(image))}" imagesrcset="${escapeHtml(responsiveSrcSet(image))}" imagesizes="${escapeHtml(sizes)}" fetchpriority="high" />\n  </head>`,
+    );
+  }
+
   return html.replace(
     '</head>',
     `  <link rel="preload" as="image" href="${escapeHtml(image)}" fetchpriority="high" />\n  </head>`,
   );
+}
+
+/** Largura que o flyer ocupa no conteúdo pré-renderizado do evento. */
+const EVENT_IMAGE_SIZES = '(min-width: 900px) 860px, calc(100vw - 40px)';
+/** Largura do slide ativo do carrossel da home (mesma referência da SPA). */
+const HOME_HERO_SIZES = '(min-width: 640px) 360px, 248px';
+
+/**
+ * Adianta o chunk lazy da rota. Sem isso, o navegador só descobre o import
+ * dinâmico depois de baixar e executar o bundle de entrada; com o modulepreload
+ * o download começa em paralelo ao da entrada.
+ */
+function injectModulePreload(html, prefixes) {
+  const assetsDir = path.join(DIST, 'assets');
+  if (!fs.existsSync(assetsDir)) return html;
+
+  const assets = fs.readdirSync(assetsDir);
+  const links = prefixes
+    .map((prefix) => assets.find((file) => file.startsWith(`${prefix}-`) && file.endsWith('.js')))
+    .filter(Boolean)
+    .map((file) => `<link rel="modulepreload" crossorigin href="/assets/${file}" />`)
+    .join('\n  ');
+
+  return links ? html.replace('</head>', `  ${links}\n  </head>`) : html;
+}
+
+/**
+ * <picture> responsivo para o HTML estático. O fallback é o JPEG otimizado e o
+ * `srcset` WebP usa as variantes geradas por optimize-images.mjs.
+ */
+function renderResponsivePicture({
+  src,
+  alt,
+  sizes,
+  width,
+  height,
+  className = '',
+  style = '',
+  pictureStyle = 'display:block',
+  priority = false,
+}) {
+  const img = `<img src="${escapeHtml(src)}" alt="${escapeHtml(alt)}" width="${width}" height="${height}"${
+    priority
+      ? ' loading="eager" fetchpriority="high" decoding="sync"'
+      : ' decoding="async"'
+  }${className ? ` class="${className}"` : ''}${style ? ` style="${style}"` : ''} />`;
+
+  if (!isResponsiveImage(src)) return img;
+
+  return `<picture style="${pictureStyle}"><source type="image/webp" srcset="${escapeHtml(responsiveSrcSet(src))}" sizes="${escapeHtml(sizes)}" />${img}</picture>`;
 }
 
 /**
@@ -197,6 +263,16 @@ function renderEventContent(
       ? 'Instagram'
       : null;
 
+  const imageMarkup = renderResponsivePicture({
+    src: image,
+    alt: `Imagem do evento ${event.title}`,
+    sizes: EVENT_IMAGE_SIZES,
+    width: imageWidth,
+    height: imageHeight,
+    style: 'display:block;max-width:100%;height:auto;border-radius:16px;margin-bottom:24px',
+    priority: true,
+  });
+
   const bullets = [
     `<p style="margin:0 0 8px"><strong>Quando:</strong> ${escapeHtml(formatDate(event.date))}${time ? `, às ${escapeHtml(time)}` : ''}</p>`,
     `<p style="margin:0 0 8px"><strong>Onde:</strong> ${locationHtml}${event.address ? ` — ${escapeHtml(event.address)}` : ''}</p>`,
@@ -243,7 +319,7 @@ function renderEventContent(
   <nav aria-label="Breadcrumb" style="margin:0 0 12px;font-size:0.85rem;color:#64748b"><a href="/" style="color:#0369a1;text-decoration:none">Eventos em Maceió</a> › <a href="${escapeHtml(categoryPath)}" style="color:#0369a1;text-decoration:none">${escapeHtml(category)}</a></nav>
   <h1 style="margin:0 0 16px;font-size:2rem;line-height:1.2">${escapeHtml(event.title)}</h1>
   ${pastNotice}
-  <img src="${escapeHtml(image)}" alt="${escapeHtml(`Imagem do evento ${event.title}`)}" width="${imageWidth}" height="${imageHeight}" style="display:block;max-width:100%;height:auto;border-radius:16px;margin-bottom:24px" />
+  ${imageMarkup}
   ${bullets}
   ${editorial}
   <h2 style="margin:28px 0 8px;font-size:1.25rem">Sobre o evento</h2>
@@ -494,7 +570,8 @@ async function generateEventPages(events, baseHtml) {
       /<meta\s+name="twitter:description"[^>]*>/i,
       `<meta name="twitter:description" content="${escapeHtml(description)}" />`,
     );
-    html = injectImagePreload(html, event.thumbnail || null);
+    html = injectImagePreload(html, event.thumbnail || null, EVENT_IMAGE_SIZES);
+    html = injectModulePreload(html, ['EventDetailsPage', 'EventCard']);
 
     if (html.includes('</head>')) {
       const structuredData = [
@@ -533,7 +610,7 @@ async function generateEventPages(events, baseHtml) {
  * não executam JavaScript (e o primeiro paint) passam a ver conteúdo real em
  * vez de uma `div#root` vazia. O React substitui o bloco ao montar.
  */
-function renderHomeContent(events) {
+function renderHomeContent(events, hero = null) {
   const upcoming = events.filter((event) => isUpcomingDate(event, TODAY));
   const highlights = upcoming.slice(0, 12);
 
@@ -562,6 +639,30 @@ function renderHomeContent(events) {
     })
     .join('');
 
+  // Flyer do primeiro destaque do fim de semana: é o slide ativo do carrossel
+  // e o candidato a LCP da home. Fica no HTML inicial para o navegador pintar
+  // antes de o React montar; o carrossel substitui o bloco ao hidratar.
+  //
+  // O quadro ocupa a largura toda com `object-fit: contain`: o flyer aparece
+  // no mesmo tamanho do slide ativo, mas o elemento de imagem já nasce com a
+  // maior área possível. Sem isso, o slide do React (que cresce ao ler a
+  // proporção real) vira um novo candidato a LCP depois da montagem.
+  const heroMarkup =
+    hero?.thumbnail
+      ? `<div style="height:331px;margin:0 0 24px">${renderResponsivePicture(
+          {
+            src: hero.thumbnail,
+            alt: `Flyer — ${hero.title}`,
+            sizes: HOME_HERO_SIZES,
+            width: 800,
+            height: 1067,
+            style: 'display:block;width:100%;height:100%;object-fit:contain;border-radius:16px',
+            pictureStyle: 'display:block;width:100%;height:100%',
+            priority: true,
+          },
+        )}</div>`
+      : '';
+
   return `<div style="max-width:1100px;margin:0 auto;padding:24px 20px;font-family:system-ui,-apple-system,'Segoe UI',sans-serif;color:#0f172a;line-height:1.6">
   <header style="display:flex;align-items:center;justify-content:space-between;gap:16px;padding-bottom:20px;border-bottom:1px solid #e2e8f0">
     <a href="/" style="color:#e11d48;text-decoration:none;font-weight:800;font-size:1.2rem">Agenda Maceió</a>
@@ -569,6 +670,7 @@ function renderHomeContent(events) {
   </header>
   <main style="padding:32px 0">
     <h1 style="position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0">Eventos em Maceió</h1>
+    ${heroMarkup}
     <nav aria-label="Categorias de eventos" style="margin:0 0 8px;font-size:0.95rem"><strong>Categorias:</strong> ${categoryLinks}</nav>
     <p style="margin:0 0 8px;font-size:0.95rem"><strong>Atalhos:</strong> <a href="${escapeHtml(DATE_PATHS.get('today') || '/eventos-hoje/')}" style="color:#0369a1">Eventos de hoje</a> · <a href="${escapeHtml(DATE_PATHS.get('weekend') || '/eventos/fim-de-semana/')}" style="color:#0369a1">Fim de semana</a> · <a href="${escapeHtml(DATE_PATHS.get('next-days') || '/eventos/proximos-7-dias/')}" style="color:#0369a1">Próximos 7 dias</a> · <a href="${escapeHtml(DATE_PATHS.get('all') || '/eventos/')}" style="color:#0369a1">Todos os eventos</a></p>
     <p style="margin:0 0 28px;font-size:0.95rem"><strong>Guias:</strong> ${guideLinks}</p>
@@ -617,9 +719,13 @@ function injectHomeContent(baseHtml, events) {
   // A home pré-renderizada substitui o fallback <noscript> genérico: manter os
   // dois criaria dois H1s e conteúdo duplicado no HTML inicial.
   let html = baseHtml.replace(/<noscript>[\s\S]*?<\/noscript>/, '');
-  const content = renderHomeContent(events);
-  const firstUpcoming = events.find((event) => isUpcomingDate(event, TODAY));
-  html = injectImagePreload(html, firstUpcoming?.thumbnail || null);
+  // O hero precisa ser o mesmo slide ativo do carrossel (destaques do fim de
+  // semana), não o primeiro evento futuro qualquer: o preload errado baixava
+  // uma imagem que nunca era o LCP.
+  const hero = selectWeekendHighlights(events)[0] ?? events.find((event) => isUpcomingDate(event, TODAY));
+  const content = renderHomeContent(events, hero);
+  html = injectImagePreload(html, hero?.thumbnail || null, HOME_HERO_SIZES);
+  html = injectModulePreload(html, ['HomePage', 'EventCard']);
 
   if (/<div id="root"><\/div>/.test(html)) {
     html = html.replace(/<div id="root"><\/div>/, `<div id="root">${content}</div>`);
@@ -871,6 +977,7 @@ function writeCollectionPage(baseHtml, page, events, options = {}) {
     /<meta\s+name="twitter:description"[^>]*>/i,
     `<meta name="twitter:description" content="${escapeHtml(page.description)}" />`,
   );
+  html = injectModulePreload(html, ['CollectionPage', 'EventCard']);
 
   const jsonLd = [
     `<script type="application/ld+json">${buildCollectionJsonLd(page, canonical, events)}</script>`,
@@ -1311,6 +1418,7 @@ function writeGuidePage(baseHtml, guide, events, imageUrl) {
     /<meta\s+name="twitter:description"[^>]*>/i,
     `<meta name="twitter:description" content="${escapeHtml(guide.description)}" />`,
   );
+  html = injectModulePreload(html, ['GuidePage', 'EventCard']);
 
   const jsonLd = [
     `<script type="application/ld+json">${buildGuideJsonLd(guide, canonical, imageUrl)}</script>`,

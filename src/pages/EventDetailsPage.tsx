@@ -11,7 +11,7 @@ import {
   Navigation,
   CalendarPlus,
 } from 'lucide-react';
-import { AdSlot, CategoryBadge, EventCard, Footer, ThemeToggle } from '../components';
+import { AdSlot, CategoryBadge, EventCard, EventImage, Footer, ThemeToggle } from '../components';
 import { CATEGORY_CONFIG } from '../types/event';
 import { usePageMeta } from '../hooks/usePageMeta';
 import { categoryPath, getCategoryPage } from '../utils/landingPages';
@@ -266,28 +266,21 @@ export function EventDetailsPage() {
           <div className="flex flex-col md:flex-row md:items-start">
             {/* Imagem lateral — moldura acompanha a proporção real do flyer (Opção B, sem corte) */}
             <div
+              data-event-image-frame
               className="relative w-full aspect-[3/4] md:w-[55%] flex-shrink-0 overflow-hidden bg-gradient-to-br from-sky-100 to-sky-50 dark:from-sky-900/40 dark:to-slate-900"
               style={{ aspectRatio: imageAspect }}
             >
-              <img
+              <EventImage
                 src={event.thumbnail || '/images/placeholder.svg'}
                 alt={`Imagem do evento ${event.title}`}
-                width={800}
-                height={1067}
-                loading="eager"
-                fetchPriority="high"
-                decoding="async"
+                priority
+                sizes="(min-width: 768px) 55vw, 100vw"
                 className="w-full h-full object-contain"
+                aspectRatio={imageAspect}
                 onLoad={(e) => {
                   const img = e.currentTarget;
                   if (img.naturalWidth && img.naturalHeight) {
                     setImageAspect(`${img.naturalWidth} / ${img.naturalHeight}`);
-                  }
-                }}
-                onError={(e) => {
-                  const target = e.target as HTMLImageElement;
-                  if (!target.src.endsWith('/images/placeholder.svg')) {
-                    target.src = '/images/placeholder.svg';
                   }
                 }}
               />

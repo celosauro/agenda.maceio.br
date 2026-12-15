@@ -1,6 +1,8 @@
 import { Link } from 'react-router-dom';
 import { AlertCircle } from 'lucide-react';
-import { Footer, ThemeToggle, Wordmark } from '../components';
+import { Footer } from '../components/Footer';
+import { ThemeToggle } from '../components/ThemeToggle';
+import { Wordmark } from '../components/Wordmark';
 import { usePageMeta } from '../hooks/usePageMeta';
 
 /**
