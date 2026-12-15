@@ -1,0 +1,252 @@
+# Publicação automática no Instagram
+
+Este guia descreve como os carrosséis gerados por `carousel:today` (Rola hoje) e
+`carousel:weekend` (Fim de semana) são validados, hospedados, aprovados e
+publicados pela API oficial (Instagram Login), além de como rodar cada passo
+manualmente. A configuração da conta Meta, do token e dos secrets está em
+[INSTAGRAM_META_SETUP.md](INSTAGRAM_META_SETUP.md).
+
+## Visão geral
+
+| | Rola hoje | Fim de semana |
+|---|---|---|
+| `manifest.kind` | `today` | `weekend` |
+| Gerador | `npm run carousel:today` | `npm run carousel:weekend` |
+| Saída local | `out/instagram/hoje/<data>` | `out/instagram/<sexta>` |
+| Workflow | `publish-today.yml` | `publish-weekend.yml` |
+| Cron (UTC) | `0 11 * * *` = 08:00 em Maceió | `0 12 * * 5` = sexta 09:00 em Maceió |
+| Hospedagem temporária | `public/social/today/<data>/` | `public/social/weekend/<sexta>/` |
+| Chave de idempotência | `today:<referenceDate>` | `weekend:<referenceDate>` |
+
+`America/Maceio` é UTC-3 o ano todo (sem horário de verão). Na sexta-feira rodam
+os dois: `today` às 08:00 e `weekend` às 09:00, com chaves diferentes. O cron do
+GitHub Actions pode atrasar alguns minutos em horários de pico.
+
+Os dois carrosséis são distintos: o diário cobre a janela de hoje (com a regra
+da madrugada), sem curadoria `destaque` e sem mesclar sessões; o semanal usa os
+destaques de sexta a domingo e mescla eventos multi-dia.
+
+## Pipeline
+
+```text
+Coleta (contínua, já existente)
+  fetch-instagram.yml (a cada 6h) + sync-profiles.yml (a cada 1h)
+  → src/data/instagram-events.json + public/images/instagram/ + curadoria em src/data/
+
+prepare — publish-instagram.yml (workflow_call, sem secrets)
+  1. carousel:today|weekend --date <data> --out <dir> --allow-empty
+  2. publish-instagram.mjs --dir <dir> --kind <kind> --dry-run --skip-url-check
+     (se a chave já está no estado → skip)
+  3. copia slide-*.jpg para public/social/<kind>/<data>/ e commita/pusha
+  4. espera o deploy do Pages: URLs públicas 200 + image/jpeg (até 15 min)
+  5. sobe artefato carousel-<kind>-<data>-a<run_attempt> e escreve o resumo
+     (slides, tamanho da legenda, legenda completa e links)
+
+publish — publish-instagram.yml (environment: instagram, revisor obrigatório)
+  1. aprovação humana em Actions → Review deployments → Approve
+  2. publish-instagram.mjs --approve
+     guardas → listRecentMedia → containers filhos (image_url + alt_text)
+     → CAROUSEL (children + caption) → status FINISHED → media_publish (1x)
+     → permalink → src/data/instagram-posts.json
+  3. record-instagram-publish.mjs reaplica o estado sobre o main atualizado
+  4. remove public/social/<kind>/<data>/ e push (Pages tira as imagens do ar)
+```
+
+- O job `prepare` não recebe token nem secrets do Instagram.
+- O job `publish` só existe quando `dry_run=false` e o `prepare` não pulou.
+- `media_publish` nunca é repetido automaticamente. Se a resposta falhar, o
+  publisher relista as mídias recentes: se a legenda já estiver publicada,
+  grava o estado com `"recovered": true` e não publica de novo; senão falha para
+  permitir nova tentativa.
+- Se o publish falhar antes de `media_publish`, as imagens ficam hospedadas e o
+  estado não muda; um novo run pode ser aprovado (containers antigos expiram em
+  24 h).
+- Os containers criados em `--stage`/`--approve` expiram em 24 h se não forem
+  publicados.
+
+## Aprovação e frescor
+
+O Environment `instagram` tem o revisor `celosauro` (`prevent_self_review:
+false`). Enquanto ninguém aprova, o post não é publicado; as imagens ficam em
+`public/social/` e o resumo do run mostra legenda e links para revisão.
+
+Se a aprovação sair tarde demais, o publisher ignora o post (exit 3), remove as
+imagens hospedadas e não publica:
+
+- `today`: só publica se `referenceDate` for o dia corrente em Maceió;
+- `weekend`: só publica se `window.end` (domingo) ainda não passou.
+
+## Comandos
+
+### Local (CLI)
+
+Usa `.env.local`/`.env` (`IG_ACCESS_TOKEN`, `IG_USER_ID`, `IG_API_VERSION`).
+`IG_PUBLISH_ENABLED` diferente de `true` bloqueia `--stage` e `--approve`.
+
+```bash
+# 1. Validação local, sem rede: arquivos, limites, estado e frescor
+npm run ig:publish -- --dir out/instagram/hoje/2026-12-15 --dry-run --skip-url-check
+
+# 2. Validação + URLs públicas (quando os slides já estão hospedados)
+npm run ig:publish -- --dir out/instagram/hoje/2026-12-15 --dry-run
+
+# 3. Cria os containers e para em FINISHED; NÃO publica (expiram em 24 h)
+npm run ig:publish -- --dir out/instagram/hoje/2026-12-15 --stage
+
+# 4. Publica de verdade, grava o estado e obtém o permalink
+npm run ig:publish -- --dir out/instagram/hoje/2026-12-15 --approve
+```
+
+Opções: `--dir DIR` (obrigatório), `--kind today|weekend` (confere o
+`manifest.kind`), `--base-url URL` (padrão `${SITE_URL}/social/<kind>/<data>/`),
+`--state-file ARQ` (padrão `src/data/instagram-posts.json`), `--report ARQ`,
+`--skip-url-check`, `--help`.
+
+Códigos de saída: `0` ok; `3` ignorado (já publicado, janela vencida, mídia
+duplicada ou publicação desativada); `1` erro.
+
+> O CLI local não commita o estado nem remove as imagens hospedadas. Depois de
+> um `--approve` manual, commite `src/data/instagram-posts.json` e remova
+> `public/social/<kind>/<data>/` (é o que o job `publish` faz no workflow).
+
+Preparar o estado do zero (não deve haver chaves de posts que não existem):
+
+```bash
+cat src/data/instagram-posts.json   # {} quando nada foi publicado
+```
+
+### Workflows no GitHub
+
+```bash
+# Teste sem publicar (só prepare): gera, valida e hospeda; não abre aprovação
+gh workflow run publish-today.yml -f dry_run=true
+gh workflow run publish-weekend.yml -f dry_run=true
+
+# Publicação real (o job publish para em "Waiting" até a aprovação)
+gh workflow run publish-today.yml
+gh workflow run publish-weekend.yml
+
+# Reprocessar uma data específica
+gh workflow run publish-today.yml -f date=2026-12-15
+gh workflow run publish-weekend.yml -f date=2026-12-18
+
+# Acompanhar
+gh run list --workflow=publish-today.yml --limit=5
+gh run watch <run-id>
+gh run view <run-id> --log-failed
+```
+
+A aprovação é feita na interface: **Actions → run → Review deployments →
+Approve**. O resumo do run (`prepare`) traz a contagem de slides, o tamanho da
+legenda, a legenda completa e as URLs públicas dos slides.
+
+### Geração manual dos carrosséis (sem publicar)
+
+```bash
+npm run carousel:today -- --dry-run
+npm run carousel:weekend -- --dry-run
+npm run carousel:today -- --date 2026-12-15 --out out/instagram/hoje/2026-12-15
+npm run carousel:weekend -- --date 2026-12-18 --out out/instagram/2026-12-18
+```
+
+`--allow-empty` faz o gerador sair 0 sem arquivos quando a janela não tem
+eventos (usado pelo workflow para pular o dia sem falhar). Sem a flag, o
+comportamento continua sendo sair 1 com a mensagem de janela vazia.
+
+### Estado e reprocessamento
+
+- `src/data/instagram-posts.json` guarda uma entrada por post publicado, com
+  chave `${kind}:${referenceDate}`.
+- Rodar de novo a mesma chave é ignorado (exit 3).
+- Para republicar de propósito: remova a chave do arquivo e rode o workflow
+  manualmente (o post antigo continua no Instagram).
+- Se `media_publish` funcionou mas o commit do estado falhou, a checagem de
+  mídias recentes com a mesma legenda (exata ou primeiros 80 caracteres em até
+  48 h) detecta o post no próximo `--approve`, grava a entrada com
+  `"recovered": true` e não publica de novo.
+
+## Primeira ativação
+
+1. Garanta que os workflows e scripts estão no `main` (workflows `schedule` e
+   `workflow_call` só rodam a partir do branch padrão).
+2. Teste sem publicar:
+   `gh workflow run publish-today.yml -f dry_run=true` e o equivalente do weekend.
+   O run deve terminar verde, com o carrossel hospedado e sem job `publish`.
+3. Publique um de cada com `gh workflow run ...`, aprove em **Review
+   deployments** e confira o `permalink` e a entrada em
+   `src/data/instagram-posts.json`.
+4. Ative o kill switch quando precisar parar: `IG_PUBLISH_ENABLED=false` nas
+   variables do Environment `instagram`. Para retomar, `true`.
+5. Os crons passam a rodar sozinhos: `today` todo dia às 08:00 e `weekend` às
+   sextas 09:00 (Maceió).
+
+## Exemplo real executado (15/12/2026)
+
+Teste de ponta a ponta com `out/instagram/hoje/2026-12-15`:
+
+| Passo | Resultado |
+|---|---|
+| `--dry-run --skip-url-check` | 3 slides 1080×1350, legenda 446 car., exit 0 |
+| Slides hospedados em `public/social/today/2026-12-15/` | URLs `200 image/jpeg` após ~2 min |
+| `--stage` | 3 containers filhos + `CAROUSEL` em `FINISHED`; nada publicado |
+| `--approve` | `mediaId 17910829719673947`, permalink <https://www.instagram.com/p/Dg-s6MgIBQt/> |
+| Estado | `today:2026-12-15` commitado em `src/data/instagram-posts.json` |
+| Limpeza | `public/social/today/2026-12-15/` removido; URLs passaram a `404` após o deploy |
+| Idempotência | novo `--dry-run`/`--approve` → exit 3 “Já publicado” |
+| Cota | 0/50 → 1/50 nas últimas 24 h |
+
+## Guardrails
+
+| Guarda | Regra |
+|---|---|
+| Estrutura | `manifest.kind` em `today`/`weekend`, `referenceDate` e `window` em `YYYY-MM-DD`, sem preview |
+| Slides | 3 a 10, JPEG, largura ≥ 320 px, proporção 4:5–1.91:1, ≤ 8 MB, tamanho igual ao manifest |
+| Legenda | `caption.txt` não vazio, ≤ 2.200 caracteres, usado sem reescrita |
+| Alt | todo slide presente em `alt-text.txt`, ≤ 1.000 caracteres, igual ao `manifest.alt` |
+| URLs | cada imagem pública responde `200` + `image/jpeg` antes das chamadas de escrita |
+| Janela vazia | `--allow-empty` faz o gerador sair 0 e o workflow pular sem aprovação |
+| Frescor | `today` só no próprio dia; `weekend` até o domingo da janela |
+| Duplicidade | chave no estado + mídia recente com a mesma legenda |
+| Kill switch | `IG_PUBLISH_ENABLED` diferente de `true` no Environment impede `--stage`/`--approve` |
+| Token | nunca vai em URL, log ou step summary; erros mostram `error_user_msg`/código |
+
+## Limitações conhecidas
+
+- **Histórico do Git**: as imagens são apagadas de `public/social/` depois de
+  publicar, mas os blobs continuam no histórico (~1–2 MB/dia no diário e alguns
+  MB por semana no semanal).
+- **Aprovação diária**: todo dia alguém precisa aprovar o `publish` do `Rola
+  hoje`; se ninguém aprovar no dia, o post é descartado (não sai atrasado).
+- **Token de 60 dias**: renovar com `npm run ig:token -- --refresh` e
+  `npm run ig:token -- --refresh --github --env instagram` (o token precisa ter
+  ao menos 24 h). Veja [INSTAGRAM_META_SETUP.md](INSTAGRAM_META_SETUP.md).
+- **Cota**: a conta atual tem 50 publicações por 24 h (dois posts por dia estão
+  bem abaixo).
+- **Dependência do Pages**: as imagens precisam estar públicas em
+  `https://agenda.maceio.br/social/...`; o workflow espera o deploy antes de
+  pedir aprovação.
+
+## Solução de problemas
+
+| Sintoma | Causa provável | Correção |
+|---|---|---|
+| `prepare` com `skip=true` / `reason=empty` | Nenhum evento na janela | Nada a fazer; o próximo dia/sexta tenta de novo |
+| `skip=true` / `reason=already-published` | Chave já está em `src/data/instagram-posts.json` | Para republicar, remova a chave conscientemente |
+| `publish` com exit 3 / `stale` | Aprovação tarde demais | As imagens são removidas; o post não sai |
+| `URL pública indisponível` | Deploy do Pages ainda não publicou ou a imagem não foi commitada | Confira o run do `Deploy to GitHub Pages` e `public/social/<kind>/<data>/` |
+| `Defina IG_ACCESS_TOKEN` | Secret ausente no Environment `instagram` | Cadastre os secrets (veja o guia da conta Meta) |
+| `Publicação desativada` | `IG_PUBLISH_ENABLED` ≠ `true` | Ajuste a variable no Environment `instagram` |
+| `Estado inválido em src/data/instagram-posts.json` | JSON corrompido | Restaure o arquivo do `main` |
+| `Container ... ERROR/EXPIRED` | Imagem rejeitada ou container expirado | Veja o erro da API no log; rode de novo |
+
+## Arquivos relacionados
+
+- `scripts/publish-instagram.mjs` — CLI e orquestração da publicação;
+- `scripts/lib/instagram-api.mjs` — chamadas à API (containers, status, publish);
+- `scripts/lib/instagram-publish.mjs` — validação, frescor, duplicatas e estado;
+- `scripts/record-instagram-publish.mjs` — aplica o relatório no estado;
+- `scripts/test-instagram-publish.mjs` — testes com `fetch` mockado;
+- `.github/workflows/publish-instagram.yml`, `publish-today.yml`,
+  `publish-weekend.yml`;
+- `src/data/instagram-posts.json` — estado publicado;
+- `docs/WEEKEND_CAROUSEL.md`, `docs/TODAY_CAROUSEL.md` — geração dos carrosséis.

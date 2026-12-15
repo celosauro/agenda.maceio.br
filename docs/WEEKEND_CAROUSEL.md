@@ -174,6 +174,22 @@ bloco por imagem, com o nome do arquivo e o texto alternativo correspondente.
 
 ## Publicação
 
+### Automática (fluxo padrão)
+
+O `publish-weekend.yml` roda toda sexta às 09:00 em Maceió (12:00 UTC): gera o
+carrossel com `npm run carousel:weekend`, valida com
+`publish-instagram.mjs --dry-run`, hospeda os slides em
+`public/social/weekend/<sexta>/`, espera a aprovação no Environment `instagram`
+e publica pela API oficial. Depois grava o estado em
+`src/data/instagram-posts.json` e remove os slides hospedados. Na sexta também
+roda o `Rola hoje` às 08:00 (`publish-today.yml`), com chave de idempotência
+própria.
+
+Fluxo completo, guardrails, estado e como reprocessar:
+[INSTAGRAM_PUBLISHING.md](INSTAGRAM_PUBLISHING.md).
+
+### Manual (quando precisar publicar na mão)
+
 1. Rode o script localmente.
 2. Suba as imagens de `out/instagram/<sexta>/` na ordem dos arquivos no Instagram.
 3. Copie o texto de `caption.txt`.
@@ -182,9 +198,6 @@ bloco por imagem, com o nome do arquivo e o texto alternativo correspondente.
    do nome do arquivo).
 5. Revise os créditos (`via @perfil`) e os direitos de uso dos flyers antes de
    publicar.
-
-Não há workflow automático: o carrossel é gerado sob demanda e o diretório
-`out/` fica fora do Git.
 
 As credenciais da API oficial de publicação (app Meta, token e secrets) estão em
 [INSTAGRAM_META_SETUP.md](INSTAGRAM_META_SETUP.md). O token é obtido e renovado

@@ -118,14 +118,27 @@ e as métricas da legenda.
 
 ## Publicação
 
+### Automática (fluxo padrão)
+
+O `publish-today.yml` roda todos os dias às 08:00 em Maceió (11:00 UTC): gera o
+carrossel com `npm run carousel:today`, valida com
+`publish-instagram.mjs --dry-run`, hospeda os slides em
+`public/social/today/<data>/`, espera a aprovação no Environment `instagram` e
+publica pela API oficial. Depois grava o estado em
+`src/data/instagram-posts.json` e remove os slides hospedados. Sem eventos no
+dia, o run é pulado sem falhar. Se a aprovação sair depois do dia, o post é
+descartado (não sai atrasado).
+
+Fluxo completo, guardrails, estado e como reprocessar:
+[INSTAGRAM_PUBLISHING.md](INSTAGRAM_PUBLISHING.md).
+
+### Manual (quando precisar publicar na mão)
+
 1. Rode o script localmente.
 2. Suba as imagens de `out/instagram/hoje/<data>/` na ordem dos arquivos.
 3. Copie o texto de `caption.txt`.
 4. Cole o alt text correspondente em cada imagem.
 5. Revise os créditos e os direitos de uso dos flyers antes de publicar.
-
-Não há workflow automático: o post é gerado sob demanda e `out/` fica fora do
-Git.
 
 ## Testes
 
