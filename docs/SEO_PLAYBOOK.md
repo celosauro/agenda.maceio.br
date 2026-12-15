@@ -102,7 +102,9 @@ O breadcrumb das páginas de evento e de coleção é
 3. Ao revisar um guia, atualize `updated` — a data aparece na página, no
    `dateModified` do JSON-LD `Article` e no `lastmod` do sitemap. O hub
    `/guias/` é uma `CollectionPage`; cada guia é um `Article` com
-   `BreadcrumbList`.
+   `BreadcrumbList`, e seu `lastmod` é a maior `updated` da coleção. Ao editar
+   as páginas institucionais em `public/`, atualize a data correspondente em
+   `src/data/static-pages.json`.
 4. Revisar CWV no PageSpeed Insights e no relatório do Search Console.
 5. Revisar títulos/descrições das 10 páginas com mais impressões e CTR baixo.
 6. Atualizar a lista de locais com 2+ eventos e conferir se as páginas de venue

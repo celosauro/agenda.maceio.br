@@ -42,7 +42,12 @@ vírgulas legíveis (`?categories=FESTIVAL,TEATRO`), sem `%2C`.
    próximos eventos com links;
 2. gera uma página por evento em `dist/evento/<slug>/index.html`;
 3. gera landing pages de datas, categorias e locais com 2+ eventos futuros;
-4. gera o `sitemap.xml` (somente URLs canônicas e eventos futuros);
+4. gera o `sitemap.xml` (somente URLs canônicas e eventos futuros). O
+   `lastmod` dos guias e do hub `/guias/` sai de `updated` em
+   `src/data/guides.json` (o hub usa a maior data da coleção), e o das páginas
+   institucionais sai de `src/data/static-pages.json` — atualize esse arquivo
+   ao editar `about.html`, `contact.html`, `terms.html` ou
+   `privacy-policy.html`. Nenhum deles usa a data do build;
 5. gera `ads.txt` quando `VITE_ADSENSE_CLIENT` está configurado.
 
 Eventos passados continuam acessíveis por links/backlinks, mas:

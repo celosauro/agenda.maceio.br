@@ -61,6 +61,11 @@ const LANDING_PAGES = JSON.parse(
 const GUIDES_DATA = JSON.parse(
   fs.readFileSync(path.join(ROOT, 'src/data/guides.json'), 'utf8'),
 );
+// Última alteração editorial de cada página estática de public/. O lastmod do
+// sitemap sai daqui, e não da data do build, para o Google confiar no valor.
+const STATIC_PAGE_LASTMOD = JSON.parse(
+  fs.readFileSync(path.join(ROOT, 'src/data/static-pages.json'), 'utf8'),
+);
 const CATEGORY_PATHS = new Map(
   LANDING_PAGES.categories.map((page) => [page.key, page.path]),
 );
@@ -1580,7 +1585,7 @@ function generateGuidePages(events, baseHtml, imageUrl) {
 
   entries.push({
     loc: hubCanonical,
-    lastmod: TODAY,
+    lastmod: hubUpdated,
     changefreq: 'weekly',
     priority: '0.7',
   });
@@ -1590,6 +1595,19 @@ function generateGuidePages(events, baseHtml, imageUrl) {
   }
 
   return entries;
+}
+
+function staticPageSitemapEntry(file, changefreq, priority) {
+  const lastmod = STATIC_PAGE_LASTMOD[file];
+  if (!lastmod) {
+    console.warn(`  ⚠️ static-pages.json sem data para ${file}: lastmod omitido no sitemap`);
+  }
+  return {
+    loc: `${SITE_URL}/${file}`,
+    ...(lastmod ? { lastmod } : {}),
+    changefreq,
+    priority,
+  };
 }
 
 function generateSitemap(events, landingPages = []) {
@@ -1608,15 +1626,10 @@ function generateSitemap(events, landingPages = []) {
       changefreq: 'weekly',
       priority: '0.8',
     })),
-    { loc: `${SITE_URL}/about.html`, lastmod: TODAY, changefreq: 'monthly', priority: '0.4' },
-    { loc: `${SITE_URL}/contact.html`, lastmod: TODAY, changefreq: 'monthly', priority: '0.4' },
-    { loc: `${SITE_URL}/terms.html`, lastmod: TODAY, changefreq: 'yearly', priority: '0.3' },
-    {
-      loc: `${SITE_URL}/privacy-policy.html`,
-      lastmod: TODAY,
-      changefreq: 'yearly',
-      priority: '0.3',
-    },
+    staticPageSitemapEntry('about.html', 'monthly', '0.4'),
+    staticPageSitemapEntry('contact.html', 'monthly', '0.4'),
+    staticPageSitemapEntry('terms.html', 'yearly', '0.3'),
+    staticPageSitemapEntry('privacy-policy.html', 'yearly', '0.3'),
   ];
 
   const body = entries

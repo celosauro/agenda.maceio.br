@@ -26,6 +26,13 @@ const TODAY = todayISO();
 const EVENT_BY_SLUG = new Map(
   buildEvents(ROOT).map((event) => [generateEventSlug(event.date, event.title), event]),
 );
+const GUIDES_DATA = JSON.parse(
+  fs.readFileSync(path.join(ROOT, 'src/data/guides.json'), 'utf8'),
+);
+const STATIC_PAGE_LASTMOD = JSON.parse(
+  fs.readFileSync(path.join(ROOT, 'src/data/static-pages.json'), 'utf8'),
+);
+const INSTITUTIONAL_PAGES = ['about.html', 'contact.html', 'terms.html', 'privacy-policy.html'];
 
 const errors = [];
 const warnings = [];
@@ -109,6 +116,7 @@ function main() {
   const sitemap = fs.readFileSync(sitemapPath, 'utf8');
   const blocks = extractUrlBlocks(sitemap);
   const urls = [];
+  const lastmodByUrl = new Map();
 
   if (blocks.length === 0) fail('sitemap.xml não tem nenhuma URL');
 
@@ -122,6 +130,7 @@ function main() {
     }
 
     urls.push(loc);
+    lastmodByUrl.set(loc, lastmod);
 
     if (!loc.startsWith(`${SITE_URL}/`)) {
       fail(`sitemap: URL fora de SITE_URL: ${loc}`);
@@ -244,6 +253,39 @@ function main() {
   const duplicates = urls.filter((url, index) => urls.indexOf(url) !== index);
   for (const duplicate of new Set(duplicates)) {
     fail(`sitemap: URL duplicada: ${duplicate}`);
+  }
+
+  // lastmod das páginas estáticas e do hub de guias precisa refletir a última
+  // alteração editorial, não a data do build: lastmod que muda em todo deploy
+  // é desconfiado pelo Google e contamina o sitemap inteiro.
+  for (const file of INSTITUTIONAL_PAGES) {
+    const expected = STATIC_PAGE_LASTMOD[file];
+    if (!expected) {
+      fail(`static-pages.json: falta data para ${file}`);
+      continue;
+    }
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(expected) || expected > TODAY) {
+      fail(`static-pages.json: data inválida ou futura para ${file}: ${expected}`);
+      continue;
+    }
+    const loc = `${SITE_URL}/${file}`;
+    if (lastmodByUrl.get(loc) !== expected) {
+      fail(
+        `sitemap: lastmod de ${loc} deveria ser ${expected} (static-pages.json), veio ${lastmodByUrl.get(loc) || 'ausente'}`,
+      );
+    }
+  }
+
+  const hubUrl = `${SITE_URL}/guias/`;
+  const hubExpected = GUIDES_DATA.guides
+    .map((guide) => guide.updated)
+    .filter(Boolean)
+    .sort()
+    .pop();
+  if (lastmodByUrl.get(hubUrl) !== hubExpected) {
+    fail(
+      `sitemap: lastmod do hub ${hubUrl} deveria ser ${hubExpected} (maior updated dos guias), veio ${lastmodByUrl.get(hubUrl) || 'ausente'}`,
+    );
   }
 
   // Páginas de eventos antigos continuam no dist para links/backlinks, mas
