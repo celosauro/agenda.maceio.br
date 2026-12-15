@@ -56,6 +56,16 @@ export default defineConfig(({ mode }) => {
   const ga4IdRaw = env.VITE_GA4_ID?.trim()
   const ga4Id = ga4IdRaw && /^G-[A-Z0-9]+$/i.test(ga4IdRaw) ? ga4IdRaw : undefined
 
+  // Data do build em America/Maceio. As páginas de coleção mostram "Atualizado
+  // em ..." e o HTML estático usa a mesma data; sem o define a SPA ficaria com
+  // uma data diferente (ou precisaria de outro fetch só para isso).
+  const buildDate = new Intl.DateTimeFormat('en-CA', {
+    timeZone: 'America/Maceio',
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+  }).format(new Date())
+
   if (mode === 'production' && !ga4Id) {
     console.warn(
       '\n[ga4] VITE_GA4_ID ausente ou inválido: nenhum snippet de medição será injetado.\n',
@@ -63,6 +73,9 @@ export default defineConfig(({ mode }) => {
   }
 
   return {
+    define: {
+      __BUILD_DATE__: JSON.stringify(buildDate),
+    },
     plugins: [
       react(),
       {

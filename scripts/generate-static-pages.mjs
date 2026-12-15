@@ -14,12 +14,15 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 import {
+  buildEventMetaDescription,
+  buildEventMetaTitle,
   buildEvents,
   CATEGORY_LABELS,
   escapeHtml,
   escapeXml,
   eventTime,
   formatDate,
+  formatMetaDate,
   generateEventSlug,
   hasMadrugadaExtension,
   isMadrugada,
@@ -56,7 +59,20 @@ const GUIDES_DATA = JSON.parse(
 const CATEGORY_PATHS = new Map(
   LANDING_PAGES.categories.map((page) => [page.key, page.path]),
 );
+const CATEGORY_PAGES = new Map(
+  LANDING_PAGES.categories.map((page) => [page.key, page]),
+);
 const DATE_PATHS = new Map(LANDING_PAGES.dates.map((page) => [page.key, page.path]));
+
+/**
+ * Rótulo de categoria usado em links internos e breadcrumbs. Sai de
+ * landing-pages.json para o link apontar para a mesma página com a âncora que
+ * descreve a intenção de busca ("Shows em Maceió", não "Show").
+ */
+function categoryLabel(key) {
+  const page = CATEGORY_PAGES.get(key);
+  return page?.shortLabel || page?.h1 || CATEGORY_LABELS[key] || key;
+}
 
 // Carrega .env antes de resolver SITE_URL: o build local e o CI devem usar a
 // mesma URL nos cards, no canonical e no sitemap.
@@ -165,7 +181,7 @@ function renderEventContent(
   image,
   { isPast = false, related = [], venuePath = null } = {},
 ) {
-  const category = CATEGORY_LABELS[event.category] || event.category;
+  const category = categoryLabel(event.category);
   const categoryPath = CATEGORY_PATHS.get(event.category) || '/eventos/';
   const venueName = eventVenueName(event);
   const locationHtml = venuePath
@@ -223,8 +239,8 @@ function renderEventContent(
       : '';
 
   return `<div style="max-width:900px;margin:0 auto;padding:32px 20px;font-family:system-ui,-apple-system,'Segoe UI',sans-serif;color:#0f172a;line-height:1.65">
-  <p style="margin:0 0 24px"><a href="/" style="color:#0369a1;text-decoration:none;font-weight:600">← Voltar para a agenda</a></p>
-  <p style="margin:0 0 8px;font-size:0.85rem;text-transform:uppercase;letter-spacing:0.04em;color:#0284c7;font-weight:700"><a href="${escapeHtml(categoryPath)}" style="color:#0284c7;text-decoration:none">${escapeHtml(category)}</a></p>
+  <p style="margin:0 0 20px"><a href="/" style="color:#0369a1;text-decoration:none;font-weight:600">← Voltar para a agenda</a></p>
+  <nav aria-label="Breadcrumb" style="margin:0 0 12px;font-size:0.85rem;color:#64748b"><a href="/" style="color:#0369a1;text-decoration:none">Eventos em Maceió</a> › <a href="${escapeHtml(categoryPath)}" style="color:#0369a1;text-decoration:none">${escapeHtml(category)}</a></nav>
   <h1 style="margin:0 0 16px;font-size:2rem;line-height:1.2">${escapeHtml(event.title)}</h1>
   ${pastNotice}
   <img src="${escapeHtml(image)}" alt="${escapeHtml(`Imagem do evento ${event.title}`)}" width="${imageWidth}" height="${imageHeight}" style="display:block;max-width:100%;height:auto;border-radius:16px;margin-bottom:24px" />
@@ -312,8 +328,9 @@ function buildEventJsonLd(event, canonical, share, venuePath = null) {
 }
 
 function buildBreadcrumbJsonLd(event, canonical) {
-  // Até existirem páginas de categoria (PR seguinte), o breadcrumb tem dois
-  // níveis canônicos: home > evento.
+  // Home > Categoria > Evento: a categoria é a página-âncora do termo de busca
+  // (ex.: /categorias/shows/ para "shows em Maceió") e precisa aparecer na
+  // trilha, não só o nome do evento.
   return JSON.stringify({
     '@context': 'https://schema.org',
     '@type': 'BreadcrumbList',
@@ -321,12 +338,18 @@ function buildBreadcrumbJsonLd(event, canonical) {
       {
         '@type': 'ListItem',
         position: 1,
-        name: 'Agenda Maceió',
+        name: 'Eventos em Maceió',
         item: `${SITE_URL}/`,
       },
       {
         '@type': 'ListItem',
         position: 2,
+        name: categoryLabel(event.category),
+        item: `${SITE_URL}${CATEGORY_PATHS.get(event.category) || '/eventos/'}`,
+      },
+      {
+        '@type': 'ListItem',
+        position: 3,
         name: event.title,
         item: canonical,
       },
@@ -373,8 +396,11 @@ async function generateEventPages(events, baseHtml) {
     // O GitHub Pages serve /evento/<slug>/ (diretório com index.html).
     // Canonical, sitemap e links internos precisam usar a mesma URL final.
     const canonical = `${SITE_URL}/evento/${slug}/`;
-    const title = `${event.title} — Agenda Maceió`;
-    const description = truncate(event.editorial || event.description);
+    const venueName = eventVenueName(event);
+    // Título e description levam cidade + data: é o que diferencia a página de
+    // um post genérico do Instagram e casa com "shows em Maceió <mês>".
+    const title = buildEventMetaTitle(event);
+    const description = buildEventMetaDescription(event, venueName);
     const share = await generateEventShareImage(event, { root: ROOT, siteUrl: SITE_URL });
     const time = eventTime(event);
     const shareAlt = truncate(
@@ -511,10 +537,10 @@ function renderHomeContent(events) {
   const upcoming = events.filter((event) => isUpcomingDate(event, TODAY));
   const highlights = upcoming.slice(0, 12);
 
-  const categoryLinks = Object.entries(CATEGORY_LABELS)
+  const categoryLinks = LANDING_PAGES.categories
     .map(
-      ([key, label]) =>
-        `<a href="${escapeHtml(CATEGORY_PATHS.get(key) || '/eventos/')}" style="color:#0369a1;text-decoration:none">${escapeHtml(label)}</a>`,
+      (page) =>
+        `<a href="${escapeHtml(page.path)}" style="color:#0369a1;text-decoration:none">${escapeHtml(page.shortLabel || page.h1)}</a>`,
     )
     .join(' · ');
 
@@ -546,7 +572,7 @@ function renderHomeContent(events) {
     <nav aria-label="Categorias de eventos" style="margin:0 0 8px;font-size:0.95rem"><strong>Categorias:</strong> ${categoryLinks}</nav>
     <p style="margin:0 0 8px;font-size:0.95rem"><strong>Atalhos:</strong> <a href="${escapeHtml(DATE_PATHS.get('today') || '/eventos-hoje/')}" style="color:#0369a1">Eventos de hoje</a> · <a href="${escapeHtml(DATE_PATHS.get('weekend') || '/eventos/fim-de-semana/')}" style="color:#0369a1">Fim de semana</a> · <a href="${escapeHtml(DATE_PATHS.get('next-days') || '/eventos/proximos-7-dias/')}" style="color:#0369a1">Próximos 7 dias</a> · <a href="${escapeHtml(DATE_PATHS.get('all') || '/eventos/')}" style="color:#0369a1">Todos os eventos</a></p>
     <p style="margin:0 0 28px;font-size:0.95rem"><strong>Guias:</strong> ${guideLinks}</p>
-    <h2 style="margin:0 0 8px;font-size:1.35rem">Próximos eventos</h2>
+    <h2 style="margin:0 0 8px;font-size:1.35rem">Próximos eventos em Maceió</h2>
     ${
       eventItems
         ? `<ul style="list-style:none;margin:0;padding:0">${eventItems}</ul>`
@@ -578,6 +604,8 @@ function buildHomeJsonLd(events) {
     description:
       'Agenda cultural de Maceió com shows, teatro, festivais, stand-up, exposições, cinema, dança e barzinhos.',
     inLanguage: 'pt-BR',
+    // A agenda é re-derivada a cada build (coleta diária do Instagram).
+    dateModified: TODAY,
     mainEntity: {
       '@type': 'ItemList',
       itemListElement: items,
@@ -657,6 +685,8 @@ function renderCollectionContent({
   instagram = null,
   danceLinks = [],
   relatedLinks = null,
+  listHeading = null,
+  updated = null,
 }) {
   const eventItems = events
     .map((event) => {
@@ -713,7 +743,7 @@ function renderCollectionContent({
     <a href="/" style="color:#0369a1;text-decoration:none;font-size:0.9rem">Ir para a home</a>
   </header>
   <main style="padding:32px 0">
-    <p style="margin:0 0 16px;font-size:0.9rem"><a href="/" style="color:#0369a1;text-decoration:none">Agenda Maceió</a> › ${escapeHtml(h1)}</p>
+    <p style="margin:0 0 16px;font-size:0.9rem"><a href="/" style="color:#0369a1;text-decoration:none">Eventos em Maceió</a> › ${escapeHtml(h1)}</p>
     <h1 style="margin:0 0 12px;font-size:2rem;line-height:1.2">${escapeHtml(h1)}</h1>
     <p style="margin:0 0 16px;max-width:780px;color:#475569">${escapeHtml(intro)}</p>
     ${address ? `<p style="margin:0 0 16px;color:#64748b;font-size:0.9rem">Endereço: ${escapeHtml(address)}</p>` : ''}
@@ -722,7 +752,8 @@ function renderCollectionContent({
     <nav aria-label="Datas" style="margin:0 0 10px;font-size:0.95rem"><strong>Datas:</strong> ${dateLinks}</nav>
     <nav aria-label="Categorias" style="margin:0 0 28px;font-size:0.95rem"><strong>Categorias:</strong> ${categoryLinks}</nav>
     ${danceNav}
-    <h2 style="margin:0 0 8px;font-size:1.35rem">${events.length} ${events.length === 1 ? 'evento encontrado' : 'eventos encontrados'}</h2>
+    <h2 style="margin:0 0 8px;font-size:1.35rem">${escapeHtml(listHeading || `${events.length} ${events.length === 1 ? 'evento encontrado' : 'eventos encontrados'}`)}</h2>
+    <p style="margin:0 0 16px;color:#64748b;font-size:0.9rem">${events.length} ${events.length === 1 ? 'evento encontrado' : 'eventos encontrados'}${updated ? ` · Agenda atualizada em <time datetime="${escapeHtml(updated)}">${escapeHtml(formatMetaDate(updated))}</time>` : ''}</p>
     ${
       eventItems
         ? `<ul style="list-style:none;margin:0;padding:0">${eventItems}</ul>`
@@ -743,6 +774,8 @@ function buildCollectionJsonLd(page, canonical, events) {
     description: page.description,
     url: canonical,
     inLanguage: 'pt-BR',
+    // Recalculado a cada build: a lista de eventos da página muda com a coleta.
+    dateModified: TODAY,
     mainEntity: {
       '@type': 'ItemList',
       itemListElement: events.map((event, index) => ({
@@ -763,7 +796,7 @@ function buildPageBreadcrumbJsonLd(name, canonical) {
       {
         '@type': 'ListItem',
         position: 1,
-        name: 'Agenda Maceió',
+        name: 'Eventos em Maceió',
         item: `${SITE_URL}/`,
       },
       {
@@ -786,6 +819,8 @@ function writeCollectionPage(baseHtml, page, events, options = {}) {
     instagram: options.instagram,
     danceLinks: options.danceLinks,
     relatedLinks: options.relatedLinks,
+    listHeading: page.listHeading,
+    updated: TODAY,
   });
 
   let html = baseHtml;
@@ -1197,11 +1232,13 @@ function buildGuideJsonLd(guide, canonical, imageUrl) {
     image: imageUrl,
     author: {
       '@type': 'Organization',
+      '@id': `${SITE_URL}/#organization`,
       name: 'Agenda Maceió',
       url: `${SITE_URL}/`,
     },
     publisher: {
       '@type': 'Organization',
+      '@id': `${SITE_URL}/#organization`,
       name: 'Agenda Maceió',
       logo: { '@type': 'ImageObject', url: `${SITE_URL}/logo.svg` },
     },
@@ -1388,6 +1425,15 @@ function generateGuidePages(events, baseHtml, imageUrl) {
     `<meta name="twitter:description" content="${escapeHtml(GUIDES_DATA.hub.description)}" />`,
   );
 
+  // O hub só muda quando um guia muda: usa a revisão mais recente da coleção,
+  // não a data do build.
+  const hubUpdated =
+    GUIDES_DATA.guides
+      .map((guide) => guide.updated)
+      .filter(Boolean)
+      .sort()
+      .pop() ?? TODAY;
+
   const hubJsonLd = [
     `<script type="application/ld+json">${JSON.stringify({
       '@context': 'https://schema.org',
@@ -1396,6 +1442,7 @@ function generateGuidePages(events, baseHtml, imageUrl) {
       description: GUIDES_DATA.hub.description,
       url: hubCanonical,
       inLanguage: 'pt-BR',
+      dateModified: hubUpdated,
       mainEntity: {
         '@type': 'ItemList',
         itemListElement: GUIDES_DATA.guides.map((guide, index) => ({

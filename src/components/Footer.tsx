@@ -5,8 +5,9 @@ import { CATEGORY_CONFIG, type EventCategory } from '../types/event';
 import { useReducedMotion } from '../hooks/useReducedMotion';
 import { useConsent } from '../context/consent';
 import { openFeedback } from '../utils/feedback';
-import { categoryPath, datePath } from '../utils/landingPages';
+import { categoryPath, datePath, getCategoryPage } from '../utils/landingPages';
 import { homeShareImageUrl, shareEvent } from '../utils/share';
+import { HOME_SHARE_TITLE } from '../utils/siteMeta';
 
 interface FooterProps {
   /** Mostra o atalho "Voltar para a agenda" no topo (páginas internas). */
@@ -23,7 +24,7 @@ interface FooterProps {
 
 const EXPLORE_LINKS = [
   { label: 'Início', to: '/' },
-  { label: 'Todos os eventos', to: datePath('all') },
+  { label: 'Eventos em Maceió', to: datePath('all') },
   { label: 'Eventos de hoje', to: datePath('today') },
   { label: 'Fim de semana', to: datePath('weekend') },
   { label: 'Próximos 7 dias', to: datePath('next-days') },
@@ -31,8 +32,11 @@ const EXPLORE_LINKS = [
 ] as const;
 
 // Categorias saem do enum central: incluir uma nova no tipo já a publica aqui.
+// O rótulo vem de landing-pages.json (curto, ex.: "Shows"): repetir "em Maceió"
+// em cada item deixaria a lista do rodapé repetitiva — a cidade já está no H1,
+// no title e na âncora "Eventos em Maceió".
 const CATEGORY_LINKS = (Object.keys(CATEGORY_CONFIG) as EventCategory[]).map((value) => ({
-  label: CATEGORY_CONFIG[value].label,
+  label: getCategoryPage(value)?.shortLabel ?? CATEGORY_CONFIG[value].label,
   to: categoryPath(value),
 }));
 
@@ -67,7 +71,7 @@ export function Footer({ backLink = false, mobileBar = 'lg', shareAgenda = false
 
   const handleShareAgenda = () => {
     void shareEvent({
-      title: 'Agenda Maceió - Eventos, Shows e Cultura',
+      title: HOME_SHARE_TITLE,
       url: `${window.location.origin}/`,
       imageUrl: homeShareImageUrl(),
       text: 'Confira a agenda cultural de Maceió:',

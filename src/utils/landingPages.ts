@@ -10,6 +10,8 @@ export interface LandingPageCopy {
   title: string;
   description: string;
   intro: string;
+  /** Título da lista de eventos (H2) quando difere do H1 da página. */
+  listHeading?: string;
 }
 
 export const LANDING_PAGES = landingPages as {

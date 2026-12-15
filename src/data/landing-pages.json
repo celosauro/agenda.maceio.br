@@ -4,100 +4,122 @@
       "key": "SHOW",
       "slug": "shows",
       "path": "/categorias/shows/",
+      "shortLabel": "Shows",
       "h1": "Shows em Maceió",
       "title": "Shows em Maceió: agenda e próximos shows — Agenda Maceió",
       "description": "Agenda de shows e música ao vivo em Maceió: veja datas, locais, horários e como chegar aos próximos shows.",
-      "intro": "Shows, música ao vivo e apresentações na capital alagoana. Confira a agenda atualizada, os locais e as informações de cada evento."
+      "intro": "Shows, música ao vivo e apresentações na capital alagoana. Confira a agenda atualizada, os locais e as informações de cada evento.",
+      "listHeading": "Próximos shows em Maceió"
     },
     {
       "key": "SAMBA",
       "slug": "samba",
       "path": "/categorias/samba/",
+      "shortLabel": "Samba",
       "h1": "Samba em Maceió",
       "title": "Samba em Maceió: rodas e shows — Agenda Maceió",
       "description": "Rodas de samba, sambas de roda e shows de samba em Maceió: veja datas, locais, horários e como chegar.",
-      "intro": "O samba de Maceió em um só lugar: rodas, noites de samba e apresentações ao vivo. Confira a agenda atualizada e programe-se."
+      "intro": "O samba de Maceió em um só lugar: rodas, noites de samba e apresentações ao vivo. Confira a agenda atualizada e programe-se.",
+      "listHeading": "Próximas rodas de samba em Maceió"
     },
     {
       "key": "PAGODE",
       "slug": "pagode",
       "path": "/categorias/pagode/",
+      "shortLabel": "Pagode",
       "h1": "Pagode em Maceió",
       "title": "Pagode em Maceió: agenda de shows — Agenda Maceió",
       "description": "Shows e noites de pagode em Maceió: veja a agenda, os locais, horários e como chegar.",
-      "intro": "Pagode na capital alagoana: rodas, shows e noites de resenha reunidos na agenda. Veja o que está confirmado e programe-se."
+      "intro": "Pagode na capital alagoana: rodas, shows e noites de resenha reunidos na agenda. Veja o que está confirmado e programe-se.",
+      "listHeading": "Próximos pagodes em Maceió"
     },
     {
       "key": "FORRO",
       "slug": "forro",
       "path": "/categorias/forro/",
+      "shortLabel": "Forró",
       "h1": "Forró em Maceió",
       "title": "Forró em Maceió: shows e agenda — Agenda Maceió",
       "description": "Shows e noites de forró em Maceió: datas, locais, horários e informações de cada evento.",
-      "intro": "Forró em Maceió: shows, forrozões e noites de forró reunidos na agenda. Confira o que está confirmado e programe-se."
+      "intro": "Forró em Maceió: shows, forrozões e noites de forró reunidos na agenda. Confira o que está confirmado e programe-se.",
+      "listHeading": "Próximos forrós em Maceió"
     },
     {
       "key": "TEATRO",
       "slug": "teatro",
       "path": "/categorias/teatro/",
+      "shortLabel": "Teatro",
       "h1": "Teatro em Maceió",
       "title": "Teatro em Maceió: peças e programação — Agenda Maceió",
       "description": "Peças, espetáculos e programação de teatro em Maceió. Veja datas, horários, locais e como chegar.",
-      "intro": "A programação de teatro de Maceió reunida em um só lugar. Encontre espetáculos, sessões e espaços culturais da cidade."
+      "intro": "A programação de teatro de Maceió reunida em um só lugar. Encontre espetáculos, sessões e espaços culturais da cidade.",
+      "listHeading": "Peças de teatro em cartaz em Maceió"
     },
     {
       "key": "FESTIVAL",
       "slug": "festivais",
       "path": "/categorias/festivais/",
+      "shortLabel": "Festivais",
       "h1": "Festivais em Maceió",
       "title": "Festivais em Maceió: agenda cultural — Agenda Maceió",
       "description": "Festivais de música, cultura e gastronomia em Maceió. Confira a agenda, datas e locais.",
-      "intro": "Festivais e eventos culturais que movimentam Maceió ao longo do ano. Veja o que está confirmado e programe-se."
+      "intro": "Festivais e eventos culturais que movimentam Maceió ao longo do ano. Veja o que está confirmado e programe-se.",
+      "listHeading": "Próximos festivais em Maceió"
     },
     {
       "key": "STANDUP",
       "slug": "stand-up",
       "path": "/categorias/stand-up/",
+      "shortLabel": "Stand-up",
       "h1": "Stand-up em Maceió",
       "title": "Stand-up em Maceió: agenda de comédia — Agenda Maceió",
       "description": "Shows de stand-up comedy em Maceió: veja datas, comediantes, locais e como garantir seu lugar.",
-      "intro": "Comédia ao vivo em Maceió: shows de stand-up, apresentações e convidados especiais. Confira a agenda."
+      "intro": "Comédia ao vivo em Maceió: shows de stand-up, apresentações e convidados especiais. Confira a agenda.",
+      "listHeading": "Próximos shows de stand-up em Maceió"
     },
     {
       "key": "EXPOSICAO",
       "slug": "exposicoes",
       "path": "/categorias/exposicoes/",
+      "shortLabel": "Exposições",
       "h1": "Exposições em Maceió",
       "title": "Exposições em Maceió: arte e cultura — Agenda Maceió",
       "description": "Exposições de arte, fotografia e cultura em Maceió. Veja espaços, datas e horários de visitação.",
-      "intro": "Arte, fotografia e cultura em cartaz nos espaços de Maceió. Descubra as exposições abertas e os horários de visitação."
+      "intro": "Arte, fotografia e cultura em cartaz nos espaços de Maceió. Descubra as exposições abertas e os horários de visitação.",
+      "listHeading": "Exposições em cartaz em Maceió"
     },
     {
       "key": "CINEMA",
       "slug": "cinema",
       "path": "/categorias/cinema/",
+      "shortLabel": "Cinema",
       "h1": "Cinema em Maceió",
       "title": "Cinema em Maceió: sessões e programação — Agenda Maceió",
       "description": "Sessões de cinema, mostras e cineclubes em Maceió. Confira a programação e os locais.",
-      "intro": "Mostras, cineclubes e sessões especiais em Maceió. Veja a programação e escolha o próximo filme."
+      "intro": "Mostras, cineclubes e sessões especiais em Maceió. Veja a programação e escolha o próximo filme.",
+      "listHeading": "Sessões e mostras de cinema em Maceió"
     },
     {
       "key": "DANCA",
       "slug": "danca",
       "path": "/categorias/danca/",
+      "shortLabel": "Dança",
       "h1": "Dança em Maceió",
       "title": "Dança em Maceió: espetáculos e agenda — Agenda Maceió",
       "description": "Espetáculos de dança, apresentações e aulas abertas em Maceió. Veja datas e locais.",
-      "intro": "Dança em cena em Maceió: espetáculos, apresentações e encontros da cena local. Confira a agenda."
+      "intro": "Dança em cena em Maceió: espetáculos, apresentações e encontros da cena local. Confira a agenda.",
+      "listHeading": "Espetáculos e aulas de dança em Maceió"
     },
     {
       "key": "BARZINHO",
       "slug": "barzinhos",
       "path": "/categorias/barzinhos/",
+      "shortLabel": "Barzinhos",
       "h1": "Barzinhos em Maceió com música ao vivo",
       "title": "Barzinhos em Maceió: música ao vivo e agenda — Agenda Maceió",
       "description": "Barzinhos de Maceió com música ao vivo, pagode, forró e DJs. Veja a agenda da noite e os locais.",
-      "intro": "A noite de Maceió começa aqui: barzinhos, pubs e casas com música ao vivo, pagode, forró e DJs. Confira a agenda."
+      "intro": "A noite de Maceió começa aqui: barzinhos, pubs e casas com música ao vivo, pagode, forró e DJs. Confira a agenda.",
+      "listHeading": "Barzinhos com música ao vivo em Maceió"
     }
   ],
   "dates": [
@@ -139,7 +161,8 @@
       "h1": "Todos os eventos em Maceió",
       "title": "Eventos em Maceió: agenda completa — Agenda Maceió",
       "description": "Agenda completa de eventos em Maceió: shows, teatro, festivais, stand-up, exposições, cinema, dança e barzinhos.",
-      "intro": "A agenda cultural de Maceió reunida em um só lugar. Veja todos os próximos eventos e encontre o que fazer na cidade."
+      "intro": "A agenda cultural de Maceió reunida em um só lugar. Veja todos os próximos eventos e encontre o que fazer na cidade.",
+      "listHeading": "Agenda completa de eventos em Maceió"
     }
   ]
 }

@@ -617,7 +617,7 @@ test('navegação SPA atualiza title/canonical e mostra links internos no detalh
   await page.waitForURL(/\/evento\//);
   await expect(page.locator('#detalhe-evento')).toBeVisible();
 
-  await expect(page).toHaveTitle(/— Agenda Maceió/);
+  await expect(page).toHaveTitle(/Maceió.*\| Agenda Maceió$/);
   await expect(page.locator('link[rel="canonical"]')).toHaveAttribute(
     'href',
     /\/evento\/[^/]+\/$/,
@@ -729,6 +729,7 @@ test('rodapé: landmarks, categoria e volta ao topo', async ({ page }) => {
   await expect(footer.getByRole('heading', { level: 2, name: 'Categorias' })).toBeVisible();
 
   // Cada categoria aponta para uma landing page estática, não para query string.
+  // O rótulo é curto ("Teatro"), sem repetir "em Maceió" a cada item da lista.
   await footer.getByRole('link', { name: 'Teatro', exact: true }).click();
   await expect(page).toHaveURL(/\/categorias\/teatro\/$/);
   await expect(page.getByRole('heading', { name: 'Teatro em Maceió' })).toBeVisible();
@@ -868,7 +869,9 @@ test('rodapé compartilhado: aparece também no detalhe e no 404', async ({ page
   await expect(detailFooter.getByRole('link', { name: /Voltar para a agenda/ })).toBeVisible();
 
   await page.goto('/rota-que-nao-existe');
-  await expect(page.getByRole('contentinfo').getByRole('link', { name: 'Cinema', exact: true })).toBeVisible();
+  await expect(
+    page.getByRole('contentinfo').getByRole('link', { name: 'Cinema', exact: true }),
+  ).toBeVisible();
 });
 
 test('banner de cookies: recusar, revisar e salvar preferências', async ({ page }) => {

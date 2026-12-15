@@ -14,7 +14,8 @@ import {
 import { AdSlot, CategoryBadge, EventCard, Footer, ThemeToggle } from '../components';
 import { CATEGORY_CONFIG } from '../types/event';
 import { usePageMeta } from '../hooks/usePageMeta';
-import { categoryPath } from '../utils/landingPages';
+import { categoryPath, getCategoryPage } from '../utils/landingPages';
+import { buildEventMetaDescription, buildEventMetaTitle } from '../utils/eventMeta';
 import { DANCE_FORMAT_LABELS, danceStylePath, getDanceStyle } from '../utils/danceStyles';
 import {
   venueNameForEvent,
@@ -82,11 +83,13 @@ export function EventDetailsPage() {
   }, []);
 
   const metaDescription = event
-    ? (event.editorial || event.description).replace(/\s+/g, ' ').trim().slice(0, 160)
+    ? buildEventMetaDescription(event, venueLabel)
     : 'O evento que você procura não existe ou foi removido da Agenda Maceió.';
 
   usePageMeta({
-    title: event ? `${event.title} — Agenda Maceió` : 'Evento não encontrado — Agenda Maceió',
+    title: event
+      ? buildEventMetaTitle(event)
+      : 'Evento não encontrado — Agenda Maceió',
     description: metaDescription,
     canonical: event && eventSlug ? `${window.location.origin}/evento/${eventSlug}/` : undefined,
     image: event && eventSlug ? eventShareImageUrl(eventSlug) : undefined,
@@ -222,7 +225,7 @@ export function EventDetailsPage() {
           <ol className="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-gray-500 dark:text-slate-400">
             <li>
               <Link to="/" className="hover:text-sky-600 hover:underline dark:hover:text-sky-400">
-                Agenda Maceió
+                Eventos em Maceió
               </Link>
             </li>
             <li aria-hidden="true">›</li>
@@ -231,7 +234,8 @@ export function EventDetailsPage() {
                 to={categoryPath(event.category)}
                 className="hover:text-sky-600 hover:underline dark:hover:text-sky-400"
               >
-                {CATEGORY_CONFIG[event.category].label}
+                {getCategoryPage(event.category)?.shortLabel ??
+                  CATEGORY_CONFIG[event.category].label}
               </Link>
             </li>
             {primaryDanceStyle && (

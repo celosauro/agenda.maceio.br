@@ -4,7 +4,11 @@ import test from 'node:test';
 import { fileURLToPath } from 'node:url';
 
 import { createServer } from 'vite';
-import { buildEvents } from './lib/events.mjs';
+import {
+  buildEventMetaDescription,
+  buildEventMetaTitle,
+  buildEvents,
+} from './lib/events.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 
@@ -64,4 +68,40 @@ test('SPA e gerador estático usam a mesma lista normalizada de eventos', async 
     comparableStaticEvents,
     'campos normalizados dos eventos divergem',
   );
+});
+
+test('SPA e gerador estático montam o mesmo title/description de evento', async () => {
+  const server = await createServer({
+    root: ROOT,
+    appType: 'custom',
+    server: { middlewareMode: true },
+    optimizeDeps: { noDiscovery: true },
+  });
+
+  try {
+    const spaMeta = await server.ssrLoadModule('/src/utils/eventMeta.ts');
+    const spaEvents = (await server.ssrLoadModule('/src/data/allEvents.ts')).allEvents;
+    const staticEvents = buildEvents(ROOT);
+
+    assert.equal(spaEvents.length, staticEvents.length);
+
+    for (let index = 0; index < spaEvents.length; index += 1) {
+      const spaEvent = spaEvents[index];
+      const staticEvent = staticEvents[index];
+      const label = `${spaEvent.id} (${spaEvent.title})`;
+
+      assert.equal(
+        spaMeta.buildEventMetaTitle(spaEvent),
+        buildEventMetaTitle(staticEvent),
+        `title diverge em ${label}`,
+      );
+      assert.equal(
+        spaMeta.buildEventMetaDescription(spaEvent, 'Um Local de Teste'),
+        buildEventMetaDescription(staticEvent, 'Um Local de Teste'),
+        `description diverge em ${label}`,
+      );
+    }
+  } finally {
+    await server.close();
+  }
 });

@@ -5,9 +5,9 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
 
     <!-- Meta Tags Básicas -->
-    <title>Agenda Maceió - Eventos, Shows e Cultura</title>
-    <meta name="description" content="Descubra os melhores eventos de Maceió: shows, teatro, festivais, stand-up, exposições e muito mais na capital alagoana." />
-    <meta name="keywords" content="eventos maceió, shows maceió, teatro maceió, festivais alagoas, agenda cultural, entretenimento maceió, stand-up maceió, cultura alagoana" />
+    <title>Eventos em Maceió: shows e agenda cultural | Agenda Maceió</title>
+    <meta name="description" content="Agenda de eventos e shows em Maceió: programação atualizada com datas, locais e horários de teatro, festivais, stand-up, exposições e barzinhos." />
+    <meta name="keywords" content="eventos maceió, shows maceió, agenda cultural maceió, o que fazer em maceió, teatro maceió, festivais alagoas, entretenimento maceió, stand-up maceió, cultura alagoana" />
     <meta name="author" content="Agenda Maceió" />
     <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1" />
     <link rel="canonical" href="https://agenda.maceio.br/" />
@@ -54,8 +54,8 @@
     <!-- Open Graph / Facebook -->
     <meta property="og:type" content="website" />
     <meta property="og:url" content="https://agenda.maceio.br/" />
-    <meta property="og:title" content="Agenda Maceió - Eventos, Shows e Cultura" />
-    <meta property="og:description" content="Descubra os melhores eventos de Maceió: shows, teatro, festivais, stand-up, exposições e muito mais." />
+    <meta property="og:title" content="Eventos em Maceió: shows e agenda cultural | Agenda Maceió" />
+    <meta property="og:description" content="Agenda de eventos e shows em Maceió: programação atualizada com datas, locais e horários de teatro, festivais, stand-up, exposições e barzinhos." />
     <meta property="og:image" content="https://agenda.maceio.br/og-image.png" />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="1200" />
@@ -66,8 +66,8 @@
 
     <!-- Twitter Cards -->
     <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:title" content="Agenda Maceió - Eventos, Shows e Cultura" />
-    <meta name="twitter:description" content="Descubra os melhores eventos de Maceió: shows, teatro, festivais, stand-up, exposições e muito mais." />
+    <meta name="twitter:title" content="Eventos em Maceió: shows e agenda cultural | Agenda Maceió" />
+    <meta name="twitter:description" content="Agenda de eventos e shows em Maceió: programação atualizada com datas, locais e horários de teatro, festivais, stand-up, exposições e barzinhos." />
     <meta name="twitter:image" content="https://agenda.maceio.br/og-image.png" />
     <meta name="twitter:image:alt" content="Agenda Maceió — eventos, shows e cultura na capital alagoana" />
 
@@ -76,10 +76,17 @@
     {
       "@context": "https://schema.org",
       "@type": "WebSite",
+      "@id": "https://agenda.maceio.br/#website",
       "name": "Agenda Maceió",
-      "url": "https://agenda.maceio.br",
-      "description": "Descubra os melhores eventos de Maceió: shows, teatro, festivais, stand-up, exposições e cultura na capital alagoana.",
-      "inLanguage": "pt-BR"
+      "url": "https://agenda.maceio.br/",
+      "description": "Agenda de eventos e shows em Maceió: programação de teatro, festivais, stand-up, exposições, cinema, dança e barzinhos na capital alagoana.",
+      "inLanguage": "pt-BR",
+      "publisher": { "@id": "https://agenda.maceio.br/#organization" },
+      "potentialAction": {
+        "@type": "SearchAction",
+        "target": "https://agenda.maceio.br/?search={search_term_string}",
+        "query-input": "required name=search_term_string"
+      }
     }
     </script>
 
@@ -88,9 +95,30 @@
     {
       "@context": "https://schema.org",
       "@type": "Organization",
+      "@id": "https://agenda.maceio.br/#organization",
       "name": "Agenda Maceió",
-      "url": "https://agenda.maceio.br",
-      "logo": "https://agenda.maceio.br/logo.svg"
+      "url": "https://agenda.maceio.br/",
+      "description": "Agenda cultural independente de Maceió, com curadoria de eventos e shows da capital alagoana.",
+      "email": "contato@agenda.maceio.br",
+      "logo": {
+        "@type": "ImageObject",
+        "url": "https://agenda.maceio.br/logo.svg"
+      },
+      "areaServed": {
+        "@type": "City",
+        "name": "Maceió",
+        "containedInPlace": { "@type": "State", "name": "Alagoas" }
+      },
+      "knowsLanguage": "pt-BR",
+      "publishingPrinciples": "https://agenda.maceio.br/about.html",
+      "contactPoint": [
+        {
+          "@type": "ContactPoint",
+          "contactType": "customer support",
+          "email": "contato@agenda.maceio.br",
+          "availableLanguage": ["Portuguese"]
+        }
+      ]
     }
     </script>
 
@@ -112,8 +140,8 @@
     <!-- Fallback para crawlers que não executam JavaScript -->
     <noscript>
       <div style="max-width: 800px; margin: 0 auto; padding: 2rem; font-family: sans-serif;">
-        <h1>Agenda Maceió - Eventos, Shows e Cultura</h1>
-        <p>Descubra os melhores eventos de entretenimento e cultura de Maceió, capital de Alagoas. Encontre shows, peças de teatro, festivais, stand-up comedy, exposições de arte, cinema, dança e muito mais.</p>
+        <h1>Eventos em Maceió: shows e agenda cultural</h1>
+        <p>Agenda de eventos e shows em Maceió, capital de Alagoas, com datas, locais e horários de teatro, festivais, stand-up, exposições, cinema, dança e barzinhos.</p>
         <h2>Categorias de Eventos</h2>
         <ul>
           <li>Shows e Música ao Vivo</li>

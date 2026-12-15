@@ -79,9 +79,11 @@ bucket depois que acontecem.
 
 Home:
 
-- `WebSite` + `Organization`;
-- `CollectionPage` + `ItemList` com os próximos eventos;
-- title/description/canonical/OG/Twitter próprios.
+- title `Eventos em Maceió: shows e agenda cultural | Agenda Maceió`;
+- `WebSite` + `Organization` (com `@id`, `areaServed`, `contactPoint` e
+  `publishingPrinciples` apontando para `/about.html`);
+- `CollectionPage` + `ItemList` com os próximos eventos e `dateModified`;
+- description/canonical/OG/Twitter próprios.
 
 > `WebApplication` foi removido da home: o site é uma agenda/coleção de eventos,
 > não um software app. Isso elimina o rich result “Software App” e o aviso
@@ -89,16 +91,22 @@ Home:
 
 Evento:
 
-- title, description, canonical, OG e Twitter próprios;
+- title no formato `[Evento] em Maceió — [dia] de [mês] | Agenda Maceió`
+  (`buildEventMetaTitle`);
+- description de até 160 caracteres com data, local e resumo
+  (`buildEventMetaDescription`);
+- canonical, OG e Twitter próprios;
 - `Event` com `PostalAddress`, `startDate`, `eventStatus`,
   `eventAttendanceMode`, `image` e `offers` somente quando o preço é conhecido;
-- `BreadcrumbList`;
+- `BreadcrumbList` de três níveis: Home > Categoria > Evento;
 - `WebApplication` não é usado em nenhuma página do site.
 
 Landing pages:
 
 - title/description/canonical/OG próprios;
-- `CollectionPage` + `ItemList` + `BreadcrumbList`;
+- `CollectionPage` + `ItemList` + `BreadcrumbList`, com `dateModified`;
+- H2 da lista (`listHeading`) e “Agenda atualizada em …” com a data do build em
+  `America/Maceio`;
 - HTML pré-renderizado com H1, introdução e lista de eventos.
 
 ### Imagens
@@ -290,6 +298,15 @@ Validar:
 
 1. **`srcset`/WebP/AVIF:** hoje há uma versão JPEG otimizada por imagem; gerar
    variantes 400/800/1200 e usar `<picture>` reduziria ainda mais o mobile.
+   Medição de 15/12/2026 (mediana de 3 execuções): o gate `npm run lighthouse`
+   já falhava no `HEAD` — performance 0,72, LCP 7,1 s — e a fase 1 ficou em
+   0,69/7,9 s, com o mesmo `preload` e 60 KB a menos no total. O relatório aponta
+   o LCP no carrossel, entregando JPEG de 800×1067 para um slot de ~204×271 px:
+   1,2 MB de economia possível com `srcset` e 426 KB com WebP/AVIF.
+   Há também um erro de alvo no `preload`: `injectHomeContent` pré-carrega o
+   `thumbnail` do primeiro evento futuro, mas o hero mostra os destaques do fim
+   de semana (outra imagem), então a imagem do LCP só é descoberta depois do JS.
+   É o próximo trabalho de performance; não foi incluído na fase 1 de SEO.
 2. **Carrossel:** os clones triplicam o DOM; virtualizar evita carregar imagens
    fora da dobra.
 3. **Cobertura editorial:** nem todos os eventos têm título/nota próprios;
@@ -299,3 +316,11 @@ Validar:
 5. **Backlinks locais:** produtores, casas e imprensa ainda são o maior vetor de
    autoridade.
 6. **`www`:** resolver certificado/redirect conforme seção 5.
+7. **Alias de slug:** `generateEventSlug` usa o título final, então reescrever o
+   título editorial de um evento já publicado muda a URL e gera 404. Antes de
+   retitular eventos antigos, criar um mapa `slug antigo → slug novo` (redirect
+   estático + `canonical`) ou preservar o slug em `event-overrides.json`.
+8. **Texto longo de categoria:** as landings de `/categorias/` têm H2, data de
+   atualização e `CollectionPage`, mas ainda não têm conteúdo editorial próprio
+   (histórico do gênero, casas, dicas). É a próxima alavanca de relevância para
+   “shows em Maceió” e “eventos em Maceió”.

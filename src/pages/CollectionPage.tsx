@@ -19,6 +19,7 @@ import {
   danceStylePath,
 } from '../utils/danceStyles';
 import { getPublishedDancePages } from '../utils/dancePages';
+import { formatMetaDate } from '../utils/eventMeta';
 import {
   danceHubLinks,
   danceLinkForCategory,
@@ -169,12 +170,12 @@ function CollectionPage({ page, events, venueAddress, venueInstagram, relatedLin
           <ol className="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-gray-500 dark:text-slate-400">
             <li>
               <Link to="/" className="hover:text-sky-600 hover:underline dark:hover:text-sky-400">
-                Agenda Maceió
+                Eventos em Maceió
               </Link>
             </li>
             <li aria-hidden="true">›</li>
             <li aria-current="page" className="text-gray-700 dark:text-slate-200">
-              {page.shortLabel ?? page.h1}
+              {page.h1}
             </li>
           </ol>
         </nav>
@@ -242,11 +243,17 @@ function CollectionPage({ page, events, venueAddress, venueInstagram, relatedLin
         <section aria-labelledby="lista-eventos" className="mt-8">
           <h2
             id="lista-eventos"
-            className="mb-4 flex items-center gap-2 text-lg font-bold text-gray-900 dark:text-slate-100"
+            className="mb-2 flex items-center gap-2 text-lg font-bold text-gray-900 dark:text-slate-100"
           >
             <span className="h-6 w-1 rounded-full bg-gradient-to-b from-sky-400 to-sky-600" />
-            {events.length} {events.length === 1 ? 'evento encontrado' : 'eventos encontrados'}
+            {page.listHeading ??
+              `${events.length} ${events.length === 1 ? 'evento encontrado' : 'eventos encontrados'}`}
           </h2>
+          <p className="mb-4 text-sm text-gray-500 dark:text-slate-400">
+            {events.length} {events.length === 1 ? 'evento encontrado' : 'eventos encontrados'} ·
+            Agenda atualizada em{' '}
+            <time dateTime={__BUILD_DATE__}>{formatMetaDate(__BUILD_DATE__)}</time>
+          </p>
 
           {events.length > 0 ? (
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 sm:gap-6 lg:grid-cols-3">

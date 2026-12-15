@@ -198,6 +198,105 @@ export function eventTime(event) {
   return event.time || event.date.match(/T(\d{2}:\d{2})/)?.[1] || null;
 }
 
+/**
+ * Título/description de evento para `<title>` e metatags.
+ *
+ * Espelhado em `src/utils/eventMeta.ts`; o teste de paridade
+ * (scripts/test-events-parity.mjs) garante que SPA e HTML estático gerem
+ * exatamente o mesmo texto. As datas são formatadas em UTC para não depender do
+ * fuso da máquina de build.
+ */
+const META_DAY_FORMATTER = new Intl.DateTimeFormat('pt-BR', {
+  day: 'numeric',
+  month: 'long',
+  timeZone: 'UTC',
+});
+
+const META_FULL_DATE_FORMATTER = new Intl.DateTimeFormat('pt-BR', {
+  weekday: 'long',
+  day: 'numeric',
+  month: 'long',
+  year: 'numeric',
+  timeZone: 'UTC',
+});
+
+const META_DATE_FORMATTER = new Intl.DateTimeFormat('pt-BR', {
+  day: 'numeric',
+  month: 'long',
+  year: 'numeric',
+  timeZone: 'UTC',
+});
+
+/** Limite prático do título; acima disso o Google trunca na SERP. */
+export const EVENT_META_TITLE_MAX = 78;
+
+/** Limite da description (mesmo valor de truncate). */
+export const EVENT_META_DESCRIPTION_MAX = 160;
+
+function metaDate(value) {
+  const [year, month, day] = String(value || '')
+    .slice(0, 10)
+    .split('-')
+    .map(Number);
+  return new Date(Date.UTC(year, (month || 1) - 1, day || 1));
+}
+
+/** "19 de dezembro" — usado no title do evento. */
+export function formatMetaDay(value) {
+  return META_DAY_FORMATTER.format(metaDate(value));
+}
+
+/** "sábado, 19 de dezembro de 2026" — usado na description. */
+export function formatMetaFullDate(value) {
+  return META_FULL_DATE_FORMATTER.format(metaDate(value));
+}
+
+/** "15 de dezembro de 2026" — usado em "Atualizado em". */
+export function formatMetaDate(value) {
+  return META_DATE_FORMATTER.format(metaDate(value));
+}
+
+/** Evita "… em Maceió" duplicado quando o título já cita a cidade. */
+function withCity(title) {
+  const clean = String(title || '').replace(/\s+/g, ' ').trim();
+  return /macei[oó]/i.test(clean) ? clean : `${clean} em Maceió`;
+}
+
+export function buildEventMetaTitle(event) {
+  const base = withCity(event.title);
+  // A data fica sempre no título: dois eventos de mesmo nome em dias
+  // diferentes precisam de titles distintos.
+  const suffix = ` — ${formatMetaDay(event.date)} | Agenda Maceió`;
+  const budget = EVENT_META_TITLE_MAX - suffix.length;
+  return `${clampMetaTitle(base, budget)}${suffix}`;
+}
+
+/**
+ * Corta o nome do evento sem deixar preposição solta antes da reticência
+ * ("… Peças em…" vira "… Peças…").
+ */
+function clampMetaTitle(text, max) {
+  const clean = String(text || '').replace(/\s+/g, ' ').trim();
+  if (clean.length <= max) return clean;
+  return `${clean
+    .slice(0, max - 1)
+    .replace(/\s+\S*$/, '')
+    .replace(/\s+(a|as|o|os|de|da|das|do|dos|em|na|nas|no|nos|com|e|para|por)$/i, '')}…`;
+}
+
+export function buildEventMetaDescription(event, venueName = null) {
+  const summary = String(event.editorial || event.description || '')
+    .replace(/\s+/g, ' ')
+    .trim();
+  const time = eventTime(event);
+  const lead = `${withCity(event.title)}, ${formatMetaFullDate(event.date)}${
+    time ? `, às ${time}` : ''
+  }${venueName ? ` — ${String(venueName).replace(/\s+/g, ' ').trim()}` : ''}.`;
+
+  if (!summary) return truncate(lead, EVENT_META_DESCRIPTION_MAX);
+  return truncate(`${lead} ${summary}`, EVENT_META_DESCRIPTION_MAX);
+}
+
 export function priceLabel(event) {
   if (event.priceNote) return event.priceNote;
   // Preço ausente não significa gratuito: a maioria dos eventos do Instagram

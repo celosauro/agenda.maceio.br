@@ -24,10 +24,7 @@ import { generateEventSlug } from '../utils/date';
 import { DEFAULT_DATE_FILTER } from '../utils/dateFilters';
 import { selectWeekendHighlights } from '../utils/weekendHighlights';
 import { readLastVisited, clearLastVisited } from '../utils/lastVisited';
-
-export const HOME_TITLE = 'Agenda Maceió - Eventos, Shows e Cultura';
-export const HOME_DESCRIPTION =
-  'Descubra os melhores eventos de Maceió: shows, teatro, festivais, stand-up, exposições e muito mais na capital alagoana.';
+import { HOME_DESCRIPTION, HOME_TITLE } from '../utils/siteMeta';
 
 export function HomePage() {
   const {

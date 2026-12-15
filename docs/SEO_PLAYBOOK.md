@@ -40,6 +40,25 @@ carrossel, como na Sympla — e o texto de apoio vive no rodapé. Não remova o 
 do DOM: ele é a âncora da intenção principal da home, e o `verify-seo` exige
 exatamente 1 H1 por página, inclusive no HTML pré-renderizado.
 
+### Como as páginas de coleção são montadas
+
+`src/data/landing-pages.json` é a fonte única dos textos das landings (SPA e
+HTML estático). Cada categoria declara:
+
+- `shortLabel`: rótulo curto usado em links internos, listas e breadcrumbs
+  (“Shows”, “Teatro”…). O `h1`/`title` da página é que carregam “em Maceió”;
+  repetir a cidade em cada item de lista deixa o rodapé e o menu repetitivos;
+- `listHeading`: H2 da lista (“Próximos shows em Maceió”);
+- `h1`, `title`, `description` e `intro` da página.
+
+Não existe campo manual de “atualizado”: a data do build em `America/Maceio`
+(`__BUILD_DATE__` na SPA, `TODAY` no gerador) alimenta o texto
+“Agenda atualizada em …” e o `dateModified` do JSON-LD `CollectionPage`.
+
+O breadcrumb das páginas de evento e de coleção é
+`Eventos em Maceió > Categoria > Evento`, tanto no HTML visível quanto no
+`BreadcrumbList`.
+
 ---
 
 ## 2. Rotina semanal
@@ -100,7 +119,14 @@ exatamente 1 H1 por página, inclusive no HTML pré-renderizado.
 
 Checklist mínimo:
 
-- título orientado à busca: `[Artista/Evento] em Maceió — [Local] — [Data]`;
+- título orientado à busca:
+  `[Artista/Evento] em Maceió — [dia] de [mês] | Agenda Maceió`, gerado por
+  `buildEventMetaTitle` (`src/utils/eventMeta.ts` e `scripts/lib/events.mjs`).
+  A data fica sempre no título (dois eventos homônimos em dias diferentes
+  precisam de titles distintos); o nome é truncado em ~45 caracteres quando
+  necessário, e “Maceió” não é repetido se o título já cita a cidade;
+- description de até 160 caracteres com data, local e resumo, gerada por
+  `buildEventMetaDescription` — o teste de paridade compara SPA e HTML estático;
 - resumo próprio de 2–3 frases;
 - “por que ir” ou contexto de curadoria;
 - data, horário, local, endereço, bairro, preço e classificação etária;

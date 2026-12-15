@@ -190,6 +190,24 @@ function main() {
       fail(`JSON-LD de Event ausente em ${loc}`);
     }
 
+    // O breadcrumb do evento precisa mostrar a hierarquia real
+    // (Eventos em Maceió > Categoria > Evento); antes ele pulava a categoria.
+    if (isEvent) {
+      const breadcrumb = [...html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/gi)]
+        .map((match) => {
+          try {
+            return JSON.parse(match[1]);
+          } catch {
+            return null;
+          }
+        })
+        .find((data) => data?.['@type'] === 'BreadcrumbList');
+      const levels = breadcrumb?.itemListElement?.length ?? 0;
+      if (levels !== 3) {
+        fail(`BreadcrumbList de evento deveria ter 3 níveis em ${loc}: ${levels}`);
+      }
+    }
+
     // O site é uma agenda/coleção, não um software app. WebApplication
     // reativa o rich result “Software App” e o aviso opcional de aggregateRating.
     if (/"@type"\s*:\s*"WebApplication"/.test(html)) {
@@ -207,6 +225,10 @@ function main() {
       }
       if (!/"@type"\s*:\s*"BreadcrumbList"/.test(html)) {
         fail(`JSON-LD de BreadcrumbList ausente em ${loc}`);
+      }
+      // "Atualizado em" só é confiável se o JSON-LD acompanhar a data exibida.
+      if (!/"dateModified"\s*:/.test(html)) {
+        fail(`JSON-LD de CollectionPage sem dateModified em ${loc}`);
       }
     }
     if (isGuide) {
