@@ -7,7 +7,8 @@
  *   npm run ig:token -- --refresh    # renova o token por mais 60 dias
  *
  * Opções:
- *   --github          grava os secrets no GitHub via gh (requer auth + Environment)
+ *   --github          grava os secrets no GitHub via gh (requer auth + Environment;
+ *                     também funciona com --check, sem renovar o token)
  *   --env NOME        nome do Environment (padrão: instagram)
  *   --port N          porta do callback (padrão: 8765; precisa bater com o dashboard)
  *   --no-write        não grava o .env.local
@@ -88,7 +89,7 @@ function printHelp() {
 
   --check           valida o token atual e o limite de publicação
   --refresh         renova o token por mais 60 dias
-  --github          grava IG_USER_ID e IG_ACCESS_TOKEN no GitHub
+  --github          grava IG_USER_ID e IG_ACCESS_TOKEN no GitHub (também com --check)
   --env NOME        Environment do GitHub (padrão: instagram)
   --port N          porta do callback (padrão: 8765)
   --no-write        não grava o .env.local
@@ -232,7 +233,7 @@ function waitForCallback({ port, state, timeoutMs = CALLBACK_TIMEOUT_MS }) {
   });
 }
 
-async function runCheck() {
+async function runCheck(args) {
   const token = requireEnv('IG_ACCESS_TOKEN');
   const configuredUserId = process.env.IG_USER_ID?.trim();
   const me = await verifyToken({ accessToken: token });
@@ -261,6 +262,10 @@ async function runCheck() {
   if (limit) {
     const total = limit.config?.quota_total ?? 100;
     console.log(`  Publicações nas últimas 24 h: ${limit.quota_usage ?? 0}/${total}.`);
+  }
+
+  if (args?.github) {
+    applyGithub({ userId, token, environment: args.env });
   }
 }
 
@@ -312,6 +317,8 @@ async function runMint(args) {
   console.log('\n1. Abra a URL abaixo no navegador e clique em "Permitir":\n');
   console.log(authorizeUrl);
   console.log(`\n2. Aguardando o retorno em ${redirectUri} …`);
+  console.log(`   Se o navegador mostrar "Invalid redirect_uri", cadastre ${redirectUri}`);
+  console.log('   em Business login settings → OAuth Redirect URIs (sem barra no final) e rode de novo.');
 
   const code = await waitForCallback({ port: args.port, state });
 
@@ -376,7 +383,7 @@ async function main() {
   }
 
   if (args.check) {
-    await runCheck();
+    await runCheck(args);
   } else if (args.refresh) {
     await runRefresh(args);
   } else {

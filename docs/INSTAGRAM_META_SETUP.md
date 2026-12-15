@@ -1,5 +1,10 @@
 # Configuração da conta Meta para publicar no Instagram
 
+> Versão em HTML, com menus da Meta traduzidos em pt-BR, links e checklist
+> interativo: [INSTAGRAM_META_SETUP.html](INSTAGRAM_META_SETUP.html).
+> Publicação automática dos carrosséis (Rola hoje e Fim de semana):
+> [INSTAGRAM_PUBLISHING.md](INSTAGRAM_PUBLISHING.md).
+
 Guia para criar o app Meta, autorizar a conta profissional e obter o token de
 longa duração usado pela API oficial de publicação (Instagram Login).
 
@@ -71,6 +76,10 @@ Referência: <https://help.instagram.com/502981923235522>
 7. Mantenha o app em **Development mode**. Para publicar na própria conta não é
    necessário App Review (Standard Access + conta com papel no app bastam).
 
+> `IG_APP_ID` é o **Instagram App ID** exibido em *Business login settings*, não o
+> Meta App ID de *App settings → Basic*. Os dois costumam ser números diferentes;
+> o `client_id` da URL de autorização precisa ser o Instagram App ID.
+
 > Não há API pública para criar o app, adicionar o produto nem cadastrar a
 > Redirect URI: esses passos são manuais ou feitos pelo script assistido da
 > seção 4.1, sempre em uma sessão já autenticada.
@@ -111,18 +120,39 @@ npm run meta:setup -- --dry-run
 npm run meta:setup -- --email voce@exemplo.com --write-env
 ```
 
+Se preferir não passar `--email` a cada execução, defina
+`IG_CONTACT_EMAIL=voce@exemplo.com` no `.env`; o script usa esse valor como
+padrão.
+
 | Opção | Descrição |
 |---|---|
 | `--profile DIR` | Perfil persistente (padrão: `.cache/meta-setup/profile`). Guarda a sessão logada |
 | `--cdp URL` | Conecta a um Chrome já aberto com `--remote-debugging-port=9222` e usa uma aba nova |
 | `--channel NOME` | Canal do Chromium (ex.: `chrome`, `msedge`); ignorado com `--cdp` |
 | `--app-name NOME` | Nome do app a reutilizar ou criar (padrão: `Agenda Maceió Publisher`) |
+| `--app-id ID` | Meta App ID (o número em `/apps/<id>/`). Usa este app e pula busca/criação |
+| `--setup-url URL` | URL da página API Setup do app; abre direto após o login |
 | `--email EMAIL` | E-mail de contato usado na criação do app |
 | `--redirect-uri URL` | Redirect URI (padrão: `http://127.0.0.1:8765/callback`) |
 | `--write-env` | Grava App ID/Secret no `.env` se conseguir lê-los na tela |
 | `--dry-run` | Não clica em nada; só mostra se está logado e lista os apps |
 | `--no-interactive` | Nunca pausa para etapas manuais; falha com print |
 | `--login-timeout MIN` | Espera pelo login manual (padrão: 10 min; `0` não espera) |
+
+Se o app já existe, aponte direto para a página de API Setup. O número em
+`/apps/<id>/` é o **Meta App ID**; o `IG_APP_ID` do `.env` é o **Instagram App
+ID** (outro número):
+
+```bash
+npm run meta:setup -- \
+  --setup-url "https://developers.facebook.com/apps/<meta-app-id>/instagram-business/API-Setup/" \
+  --write-env
+```
+
+A página real do produto Instagram é
+`https://developers.facebook.com/apps/<meta-app-id>/instagram-business/API-Setup/`.
+É nela que ficam *Generate access tokens*, *Set up Instagram business login* e
+*Business login settings*.
 
 Para usar uma sessão já logada em outro navegador, inicie o Chrome com
 depuração remota em um perfil dedicado e conecte o script:
@@ -193,10 +223,48 @@ Opções úteis:
 | `npm run ig:token -- --check` | Valida o token, mostra a validade e o limite |
 | `npm run ig:token -- --refresh` | Renova o token por mais 60 dias |
 | `npm run ig:token -- --github --env instagram` | Também grava os secrets no GitHub |
+| `npm run ig:token -- --check --github --env instagram` | Valida e grava os secrets no GitHub sem renovar o token |
 | `npm run ig:token -- --no-write` | Não grava o `.env.local` |
 
 > O App Secret fica apenas na máquina local. Nunca o coloque no GitHub, em
 > issues ou em logs.
+
+### Alternativa: token gerado no painel (sem Redirect URI)
+
+Se o OAuth local falhar com `Invalid redirect_uri` ou você não quiser configurar
+a Redirect URI, o próprio painel gera um token de 60 dias:
+
+1. No app, abra **Instagram → API setup with Instagram login**.
+2. Em **Generate access tokens**, clique em **Generate token** ao lado da conta
+   do Instagram adicionada e faça login.
+3. Copie o token e cole no `.env.local` (ignorado pelo Git):
+
+   ```bash
+   IG_ACCESS_TOKEN=...
+   ```
+
+4. Valide e descubra o `IG_USER_ID`:
+
+   ```bash
+   npm run ig:token -- --check
+   ```
+
+   O comando imprime `user_id` e o limite de publicação. Copie o `user_id` para
+   o `.env.local`:
+
+   ```bash
+   IG_USER_ID=...
+   ```
+
+5. Para gravar os secrets no GitHub (sem renovar o token):
+
+   ```bash
+   npm run ig:token -- --check --github --env instagram
+   ```
+
+O `--refresh` continua funcionando com esse token (o endpoint de renovação não
+usa Redirect URI), desde que o token tenha ao menos 24 h. O fluxo `mint` com
+Redirect URI só é necessário para gerar um token novo pelo OAuth local.
 
 ## 6. Configurar o GitHub
 
@@ -292,7 +360,7 @@ exige um PAT com permissão de secrets; por enquanto a renovação é local.
 
 | Erro | Causa provável | Correção |
 |---|---|---|
-| `URL Blocked` / `Invalid redirect_uri` | Redirect URI diferente da cadastrada | Cadastre `http://127.0.0.1:8765/callback` sem barra final |
+| `Invalid redirect_uri` / `Solicitação inválida` | Redirect URI não cadastrada exatamente no app do `client_id` | Cadastre `http://127.0.0.1:8765/callback` em *Business login settings → OAuth Redirect URIs* e no popup *Set up Instagram business login*; confirme que `IG_APP_ID` é o **Instagram App ID**. Alternativa: token gerado no painel (seção 5) |
 | `Matching code was not found or was already used` | Code expirou (1 h) ou foi reutilizado | Rode `npm run ig:token` de novo |
 | `Insufficient developer role` | Conta não é testadora do app | **Add account** em *API setup with Instagram login* |
 | `The access token could not be decrypted` | Token inválido/expirado | Gere um token novo |

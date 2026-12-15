@@ -44,6 +44,8 @@ function parseArgs(argv) {
     profile: DEFAULT_PROFILE,
     artifacts: DEFAULT_ARTIFACTS,
     appName: 'Agenda Maceió Publisher',
+    metaAppId: '',
+    setupUrl: '',
     email: process.env.IG_CONTACT_EMAIL?.trim() || '',
     redirectUri: 'http://127.0.0.1:8765/callback',
     loginTimeoutMinutes: 10,
@@ -83,6 +85,12 @@ function parseArgs(argv) {
         break;
       case '--app-name':
         args.appName = take();
+        break;
+      case '--app-id':
+        args.metaAppId = take();
+        break;
+      case '--setup-url':
+        args.setupUrl = take();
         break;
       case '--email':
         args.email = take();
@@ -125,6 +133,20 @@ function parseArgs(argv) {
 
   if (!args.help) {
     if (!args.appName.trim()) throw new Error('--app-name não pode ser vazio.');
+    if (args.metaAppId && !/^\d{6,25}$/.test(args.metaAppId)) {
+      throw new Error('--app-id deve ser o Meta App ID numérico (o número em /apps/<id>/).');
+    }
+    if (args.setupUrl) {
+      let parsed;
+      try {
+        parsed = new URL(args.setupUrl);
+      } catch {
+        throw new Error('--setup-url deve ser uma URL válida, ex.: https://developers.facebook.com/apps/<id>/instagram-business/API-Setup/');
+      }
+      if (parsed.protocol !== 'https:' || parsed.hostname !== 'developers.facebook.com') {
+        throw new Error('--setup-url deve apontar para developers.facebook.com.');
+      }
+    }
     if (!Number.isFinite(args.loginTimeoutMinutes) || args.loginTimeoutMinutes < 0) {
       throw new Error('--login-timeout deve ser >= 0 (minutos).');
     }
@@ -156,9 +178,12 @@ Sessão:
 
 App Meta:
   --app-name NOME      Nome do app a reutilizar/criar (padrão: "Agenda Maceió Publisher")
+  --app-id ID          Meta App ID (o número em /apps/<id>/); usa este app e pula busca/criação
+  --setup-url URL      URL da página API Setup do app; abre direto após o login
+                       (ex.: https://developers.facebook.com/apps/<id>/instagram-business/API-Setup/)
   --email EMAIL        E-mail de contato usado na criação do app
   --redirect-uri URL   Redirect URI do Business Login (padrão: http://127.0.0.1:8765/callback)
-  --write-env          Tenta ler App ID/Secret da tela e gravar no .env
+  --write-env          Tenta ler o Instagram App ID/Secret da tela e gravar no .env
 
 Execução:
   --dry-run            Só abre o painel, mostra se está logado e lista apps
@@ -171,7 +196,11 @@ Exemplos:
   npm run meta:setup -- --dry-run
   npm run meta:setup -- --email voce@exemplo.com
   npm run meta:setup -- --email voce@exemplo.com --write-env
+  npm run meta:setup -- --setup-url "https://developers.facebook.com/apps/<id>/instagram-business/API-Setup/" --write-env
   npm run meta:setup -- --cdp http://127.0.0.1:9222
+
+O --app-id/--setup-url usam o Meta App ID (o número em /apps/<id>/), diferente
+do Instagram App ID que aparece em Business login settings e vai no IG_APP_ID.
 
 No primeiro uso, faça login manualmente na janela aberta. O script não preenche
 senha, 2FA nem captcha e nunca imprime o App Secret.`);
@@ -701,8 +730,11 @@ async function hasInstagramProduct(page, timeout = 3000) {
   return Boolean(
     await firstMatch(
       [
-        () => page.getByRole('link', { name: /api setup with instagram login/i }),
-        () => page.getByText(/api setup with instagram login/i),
+        () =>
+          page.getByRole('link', {
+            name: /api setup with instagram (?:login|business login)/i,
+          }),
+        () => page.getByText(/api setup with instagram (?:login|business login)/i),
       ],
       timeout,
     ),
@@ -712,7 +744,7 @@ async function hasInstagramProduct(page, timeout = 3000) {
 async function ensureInstagramProduct(page, appId, args) {
   console.log('\n[2/5] Adicionando o produto Instagram…');
 
-  if (await isInstagramSetupPage(page)) return true;
+  if (await isInstagramSetupPage(page, 4000)) return true;
 
   const dashboard = `https://developers.facebook.com/apps/${appId}/dashboard/`;
   if (
@@ -755,11 +787,12 @@ async function ensureInstagramProduct(page, appId, args) {
 async function gotoInstagramSetup(page, appId, args) {
   if (await isInstagramSetupPage(page)) return true;
 
+  const setupLinkRegex = /api setup with instagram (?:login|business login)/i;
   const setupLink = await firstMatch(
     [
-      () => page.getByRole('link', { name: /api setup with instagram login/i }),
-      () => page.getByRole('button', { name: /api setup with instagram login/i }),
-      () => page.getByText(/api setup with instagram login/i),
+      () => page.getByRole('link', { name: setupLinkRegex }),
+      () => page.getByRole('button', { name: setupLinkRegex }),
+      () => page.getByText(setupLinkRegex),
     ],
     4000,
   );
@@ -776,14 +809,17 @@ async function gotoInstagramSetup(page, appId, args) {
 
   await clickVisible(
     page,
-    /api setup with instagram login|configuração da api com o login do instagram/i,
+    /api setup with instagram (?:login|business login)|configuração da api com o login do instagram/i,
     { timeout: 4000 },
   );
   await sleep(2000);
   if (await isInstagramSetupPage(page)) return true;
 
   // Último recurso: tenta URLs conhecidas do produto Instagram.
+  // A página real do produto é .../apps/<meta-app-id>/instagram-business/API-Setup/.
   for (const candidate of [
+    `https://developers.facebook.com/apps/${appId}/instagram-business/API-Setup/`,
+    `https://developers.facebook.com/apps/${appId}/instagram-business/api-setup/`,
     `https://developers.facebook.com/apps/${appId}/instagram-api/api-setup-with-instagram-login/`,
     `https://developers.facebook.com/apps/${appId}/instagram-api/`,
   ]) {
@@ -952,16 +988,29 @@ async function extractCredentials(page) {
   }
 
   const inputs = await describeInputs(scope);
+  // O URL do painel usa o Meta App ID; o valor que vai no .env é o Instagram
+  // App ID (client_id do OAuth), que é outro número. Nunca confunda os dois.
+  const metaAppId = appIdFromUrl(page.url());
   let appId = '';
   let appSecret = '';
 
+  const numericInputs = inputs
+    .map((item) => ({ item, value: String(item.value || '').trim() }))
+    .filter(
+      ({ item, value }) =>
+        /^\d{10,20}$/.test(value) && item.visible && value !== metaAppId,
+    );
+
+  // 1º: campo rotulado como Instagram App ID / ID do app do Instagram.
+  const instagramLabeled = numericInputs.find(
+    ({ item }) => /instagram/i.test(item.meta) && /\bid\b|\bapp\b/i.test(item.meta),
+  );
+  // 2º: qualquer campo numérico que não seja o Meta App ID e não diga "meta".
+  const fallback = numericInputs.find(({ item }) => !/\bmeta\b/i.test(item.meta));
+  appId = instagramLabeled?.value || fallback?.value || '';
+
   for (const item of inputs) {
     const value = String(item.value || '').trim();
-    if (!value) continue;
-
-    if (!appId && /^\d{10,20}$/.test(value) && /instagram.*app id|app id/i.test(item.meta)) {
-      appId = value;
-    }
     if (!appSecret && /^[a-f0-9]{32}$/i.test(value)) {
       appSecret = value;
     }
@@ -972,7 +1021,7 @@ async function extractCredentials(page) {
 
     if (!appId) {
       const match = /instagram app id[^\d]{0,40}(\d{10,20})/i.exec(text);
-      if (match) appId = match[1];
+      if (match && match[1] !== metaAppId) appId = match[1];
     }
     if (!appSecret) {
       const match = /\b[a-f0-9]{32}\b/i.exec(text);
@@ -1086,11 +1135,27 @@ async function run(args) {
       return;
     }
 
-    let appId = await findApp(page, args.appName);
-    if (appId) {
-      console.log(`\n[1/5] App "${args.appName}" já existe: ${appId}`);
+    let appId = '';
+
+    if (args.setupUrl) {
+      console.log('\n[1/5] Abrindo a página de API Setup informada…');
+      await page.goto(args.setupUrl, { waitUntil: 'domcontentloaded' }).catch(() => {});
+      await sleep(2500);
+      appId = args.metaAppId || appIdFromUrl(page.url()) || appIdFromUrl(args.setupUrl);
+    } else if (args.metaAppId) {
+      appId = args.metaAppId;
+      console.log(`\n[1/5] Usando o app existente (Meta App ID ${appId}).`);
     } else {
-      appId = await createApp(page, args);
+      appId = await findApp(page, args.appName);
+      if (appId) {
+        console.log(`\n[1/5] App "${args.appName}" já existe: ${appId}`);
+      } else {
+        appId = await createApp(page, args);
+      }
+    }
+
+    if (!appId) {
+      throw new Error('Não foi possível descobrir o Meta App ID. Use --app-id ou --setup-url.');
     }
 
     await ensureInstagramProduct(page, appId, args);
