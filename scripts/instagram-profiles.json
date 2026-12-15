@@ -1135,6 +1135,19 @@
       "addedAt": "2026-12-12T23:19:55.717Z",
       "autoAdded": true,
       "needsReview": true
+    },
+    {
+      "username": "cafefarolmaceio",
+      "category": "BARZINHO",
+      "name": "Café Farol",
+      "defaultLocation": "Café Farol",
+      "defaultAddress": "Maceió - AL",
+      "culturalVenue": false,
+      "enabled": true,
+      "scrapeStories": false,
+      "maxPosts": 3,
+      "addedAt": "2026-12-15T12:26:42.632Z",
+      "autoAdded": true
     }
   ]
 }

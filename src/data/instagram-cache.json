@@ -3190,5 +3190,53 @@
     "permalink": "https://www.instagram.com/p/DgaUU8VoCX_/",
     "mediaType": "Video",
     "slideCount": 1
+  },
+  "4052648023335952122": {
+    "version": 2,
+    "processedAt": "2026-12-15T12:27:40.903Z",
+    "method": "heuristic",
+    "reason": null,
+    "classification": "heuristic",
+    "eventIds": [
+      "ig-cafefarolmaceio-4052648023335952122-0"
+    ],
+    "outsideCity": false,
+    "curated": false,
+    "username": "cafefarolmaceio",
+    "permalink": "https://www.instagram.com/p/Dg95efGoN76/",
+    "mediaType": "Image",
+    "slideCount": 1
+  },
+  "4050098782180899285": {
+    "version": 2,
+    "processedAt": "2026-12-15T12:27:42.024Z",
+    "method": "heuristic",
+    "reason": null,
+    "classification": "heuristic",
+    "eventIds": [
+      "ig-cafefarolmaceio-4050098782180899285-0"
+    ],
+    "outsideCity": false,
+    "curated": false,
+    "username": "cafefarolmaceio",
+    "permalink": "https://www.instagram.com/p/Dg012JRInnV/",
+    "mediaType": "Image",
+    "slideCount": 1
+  },
+  "4049771550617310247": {
+    "version": 2,
+    "processedAt": "2026-12-15T12:27:43.070Z",
+    "method": "heuristic",
+    "reason": null,
+    "classification": "heuristic",
+    "eventIds": [
+      "ig-cafefarolmaceio-4049771550617310247-0"
+    ],
+    "outsideCity": false,
+    "curated": false,
+    "username": "cafefarolmaceio",
+    "permalink": "https://www.instagram.com/p/DgzrcTIBxQn/",
+    "mediaType": "Video",
+    "slideCount": 1
   }
 }
