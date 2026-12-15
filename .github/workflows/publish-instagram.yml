@@ -20,6 +20,7 @@ on:
 
 permissions:
   contents: write
+  actions: write
 
 jobs:
   prepare:
@@ -205,6 +206,17 @@ jobs:
             exit 1
           fi
 
+      - name: Trigger Pages deploy
+        if: steps.generate.outputs.skip != 'true'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          # Push feito com GITHUB_TOKEN não dispara outros workflows; por isso o
+          # deploy.yml é acionado explicitamente para publicar os slides no Pages.
+          gh workflow run deploy.yml --ref main
+          echo "deploy.yml disparado para publicar os slides."
+
       - name: Wait for public slide URLs
         if: steps.generate.outputs.skip != 'true'
         env:
@@ -313,6 +325,7 @@ jobs:
           KIND: ${{ inputs.kind }}
           REFERENCE_DATE: ${{ needs.prepare.outputs.reference_date }}
           PUBLIC_PREFIX: ${{ needs.prepare.outputs.public_prefix }}
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           set -euo pipefail
           git config --local user.email "github-actions[bot]@users.noreply.github.com"
@@ -351,4 +364,10 @@ jobs:
           if [ "$pushed" != "true" ]; then
             echo "Falha ao enviar estado/limpeza para o main." >&2
             exit 1
+          fi
+
+          # O push com GITHUB_TOKEN não dispara o deploy.yml; aciona para o Pages
+          # reconstruir sem os slides hospedados.
+          if ! gh workflow run deploy.yml --ref main; then
+            echo "::warning::Não foi possível disparar o deploy.yml; o próximo deploy removerá os slides."
           fi

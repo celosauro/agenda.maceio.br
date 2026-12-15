@@ -37,7 +37,9 @@ prepare — publish-instagram.yml (workflow_call, sem secrets)
   1. carousel:today|weekend --date <data> --out <dir> --allow-empty
   2. publish-instagram.mjs --dir <dir> --kind <kind> --dry-run --skip-url-check
      (se a chave já está no estado → skip)
-  3. copia slide-*.jpg para public/social/<kind>/<data>/ e commita/pusha
+  3. copia slide-*.jpg para public/social/<kind>/<data>/, commita/pusha e
+     dispara deploy.yml via gh workflow run (push com GITHUB_TOKEN não
+     dispara outros workflows)
   4. espera o deploy do Pages: URLs públicas 200 + image/jpeg (até 15 min)
   5. sobe artefato carousel-<kind>-<data>-a<run_attempt> e escreve o resumo
      (slides, tamanho da legenda, legenda completa e links)
@@ -49,11 +51,17 @@ publish — publish-instagram.yml (environment: instagram, revisor obrigatório)
      → CAROUSEL (children + caption) → status FINISHED → media_publish (1x)
      → permalink → src/data/instagram-posts.json
   3. record-instagram-publish.mjs reaplica o estado sobre o main atualizado
-  4. remove public/social/<kind>/<data>/ e push (Pages tira as imagens do ar)
+  4. remove public/social/<kind>/<data>/, push e dispara deploy.yml (o Pages
+     reconstrói sem os slides)
 ```
 
 - O job `prepare` não recebe token nem secrets do Instagram.
 - O job `publish` só existe quando `dry_run=false` e o `prepare` não pulou.
+- O `GITHUB_TOKEN` não dispara workflows a partir de push; por isso o
+  `publish-instagram.yml` aciona o `deploy.yml` explicitamente
+  (`gh workflow run deploy.yml --ref main`, permissão `actions: write`) depois
+  de hospedar os slides e depois de removê-los. Sem isso, os commits de
+  `public/social/` não chegariam ao Pages.
 - `media_publish` nunca é repetido automaticamente. Se a resposta falhar, o
   publisher relista as mídias recentes: se a legenda já estiver publicada,
   grava o estado com `"recovered": true` e não publica de novo; senão falha para
