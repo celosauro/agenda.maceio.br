@@ -1,0 +1,29 @@
+name: Publish Instagram — Rola hoje
+
+on:
+  schedule:
+    # 08:00 em America/Maceio (UTC-3 o ano todo, sem horário de verão)
+    - cron: "0 11 * * *"
+  workflow_dispatch:
+    inputs:
+      date:
+        description: "Data de referência YYYY-MM-DD (vazio = hoje em Maceió)"
+        required: false
+        type: string
+        default: ""
+      dry_run:
+        description: "Executar sem publicar (gera, valida e hospeda)"
+        required: false
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+
+jobs:
+  publish:
+    uses: ./.github/workflows/publish-instagram.yml
+    with:
+      kind: today
+      date: ${{ inputs.date || '' }}
+      dry_run: ${{ inputs.dry_run || false }}

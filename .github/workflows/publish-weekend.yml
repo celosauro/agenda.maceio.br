@@ -1,0 +1,30 @@
+name: Publish Instagram — Fim de semana
+
+on:
+  schedule:
+    # Sexta 09:00 em America/Maceio (UTC-3 o ano todo, sem horário de verão).
+    # Na sexta também roda o "Rola hoje" às 08:00 (publish-today.yml).
+    - cron: "0 12 * * 5"
+  workflow_dispatch:
+    inputs:
+      date:
+        description: "Sexta de referência YYYY-MM-DD (vazio = próxima sexta em Maceió)"
+        required: false
+        type: string
+        default: ""
+      dry_run:
+        description: "Executar sem publicar (gera, valida e hospeda)"
+        required: false
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+
+jobs:
+  publish:
+    uses: ./.github/workflows/publish-instagram.yml
+    with:
+      kind: weekend
+      date: ${{ inputs.date || '' }}
+      dry_run: ${{ inputs.dry_run || false }}

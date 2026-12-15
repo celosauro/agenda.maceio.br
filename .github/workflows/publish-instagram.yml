@@ -1,0 +1,354 @@
+name: Publish Instagram Carousel
+
+on:
+  workflow_call:
+    inputs:
+      kind:
+        description: "today (Rola hoje) ou weekend (Fim de semana)"
+        required: true
+        type: string
+      date:
+        description: "Data de referência YYYY-MM-DD; vazio usa o padrão do kind em America/Maceio"
+        required: false
+        type: string
+        default: ""
+      dry_run:
+        description: "Gera, valida e hospeda sem aguardar aprovação nem publicar"
+        required: false
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+
+jobs:
+  prepare:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    concurrency:
+      group: instagram-assets
+      cancel-in-progress: false
+    outputs:
+      skip: ${{ steps.generate.outputs.skip }}
+      reason: ${{ steps.generate.outputs.reason }}
+      reference_date: ${{ steps.meta.outputs.reference_date }}
+      out_dir: ${{ steps.meta.outputs.out_dir }}
+      public_prefix: ${{ steps.meta.outputs.public_prefix }}
+
+    steps:
+      - name: Validate kind
+        env:
+          KIND: ${{ inputs.kind }}
+        run: |
+          case "$KIND" in
+            today|weekend) ;;
+            *) echo "kind inválido: $KIND (use today ou weekend)" >&2; exit 1 ;;
+          esac
+
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          token: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: "npm"
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Run carousel and publisher tests
+        run: npm run test:carousel && node --test scripts/test-instagram-publish.mjs
+
+      - name: Compute reference date and paths
+        id: meta
+        env:
+          KIND: ${{ inputs.kind }}
+          INPUT_DATE: ${{ inputs.date }}
+        run: |
+          node --input-type=module <<'EOF'
+          import fs from 'node:fs';
+          import { nextWeekendFriday } from './scripts/lib/carousel-layout.mjs';
+          import { todayISO } from './scripts/lib/events.mjs';
+
+          const kind = process.env.KIND;
+          const inputDate = (process.env.INPUT_DATE || '').trim();
+          const date = inputDate || (kind === 'today' ? todayISO(new Date()) : nextWeekendFriday(new Date()));
+
+          if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) {
+            console.error('Data inválida: ' + date);
+            process.exit(1);
+          }
+
+          const outDir = kind === 'today' ? 'out/instagram/hoje/' + date : 'out/instagram/' + date;
+          const publicPrefix = 'public/social/' + kind + '/' + date;
+          const lines = ['reference_date=' + date, 'out_dir=' + outDir, 'public_prefix=' + publicPrefix];
+          fs.appendFileSync(process.env.GITHUB_OUTPUT, lines.join('\n') + '\n');
+          console.log(lines.join('\n'));
+          EOF
+
+      - name: Generate carousel and validate locally
+        id: generate
+        env:
+          KIND: ${{ inputs.kind }}
+          REFERENCE_DATE: ${{ steps.meta.outputs.reference_date }}
+          OUT_DIR: ${{ steps.meta.outputs.out_dir }}
+        run: |
+          set -euo pipefail
+          rm -rf "$OUT_DIR"
+          npm run "carousel:${KIND}" -- --date "$REFERENCE_DATE" --out "$OUT_DIR" --allow-empty
+
+          if [ ! -f "$OUT_DIR/manifest.json" ]; then
+            echo "skip=true" >> "$GITHUB_OUTPUT"
+            echo "reason=empty" >> "$GITHUB_OUTPUT"
+            echo "Nenhum evento na janela; nada a publicar."
+            exit 0
+          fi
+
+          set +e
+          node scripts/publish-instagram.mjs \
+            --dir "$OUT_DIR" \
+            --kind "$KIND" \
+            --dry-run \
+            --skip-url-check \
+            --state-file src/data/instagram-posts.json
+          code=$?
+          set -e
+
+          case "$code" in
+            0)
+              echo "skip=false" >> "$GITHUB_OUTPUT"
+              echo "reason=ok" >> "$GITHUB_OUTPUT"
+              ;;
+            3)
+              echo "skip=true" >> "$GITHUB_OUTPUT"
+              echo "reason=already-published" >> "$GITHUB_OUTPUT"
+              ;;
+            *)
+              exit "$code"
+              ;;
+          esac
+
+      - name: Write review summary
+        if: steps.generate.outputs.skip != 'true'
+        env:
+          KIND: ${{ inputs.kind }}
+          REFERENCE_DATE: ${{ steps.meta.outputs.reference_date }}
+          OUT_DIR: ${{ steps.meta.outputs.out_dir }}
+        run: |
+          set -euo pipefail
+          slides=$(find "$OUT_DIR" -maxdepth 1 -name 'slide-*.jpg' | wc -l | tr -d ' ')
+          chars=$(wc -m < "$OUT_DIR/caption.txt" | tr -d ' ')
+          {
+            echo "## Carrossel Instagram — ${KIND} ${REFERENCE_DATE}"
+            echo ""
+            echo "- Slides: ${slides}"
+            echo "- Legenda: ${chars} caracteres"
+            echo ""
+            echo "### Legenda"
+            echo '```text'
+            cat "$OUT_DIR/caption.txt"
+            echo ""
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Copy slides to public/social
+        if: steps.generate.outputs.skip != 'true'
+        env:
+          OUT_DIR: ${{ steps.meta.outputs.out_dir }}
+          PUBLIC_PREFIX: ${{ steps.meta.outputs.public_prefix }}
+        run: |
+          set -euo pipefail
+          rm -rf "$PUBLIC_PREFIX"
+          mkdir -p "$PUBLIC_PREFIX"
+          cp "$OUT_DIR"/slide-*.jpg "$PUBLIC_PREFIX"/
+
+      - name: Upload carousel artifact
+        if: steps.generate.outputs.skip != 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: carousel-${{ inputs.kind }}-${{ steps.meta.outputs.reference_date }}-a${{ github.run_attempt }}
+          path: ${{ steps.meta.outputs.out_dir }}
+          retention-days: 7
+
+      - name: Commit and push hosted slides
+        if: steps.generate.outputs.skip != 'true'
+        env:
+          KIND: ${{ inputs.kind }}
+          REFERENCE_DATE: ${{ steps.meta.outputs.reference_date }}
+          PUBLIC_PREFIX: ${{ steps.meta.outputs.public_prefix }}
+        run: |
+          set -euo pipefail
+          git config --local user.email "github-actions[bot]@users.noreply.github.com"
+          git config --local user.name "github-actions[bot]"
+          git add "$PUBLIC_PREFIX"
+
+          if git diff --cached --quiet; then
+            echo "Nada novo em $PUBLIC_PREFIX."
+            exit 0
+          fi
+
+          git commit -m "📸 Hospedar carrossel ${KIND} ${REFERENCE_DATE} para publicação"
+          pushed=false
+          for attempt in 1 2 3 4 5; do
+            if git pull --rebase origin main && git push origin HEAD:main; then
+              pushed=true
+              break
+            fi
+            sleep 3
+          done
+
+          if [ "$pushed" != "true" ]; then
+            echo "Falha ao enviar o commit das imagens." >&2
+            exit 1
+          fi
+
+      - name: Wait for public slide URLs
+        if: steps.generate.outputs.skip != 'true'
+        env:
+          KIND: ${{ inputs.kind }}
+          REFERENCE_DATE: ${{ steps.meta.outputs.reference_date }}
+          OUT_DIR: ${{ steps.meta.outputs.out_dir }}
+          SITE_URL: ${{ vars.SITE_URL || 'https://agenda.maceio.br' }}
+        run: |
+          set -euo pipefail
+          base="${SITE_URL%/}/social/${KIND}/${REFERENCE_DATE}"
+
+          for attempt in $(seq 1 60); do
+            ok=true
+            for file in "$OUT_DIR"/slide-*.jpg; do
+              url="${base}/$(basename "$file")"
+              headers=$(curl -sS -I --max-time 20 "$url" || true)
+              status=$(printf '%s\n' "$headers" | head -n 1 | tr -d '\r' | awk '{print $2}')
+              type=$(printf '%s\n' "$headers" | grep -i '^content-type:' | head -n 1 | cut -d: -f2- | tr -d ' \r' | tr 'A-Z' 'a-z' || true)
+              if [ "$status" != "200" ] || [ "$type" != "image/jpeg" ]; then
+                ok=false
+                break
+              fi
+            done
+
+            if [ "$ok" = "true" ]; then
+              echo "URLs públicas respondendo 200 image/jpeg após ${attempt} tentativa(s)."
+              exit 0
+            fi
+            sleep 15
+          done
+
+          echo "Tempo esgotado aguardando o deploy do Pages." >&2
+          exit 1
+
+  publish:
+    needs: prepare
+    if: ${{ !inputs.dry_run && needs.prepare.outputs.skip != 'true' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    environment: instagram
+    concurrency:
+      group: instagram-publish-${{ inputs.kind }}
+      cancel-in-progress: false
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          token: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: "npm"
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Download carousel artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: carousel-${{ inputs.kind }}-${{ needs.prepare.outputs.reference_date }}-a${{ github.run_attempt }}
+          path: out/carousel
+
+      - name: Publish to Instagram
+        id: publish
+        env:
+          KIND: ${{ inputs.kind }}
+          REFERENCE_DATE: ${{ needs.prepare.outputs.reference_date }}
+          IG_ACCESS_TOKEN: ${{ secrets.IG_ACCESS_TOKEN }}
+          IG_USER_ID: ${{ secrets.IG_USER_ID }}
+          IG_API_VERSION: ${{ vars.IG_API_VERSION || 'v27.0' }}
+          IG_PUBLISH_ENABLED: ${{ vars.IG_PUBLISH_ENABLED }}
+          SITE_URL: ${{ vars.SITE_URL || 'https://agenda.maceio.br' }}
+        run: |
+          set -euo pipefail
+          art_dir="$(dirname "$(find out/carousel -name manifest.json -print -quit)")"
+          if [ -z "$art_dir" ] || [ ! -f "$art_dir/manifest.json" ]; then
+            echo "Artefato sem manifest.json." >&2
+            exit 1
+          fi
+
+          base="${SITE_URL%/}/social/${KIND}/${REFERENCE_DATE}/"
+          set +e
+          node scripts/publish-instagram.mjs \
+            --dir "$art_dir" \
+            --kind "$KIND" \
+            --base-url "$base" \
+            --state-file src/data/instagram-posts.json \
+            --report /tmp/publish-result.json \
+            --approve
+          code=$?
+          set -e
+
+          echo "exit_code=$code" >> "$GITHUB_OUTPUT"
+          case "$code" in
+            0|3) ;;
+            *) exit "$code" ;;
+          esac
+
+      - name: Record state and remove hosted slides
+        if: always() && (steps.publish.outputs.exit_code == '0' || steps.publish.outputs.exit_code == '3')
+        env:
+          KIND: ${{ inputs.kind }}
+          REFERENCE_DATE: ${{ needs.prepare.outputs.reference_date }}
+          PUBLIC_PREFIX: ${{ needs.prepare.outputs.public_prefix }}
+        run: |
+          set -euo pipefail
+          git config --local user.email "github-actions[bot]@users.noreply.github.com"
+          git config --local user.name "github-actions[bot]"
+          # Descarta o estado escrito localmente pelo publisher: ele é reaplicado
+          # a partir do relatório em /tmp depois de atualizar o main.
+          git reset --hard HEAD
+          pushed=false
+
+          for attempt in 1 2 3 4 5; do
+            git fetch origin main
+            git checkout -B publish-update origin/main
+            git reset --hard origin/main
+            rm -rf "$PUBLIC_PREFIX"
+
+            if [ -f /tmp/publish-result.json ]; then
+              node scripts/record-instagram-publish.mjs /tmp/publish-result.json \
+                --state-file src/data/instagram-posts.json
+            fi
+
+            git add -A src/data/instagram-posts.json public/social
+            if git diff --cached --quiet; then
+              echo "Nada para commitar (estado já atualizado e slides já removidos)."
+              pushed=true
+              break
+            fi
+
+            git commit -m "📸 Registrar publicação Instagram ${KIND} ${REFERENCE_DATE} e remover slides"
+            if git push origin HEAD:main; then
+              pushed=true
+              break
+            fi
+            sleep 3
+          done
+
+          if [ "$pushed" != "true" ]; then
+            echo "Falha ao enviar estado/limpeza para o main." >&2
+            exit 1
+          fi
