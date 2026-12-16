@@ -3815,5 +3815,101 @@
     "permalink": "https://www.instagram.com/p/DhAtRWLIlff/",
     "mediaType": "Image",
     "slideCount": 1
+  },
+  "4053535153084373635": {
+    "version": 2,
+    "processedAt": "2026-12-16T17:17:50.913Z",
+    "method": "heuristic",
+    "reason": null,
+    "classification": "heuristic",
+    "eventIds": [
+      "ig-rexjazzbar-4053535153084373635-0"
+    ],
+    "outsideCity": false,
+    "curated": false,
+    "username": "rexjazzbar",
+    "permalink": "https://www.instagram.com/p/DhBDL7EJxqD/",
+    "mediaType": "Image",
+    "slideCount": 1
+  },
+  "4053462050235392326": {
+    "version": 2,
+    "processedAt": "2026-12-16T17:18:00.651Z",
+    "method": "gemini",
+    "reason": null,
+    "classification": "gemini",
+    "eventIds": [
+      "ig-popfuzzpub-4053462050235392326-0"
+    ],
+    "outsideCity": false,
+    "curated": false,
+    "username": "popfuzzpub",
+    "permalink": "https://www.instagram.com/p/DhAykIuzqFG/",
+    "mediaType": "Image",
+    "slideCount": 1
+  },
+  "4053441659715032635": {
+    "version": 2,
+    "processedAt": "2026-12-16T17:18:01.802Z",
+    "method": "heuristic",
+    "reason": null,
+    "classification": "heuristic",
+    "eventIds": [
+      "ig-tapanacebeertruck-4053441659715032635-0"
+    ],
+    "outsideCity": false,
+    "curated": false,
+    "username": "tapanacebeertruck",
+    "permalink": "https://www.instagram.com/p/DhAt7alFZY7/",
+    "mediaType": "Sidecar",
+    "slideCount": 2
+  },
+  "4053396567660928034": {
+    "version": 2,
+    "processedAt": "2026-12-16T17:18:02.617Z",
+    "method": "heuristic",
+    "reason": null,
+    "classification": "heuristic",
+    "eventIds": [
+      "ig-rockemdobrofc-4053396567660928034-0"
+    ],
+    "outsideCity": false,
+    "curated": false,
+    "username": "rockemdobrofc",
+    "permalink": "https://www.instagram.com/p/DhAjrPVN5wi/",
+    "mediaType": "Image",
+    "slideCount": 1
+  },
+  "4053526884900974358": {
+    "version": 2,
+    "processedAt": "2026-12-16T17:18:03.469Z",
+    "method": "heuristic",
+    "reason": null,
+    "classification": "heuristic",
+    "eventIds": [
+      "ig-txomacrew-4053526884900974358-0"
+    ],
+    "outsideCity": false,
+    "curated": false,
+    "username": "txomacrew",
+    "permalink": "https://www.instagram.com/p/DhBBTmuBK8W/",
+    "mediaType": "Video",
+    "slideCount": 1
+  },
+  "4053441459364715982": {
+    "version": 2,
+    "processedAt": "2026-12-16T17:18:05.209Z",
+    "method": "heuristic",
+    "reason": null,
+    "classification": "heuristic",
+    "eventIds": [
+      "ig-nalajeshowbar-4053441459364715982-0"
+    ],
+    "outsideCity": false,
+    "curated": false,
+    "username": "nalajeshowbar",
+    "permalink": "https://www.instagram.com/p/DhAt4f_Rl3O/",
+    "mediaType": "Image",
+    "slideCount": 1
   }
 }
