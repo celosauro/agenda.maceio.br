@@ -3238,5 +3238,178 @@
     "permalink": "https://www.instagram.com/p/DgzrcTIBxQn/",
     "mediaType": "Video",
     "slideCount": 1
+  },
+  "4053102887619083957": {
+    "version": 2,
+    "processedAt": "2026-12-16T05:42:28.201Z",
+    "method": "gemini",
+    "reason": null,
+    "classification": "gemini",
+    "eventIds": [
+      "ig-botecodocervejeiro_-4053102887619083957-0",
+      "ig-botecodocervejeiro_-4053102887619083957-1",
+      "ig-botecodocervejeiro_-4053102887619083957-2",
+      "ig-botecodocervejeiro_-4053102887619083957-3",
+      "ig-botecodocervejeiro_-4053102887619083957-4",
+      "ig-botecodocervejeiro_-4053102887619083957-5"
+    ],
+    "outsideCity": false,
+    "curated": false,
+    "username": "botecodocervejeiro_",
+    "permalink": "https://www.instagram.com/p/Dg_g5oepT61/",
+    "mediaType": "Sidecar",
+    "slideCount": 7
+  },
+  "4053048721864877691": {
+    "version": 2,
+    "processedAt": "2026-12-16T05:42:28.309Z",
+    "method": "heuristic",
+    "reason": null,
+    "classification": "heuristic",
+    "eventIds": [
+      "ig-rexjazzbar-4053048721864877691-0"
+    ],
+    "outsideCity": false,
+    "curated": false,
+    "username": "rexjazzbar",
+    "permalink": "https://www.instagram.com/p/Dg_UlasG2Z7/",
+    "mediaType": "Sidecar",
+    "slideCount": 2
+  },
+  "4053033263282071003": {
+    "version": 2,
+    "processedAt": "2026-12-16T05:42:34.712Z",
+    "method": "skipped",
+    "reason": "not-a-cultural-event",
+    "classification": "gemini",
+    "eventIds": [],
+    "outsideCity": false,
+    "curated": false,
+    "username": "villahora.eventos",
+    "permalink": "https://www.instagram.com/p/Dg_REdwxSXb/",
+    "mediaType": "Video",
+    "slideCount": 1
+  },
+  "4053036855272703866": {
+    "version": 2,
+    "processedAt": "2026-12-16T05:42:43.903Z",
+    "method": "skipped",
+    "reason": "not-a-cultural-event",
+    "classification": "gemini",
+    "eventIds": [],
+    "outsideCity": false,
+    "curated": false,
+    "username": "espacoarmazem",
+    "permalink": "https://www.instagram.com/p/Dg_R4vEGId6/",
+    "mediaType": "Sidecar",
+    "slideCount": 10
+  },
+  "4053028348409386075": {
+    "version": 2,
+    "processedAt": "2026-12-16T05:42:48.937Z",
+    "method": "skipped",
+    "reason": "not-a-cultural-event",
+    "classification": "gemini",
+    "eventIds": [],
+    "outsideCity": false,
+    "curated": false,
+    "username": "espacoarmazem",
+    "permalink": "https://www.instagram.com/p/Dg_P88bh5Rb/",
+    "mediaType": "Video",
+    "slideCount": 1
+  },
+  "4052956271258865772": {
+    "version": 2,
+    "processedAt": "2026-12-16T05:42:20.822Z",
+    "method": "gemini",
+    "reason": null,
+    "classification": "gemini",
+    "eventIds": [
+      "ig-tocadocalangogastrobar-4052956271258865772-0",
+      "ig-tocadocalangogastrobar-4052956271258865772-1",
+      "ig-tocadocalangogastrobar-4052956271258865772-2"
+    ],
+    "outsideCity": false,
+    "curated": false,
+    "username": "tocadocalangogastrobar",
+    "permalink": "https://www.instagram.com/p/Dg-_kFWk5Bs/",
+    "mediaType": "Sidecar",
+    "slideCount": 5
+  },
+  "4053032907906158416": {
+    "version": 2,
+    "processedAt": "2026-12-16T05:42:23.085Z",
+    "method": "skipped",
+    "reason": "not-a-cultural-event",
+    "classification": "cultural",
+    "eventIds": [],
+    "outsideCity": false,
+    "curated": false,
+    "username": "baile_charme_mcz",
+    "permalink": "https://www.instagram.com/p/Dg_Q_Sytw9Q/",
+    "mediaType": "Video",
+    "slideCount": 1
+  },
+  "4052710916940178712": {
+    "version": 2,
+    "processedAt": "2026-12-16T05:42:23.642Z",
+    "method": "heuristic",
+    "reason": null,
+    "classification": "heuristic",
+    "eventIds": [
+      "ig-lordenelson-4052710916940178712-0"
+    ],
+    "outsideCity": false,
+    "curated": false,
+    "username": "lordenelson",
+    "permalink": "https://www.instagram.com/p/Dg-HxtVkSUY/",
+    "mediaType": "Sidecar",
+    "slideCount": 3
+  },
+  "4053034679637596578": {
+    "version": 2,
+    "processedAt": "2026-12-16T05:43:27.325Z",
+    "method": "skipped",
+    "reason": "not-a-cultural-event",
+    "classification": "gemini",
+    "eventIds": [],
+    "outsideCity": false,
+    "curated": false,
+    "username": "rockmaceio",
+    "permalink": "https://www.instagram.com/p/Dg_RZE2I1mi/",
+    "mediaType": "Video",
+    "slideCount": 1
+  },
+  "4052765119238026138": {
+    "version": 2,
+    "processedAt": "2026-12-16T05:43:28.130Z",
+    "method": "heuristic",
+    "reason": null,
+    "classification": "heuristic",
+    "eventIds": [
+      "ig-rockmaceio-4052765119238026138-0"
+    ],
+    "outsideCity": false,
+    "curated": false,
+    "username": "rockmaceio",
+    "permalink": "https://www.instagram.com/p/Dg-UGdKRrOa/",
+    "mediaType": "Video",
+    "slideCount": 1
+  },
+  "4053026986134978234": {
+    "version": 2,
+    "processedAt": "2026-12-16T05:44:35.650Z",
+    "method": "gemini",
+    "reason": null,
+    "classification": "cultural-program",
+    "eventIds": [
+      "ig-studiomineirinho-4053026986134978234-0"
+    ],
+    "outsideCity": false,
+    "curated": false,
+    "username": "studiomineirinho",
+    "permalink": "https://www.instagram.com/p/Dg_PpHtpb66/",
+    "mediaType": "Sidecar",
+    "slideCount": 6
   }
 }
