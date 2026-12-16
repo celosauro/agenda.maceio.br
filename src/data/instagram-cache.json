@@ -3987,5 +3987,21 @@
     "permalink": "https://www.instagram.com/p/DfW-z58FnUP/",
     "mediaType": "Sidecar",
     "slideCount": 9
+  },
+  "4051955303255062756": {
+    "version": 2,
+    "processedAt": "2026-12-16T19:06:55.399Z",
+    "method": "heuristic",
+    "reason": null,
+    "classification": "heuristic",
+    "eventIds": [
+      "ig-nucleoarteculturaifalmaceio-4051955303255062756-0"
+    ],
+    "outsideCity": false,
+    "curated": false,
+    "username": "nucleoarteculturaifalmaceio",
+    "permalink": "https://www.instagram.com/p/Dg7b-FQRzjk/",
+    "mediaType": "Image",
+    "slideCount": 1
   }
 }

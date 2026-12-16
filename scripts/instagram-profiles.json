@@ -1148,6 +1148,20 @@
       "maxPosts": 3,
       "addedAt": "2026-12-15T12:26:42.632Z",
       "autoAdded": true
+    },
+    {
+      "username": "nucleoarteculturaifalmaceio",
+      "category": "SHOW",
+      "name": "Núcleo de Arte e Cultura Ifal Maceió",
+      "defaultLocation": "Núcleo de Arte e Cultura Ifal Maceió",
+      "defaultAddress": "Maceió - AL",
+      "culturalVenue": false,
+      "enabled": true,
+      "scrapeStories": false,
+      "maxPosts": 3,
+      "addedAt": "2026-12-16T19:06:45.610Z",
+      "autoAdded": true,
+      "needsReview": true
     }
   ]
 }
