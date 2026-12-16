@@ -3911,5 +3911,81 @@
     "permalink": "https://www.instagram.com/p/DhAt4f_Rl3O/",
     "mediaType": "Image",
     "slideCount": 1
+  },
+  "4053565220763997890": {
+    "version": 2,
+    "processedAt": "2026-12-16T17:45:42.499Z",
+    "method": "skipped",
+    "reason": "not-a-cultural-event",
+    "classification": "gemini",
+    "eventIds": [],
+    "outsideCity": false,
+    "curated": false,
+    "username": "espaco.naturezaeventos",
+    "permalink": "https://www.instagram.com/p/DhBKBdxhBbC/",
+    "mediaType": "Video",
+    "slideCount": 1
+  },
+  "4053567353435228820": {
+    "version": 2,
+    "processedAt": "2026-12-16T17:46:04.030Z",
+    "method": "needs-review",
+    "reason": "not-a-cultural-event",
+    "classification": "cultural-program",
+    "eventIds": [],
+    "outsideCity": false,
+    "curated": false,
+    "username": "mostrasururu",
+    "permalink": "https://www.instagram.com/p/DhBKgf-oIqU/",
+    "mediaType": "Sidecar",
+    "slideCount": 10
+  },
+  "4052847095656812959": {
+    "version": 2,
+    "processedAt": "2026-12-16T17:46:16.680Z",
+    "method": "gemini",
+    "reason": null,
+    "classification": "cultural-program",
+    "eventIds": [
+      "ig-mostrasururu-4052847095656812959-0"
+    ],
+    "outsideCity": false,
+    "curated": false,
+    "username": "mostrasururu",
+    "permalink": "https://www.instagram.com/p/Dg-mvXpmRGf/",
+    "mediaType": "Sidecar",
+    "slideCount": 5
+  },
+  "4042696802065904222": {
+    "version": 2,
+    "processedAt": "2026-12-16T17:47:37.186Z",
+    "method": "heuristic",
+    "reason": null,
+    "classification": "heuristic",
+    "eventIds": [
+      "ig-ifal-maceio-4042696802065904222-0"
+    ],
+    "outsideCity": false,
+    "curated": true,
+    "username": "ifal.maceio",
+    "permalink": "https://www.instagram.com/p/Dgai1KFvvJe/",
+    "mediaType": "Image",
+    "slideCount": 1
+  },
+  "4023679562890507535": {
+    "version": 2,
+    "processedAt": "2026-12-16T17:47:38.912Z",
+    "method": "heuristic",
+    "reason": null,
+    "classification": "heuristic",
+    "eventIds": [
+      "ig-asfopal-al-4023679562890507535-0"
+    ],
+    "outsideCity": false,
+    "curated": true,
+    "username": "asfopal.al",
+    "permalink": "https://www.instagram.com/p/DfW-z58FnUP/",
+    "mediaType": "Sidecar",
+    "slideCount": 9
   }
 }
