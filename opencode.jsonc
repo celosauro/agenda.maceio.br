@@ -1,0 +1,21 @@
+{
+  "$schema": "https://opencode.ai/config.json",
+
+  // Portas de qualidade específicas do Agenda Maceió.
+  // O roteamento de modelos/economia fica no config global (~/.config/opencode/opencode.jsonc).
+
+  "permissions": [
+    // Nunca editar saídas geradas nem segredos
+    { "action": "edit", "resource": "dist/**", "effect": "deny" },
+    { "action": "edit", "resource": ".env*", "effect": "deny" },
+    { "action": "read", "resource": ".env*", "effect": "deny" },
+    { "action": "read", "resource": ".env.example", "effect": "allow" }
+  ],
+
+  "commands": {
+    "validate": {
+      "description": "Gate de validação do projeto (lint + testes + build)",
+      "template": "Rode `npm run validate`. Se falhar, corrija apenas o necessário e repita até passar. Ao final, resuma em até 5 linhas o que mudou e o resultado."
+    }
+  }
+}

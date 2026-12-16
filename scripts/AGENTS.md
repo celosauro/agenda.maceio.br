@@ -1,0 +1,32 @@
+# scripts/ — pipeline de conteúdo
+
+Funções compartilhadas ficam em `scripts/lib/`; os testes unitários são `scripts/test-*.mjs` e entram em `npm test`.
+
+## Fluxo
+
+```text
+Google Sheets (aba Perfis)
+  → scripts/sync-instagram.js → scripts/instagram-profiles.json, scripts/profile-metadata.json
+  → Apify (posts e slides de carrossel)
+  → parser heurístico; Gemini para programações e carrosséis (com fallback)
+  → src/data/instagram-events.json + public/images/instagram/
+  → normalização, curadoria, deduplicação
+  → build Vite + páginas estáticas + cards de compartilhamento + SEO
+  → GitHub Pages
+```
+
+## Comandos
+
+- `npm run sync:instagram`: sincroniza perfis. `-- --skip-posts` não busca posts; `-- --backfill-new` processa só perfis novos (janela de 7 dias).
+- `npm run fetch:instagram`: coleta e processa posts. Carrosséis e programações de perfis culturais vão ao Gemini com todos os slides; posts simples ficam no parser heurístico.
+- `npm run ig:publish -- --dir <saída> --dry-run`: prévia da publicação no Instagram. Os workflows `publish-today.yml` (08:00 em Maceió) e `publish-weekend.yml` (sexta, 09:00) usam o Environment `instagram` e o estado em `src/data/instagram-posts.json`.
+- `npm run build`: `tsc -b`, Vite, imagens, páginas estáticas, cards de compartilhamento, `verify-share` e `verify-seo`.
+- Etapas isoladas: `npm run generate:static`, `npm run optimize:images`, `npm run share:static-og`, `npm run verify:seo`, `npm run verify:share`.
+
+## Regras do pipeline
+
+- Todo evento coletado precisa de `url` (página na aplicação, ver `AGENTS.md` raiz) e `sourceUrl` (permalink do post).
+- A cada coleta o pipeline recalcula `destaque` em `src/data/instagram-events.json`: eventos do próximo fim de semana (sexta a domingo em `America/Maceio`, sem os já encerrados, mantendo a regra da madrugada de segunda) recebem `"sim"`; o resto, `"nao"`. O carrossel da home usa esses eventos por proximidade, no máximo 8. `src/data/featured-event-ids.json` é só override manual; sem destaques na janela (coleta pausada, por exemplo), entram os do fim de semana mais próximo.
+- Guias editoriais: `src/data/guides.json` → `/guias/` e `/guias/<slug>/` na SPA e no estático. Cada guia declara `categories` e a lista de eventos futuros é montada no build, então guia não gera link para evento passado nem página vazia.
+- Search Console: "Excluída pela tag noindex" (eventos encerrados), "Página alternativa com tag canônica adequada" (filtros da home) e "Página com redirecionamento" (`www`, barra final) são esperados. Só investigue se a URL estiver no `sitemap.xml`.
+- Variáveis usadas por estes scripts: `APIFY_TOKEN`, `GEMINI_API_KEY`, `GOOGLE_CREDENTIALS`, `GOOGLE_SPREADSHEET_ID`, `GOOGLE_PROFILES_SPREADSHEET_ID`, `GOOGLE_PROFILES_SHEET_NAME`, `SITE_URL`.
