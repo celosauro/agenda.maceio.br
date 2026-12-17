@@ -60,7 +60,14 @@ A lista completa fica em `package.json`; os principais são:
 | `npm run dev` | Inicia o servidor Vite em `http://localhost:5173` |
 | `npm run validate` | Gate completo antes de commit: `lint` + `test` + `build` |
 | `npm run lint` | ESLint em todo o projeto |
-| `npm test` | Testes Node do pipeline (`scripts/test-*.mjs`) e, ao final, `test:parity` (SPA × HTML estático) |
+| `npm test` | Todos os testes Node (`scripts/test-*.mjs`), incluindo paridade SPA × HTML estático (`test:parity`) |
+| `npm run test:fetch` | Testes do pipeline de coleta (Apify, parser, Gemini, dedupe, merge e destaques) |
+| `npm run test:sync` | Testes de sincronização de perfis e posts curados (Google Sheets) |
+| `npm run test:carousel` | Testes dos carrosséis `today` e `weekend` |
+| `npm run test:publish` | Testes de autenticação e publicação no Instagram |
+| `npm run test:build` | Testes de HTML estático, guias, locais, imagens e cards de compartilhamento |
+| `npm run test:app` | Testes dos utilitários da SPA (datas, busca, destaques) |
+| `npm run test:parity` | Contrato SPA × HTML estático |
 | `npm run test:e2e` | Playwright mobile-first contra o dev server |
 | `npm run lighthouse` | Gate Lighthouse/LHCI local (mobile) sobre o `preview` |
 | `npm run build` | `tsc -b`, Vite, imagens, páginas estáticas, cards de compartilhamento, `verify:share` e `verify:seo` |
@@ -72,6 +79,7 @@ Demais scripts, agrupados:
 - **Coleta:** `sync:instagram`, `sync:curated-posts`, `fetch:instagram`, `seed:profiles-sheet`
 - **Publicação e divulgação:** `ig:publish`, `ig:token`, `carousel:weekend`, `carousel:today`, `generate:divulgue`, `validate:divulgue`
 - **Taxonomia:** `audit:taxonomy`
+- **Testes:** as suítes por domínio ficam em `scripts/test-suites.json`; os workflows de coleta, sincronização e publicação executam apenas a suíte da própria pipeline, e `npm test` continua rodando todas.
 
 Regras do pipeline, curadoria e taxonomia estão em `AGENTS.md` (e em `scripts/AGENTS.md` e `src/data/AGENTS.md`); operação de Apify e Sheets em `docs/APIFY_SETUP.md` e `docs/GOOGLE_SHEETS_SETUP.md`; publicação no Instagram em `docs/INSTAGRAM_PUBLISHING.md`.
 

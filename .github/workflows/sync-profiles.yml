@@ -49,6 +49,9 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
+      - name: Run sync pipeline tests
+        run: npm run test:sync
+
       - name: Sync profiles from Google Sheets
         if: ${{ steps.budget.outputs.should_fetch != 'false' }}
         env:
