@@ -1,6 +1,6 @@
 # scripts/ — pipeline de conteúdo
 
-Funções compartilhadas ficam em `scripts/lib/`; os testes unitários são `scripts/test-*.mjs` e entram em `npm test`.
+Funções compartilhadas ficam em `scripts/lib/`; os testes unitários são `scripts/test-*.mjs` e são organizados por domínio em `scripts/test-suites.json`. `scripts/run-tests.mjs` executa uma suíte ou todas (`npm test`); todo `scripts/test-*.mjs` precisa estar em pelo menos uma suíte.
 
 ## Fluxo
 
@@ -17,6 +17,7 @@ Google Sheets (aba Perfis)
 
 ## Comandos
 
+- Testes por domínio: `npm run test:fetch` (coleta/merge), `npm run test:sync` (perfis e curadoria), `npm run test:carousel`, `npm run test:publish`, `npm run test:build` (HTML estático, imagens e share), `npm run test:app` (utilitários da SPA) e `npm run test:parity`. Os workflows chamam só a suíte da própria pipeline; `npm test` roda todas.
 - `npm run sync:instagram`: sincroniza perfis. `-- --skip-posts` não busca posts; `-- --backfill-new` processa só perfis novos (janela de 7 dias).
 - `npm run fetch:instagram`: coleta e processa posts. Carrosséis e programações de perfis culturais vão ao Gemini com todos os slides; posts simples ficam no parser heurístico.
 - `npm run ig:publish -- --dir <saída> --dry-run`: prévia da publicação no Instagram. Os workflows `publish-today.yml` (08:00 em Maceió) e `publish-weekend.yml` (sexta, 09:00) usam o Environment `instagram` e o estado em `src/data/instagram-posts.json`.
