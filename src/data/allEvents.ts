@@ -8,7 +8,7 @@ import hiddenEventIds from './hidden-event-ids.json';
 import featuredEventIds from './featured-event-ids.json';
 import categoryOverrides from './category-overrides.json';
 import danceStyleOverrides from './dance-style-overrides.json';
-import instagramProfiles from '../../scripts/instagram-profiles.json';
+import instagramProfiles from '../../scripts/ingest/instagram-profiles.json';
 
 // Atenção: scripts/lib/events.mjs replica esta normalização, o filtro de
 // cidade e o dedupe para as páginas estáticas e para os cards de

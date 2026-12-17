@@ -70,10 +70,10 @@ jobs:
           APIFY_TOKEN: ${{ secrets.APIFY_TOKEN }}
         # Nunca falha o workflow: em erro de rede/token, should_fetch=true.
         # Em 80% avisa; em 90% grava should_fetch=false e a coleta é pulada.
-        run: node scripts/apify-budget-check.mjs --github-output
+        run: node scripts/ingest/apify-budget-check.mjs --github-output
 
       - name: Install dependencies
-        run: npm ci
+        run: npm ci -w scripts/ingest
 
       - name: Run fetch pipeline tests
         run: npm run test:fetch
@@ -94,15 +94,15 @@ jobs:
 
       - name: Compute profile chunks
         id: chunks
-        run: node scripts/profile-chunks.mjs --size "$APIFY_PROFILE_CHUNK_SIZE" --github-output
+        run: node scripts/ingest/profile-chunks.mjs --size "$APIFY_PROFILE_CHUNK_SIZE" --github-output
 
       - name: Upload profile config
         uses: actions/upload-artifact@v4
         with:
           name: profile-config
           path: |
-            scripts/instagram-profiles.json
-            scripts/profile-metadata.json
+            scripts/ingest/instagram-profiles.json
+            scripts/ingest/profile-metadata.json
           retention-days: 1
 
   fetch:
@@ -131,13 +131,13 @@ jobs:
           cache: 'npm'
 
       - name: Install dependencies
-        run: npm ci
+        run: npm ci -w scripts/ingest
 
       - name: Download synced profile config
         uses: actions/download-artifact@v4
         with:
           name: profile-config
-          path: scripts
+          path: scripts/ingest
 
       - name: Fetch Instagram posts (chunk)
         env:
@@ -149,7 +149,7 @@ jobs:
           # pelo input manual `since`.
           APIFY_POSTS_NEWER_THAN: ${{ inputs.since || '375 minutes' }}
           CHUNK_PROFILES: ${{ join(matrix.chunk, ',') }}
-          CHUNK_DIR: scripts/.chunk-output/chunk-${{ strategy.job-index }}
+          CHUNK_DIR: scripts/ingest/.chunk-output/chunk-${{ strategy.job-index }}
         run: |
           ARGS=(--profiles "$CHUNK_PROFILES" --chunk-out "$CHUNK_DIR")
           if [ "${{ inputs.dry_run }}" = "true" ]; then
@@ -162,7 +162,7 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: chunk-${{ strategy.job-index }}
-          path: scripts/.chunk-output/chunk-${{ strategy.job-index }}
+          path: scripts/ingest/.chunk-output/chunk-${{ strategy.job-index }}
           if-no-files-found: warn
           retention-days: 1
 
@@ -185,19 +185,19 @@ jobs:
           cache: 'npm'
 
       - name: Install dependencies
-        run: npm ci
+        run: npm ci -w scripts/ingest
 
       - name: Download synced profile config
         uses: actions/download-artifact@v4
         with:
           name: profile-config
-          path: scripts
+          path: scripts/ingest
 
       - name: Fetch curated posts
         env:
           APIFY_TOKEN: ${{ secrets.APIFY_TOKEN }}
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
-          CHUNK_DIR: scripts/.chunk-output/chunk-curated
+          CHUNK_DIR: scripts/ingest/.chunk-output/chunk-curated
         run: |
           ARGS=(--curated-posts --chunk-out "$CHUNK_DIR")
           if [ "${{ inputs.dry_run }}" = "true" ]; then
@@ -210,7 +210,7 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: chunk-curated
-          path: scripts/.chunk-output/chunk-curated
+          path: scripts/ingest/.chunk-output/chunk-curated
           if-no-files-found: warn
           retention-days: 1
 
@@ -232,14 +232,17 @@ jobs:
         uses: actions/download-artifact@v4
         with:
           name: profile-config
-          path: scripts
+          path: scripts/ingest
 
       - name: Download chunk results
         continue-on-error: true
         uses: actions/download-artifact@v4
         with:
           pattern: chunk-*
-          path: scripts/.chunk-output
+          path: scripts/ingest/.chunk-output
+
+      - name: Validate chunk contracts
+        run: npm run test:chunks
 
       - name: Merge chunk results
         run: |
@@ -247,7 +250,7 @@ jobs:
           if [ "${{ inputs.dry_run }}" = "true" ]; then
             ARGS="--dry-run"
           fi
-          node scripts/merge-chunks.mjs $ARGS
+          node scripts/ingest/merge-chunks.mjs $ARGS
 
       - name: Check for changes
         id: changes
@@ -255,8 +258,8 @@ jobs:
           git add \
             src/data/instagram-events.json \
             src/data/instagram-cache.json \
-            scripts/instagram-profiles.json \
-            scripts/profile-metadata.json \
+            scripts/ingest/instagram-profiles.json \
+            scripts/ingest/profile-metadata.json \
             public/images/instagram
 
           if git diff --staged --quiet; then

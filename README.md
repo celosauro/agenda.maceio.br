@@ -60,7 +60,7 @@ A lista completa fica em `package.json`; os principais são:
 | `npm run dev` | Inicia o servidor Vite em `http://localhost:5173` |
 | `npm run validate` | Gate completo antes de commit: `lint` + `test` + `build` |
 | `npm run lint` | ESLint em todo o projeto |
-| `npm test` | Todos os testes Node (`scripts/test-*.mjs`), incluindo paridade SPA × HTML estático (`test:parity`) |
+| `npm test` | Todos os testes Node (`scripts/tests/**/test-*.mjs`), incluindo paridade SPA × HTML estático (`test:parity`) |
 | `npm run test:fetch` | Testes do pipeline de coleta (Apify, parser, Gemini, dedupe, merge e destaques) |
 | `npm run test:sync` | Testes de sincronização de perfis e posts curados (Google Sheets) |
 | `npm run test:carousel` | Testes dos carrosséis `today` e `weekend` |
@@ -79,7 +79,7 @@ Demais scripts, agrupados:
 - **Coleta:** `sync:instagram`, `sync:curated-posts`, `fetch:instagram`, `seed:profiles-sheet`
 - **Publicação e divulgação:** `ig:publish`, `ig:token`, `carousel:weekend`, `carousel:today`, `generate:divulgue`, `validate:divulgue`
 - **Taxonomia:** `audit:taxonomy`
-- **Testes:** as suítes por domínio ficam em `scripts/test-suites.json`; os workflows de coleta, sincronização e publicação executam apenas a suíte da própria pipeline, e `npm test` continua rodando todas.
+- **Testes:** as suítes por domínio ficam em `scripts/test-suites.json`; os workflows de coleta, sincronização e publicação executam apenas a suíte da própria pipeline, e `npm test` continua rodando todas. Cada domínio de script é um workspace npm com dependências próprias: `npm ci -w scripts/ingest` no fetch/sync, `npm ci -w scripts/publish` na publicação, `npm ci --include-workspace-root -w scripts/build` no deploy; `npm ci` local instala tudo.
 
 Regras do pipeline, curadoria e taxonomia estão em `AGENTS.md` (e em `scripts/AGENTS.md` e `src/data/AGENTS.md`); operação de Apify e Sheets em `docs/APIFY_SETUP.md` e `docs/GOOGLE_SHEETS_SETUP.md`; publicação no Instagram em `docs/INSTAGRAM_PUBLISHING.md`.
 
@@ -186,8 +186,13 @@ agenda.maceio.br/
 ├── docs/                  # SEO, operação e integrações
 ├── e2e/                   # testes Playwright
 ├── public/                # ativos, páginas institucionais, CNAME, 404, logo
-├── scripts/               # build, ingestão, SEO, compartilhamento e testes Node
-│   └── lib/               # funções compartilhadas do pipeline
+├── scripts/               # pipeline de conteúdo separado por domínio
+│   ├── ingest/            # coleta, sync de perfis/curadoria e merge (workspace npm)
+│   ├── publish/           # publicação e carrosséis do Instagram (workspace npm)
+│   ├── build/             # HTML estático, imagens, share e SEO (workspace npm)
+│   ├── marketing/         # divulgação, QR/PDF e setup Meta (workspace npm)
+│   ├── lib/               # funções compartilhadas entre domínios
+│   └── tests/             # testes Node por domínio
 ├── src/
 │   ├── components/        # componentes React
 │   ├── data/              # eventos, curadoria, taxonomia e landing pages

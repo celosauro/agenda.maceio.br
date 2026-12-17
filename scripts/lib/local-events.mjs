@@ -8,7 +8,7 @@
  * artistas convidados.
  *
  * Esta regra é usada pela publicação (`scripts/lib/events.mjs`), pela coleta
- * (`scripts/instagram-pipeline.js` e `scripts/merge-chunks.mjs`) e pelo carrossel
+ * (`scripts/ingest/instagram-pipeline.js` e `scripts/ingest/merge-chunks.mjs`) e pelo carrossel
  * do fim de semana. A versão da SPA fica em `src/data/allEvents.ts`; mantenha as
  * duas em sincronia.
  */

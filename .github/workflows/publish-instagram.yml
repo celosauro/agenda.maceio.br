@@ -58,7 +58,7 @@ jobs:
           cache: "npm"
 
       - name: Install dependencies
-        run: npm ci
+        run: npm ci -w scripts/publish
 
       - name: Run carousel and publisher tests
         run: npm run test:carousel && npm run test:publish
@@ -109,7 +109,7 @@ jobs:
           fi
 
           set +e
-          node scripts/publish-instagram.mjs \
+          node scripts/publish/publish-instagram.mjs \
             --dir "$OUT_DIR" \
             --kind "$KIND" \
             --dry-run \
@@ -275,7 +275,7 @@ jobs:
           cache: "npm"
 
       - name: Install dependencies
-        run: npm ci
+        run: npm ci -w scripts/publish
 
       - name: Download carousel artifact
         uses: actions/download-artifact@v4
@@ -303,7 +303,7 @@ jobs:
 
           base="${SITE_URL%/}/social/${KIND}/${REFERENCE_DATE}/"
           set +e
-          node scripts/publish-instagram.mjs \
+          node scripts/publish/publish-instagram.mjs \
             --dir "$art_dir" \
             --kind "$KIND" \
             --base-url "$base" \
@@ -342,7 +342,7 @@ jobs:
             rm -rf "$PUBLIC_PREFIX"
 
             if [ -f /tmp/publish-result.json ]; then
-              node scripts/record-instagram-publish.mjs /tmp/publish-result.json \
+              node scripts/publish/record-instagram-publish.mjs /tmp/publish-result.json \
                 --state-file src/data/instagram-posts.json
             fi
 

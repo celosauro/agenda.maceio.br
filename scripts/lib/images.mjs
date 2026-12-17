@@ -1,7 +1,7 @@
 /**
  * Convenções das imagens responsivas de eventos.
  *
- * O pipeline (`scripts/optimize-images.mjs`) gera, para cada flyer em
+ * O pipeline (`scripts/build/optimize-images.mjs`) gera, para cada flyer em
  * `/images/instagram/`, variantes WebP com largura fixa no nome:
  *
  *   foto.jpg → foto-320.webp, foto-640.webp, foto-960.webp, foto-1200.webp

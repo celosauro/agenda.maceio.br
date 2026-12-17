@@ -1,0 +1,9 @@
+{
+  "name": "@agenda/ingest",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "@google/genai": "^3.6.1",
+    "googleapis": "^144.0.0"
+  }
+}

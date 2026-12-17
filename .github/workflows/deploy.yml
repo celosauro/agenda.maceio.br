@@ -50,7 +50,7 @@ jobs:
             share-cards-v1-
 
       - name: Install dependencies
-        run: npm ci
+        run: npm ci --include-workspace-root -w scripts/build
 
       - name: Build
         run: npm run build

@@ -67,7 +67,7 @@ semana seguinte. O script é executado manualmente; as saídas em `out/` estão 
 
 Com o limite de 10 slides, o post mostra até 8 categorias; o restante dos
 eventos continua na legenda e na agenda do site. A seleção está coberta por
-`scripts/test-weekend-carousel.mjs`.
+`scripts/tests/carousel/test-weekend-carousel.mjs`.
 
 ## Legenda
 

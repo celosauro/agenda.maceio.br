@@ -264,11 +264,11 @@ Validação dos workflows no GitHub (15/12/2026):
 
 ## Arquivos relacionados
 
-- `scripts/publish-instagram.mjs` — CLI e orquestração da publicação;
+- `scripts/publish/publish-instagram.mjs` — CLI e orquestração da publicação;
 - `scripts/lib/instagram-api.mjs` — chamadas à API (containers, status, publish);
 - `scripts/lib/instagram-publish.mjs` — validação, frescor, duplicatas e estado;
-- `scripts/record-instagram-publish.mjs` — aplica o relatório no estado;
-- `scripts/test-instagram-publish.mjs` — testes com `fetch` mockado;
+- `scripts/publish/record-instagram-publish.mjs` — aplica o relatório no estado;
+- `scripts/tests/publish/test-instagram-publish.mjs` — testes com `fetch` mockado;
 - `.github/workflows/publish-instagram.yml`, `publish-today.yml`,
   `publish-weekend.yml`;
 - `src/data/instagram-posts.json` — estado publicado;

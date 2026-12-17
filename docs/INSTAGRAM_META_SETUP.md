@@ -27,7 +27,7 @@ Facebook**. A publicação do carrossel faz quatro chamadas:
 
 A Meta não expõe API para criar app, adicionar produto, cadastrar a Redirect URI
 ou autorizar a conta. Esses passos são manuais. A obtenção e a renovação do
-token são automatizadas por `scripts/instagram-token.mjs`.
+token são automatizadas por `scripts/ingest/instagram-token.mjs`.
 
 ## 2. Pré-requisitos
 

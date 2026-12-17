@@ -202,7 +202,7 @@ export function eventTime(event) {
  * Título/description de evento para `<title>` e metatags.
  *
  * Espelhado em `src/utils/eventMeta.ts`; o teste de paridade
- * (scripts/test-events-parity.mjs) garante que SPA e HTML estático gerem
+ * (scripts/tests/parity/test-events-parity.mjs) garante que SPA e HTML estático gerem
  * exatamente o mesmo texto. As datas são formatadas em UTC para não depender do
  * fuso da máquina de build.
  */

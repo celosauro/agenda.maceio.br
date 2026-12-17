@@ -12,7 +12,7 @@ Arquitetura: **Apify** coleta os posts (incluindo todos os slides de carrosséis
 - [ ] Confirmar o actor `apify/instagram-scraper`
 - [ ] Criar chave de API do Gemini no Google AI Studio
 - [ ] Preencher o `.env` local
-- [ ] Configurar `scripts/instagram-profiles.json`
+- [ ] Configurar `scripts/ingest/instagram-profiles.json`
 - [ ] Adicionar `APIFY_TOKEN` e `GEMINI_API_KEY` nos secrets do GitHub
 - [ ] Rodar o pipeline localmente
 - [ ] Disparar o workflow manualmente
@@ -278,7 +278,7 @@ Sem `GEMINI_API_KEY`, o pipeline roda em **modo heurístico** e registra no cach
 O pipeline usa o loader em `scripts/lib/env.js`, que lê o `.env` sem sobrescrever variáveis já definidas. Também é possível usar o suporte nativo do Node 20.6+:
 
 ```bash
-node --env-file=.env scripts/instagram-pipeline.js
+node --env-file=.env scripts/ingest/instagram-pipeline.js
 ```
 
 ---
@@ -308,7 +308,7 @@ A cada execução, `npm run sync:instagram`:
 
 1. Lê a aba.
 2. Busca detalhes na Apify **apenas para perfis novos** (ou todos com `--refresh-profiles`).
-3. Adiciona os novos em `scripts/instagram-profiles.json` com `enabled: true`.
+3. Adiciona os novos em `scripts/ingest/instagram-profiles.json` com `enabled: true`.
 4. Preserva categoria, local, endereço, `maxPosts` e `enabled` dos perfis já existentes.
 5. Executa o pipeline de posts e atualiza eventos, cache e imagens. Ao final, recalcula os destaques do próximo fim de semana (sexta a domingo em `America/Maceio`) em `destaque: "sim" | "nao"`.
 
@@ -328,10 +328,10 @@ O workflow `.github/workflows/sync-profiles.yml` roda apenas o sync de perfis a 
 - `defaultLocation` e `defaultAddress` são usados quando a legenda/flyer não informa.
 - `scrapeStories` permanece `false` na v0.
 - Limites de segurança configuráveis: `MAX_PROFILES` (padrão **200**) e `MAX_NEW_PER_RUN` (padrão **10**).
-- Metadados ficam em `scripts/profile-metadata.json`, sem URLs de CDN que expiram.
+- Metadados ficam em `scripts/ingest/profile-metadata.json`, sem URLs de CDN que expiram.
 - A planilha vazia aborta o sync, para não alterar a configuração por engano.
 
-Exemplo de item em `scripts/instagram-profiles.json`:
+Exemplo de item em `scripts/ingest/instagram-profiles.json`:
 
 ```json
 {
@@ -364,8 +364,8 @@ O workflow divide os perfis ativos em lotes de **25** e roda no máximo **2
 jobs simultâneos** (`max-parallel: 2`). Para reproduzir um lote localmente:
 
 ```bash
-npm run fetch:instagram -- --profiles maikaimaceio,fmacmaceio --chunk-out scripts/.chunk-output/chunk-test
-node scripts/merge-chunks.mjs --chunks-dir scripts/.chunk-output --dry-run
+npm run fetch:instagram -- --profiles maikaimaceio,fmacmaceio --chunk-out scripts/ingest/.chunk-output/chunk-test
+node scripts/ingest/merge-chunks.mjs --chunks-dir scripts/ingest/.chunk-output --dry-run
 ```
 
 ### 4.3 Deduplicação entre posts
@@ -684,8 +684,8 @@ npm run sync:instagram
 Saídas:
 
 ```text
-scripts/instagram-profiles.json
-scripts/profile-metadata.json
+scripts/ingest/instagram-profiles.json
+scripts/ingest/profile-metadata.json
 src/data/instagram-events.json
 src/data/instagram-cache.json
 public/images/instagram/
@@ -712,9 +712,9 @@ Abra http://localhost:5173 e confira os eventos do Instagram nos filtros e na p�
 
 O workflow tem três etapas:
 
-1. `prepare` — roda o guardrail de orçamento (`scripts/apify-budget-check.mjs`), `npm test`, o sync de perfis (se solicitado) e calcula os lotes com `scripts/profile-chunks.mjs`.
+1. `prepare` — instala só o workspace de ingestão (`npm ci -w scripts/ingest`), roda o guardrail de orçamento (`scripts/ingest/apify-budget-check.mjs`), `npm run test:fetch`, o sync de perfis (se solicitado) e calcula os lotes com `scripts/ingest/profile-chunks.mjs`.
 2. `fetch` — matrix com um job por lote, no máximo 2 simultâneos. Cada job usa `--profiles` e `--chunk-out` para gravar apenas seu resultado parcial.
-3. `merge` — une eventos, cache e imagens dos lotes, recalcula os destaques do próximo fim de semana (`destaque: "sim" | "nao"`) e faz um único commit de `instagram-profiles.json`, `profile-metadata.json`, `instagram-events.json`, `instagram-cache.json` e `public/images/instagram/`.
+3. `merge` — roda `npm run test:chunks` antes de unir eventos, cache e imagens dos lotes, recalcula os destaques do próximo fim de semana (`destaque: "sim" | "nao"`) e faz um único commit de `scripts/ingest/instagram-profiles.json`, `scripts/ingest/profile-metadata.json`, `src/data/instagram-events.json`, `src/data/instagram-cache.json` e `public/images/instagram/`.
 
 O guardrail consulta `/v2/users/me/limits` antes de gastar:
 

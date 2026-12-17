@@ -1,55 +1,55 @@
 {
   "app": [
-    "test-date-utils.mjs",
-    "test-weekend-highlights.mjs",
-    "test-search-params.mjs"
+    "tests/app/test-date-utils.mjs",
+    "tests/app/test-weekend-highlights.mjs",
+    "tests/app/test-search-params.mjs"
   ],
   "build": [
-    "test-guides.mjs",
-    "test-venues.mjs",
-    "test-genre-links.mjs",
-    "test-dance-styles.mjs",
-    "test-local-events.mjs",
-    "test-share-images.mjs",
-    "test-responsive-images.mjs"
+    "tests/build/test-guides.mjs",
+    "tests/build/test-venues.mjs",
+    "tests/build/test-genre-links.mjs",
+    "tests/fetch/test-dance-styles.mjs",
+    "tests/fetch/test-local-events.mjs",
+    "tests/build/test-share-images.mjs",
+    "tests/build/test-responsive-images.mjs"
   ],
   "fetch": [
-    "test-env.mjs",
-    "test-caption-parser.mjs",
-    "test-dance-styles.mjs",
-    "test-profile-sync.mjs",
-    "test-profile-sheet.mjs",
-    "test-dedupe.mjs",
-    "test-local-events.mjs",
-    "test-curated-posts.mjs",
-    "test-chunk.mjs",
-    "test-apify-client.mjs",
-    "test-apify-budget.mjs",
-    "test-collection-window.mjs",
-    "test-instagram-media.mjs",
-    "test-classification.mjs",
-    "test-event-extractor.mjs",
-    "test-highlights.mjs"
+    "tests/fetch/test-env.mjs",
+    "tests/fetch/test-caption-parser.mjs",
+    "tests/fetch/test-dance-styles.mjs",
+    "tests/fetch/test-profile-sync.mjs",
+    "tests/fetch/test-profile-sheet.mjs",
+    "tests/fetch/test-dedupe.mjs",
+    "tests/fetch/test-local-events.mjs",
+    "tests/fetch/test-curated-posts.mjs",
+    "tests/fetch/test-chunk.mjs",
+    "tests/fetch/test-apify-client.mjs",
+    "tests/fetch/test-apify-budget.mjs",
+    "tests/fetch/test-collection-window.mjs",
+    "tests/fetch/test-instagram-media.mjs",
+    "tests/fetch/test-classification.mjs",
+    "tests/fetch/test-event-extractor.mjs",
+    "tests/fetch/test-highlights.mjs"
   ],
   "sync": [
-    "test-env.mjs",
-    "test-profile-sync.mjs",
-    "test-profile-sheet.mjs",
-    "test-classification.mjs",
-    "test-curated-posts.mjs",
-    "test-apify-budget.mjs"
+    "tests/fetch/test-env.mjs",
+    "tests/fetch/test-profile-sync.mjs",
+    "tests/fetch/test-profile-sheet.mjs",
+    "tests/fetch/test-classification.mjs",
+    "tests/fetch/test-curated-posts.mjs",
+    "tests/fetch/test-apify-budget.mjs"
   ],
   "carousel": [
-    "test-highlights.mjs",
-    "test-weekend-carousel.mjs",
-    "test-today-carousel.mjs"
+    "tests/fetch/test-highlights.mjs",
+    "tests/carousel/test-weekend-carousel.mjs",
+    "tests/carousel/test-today-carousel.mjs"
   ],
   "publish": [
-    "test-env.mjs",
-    "test-instagram-auth.mjs",
-    "test-instagram-publish.mjs"
+    "tests/fetch/test-env.mjs",
+    "tests/publish/test-instagram-auth.mjs",
+    "tests/publish/test-instagram-publish.mjs"
   ],
   "parity": [
-    "test-events-parity.mjs"
+    "tests/parity/test-events-parity.mjs"
   ]
 }
