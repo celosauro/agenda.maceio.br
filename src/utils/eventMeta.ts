@@ -4,7 +4,7 @@
  * Espelho de `buildEventMetaTitle`/`buildEventMetaDescription` em
  * `scripts/lib/events.mjs`: a SPA e o HTML estático precisam produzir o mesmo
  * texto para o Google não ver duas versões da mesma página. O teste
- * `scripts/test-events-parity.mjs` compara os dois lados evento a evento.
+ * `scripts/tests/parity/test-events-parity.mjs` compara os dois lados evento a evento.
  *
  * As datas são formatadas em UTC de propósito: o texto não pode mudar conforme
  * o fuso da máquina de build ou do visitante.

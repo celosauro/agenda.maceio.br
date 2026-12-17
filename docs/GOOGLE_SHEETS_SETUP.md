@@ -40,10 +40,10 @@ https://www.instagram.com/fmacmaceio/
 
 Basta adicionar uma linha para monitorar um novo perfil. A cada 2 horas o
 workflow **Sync Instagram Profiles** lê a aba, busca os detalhes dos perfis
-novos na Apify e atualiza `scripts/instagram-profiles.json`.
+novos na Apify e atualiza `scripts/ingest/instagram-profiles.json`.
 
 - Perfis removidos da aba **não** são removidos automaticamente (política aditiva). Use `--prune` manualmente para desativá-los.
-- A ativação/desativação individual continua em `scripts/instagram-profiles.json` (`enabled`).
+- A ativação/desativação individual continua em `scripts/ingest/instagram-profiles.json` (`enabled`).
 
 ## ⭐ Aba Posts (posts curados de perfis sazonais)
 
@@ -122,7 +122,7 @@ npm run fetch:instagram -- --curated-posts --dry-run
 
 ## 🌱 Passo 5: Semear a aba com os perfis já existentes
 
-O script `npm run seed:profiles-sheet` lê `scripts/instagram-profiles.json`,
+O script `npm run seed:profiles-sheet` lê `scripts/ingest/instagram-profiles.json`,
 une com o que já existe na aba e grava uma URL por linha, criando a aba se
 necessário.
 
@@ -187,5 +187,5 @@ npm run sync:instagram -- --dry-run --skip-posts
 
 O fluxo de eventos via planilha foi descontinuado: o site usa apenas os eventos
 extraídos dos posts do Instagram. Não há mais script nem workflow de importação
-de eventos por planilha; use `scripts/instagram-pipeline.js` (via
+de eventos por planilha; use `scripts/ingest/instagram-pipeline.js` (via
 `npm run fetch:instagram`) para o fluxo atual.

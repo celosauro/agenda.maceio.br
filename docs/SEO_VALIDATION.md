@@ -36,7 +36,7 @@ vírgulas legíveis (`?categories=FESTIVAL,TEATRO`), sem `%2C`.
 
 ### O que é gerado no build
 
-`scripts/generate-static-pages.mjs`:
+`scripts/build/generate-static-pages.mjs`:
 
 1. gera a home pré-renderizada com H1, introdução, categorias, datas e os 12
    próximos eventos com links;
@@ -116,7 +116,7 @@ Landing pages:
 
 ### Imagens
 
-`scripts/optimize-images.mjs` roda depois do `vite build`:
+`scripts/build/optimize-images.mjs` roda depois do `vite build`:
 
 - reencoda as imagens de `dist/images/instagram` para até 1200 px de largura e
   qualidade 78 (fallback JPEG, mesmos caminhos e URLs);
@@ -153,10 +153,10 @@ O build executa, nesta ordem:
 ```text
 tsc -b
 vite build
-node scripts/optimize-images.mjs
-node scripts/generate-static-pages.mjs
-node scripts/verify-share.mjs
-node scripts/verify-seo.mjs
+node scripts/build/optimize-images.mjs
+node scripts/build/generate-static-pages.mjs
+node scripts/build/verify-share.mjs
+node scripts/build/verify-seo.mjs
 ```
 
 ### Verificações específicas

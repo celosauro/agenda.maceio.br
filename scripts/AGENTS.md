@@ -1,12 +1,21 @@
 # scripts/ — pipeline de conteúdo
 
-Funções compartilhadas ficam em `scripts/lib/`; os testes unitários são `scripts/test-*.mjs` e são organizados por domínio em `scripts/test-suites.json`. `scripts/run-tests.mjs` executa uma suíte ou todas (`npm test`); todo `scripts/test-*.mjs` precisa estar em pelo menos uma suíte.
+Os scripts são separados por domínio e cada domínio é um workspace npm com as próprias dependências:
+
+- `scripts/ingest/` — coleta, sincronização de perfis/posts curados, merge de chunks e autenticação (`@google/genai`, `googleapis`).
+- `scripts/publish/` — publicação no Instagram e geração dos carrosséis `today`/`weekend` (`sharp`, `satori`, `react`, `qrcode`).
+- `scripts/build/` — build estático, imagens, cards de compartilhamento e verificações de SEO/share.
+- `scripts/marketing/` — divulgação (QR/PDF), setup da Meta e validações visuais (`playwright`, `sharp`, `satori`).
+- `scripts/lib/` — funções compartilhadas entre domínios.
+- `scripts/tests/<domínio>/test-*.mjs` — testes unitários organizados por domínio em `scripts/test-suites.json`.
+
+`scripts/run-tests.mjs` executa uma suíte ou todas (`npm test`); todo `scripts/tests/**/test-*.mjs` precisa estar em pelo menos uma suíte e não pode existir `test-*.mjs` solto na raiz de `scripts/`.
 
 ## Fluxo
 
 ```text
 Google Sheets (aba Perfis)
-  → scripts/sync-instagram.js → scripts/instagram-profiles.json, scripts/profile-metadata.json
+  → scripts/ingest/sync-instagram.js → scripts/ingest/instagram-profiles.json, scripts/ingest/profile-metadata.json
   → Apify (posts e slides de carrossel)
   → parser heurístico; Gemini para programações e carrosséis (com fallback)
   → src/data/instagram-events.json + public/images/instagram/
@@ -17,7 +26,8 @@ Google Sheets (aba Perfis)
 
 ## Comandos
 
-- Testes por domínio: `npm run test:fetch` (coleta/merge), `npm run test:sync` (perfis e curadoria), `npm run test:carousel`, `npm run test:publish`, `npm run test:build` (HTML estático, imagens e share), `npm run test:app` (utilitários da SPA) e `npm run test:parity`. Os workflows chamam só a suíte da própria pipeline; `npm test` roda todas.
+- Instalação local completa: `npm ci` (raiz + todos os workspaces). Em CI, cada pipeline instala só o workspace necessário com `npm ci -w scripts/<domínio>`; o deploy usa `npm ci --include-workspace-root -w scripts/build`.
+- Testes por domínio: `npm run test:fetch` (coleta/merge), `npm run test:sync` (perfis e curadoria), `npm run test:carousel`, `npm run test:publish`, `npm run test:build` (HTML estático, imagens e share), `npm run test:app` (utilitários da SPA) e `npm run test:parity`. Os workflows chamam só a suíte da própria pipeline; `npm test` roda todas. O job `merge` do fetch roda `npm run test:chunks` antes de unir os lotes.
 - `npm run sync:instagram`: sincroniza perfis. `-- --skip-posts` não busca posts; `-- --backfill-new` processa só perfis novos (janela de 7 dias).
 - `npm run fetch:instagram`: coleta e processa posts. Carrosséis e programações de perfis culturais vão ao Gemini com todos os slides; posts simples ficam no parser heurístico.
 - `npm run ig:publish -- --dir <saída> --dry-run`: prévia da publicação no Instagram. Os workflows `publish-today.yml` (08:00 em Maceió) e `publish-weekend.yml` (sexta, 09:00) usam o Environment `instagram` e o estado em `src/data/instagram-posts.json`.

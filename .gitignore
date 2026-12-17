@@ -18,7 +18,7 @@ output/
 .cache
 *.local
 .env
-scripts/.chunk-output/
+scripts/ingest/.chunk-output/
 test-results/
 playwright-report/
 .lighthouseci/

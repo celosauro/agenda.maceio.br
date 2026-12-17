@@ -13,7 +13,7 @@ Transformar o rascunho atual de integração com o Instagram (que usa a Meta Gra
 ### Contexto Atual no Repositório
 - **Frontend (`src/`)**: React 19 + TypeScript + Vite + Tailwind CSS 4, consumindo `src/data/allEvents.ts` (base `instagram-events.json`) via `useEventFilters.ts` e `EventDetailsPage.tsx`.
 - **Sincronização atual**: os eventos vêm dos posts dos perfis do Instagram (`fetch-instagram.yml`). O antigo `sync-events.yml` (Google Sheets) foi removido.
-- **Integração Instagram**: a antiga integração via Meta Graph API (`fetch-instagram-posts.js`, que não suportava Stories de terceiros) foi removida. O fluxo atual usa Apify em `scripts/instagram-pipeline.js`, com sincronização de perfis em `scripts/sync-instagram.js`.
+- **Integração Instagram**: a antiga integração via Meta Graph API (`fetch-instagram-posts.js`, que não suportava Stories de terceiros) foi removida. O fluxo atual usa Apify em `scripts/ingest/instagram-pipeline.js`, com sincronização de perfis em `scripts/ingest/sync-instagram.js`.
 
 ---
 
@@ -37,7 +37,7 @@ Transformar o rascunho atual de integração com o Instagram (que usa a Meta Gra
 
 ```mermaid
 flowchart LR
-    P["scripts/instagram-profiles.json<br/>(Perfis + metadados padrão)"] --> S["Scraper (Apify ou Playwright)<br/>Coleta Posts recentes + Stories ativos"]
+    P["scripts/ingest/instagram-profiles.json<br/>(Perfis + metadados padrão)"] --> S["Scraper (Apify ou Playwright)<br/>Coleta Posts recentes + Stories ativos"]
     S --> D["Download local de imagens<br/>public/images/instagram/"]
     S --> C{"Já processado?<br/>instagram-cache.json"}
     C -- "Sim" --> M["Merge & Deduplicação"]
@@ -60,7 +60,7 @@ flowchart LR
 Abaixo está o ciclo completo executado a cada rodada (via GitHub Actions a cada 6 horas ou localmente via `npm run fetch:instagram`):
 
 ### Etapa 1: Leitura da Lista de Perfis Conhecidos
-1. O orquestrador `scripts/instagram-pipeline.js` lê `scripts/instagram-profiles.json`.
+1. O orquestrador `scripts/ingest/instagram-pipeline.js` lê `scripts/ingest/instagram-profiles.json`.
 2. Filtra apenas perfis com `enabled !== false` (ex.: casas de show, teatros, bares culturais, coletivos e centros culturais de Maceió).
 3. Carrega também os arquivos locais existentes:
    - `src/data/instagram-cache.json`: registro de `mediaId` já analisados anteriormente (evita reprocessar o mesmo post/story na hora seguinte).
@@ -144,7 +144,7 @@ Para cada item novo, `scripts/lib/event-extractor.js` envia uma chamada ao **Gem
 
 ### 1. Configuração de Perfis e Tipagem
 
-#### [MODIFY] `scripts/instagram-profiles.json`
+#### [MODIFY] `scripts/ingest/instagram-profiles.json`
 Enriquecer o schema de cada perfil monitorado com campos opcionais de apoio para a IA (reduzindo erros quando o flyer omite o endereço ou nome do local):
 ```json
 {
@@ -207,9 +207,9 @@ Módulo de extração multimodal usando `@google/genai` (`gemini-3.5-flash-lite`
   - `events`: array de eventos extraídos (suportando posts com programação múltipla, ex: sexta e sábado), cada um com `title`, `category` (restrita aos 8 valores de `EventCategory`), `date` (`YYYY-MM-DDTHH:MM:00` ou `YYYY-MM-DD`), `time`, `description`, `location`, `address`, `price` (`number | null`), `ticketUrl` e `slideIndex`.
 - Carrosséis e programações de perfis culturais são obrigatoriamente analisados com todos os slides; o parser heurístico fica restrito a posts simples.
 
-#### [NEW] `scripts/instagram-pipeline.js`
+#### [NEW] `scripts/ingest/instagram-pipeline.js`
 Orquestrador principal (substitui a antiga integração via Meta Graph API):
-1. Carrega `scripts/instagram-profiles.json` (filtrando `enabled !== false`).
+1. Carrega `scripts/ingest/instagram-profiles.json` (filtrando `enabled !== false`).
 2. Carrega `src/data/instagram-cache.json` (mapa `{ [mediaId]: { processedAt, eventIds } }`) e `src/data/instagram-events.json`.
 3. Para cada perfil, coleta posts e stories via `instagram-scraper.js`.
 4. Ignora itens cujo `id` já esteja em `instagram-cache.json` (evita chamadas repetidas à IA e custos desnecessários).
@@ -222,7 +222,7 @@ Orquestrador principal (substitui a antiga integração via Meta Graph API):
 
 #### [MODIFY] `package.json`
 - Adicionar dependências: `@google/genai` (e `playwright` como devDependency ou opcional caso use provider Playwright).
-- Atualizar script `"fetch:instagram": "node scripts/instagram-pipeline.js"`.
+- Atualizar script `"fetch:instagram": "node scripts/ingest/instagram-pipeline.js"`.
 
 ---
 
@@ -259,11 +259,11 @@ Atualizar o workflow horário para:
 
 ### Testes Automatizados
 1. **Testes unitários dos utilitários de deduplicação, cache e normalização**:
-   - Criar `scripts/test-pipeline.mjs` (usando `node:test` nativo do Node 20+) testando:
+   - Criar `scripts/tests/fetch/test-pipeline.mjs` (usando `node:test` nativo do Node 20+) testando:
      - Deduplicação de eventos idênticos vindos de posts diferentes (ex.: flyer e lembrete).
      - Filtragem de itens já presentes no cache.
      - Validação de schema do output da IA (mockando resposta do Gemini).
-   - Comando: `node --test scripts/test-pipeline.mjs`
+   - Comando: `node --test scripts/tests/fetch/test-pipeline.mjs`
 2. **Build e Lint do Frontend**:
    - Verificar tipagem TypeScript, ESLint e bundle Vite após integrar `allEvents.ts`:
    - Comando: `npm run lint && npm run build`

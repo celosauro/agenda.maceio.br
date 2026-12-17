@@ -140,7 +140,7 @@ Notas:
   Conferir `shortLabel`: Hoje / Fim de semana / Próximos 7 dias / Todos.
   **Nenhuma URL ou texto de SEO muda.**
 - [x] **1.4** Verificar consumidores da ordem do JSON:
-  `CollectionPage.tsx` (pills) e `scripts/generate-static-pages.mjs`
+  `CollectionPage.tsx` (pills) e `scripts/build/generate-static-pages.mjs`
   (nav "Datas:" e sitemap) iteram o array diretamente — a nova ordem propaga
   sozinha. O script indexa por `key` via `Map`, não por posição: sem quebra.
 

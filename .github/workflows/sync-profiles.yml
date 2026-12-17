@@ -44,10 +44,10 @@ jobs:
         env:
           APIFY_TOKEN: ${{ secrets.APIFY_TOKEN }}
         # Nunca falha o workflow: em erro de rede/token, should_fetch=true.
-        run: node scripts/apify-budget-check.mjs --github-output
+        run: node scripts/ingest/apify-budget-check.mjs --github-output
 
       - name: Install dependencies
-        run: npm ci
+        run: npm ci -w scripts/ingest
 
       - name: Run sync pipeline tests
         run: npm run test:sync
@@ -76,8 +76,8 @@ jobs:
         id: changes
         run: |
           git add \
-            scripts/instagram-profiles.json \
-            scripts/profile-metadata.json \
+            scripts/ingest/instagram-profiles.json \
+            scripts/ingest/profile-metadata.json \
             src/data/curated-posts.json \
             src/data/instagram-events.json \
             src/data/instagram-cache.json \
