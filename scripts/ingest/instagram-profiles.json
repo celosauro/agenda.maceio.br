@@ -1162,6 +1162,20 @@
       "addedAt": "2026-12-16T19:06:45.610Z",
       "autoAdded": true,
       "needsReview": true
+    },
+    {
+      "username": "buganvilia_maceio_bailinho",
+      "category": "SHOW",
+      "name": "Buganvilia Bailinho Maceió",
+      "defaultLocation": "Buganvilia Bailinho Maceió",
+      "defaultAddress": "Rua Santa Isabel, 346, Jacintinho, Maceió - AL",
+      "culturalVenue": false,
+      "enabled": true,
+      "scrapeStories": false,
+      "maxPosts": 3,
+      "addedAt": "2026-12-17T16:23:23.315Z",
+      "autoAdded": true,
+      "needsReview": true
     }
   ]
 }

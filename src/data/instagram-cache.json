@@ -4003,5 +4003,53 @@
     "permalink": "https://www.instagram.com/p/Dg7b-FQRzjk/",
     "mediaType": "Image",
     "slideCount": 1
+  },
+  "4054196080412598766": {
+    "version": 2,
+    "processedAt": "2026-12-17T16:23:45.461Z",
+    "method": "heuristic",
+    "reason": null,
+    "classification": "heuristic",
+    "eventIds": [
+      "ig-buganvilia_maceio_bailinho-4054196080412598766-0"
+    ],
+    "outsideCity": false,
+    "curated": false,
+    "username": "buganvilia_maceio_bailinho",
+    "permalink": "https://www.instagram.com/p/DhDZdrmxiHu/",
+    "mediaType": "Video",
+    "slideCount": 1
+  },
+  "4053666568874265932": {
+    "version": 2,
+    "processedAt": "2026-12-17T16:23:45.536Z",
+    "method": "heuristic",
+    "reason": null,
+    "classification": "heuristic",
+    "eventIds": [
+      "ig-buganvilia_maceio_bailinho-4053666568874265932-0"
+    ],
+    "outsideCity": false,
+    "curated": false,
+    "username": "buganvilia_maceio_bailinho",
+    "permalink": "https://www.instagram.com/p/DhBhERjoI1M/",
+    "mediaType": "Video",
+    "slideCount": 1
+  },
+  "4053420157132300784": {
+    "version": 2,
+    "processedAt": "2026-12-17T16:23:47.898Z",
+    "method": "gemini",
+    "reason": null,
+    "classification": "gemini",
+    "eventIds": [
+      "ig-buganvilia_maceio_bailinho-4053420157132300784-0"
+    ],
+    "outsideCity": false,
+    "curated": false,
+    "username": "buganvilia_maceio_bailinho",
+    "permalink": "https://www.instagram.com/p/DhApCgvR2Hw/",
+    "mediaType": "Video",
+    "slideCount": 1
   }
 }
