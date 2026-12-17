@@ -2,6 +2,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 
 import { isOutsideMaceio } from './local-events.mjs';
+import { readSponsorData, resolveSponsorState } from './sponsors.mjs';
 
 export const CATEGORY_LABELS = {
   SHOW: 'Show',
@@ -317,7 +318,7 @@ export function priceLabel(event) {
  * com src/data/allEvents.ts (mesmas regras de data, chave, ocultação e
  * ordenação).
  */
-export function buildEvents(root = process.cwd()) {
+export function buildEvents(root = process.cwd(), options = {}) {
   const instagram = readJson(root, 'src/data/instagram-events.json');
   const editorial = readJson(root, 'src/data/editorial-notes.json');
   const editorialTitles = readJson(root, 'src/data/editorial-titles.json');
@@ -386,5 +387,13 @@ export function buildEvents(root = process.cwd()) {
     return a.title.localeCompare(b.title, 'pt-BR');
   });
 
-  return withEditorialFields;
+  // Patrocínio local entra depois da curadoria e da ordenação, como na SPA.
+  // Não altera `destaque` nem a ordem-base; a vitrine é fixada na apresentação.
+  const sponsorState = resolveSponsorState(
+    withEditorialFields,
+    readSponsorData(root),
+    options.now ?? new Date(),
+  );
+
+  return sponsorState.events;
 }

@@ -2,12 +2,14 @@
   "app": [
     "tests/app/test-date-utils.mjs",
     "tests/app/test-weekend-highlights.mjs",
-    "tests/app/test-search-params.mjs"
+    "tests/app/test-search-params.mjs",
+    "tests/app/test-sponsors.mjs"
   ],
   "build": [
     "tests/build/test-guides.mjs",
     "tests/build/test-venues.mjs",
     "tests/build/test-genre-links.mjs",
+    "tests/build/test-sponsors.mjs",
     "tests/fetch/test-dance-styles.mjs",
     "tests/fetch/test-local-events.mjs",
     "tests/build/test-share-images.mjs",

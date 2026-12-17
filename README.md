@@ -155,6 +155,7 @@ O site utiliza o domínio personalizado `agenda.maceio.br`:
 - **Blocos de anúncio:** `AdSlot` só renderiza com client, slot e consentimento, fora de CTAs, 404 e estados vazios; o script do AdSense só carrega quando um bloco é exibido em página com conteúdo. Se ativar Auto Ads, exclua `/404` e estados vazios nas configurações do AdSense.
 - **Prévia local:** em `npm run dev`, os blocos mostram um placeholder com o layout real e não carregam o script do AdSense, evitando impressões inválidas em localhost.
 - **`ads.txt`:** gerado no build quando `VITE_ADSENSE_CLIENT` está configurado; sem a variável, o site funciona sem anúncios e o build só emite um aviso.
+- **Patrocínio local:** vitrine fixa (`Patrocinado`), selo e crédito de apresentador (`Oferecimento: X`) ficam em `src/data/sponsors.json`, com vigência automática em `America/Maceio` e limites de 1 vitrine + 2 selos. O carrossel de destaques continua editorial e o patrocínio local não se confunde com `Publicidade` do AdSense. Operação e regras: [`docs/PATROCINIO_LOCAL.md`](docs/PATROCINIO_LOCAL.md).
 
 ### Configuração
 

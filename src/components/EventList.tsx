@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import type { Event } from '../types/event';
+import { orderEventsForDisplay } from '../utils/sponsors.ts';
 import { EventCard } from './EventCard';
 
 const PAGE_SIZE = 12;
@@ -31,6 +32,8 @@ interface EventListProps {
 export function EventList({ events, isFiltered, hasFeaturedEvent = false, onClearFilters, emptyMessage, emptyAction, initialVisibleCount, heading = 'Próximos Eventos' }: EventListProps) {
   // A paginação reinicia quando o pai troca a `key` (mudança de filtros/busca).
   const [visibleCount, setVisibleCount] = useState(initialVisibleCount ?? PAGE_SIZE);
+  // Vitrine patrocinada: fixa o primeiro card sem criar seção extra.
+  const orderedEvents = orderEventsForDisplay(events);
 
   if (events.length === 0 && !hasFeaturedEvent) {
     return (
@@ -96,19 +99,19 @@ export function EventList({ events, isFiltered, hasFeaturedEvent = false, onClea
             </h2>
           )}
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 sm:gap-6 lg:grid-cols-3">
-            {events.slice(0, visibleCount).map((event, index) => (
+            {orderedEvents.slice(0, visibleCount).map((event, index) => (
               <EventCard key={event.id} event={event} priority={index === 0} />
             ))}
           </div>
 
-          {events.length > visibleCount && (
+          {orderedEvents.length > visibleCount && (
             <div className="mt-6 flex justify-center">
               <button
                 type="button"
                 onClick={() => setVisibleCount((c: number) => c + PAGE_SIZE)}
                 className="flex min-h-11 w-full max-w-xs items-center justify-center rounded-full border border-gray-200 bg-white px-6 text-sm font-semibold text-sky-600 shadow-sm transition-colors hover:border-sky-300 hover:bg-sky-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-sky-400 focus-visible:ring-offset-2 dark:border-slate-700 dark:bg-slate-900 dark:text-sky-400 dark:hover:border-sky-600 dark:hover:bg-sky-900/20 dark:focus-visible:ring-offset-slate-950"
               >
-                Carregar mais ({events.length - visibleCount} restantes)
+                Carregar mais ({orderedEvents.length - visibleCount} restantes)
               </button>
             </div>
           )}

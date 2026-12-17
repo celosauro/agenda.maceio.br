@@ -10,6 +10,7 @@ Estes arquivos são fonte de verdade ou override de curadoria. Ao mexer em norma
 - `hidden-event-ids.json`: oculta eventos.
 - `featured-event-ids.json`: override manual de destaques (opcional).
 - `curated-posts.json`: posts de perfis que não ficam em Maceió, listados na aba `Posts` da planilha. Esses eventos recebem `cityOverride` e dispensam o filtro automático de cidade.
+- `sponsors.json`: patrocinadores e colocações locais (`featured`, `badge`, `presenter`). Não editar o carrossel editorial por causa de patrocínio; regras em `docs/PATROCINIO_LOCAL.md`.
 
 ## Taxonomia
 

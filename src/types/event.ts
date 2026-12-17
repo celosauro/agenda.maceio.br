@@ -1,3 +1,5 @@
+import type { EventSponsor } from './sponsor';
+
 // Enum centralizado de categorias - fácil adicionar/remover
 // Usando "as const" para compatibilidade com configuração TypeScript strict
 export const EventCategory = {
@@ -160,6 +162,11 @@ export interface Event {
    * de cidade não se aplica.
    */
   cityOverride?: boolean;
+  /**
+   * Patrocínio local ativo (vitrine ou selo), preenchido após a curadoria.
+   * Nunca vem da coleta: é resolvido de `src/data/sponsors.json`.
+   */
+  sponsor?: EventSponsor;
 }
 
 // Tipo para filtro de data

@@ -104,7 +104,7 @@ test('curadoria: category-overrides usa categorias válidas', () => {
 
 test('sitemap: static-pages.json cobre as páginas institucionais', () => {
   const staticPages = readJson('src/data/static-pages.json');
-  for (const file of ['about.html', 'contact.html', 'terms.html', 'privacy-policy.html']) {
+  for (const file of ['about.html', 'patrocine.html', 'contact.html', 'terms.html', 'privacy-policy.html']) {
     assert.match(
       staticPages[file] || '',
       /^\d{4}-\d{2}-\d{2}$/,

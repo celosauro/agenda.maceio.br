@@ -8,7 +8,10 @@ import hiddenEventIds from './hidden-event-ids.json';
 import featuredEventIds from './featured-event-ids.json';
 import categoryOverrides from './category-overrides.json';
 import danceStyleOverrides from './dance-style-overrides.json';
+import sponsorsData from './sponsors.json';
 import instagramProfiles from '../../scripts/ingest/instagram-profiles.json';
+import { resolveSponsorState } from '../utils/sponsors.ts';
+import type { PresenterCredit, SponsorsData } from '../types/sponsor';
 
 // Atenção: scripts/lib/events.mjs replica esta normalização, o filtro de
 // cidade e o dedupe para as páginas estáticas e para os cards de
@@ -213,4 +216,18 @@ withEditorialFields.sort((a, b) => {
   return a.title.localeCompare(b.title, 'pt-BR');
 });
 
-export const allEvents: Event[] = withEditorialFields;
+// O patrocínio entra depois de curadoria, ocultação, dedupe e ordenação:
+// não mexe no carrossel editorial (`destaque`) nem na ordem original da lista.
+const sponsorState = resolveSponsorState(
+  withEditorialFields,
+  sponsorsData as unknown as SponsorsData,
+  new Date(),
+);
+
+export const allEvents: Event[] = sponsorState.events;
+
+/** Crédito de apresentador ativo ("Oferecimento: X"), se houver. */
+export const activePresenter: PresenterCredit | null = sponsorState.presenter;
+
+/** Avisos de patrocínio (órfão, teto excedido, URL inválida) para testes/dev. */
+export const sponsorWarnings: string[] = sponsorState.warnings;

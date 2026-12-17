@@ -642,7 +642,7 @@ test('navegação SPA atualiza title/canonical e mostra links internos no detalh
   await page.waitForURL(/\/evento\//);
   await expect(page.locator('#detalhe-evento')).toBeVisible();
 
-  await expect(page).toHaveTitle(/Maceió.*\| Agenda Maceió$/);
+  await expect(page).toHaveTitle(/ \d{1,2} de .+ \| Agenda Maceió$/);
   await expect(page.locator('link[rel="canonical"]')).toHaveAttribute(
     'href',
     /\/evento\/[^/]+\/$/,
@@ -767,6 +767,10 @@ test('rodapé: landmarks, categoria e volta ao topo', async ({ page }) => {
 });
 
 test('landing pages de data e categoria têm canonical próprio e conteúdo', async ({ page }) => {
+  // A página de local só existe com 2+ eventos futuros. Fixa uma data em que
+  // Arte Pajuçara ainda tem programação para o teste não depender do dia em
+  // que a suíte roda.
+  await page.clock.setFixedTime(new Date('2026-12-15T12:00:00-03:00'));
   await page.goto('/eventos-hoje/');
   await expect(page.getByRole('heading', { name: 'Eventos hoje em Maceió' })).toBeVisible();
   await expect(page.locator('link[rel="canonical"]')).toHaveAttribute(

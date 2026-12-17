@@ -9,6 +9,14 @@ import {
   buildEventMetaTitle,
   buildEvents,
 } from '../../lib/events.mjs';
+import {
+  orderEventsForDisplay as orderStaticSponsorEvents,
+  resolveSponsorState as resolveStaticSponsors,
+} from '../../lib/sponsors.mjs';
+import {
+  orderEventsForDisplay as orderSpaSponsorEvents,
+  resolveSponsorState as resolveSpaSponsors,
+} from '../../../src/utils/sponsors.ts';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..', '..');
 
@@ -27,6 +35,7 @@ function comparableEvent(event) {
     address: event.address,
     danceStyles: event.danceStyles ?? null,
     danceFormat: event.danceFormat ?? null,
+    sponsor: event.sponsor ?? null,
   };
 }
 
@@ -104,6 +113,53 @@ test('SPA e gerador estático montam o mesmo title/description de evento', async
   } finally {
     await server.close();
   }
+});
+
+test('SPA e gerador estático resolvem patrocínio exatamente igual', () => {
+  const events = [
+    {
+      id: 'e1',
+      title: 'Evento 1',
+      date: '2026-12-20T20:00:00',
+      category: 'SHOW',
+    },
+    {
+      id: 'e2',
+      title: 'Evento 2',
+      date: '2026-12-21T19:00:00',
+      category: 'TEATRO',
+    },
+    {
+      id: 'e3',
+      title: 'Evento 3',
+      date: '2026-12-17T22:00:00',
+      category: 'SHOW',
+    },
+  ];
+  const data = {
+    sponsors: [
+      { id: 'a', name: 'Marca A', url: 'https://a.example/', activeUntil: '2026-12-31' },
+      { id: 'b', name: 'Marca B', url: 'https://b.example/' },
+    ],
+    placements: [
+      { id: '1', sponsorId: 'a', type: 'featured', eventId: 'e2' },
+      { id: '2', sponsorId: 'b', type: 'badge', eventId: 'e1' },
+      { id: '3', sponsorId: 'b', type: 'presenter' },
+      { id: '4', sponsorId: 'a', type: 'badge', eventId: 'e3' },
+      { id: '5', sponsorId: 'a', type: 'badge', eventId: 'orfao' },
+    ],
+  };
+  const now = new Date('2026-12-18T04:00:00-03:00');
+
+  const spaState = resolveSpaSponsors(events, data, now);
+  const staticState = resolveStaticSponsors(events, data, now);
+
+  assert.deepEqual(spaState, staticState, 'estado de patrocínio diverge entre SPA e estático');
+  assert.deepEqual(
+    orderSpaSponsorEvents(events),
+    orderStaticSponsorEvents(events),
+    'ordem de vitrine diverge entre SPA e estático',
+  );
 });
 
 test('SPA e scripts geram o mesmo srcset das imagens responsivas', async () => {

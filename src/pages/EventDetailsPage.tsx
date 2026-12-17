@@ -11,7 +11,7 @@ import {
   Navigation,
   CalendarPlus,
 } from 'lucide-react';
-import { AdSlot, CategoryBadge, EventCard, EventImage, Footer, ThemeToggle } from '../components';
+import { AdSlot, CategoryBadge, EventCard, EventImage, Footer, SponsorCredit, ThemeToggle } from '../components';
 import { CATEGORY_CONFIG } from '../types/event';
 import { usePageMeta } from '../hooks/usePageMeta';
 import { categoryPath, getCategoryPage } from '../utils/landingPages';
@@ -261,6 +261,8 @@ export function EventDetailsPage() {
             </li>
           </ol>
         </nav>
+
+        {event.sponsor && !isPast && <SponsorCredit sponsor={event.sponsor} />}
 
         <article className="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden dark:border-slate-800 dark:bg-slate-900">
           <div className="flex flex-col md:flex-row md:items-start">

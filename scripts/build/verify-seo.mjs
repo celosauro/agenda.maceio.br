@@ -32,7 +32,13 @@ const GUIDES_DATA = JSON.parse(
 const STATIC_PAGE_LASTMOD = JSON.parse(
   fs.readFileSync(path.join(ROOT, 'src/data/static-pages.json'), 'utf8'),
 );
-const INSTITUTIONAL_PAGES = ['about.html', 'contact.html', 'terms.html', 'privacy-policy.html'];
+const INSTITUTIONAL_PAGES = [
+  'about.html',
+  'patrocine.html',
+  'contact.html',
+  'terms.html',
+  'privacy-policy.html',
+];
 
 const errors = [];
 const warnings = [];

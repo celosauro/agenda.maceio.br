@@ -1,12 +1,13 @@
 import { useMemo } from 'react';
 import { Link, Navigate, useParams } from 'react-router-dom';
 import { ArrowLeft } from 'lucide-react';
-import { EventCard, Footer, ThemeToggle, Wordmark, ChipRail } from '../components';
-import { allEvents } from '../data/allEvents';
+import { EventCard, Footer, PresenterCredit, ThemeToggle, Wordmark, ChipRail } from '../components';
+import { activePresenter, allEvents } from '../data/allEvents';
 import { getVenueBySlug } from '../data/venues';
 import { usePageMeta } from '../hooks/usePageMeta';
 import type { Event, EventCategory } from '../types/event';
 import { isPastEvent, isThisWeekend, isToday, isWithinNextDays } from '../utils/date';
+import { orderEventsForDisplay } from '../utils/sponsors';
 import {
   LANDING_PAGES,
   getDatePage,
@@ -136,6 +137,8 @@ function CollectionPage({ page, events, venueAddress, venueInstagram, relatedLin
   const otherCategories = LANDING_PAGES.categories.filter(
     (item) => item.path !== page.path,
   );
+  // Vitrine patrocinada fixa o primeiro card, como na home e no gerador estático.
+  const orderedEvents = orderEventsForDisplay(events);
 
   return (
     <div className="min-h-[100dvh] bg-gray-50 flex flex-col dark:bg-slate-950">
@@ -255,12 +258,15 @@ function CollectionPage({ page, events, venueAddress, venueInstagram, relatedLin
             <time dateTime={__BUILD_DATE__}>{formatMetaDate(__BUILD_DATE__)}</time>
           </p>
 
-          {events.length > 0 ? (
-            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 sm:gap-6 lg:grid-cols-3">
-              {events.map((event, index) => (
-                <EventCard key={event.id} event={event} priority={index === 0} />
-              ))}
-            </div>
+          {orderedEvents.length > 0 ? (
+            <>
+              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 sm:gap-6 lg:grid-cols-3">
+                {orderedEvents.map((event, index) => (
+                  <EventCard key={event.id} event={event} priority={index === 0} />
+                ))}
+              </div>
+              {activePresenter && <PresenterCredit presenter={activePresenter} />}
+            </>
           ) : (
             <div className="rounded-2xl border border-gray-100 bg-white p-8 text-center dark:border-slate-800 dark:bg-slate-900">
               <p className="text-gray-600 dark:text-slate-300">

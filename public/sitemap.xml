@@ -13,6 +13,12 @@
     <priority>0.4</priority>
   </url>
   <url>
+    <loc>https://agenda.maceio.br/patrocine.html</loc>
+    <lastmod>2026-12-17</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.4</priority>
+  </url>
+  <url>
     <loc>https://agenda.maceio.br/contact.html</loc>
     <lastmod>2026-12-02</lastmod>
     <changefreq>monthly</changefreq>

@@ -59,6 +59,7 @@ const HEADING_CLASS =
 
 const LEGAL_LINKS = [
   { label: 'Sobre', href: '/about.html' },
+  { label: 'Patrocine', href: '/patrocine.html' },
   { label: 'Contato', href: '/contact.html' },
   { label: 'Termos de uso', href: '/terms.html' },
   { label: 'Política de privacidade', href: '/privacy-policy.html' },

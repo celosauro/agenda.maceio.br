@@ -4,6 +4,7 @@ import type { MouseEvent } from 'react';
 import { CalendarDays, MapPin, Share2 } from 'lucide-react';
 import type { Event } from '../types/event';
 import { CategoryBadge } from './CategoryBadge';
+import { SponsorBadge } from './SponsorBadge';
 import { EventImage } from './EventImage';
 import { getDanceStyle } from '../utils/danceStyles';
 import { eventShareImageUrl, shareEvent } from '../utils/share';
@@ -154,8 +155,9 @@ export function EventCard({ event, variant = 'default', priority = false }: Even
             </div>
 
             <div className="flex items-center justify-between pt-3 border-t border-gray-100 dark:border-slate-800">
-              <div className="flex items-center gap-3">
+              <div className="flex flex-wrap items-center gap-2">
                 <CategoryBadge category={event.category} size="sm" />
+                {event.sponsor && <SponsorBadge />}
                 <span className={`text-sm font-bold ${event.price === 0 ? 'text-emerald-600 dark:text-emerald-400' : 'text-gray-800 dark:text-slate-100'}`}>
                   {formatEventPrice(event)}
                 </span>
@@ -220,8 +222,9 @@ export function EventCard({ event, variant = 'default', priority = false }: Even
               }}
             />
             {/* Badge sobreposto */}
-            <div className="absolute top-3 left-3">
+            <div className="absolute top-3 left-3 flex flex-wrap items-center gap-1.5">
               <CategoryBadge category={event.category} size="sm" />
+              {event.sponsor && <SponsorBadge />}
             </div>
             {/* Preço no canto */}
             <div className="absolute bottom-3 right-3">

@@ -16,7 +16,9 @@ import {
   GuidesSection,
   PAGE_SIZE,
   VenueSearchResultCard,
+  PresenterCredit,
 } from '../components';
+import { activePresenter } from '../data/allEvents';
 import { useEventFilters } from '../hooks/useEventFilters';
 import { usePageMeta } from '../hooks/usePageMeta';
 import { useReducedMotion } from '../hooks/useReducedMotion';
@@ -522,6 +524,9 @@ export function HomePage() {
                   heading={null}
                   emptyMessage={`Nenhum evento no ${venueFilter.name} no momento.`}
                 />
+                {activePresenter && filteredEvents.length > 0 && (
+                  <PresenterCredit presenter={activePresenter} />
+                )}
               </section>
             </>
           ) : venueActive ? (
@@ -573,6 +578,11 @@ export function HomePage() {
                 }
                 initialVisibleCount={initialVisibleCount}
               />
+
+              {/* Crédito discreto de apresentador depois da listagem. */}
+              {activePresenter && filteredEvents.length > 0 && (
+                <PresenterCredit presenter={activePresenter} />
+              )}
 
               {/* Conteúdo editorial próprio: guias da curadoria com links
                   estáveis para a seção /guias/. */}

@@ -27,6 +27,7 @@ Agenda cultural de Maceió. SPA React 19 + TypeScript + Vite (Tailwind 4) que ta
 | Publicação no Instagram | `docs/INSTAGRAM_PUBLISHING.md` |
 | Taxonomia | `src/data/taxonomy.json`, `docs/PLANO_TAXONOMIA_EVENTOS.md` |
 | SEO | `docs/SEO_PLAYBOOK.md`, `docs/SEO_VALIDATION.md` |
+| Patrocínio local | `docs/PATROCINIO_LOCAL.md`, `src/data/sponsors.json` |
 | Estrutura e scripts | `README.md`, `package.json`, `scripts/test-suites.json` |
 
 ## Convenções

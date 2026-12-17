@@ -34,6 +34,7 @@ import {
   truncate,
 } from '../lib/events.mjs';
 import { buildVenues, resolveVenue, resolveVenueSlug } from '../lib/venues.mjs';
+import { buildSponsorState, orderEventsForDisplay } from '../lib/sponsors.mjs';
 import {
   generateEventShareImage,
   generateHomeShareImage,
@@ -246,6 +247,21 @@ function eventVenueName(event) {
   return resolveVenue(event)?.name ?? event.location;
 }
 
+function sponsorChipHtml() {
+  return '<span style="display:inline-block;margin-left:8px;padding:1px 8px;border:1px solid #fcd34d;border-radius:999px;background:#fffbeb;color:#78350f;font-size:0.75rem;font-weight:600">Patrocinado</span>';
+}
+
+function presenterCreditHtml(presenter) {
+  if (!presenter) return '';
+  return `<p style="margin:24px 0 0;font-size:0.8rem;color:#64748b">Oferecimento: <a href="${escapeHtml(presenter.url)}" rel="sponsored noopener noreferrer" target="_blank" style="display:inline-flex;align-items:center;min-height:44px;color:#334155;font-weight:600">${escapeHtml(presenter.name)}</a></p>`;
+}
+
+function renderEventSponsorCredit(event, isPast) {
+  if (isPast || !event.sponsor) return '';
+  const sponsor = event.sponsor;
+  return `<p style="margin:0 0 16px;font-size:0.9rem;color:#334155"><span style="display:inline-block;margin-right:8px;padding:1px 8px;border:1px solid #fcd34d;border-radius:999px;background:#fffbeb;color:#78350f;font-size:0.75rem;font-weight:600">Patrocinado</span>Conteúdo patrocinado por <a href="${escapeHtml(sponsor.url)}" rel="sponsored noopener noreferrer" target="_blank" style="display:inline-flex;align-items:center;min-height:44px;color:#78350f;font-weight:600">${escapeHtml(sponsor.name)}</a></p>`;
+}
+
 function renderEventContent(
   event,
   canonical,
@@ -277,6 +293,8 @@ function renderEventContent(
     style: 'display:block;max-width:100%;height:auto;border-radius:16px;margin-bottom:24px',
     priority: true,
   });
+
+  const sponsorCredit = renderEventSponsorCredit(event, isPast);
 
   const bullets = [
     `<p style="margin:0 0 8px"><strong>Quando:</strong> ${escapeHtml(formatDate(event.date))}${time ? `, às ${escapeHtml(time)}` : ''}</p>`,
@@ -322,6 +340,7 @@ function renderEventContent(
   return `<div style="max-width:900px;margin:0 auto;padding:32px 20px;font-family:system-ui,-apple-system,'Segoe UI',sans-serif;color:#0f172a;line-height:1.65">
   <p style="margin:0 0 20px"><a href="/" style="color:#0369a1;text-decoration:none;font-weight:600">← Voltar para a agenda</a></p>
   <nav aria-label="Breadcrumb" style="margin:0 0 12px;font-size:0.85rem;color:#64748b"><a href="/" style="color:#0369a1;text-decoration:none">Eventos em Maceió</a> › <a href="${escapeHtml(categoryPath)}" style="color:#0369a1;text-decoration:none">${escapeHtml(category)}</a></nav>
+  ${sponsorCredit}
   <h1 style="margin:0 0 16px;font-size:2rem;line-height:1.2">${escapeHtml(event.title)}</h1>
   ${pastNotice}
   ${imageMarkup}
@@ -615,8 +634,10 @@ async function generateEventPages(events, baseHtml) {
  * não executam JavaScript (e o primeiro paint) passam a ver conteúdo real em
  * vez de uma `div#root` vazia. O React substitui o bloco ao montar.
  */
-function renderHomeContent(events, hero = null) {
-  const upcoming = events.filter((event) => isUpcomingDate(event, TODAY));
+function renderHomeContent(events, hero = null, presenter = null) {
+  const upcoming = orderEventsForDisplay(
+    events.filter((event) => isUpcomingDate(event, TODAY)),
+  );
   const highlights = upcoming.slice(0, 12);
 
   const categoryLinks = LANDING_PAGES.categories
@@ -638,7 +659,7 @@ function renderHomeContent(events, hero = null) {
       const slug = generateEventSlug(event.date, event.title);
       const time = eventTime(event);
       return `<li style="padding:14px 0;border-bottom:1px solid #e2e8f0">
-        <a href="/evento/${escapeHtml(slug)}/" style="color:#0f172a;text-decoration:none;font-weight:700">${escapeHtml(event.title)}</a>
+        <a href="/evento/${escapeHtml(slug)}/" style="color:#0f172a;text-decoration:none;font-weight:700">${escapeHtml(event.title)}</a>${event.sponsor ? sponsorChipHtml() : ''}
         <p style="margin:4px 0 0;color:#475569;font-size:0.9rem">${escapeHtml(formatDate(event.date))}${time ? `, às ${escapeHtml(time)}` : ''} · ${escapeHtml(eventVenueName(event))} · ${escapeHtml(priceLabel(event))}</p>
       </li>`;
     })
@@ -682,20 +703,22 @@ function renderHomeContent(events, hero = null) {
     <h2 style="margin:0 0 8px;font-size:1.35rem">Próximos eventos em Maceió</h2>
     ${
       eventItems
-        ? `<ul style="list-style:none;margin:0;padding:0">${eventItems}</ul>`
+        ? `<ul style="list-style:none;margin:0;padding:0">${eventItems}</ul>${presenterCreditHtml(presenter)}`
         : '<p>Nenhum evento cadastrado no momento. Volte em breve!</p>'
     }
     <p style="margin:24px 0 0"><a href="${escapeHtml(DATE_PATHS.get('all') || '/eventos/')}" style="color:#0369a1;font-weight:600">Ver todos os eventos em Maceió</a></p>
   </main>
   <footer style="padding-top:20px;border-top:1px solid #e2e8f0;color:#64748b;font-size:0.85rem">
     <p style="margin:0 0 8px">Conectando você aos melhores eventos de entretenimento e cultura da capital alagoana: shows, teatro, festivais, stand-up, exposições e muito mais. Encontre o próximo evento e veja horário, local e como chegar.</p>
-    <p style="margin:0">Agenda Maceió · <a href="/about.html" style="color:#0369a1">Sobre</a> · <a href="/contact.html" style="color:#0369a1">Contato</a> · <a href="/privacy-policy.html" style="color:#0369a1">Privacidade</a></p>
+    <p style="margin:0">Agenda Maceió · <a href="/about.html" style="color:#0369a1">Sobre</a> · <a href="/patrocine.html" style="color:#0369a1">Patrocine</a> · <a href="/contact.html" style="color:#0369a1">Contato</a> · <a href="/privacy-policy.html" style="color:#0369a1">Privacidade</a></p>
   </footer>
 </div>`;
 }
 
 function buildHomeJsonLd(events) {
-  const upcoming = events.filter((event) => isUpcomingDate(event, TODAY));
+  const upcoming = orderEventsForDisplay(
+    events.filter((event) => isUpcomingDate(event, TODAY)),
+  );
   const items = upcoming.slice(0, 12).map((event, index) => ({
     '@type': 'ListItem',
     position: index + 1,
@@ -720,7 +743,7 @@ function buildHomeJsonLd(events) {
   }).replace(/</g, '\\u003c');
 }
 
-function injectHomeContent(baseHtml, events) {
+function injectHomeContent(baseHtml, events, sponsorState = null) {
   // A home pré-renderizada substitui o fallback <noscript> genérico: manter os
   // dois criaria dois H1s e conteúdo duplicado no HTML inicial.
   let html = baseHtml.replace(/<noscript>[\s\S]*?<\/noscript>/, '');
@@ -728,7 +751,7 @@ function injectHomeContent(baseHtml, events) {
   // semana), não o primeiro evento futuro qualquer: o preload errado baixava
   // uma imagem que nunca era o LCP.
   const hero = selectWeekendHighlights(events)[0] ?? events.find((event) => isUpcomingDate(event, TODAY));
-  const content = renderHomeContent(events, hero);
+  const content = renderHomeContent(events, hero, sponsorState?.presenter ?? null);
   html = injectImagePreload(html, hero?.thumbnail || null, HOME_HERO_SIZES);
   html = injectModulePreload(html, ['HomePage', 'EventCard']);
 
@@ -798,13 +821,15 @@ function renderCollectionContent({
   relatedLinks = null,
   listHeading = null,
   updated = null,
+  presenter = null,
 }) {
-  const eventItems = events
+  const orderedEvents = orderEventsForDisplay(events);
+  const eventItems = orderedEvents
     .map((event) => {
       const slug = generateEventSlug(event.date, event.title);
       const time = eventTime(event);
       return `<li style="padding:14px 0;border-bottom:1px solid #e2e8f0">
-        <a href="/evento/${escapeHtml(slug)}/" style="color:#0f172a;text-decoration:none;font-weight:700">${escapeHtml(event.title)}</a>
+        <a href="/evento/${escapeHtml(slug)}/" style="color:#0f172a;text-decoration:none;font-weight:700">${escapeHtml(event.title)}</a>${event.sponsor ? sponsorChipHtml() : ''}
         <p style="margin:4px 0 0;color:#475569;font-size:0.9rem">${escapeHtml(formatDate(event.date))}${time ? `, às ${escapeHtml(time)}` : ''} · ${escapeHtml(eventVenueName(event))} · ${escapeHtml(priceLabel(event))}</p>
       </li>`;
     })
@@ -867,12 +892,12 @@ function renderCollectionContent({
     <p style="margin:0 0 16px;color:#64748b;font-size:0.9rem">${events.length} ${events.length === 1 ? 'evento encontrado' : 'eventos encontrados'}${updated ? ` · Agenda atualizada em <time datetime="${escapeHtml(updated)}">${escapeHtml(formatMetaDate(updated))}</time>` : ''}</p>
     ${
       eventItems
-        ? `<ul style="list-style:none;margin:0;padding:0">${eventItems}</ul>`
+        ? `<ul style="list-style:none;margin:0;padding:0">${eventItems}</ul>${presenterCreditHtml(presenter)}`
         : '<p>Nenhum evento encontrado para esta seleção no momento. <a href="/eventos/" style="color:#0369a1">Ver todos os eventos</a>.</p>'
     }
   </main>
   <footer style="padding-top:20px;border-top:1px solid #e2e8f0;color:#64748b;font-size:0.85rem">
-    <p style="margin:0">Agenda Maceió · <a href="/about.html" style="color:#0369a1">Sobre</a> · <a href="/contact.html" style="color:#0369a1">Contato</a> · <a href="/privacy-policy.html" style="color:#0369a1">Privacidade</a></p>
+    <p style="margin:0">Agenda Maceió · <a href="/about.html" style="color:#0369a1">Sobre</a> · <a href="/patrocine.html" style="color:#0369a1">Patrocine</a> · <a href="/contact.html" style="color:#0369a1">Contato</a> · <a href="/privacy-policy.html" style="color:#0369a1">Privacidade</a></p>
   </footer>
 </div>`;
 }
@@ -922,16 +947,18 @@ function buildPageBreadcrumbJsonLd(name, canonical) {
 
 function writeCollectionPage(baseHtml, page, events, options = {}) {
   const canonical = `${SITE_URL}${page.path}`;
+  const orderedEvents = orderEventsForDisplay(events);
   const htmlContent = renderCollectionContent({
     h1: page.h1,
     intro: page.intro,
-    events,
+    events: orderedEvents,
     address: options.address,
     instagram: options.instagram,
     danceLinks: options.danceLinks,
     relatedLinks: options.relatedLinks,
     listHeading: page.listHeading,
     updated: TODAY,
+    presenter: options.presenter ?? null,
   });
 
   let html = baseHtml;
@@ -985,7 +1012,7 @@ function writeCollectionPage(baseHtml, page, events, options = {}) {
   html = injectModulePreload(html, ['CollectionPage', 'EventCard']);
 
   const jsonLd = [
-    `<script type="application/ld+json">${buildCollectionJsonLd(page, canonical, events)}</script>`,
+    `<script type="application/ld+json">${buildCollectionJsonLd(page, canonical, orderedEvents)}</script>`,
     `<script type="application/ld+json">${buildPageBreadcrumbJsonLd(page.h1, canonical)}</script>`,
   ].join('\n  ');
 
@@ -1081,7 +1108,7 @@ function danceNavigationLinks(events) {
  * páginas são recortes secundários. Para evitar conteúdo raso, só geramos a
  * página quando há pelo menos 2 eventos futuros daquele recorte.
  */
-function generateDancePages(events, baseHtml, publishedDance) {
+function generateDancePages(events, baseHtml, publishedDance, presenter = null) {
   const entries = [];
   const upcomingDance = events.filter(
     (event) => event.category === 'DANCA' && isUpcomingDate(event, TODAY),
@@ -1116,7 +1143,7 @@ function generateDancePages(events, baseHtml, publishedDance) {
           intro: family.intro,
         },
         familyEvents,
-        { changefreq: 'weekly', priority: '0.7' },
+        { changefreq: 'weekly', priority: '0.7', presenter },
       ),
     );
   }
@@ -1144,6 +1171,7 @@ function generateDancePages(events, baseHtml, publishedDance) {
           changefreq: 'weekly',
           priority: '0.7',
           relatedLinks: danceGenreBlock(style.key),
+          presenter,
         },
       ),
     );
@@ -1152,7 +1180,7 @@ function generateDancePages(events, baseHtml, publishedDance) {
   return entries;
 }
 
-function generateLandingPages(events, baseHtml) {
+function generateLandingPages(events, baseHtml, presenter = null) {
   const entries = [];
   const publishedDance = dancePageKeys(
     events.filter((event) => isUpcomingDate(event, TODAY)),
@@ -1164,6 +1192,7 @@ function generateLandingPages(events, baseHtml) {
       writeCollectionPage(baseHtml, page, pageEvents, {
         changefreq: 'daily',
         priority: page.key === 'all' ? '0.9' : '0.8',
+        presenter,
       }),
     );
   }
@@ -1183,11 +1212,12 @@ function generateLandingPages(events, baseHtml) {
         priority: '0.8',
         danceLinks: page.key === 'DANCA' ? danceNavigationLinks(events) : [],
         relatedLinks,
+        presenter,
       }),
     );
   }
 
-  entries.push(...generateDancePages(events, baseHtml, publishedDance));
+  entries.push(...generateDancePages(events, baseHtml, publishedDance, presenter));
 
   const upcomingVenues = buildVenues(
     events.filter((item) => isUpcomingDate(item, TODAY)),
@@ -1213,6 +1243,7 @@ function generateLandingPages(events, baseHtml) {
         instagram: venue.instagram,
         changefreq: 'weekly',
         priority: '0.7',
+        presenter,
       }),
     );
 
@@ -1268,7 +1299,7 @@ function renderGuideContent(guide, events) {
       const slug = generateEventSlug(event.date, event.title);
       const time = eventTime(event);
       return `<li style="padding:14px 0;border-bottom:1px solid #e2e8f0">
-        <a href="/evento/${escapeHtml(slug)}/" style="color:#0f172a;text-decoration:none;font-weight:700">${escapeHtml(event.title)}</a>
+        <a href="/evento/${escapeHtml(slug)}/" style="color:#0f172a;text-decoration:none;font-weight:700">${escapeHtml(event.title)}</a>${event.sponsor ? sponsorChipHtml() : ''}
         <p style="margin:4px 0 0;color:#475569;font-size:0.9rem">${escapeHtml(formatDate(event.date))}${time ? `, às ${escapeHtml(time)}` : ''} · ${escapeHtml(eventVenueName(event))} · ${escapeHtml(priceLabel(event))}</p>
       </li>`;
     })
@@ -1326,7 +1357,7 @@ function renderGuideContent(guide, events) {
     <p style="margin:28px 0 0"><a href="/guias/" style="color:#0369a1;font-weight:600">Todos os guias</a> · <a href="/eventos/" style="color:#0369a1;font-weight:600">Ver todos os eventos em Maceió</a></p>
   </main>
   <footer style="padding-top:20px;border-top:1px solid #e2e8f0;color:#64748b;font-size:0.85rem">
-    <p style="margin:0">Agenda Maceió · <a href="/about.html" style="color:#0369a1">Sobre</a> · <a href="/contact.html" style="color:#0369a1">Contato</a> · <a href="/privacy-policy.html" style="color:#0369a1">Privacidade</a></p>
+    <p style="margin:0">Agenda Maceió · <a href="/about.html" style="color:#0369a1">Sobre</a> · <a href="/patrocine.html" style="color:#0369a1">Patrocine</a> · <a href="/contact.html" style="color:#0369a1">Contato</a> · <a href="/privacy-policy.html" style="color:#0369a1">Privacidade</a></p>
   </footer>
 </div>`;
 }
@@ -1478,7 +1509,7 @@ function renderGuidesHubContent() {
     <p style="margin:28px 0 0"><a href="/eventos/" style="color:#0369a1;font-weight:600">Ver todos os eventos em Maceió</a></p>
   </main>
   <footer style="padding-top:20px;border-top:1px solid #e2e8f0;color:#64748b;font-size:0.85rem">
-    <p style="margin:0">Agenda Maceió · <a href="/about.html" style="color:#0369a1">Sobre</a> · <a href="/contact.html" style="color:#0369a1">Contato</a> · <a href="/privacy-policy.html" style="color:#0369a1">Privacidade</a></p>
+    <p style="margin:0">Agenda Maceió · <a href="/about.html" style="color:#0369a1">Sobre</a> · <a href="/patrocine.html" style="color:#0369a1">Patrocine</a> · <a href="/contact.html" style="color:#0369a1">Contato</a> · <a href="/privacy-policy.html" style="color:#0369a1">Privacidade</a></p>
   </footer>
 </div>`;
 }
@@ -1627,6 +1658,7 @@ function generateSitemap(events, landingPages = []) {
       priority: '0.8',
     })),
     staticPageSitemapEntry('about.html', 'monthly', '0.4'),
+    staticPageSitemapEntry('patrocine.html', 'monthly', '0.4'),
     staticPageSitemapEntry('contact.html', 'monthly', '0.4'),
     staticPageSitemapEntry('terms.html', 'yearly', '0.3'),
     staticPageSitemapEntry('privacy-policy.html', 'yearly', '0.3'),
@@ -1692,6 +1724,8 @@ async function main() {
 
   let baseHtml = fs.readFileSync(baseHtmlPath, 'utf8');
   const events = buildEvents(ROOT);
+  const sponsorState = buildSponsorState(ROOT, events);
+  for (const warning of sponsorState.warnings) console.warn(`  ⚠️ ${warning}`);
 
   const homeShare = await generateHomeShareImage({
     root: ROOT,
@@ -1703,9 +1737,13 @@ async function main() {
   // As páginas de evento usam o HTML-base limpo; a home recebe o conteúdo
   // pré-renderizado só no final, para não vazar para as páginas de evento.
   const generated = await generateEventPages(events, baseHtml);
-  fs.writeFileSync(baseHtmlPath, injectHomeContent(baseHtml, events), 'utf8');
+  fs.writeFileSync(
+    baseHtmlPath,
+    injectHomeContent(baseHtml, events, sponsorState),
+    'utf8',
+  );
 
-  const landingPages = generateLandingPages(events, baseHtml);
+  const landingPages = generateLandingPages(events, baseHtml, sponsorState.presenter);
   const guidePages = generateGuidePages(events, baseHtml, homeShare.absoluteUrl);
   const sitemap = generateSitemap(generated, [...landingPages, ...guidePages]);
   generateAdsTxt();
