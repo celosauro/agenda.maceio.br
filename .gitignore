@@ -19,6 +19,7 @@ output/
 *.local
 .env
 scripts/.chunk-output/
+scripts/.poc-output/
 test-results/
 playwright-report/
 .lighthouseci/
