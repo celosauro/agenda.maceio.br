@@ -1,0 +1,55 @@
+{
+  "app": [
+    "test-date-utils.mjs",
+    "test-weekend-highlights.mjs",
+    "test-search-params.mjs"
+  ],
+  "build": [
+    "test-guides.mjs",
+    "test-venues.mjs",
+    "test-genre-links.mjs",
+    "test-dance-styles.mjs",
+    "test-local-events.mjs",
+    "test-share-images.mjs",
+    "test-responsive-images.mjs"
+  ],
+  "fetch": [
+    "test-env.mjs",
+    "test-caption-parser.mjs",
+    "test-dance-styles.mjs",
+    "test-profile-sync.mjs",
+    "test-profile-sheet.mjs",
+    "test-dedupe.mjs",
+    "test-local-events.mjs",
+    "test-curated-posts.mjs",
+    "test-chunk.mjs",
+    "test-apify-client.mjs",
+    "test-apify-budget.mjs",
+    "test-collection-window.mjs",
+    "test-instagram-media.mjs",
+    "test-classification.mjs",
+    "test-event-extractor.mjs",
+    "test-highlights.mjs"
+  ],
+  "sync": [
+    "test-env.mjs",
+    "test-profile-sync.mjs",
+    "test-profile-sheet.mjs",
+    "test-classification.mjs",
+    "test-curated-posts.mjs",
+    "test-apify-budget.mjs"
+  ],
+  "carousel": [
+    "test-highlights.mjs",
+    "test-weekend-carousel.mjs",
+    "test-today-carousel.mjs"
+  ],
+  "publish": [
+    "test-env.mjs",
+    "test-instagram-auth.mjs",
+    "test-instagram-publish.mjs"
+  ],
+  "parity": [
+    "test-events-parity.mjs"
+  ]
+}
