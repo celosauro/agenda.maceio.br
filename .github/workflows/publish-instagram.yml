@@ -61,7 +61,7 @@ jobs:
         run: npm ci
 
       - name: Run carousel and publisher tests
-        run: npm run test:carousel && node --test scripts/test-instagram-publish.mjs
+        run: npm run test:carousel && npm run test:publish
 
       - name: Compute reference date and paths
         id: meta
