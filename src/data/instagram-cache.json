@@ -4812,5 +4812,37 @@
     "permalink": "https://www.instagram.com/p/DhEcMP6NINM/",
     "mediaType": "Video",
     "slideCount": 1
+  },
+  "4053807296287575873": {
+    "version": 2,
+    "processedAt": "2026-12-18T12:12:41.013Z",
+    "method": "heuristic",
+    "reason": null,
+    "classification": "heuristic",
+    "eventIds": [
+      "ig-rexjazzbar-4053807296287575873-0"
+    ],
+    "outsideCity": false,
+    "curated": false,
+    "username": "rexjazzbar",
+    "permalink": "https://www.instagram.com/p/DhCBEILG49B/",
+    "mediaType": "Sidecar",
+    "slideCount": 5
+  },
+  "4052275070119568971": {
+    "version": 2,
+    "processedAt": "2026-12-18T12:12:41.904Z",
+    "method": "heuristic",
+    "reason": null,
+    "classification": "heuristic",
+    "eventIds": [
+      "ig-rexjazzbar-4052275070119568971-0"
+    ],
+    "outsideCity": false,
+    "curated": false,
+    "username": "rexjazzbar",
+    "permalink": "https://www.instagram.com/p/Dg8krTWpeZL/",
+    "mediaType": "Image",
+    "slideCount": 1
   }
 }
