@@ -4511,5 +4511,306 @@
     "permalink": "https://www.instagram.com/p/Dg7s299Rhqb/",
     "mediaType": "Video",
     "slideCount": 1
+  },
+  "4054429321794997889": {
+    "version": 2,
+    "processedAt": "2026-12-18T04:28:21.556Z",
+    "method": "heuristic",
+    "reason": null,
+    "classification": "heuristic",
+    "eventIds": [
+      "ig-botecolugarnenhum-4054429321794997889-0"
+    ],
+    "outsideCity": false,
+    "curated": false,
+    "username": "botecolugarnenhum",
+    "permalink": "https://www.instagram.com/p/DhEOfykhM6B/",
+    "mediaType": "Image",
+    "slideCount": 1
+  },
+  "4054532123892833454": {
+    "version": 2,
+    "processedAt": "2026-12-18T04:28:21.612Z",
+    "method": "heuristic",
+    "reason": null,
+    "classification": "heuristic",
+    "eventIds": [
+      "ig-botecodocervejeiro_-4054532123892833454-0"
+    ],
+    "outsideCity": false,
+    "curated": false,
+    "username": "botecodocervejeiro_",
+    "permalink": "https://www.instagram.com/p/DhEl3wfCtyu/",
+    "mediaType": "Image",
+    "slideCount": 1
+  },
+  "4054531140286636868": {
+    "version": 2,
+    "processedAt": "2026-12-18T04:28:21.735Z",
+    "method": "heuristic",
+    "reason": null,
+    "classification": "heuristic",
+    "eventIds": [
+      "ig-botecodocervejeiro_-4054531140286636868-0"
+    ],
+    "outsideCity": false,
+    "curated": false,
+    "username": "botecodocervejeiro_",
+    "permalink": "https://www.instagram.com/p/DhElpcbi2NE/",
+    "mediaType": "Video",
+    "slideCount": 1
+  },
+  "4054464833753871912": {
+    "version": 2,
+    "processedAt": "2026-12-18T04:28:24.712Z",
+    "method": "skipped",
+    "reason": "not-a-cultural-event",
+    "classification": "gemini",
+    "eventIds": [],
+    "outsideCity": false,
+    "curated": false,
+    "username": "botecodabola77",
+    "permalink": "https://www.instagram.com/p/DhEWkjqNnYo/",
+    "mediaType": "Video",
+    "slideCount": 1
+  },
+  "4052988613444311138": {
+    "version": 2,
+    "processedAt": "2026-12-18T04:28:31.250Z",
+    "method": "gemini",
+    "reason": null,
+    "classification": "gemini",
+    "eventIds": [
+      "ig-botecodabola77-4052988613444311138-0",
+      "ig-botecodabola77-4052988613444311138-1",
+      "ig-botecodabola77-4052988613444311138-2",
+      "ig-botecodabola77-4052988613444311138-3",
+      "ig-botecodabola77-4052988613444311138-4",
+      "ig-botecodabola77-4052988613444311138-5"
+    ],
+    "outsideCity": false,
+    "curated": false,
+    "username": "botecodabola77",
+    "permalink": "https://www.instagram.com/p/Dg_G6uXDRhi/",
+    "mediaType": "Sidecar",
+    "slideCount": 7
+  },
+  "4054545233527236779": {
+    "version": 2,
+    "processedAt": "2026-12-18T04:28:31.859Z",
+    "method": "heuristic",
+    "reason": null,
+    "classification": "heuristic",
+    "eventIds": [
+      "ig-rexjazzbar-4054545233527236779-0"
+    ],
+    "outsideCity": false,
+    "curated": false,
+    "username": "rexjazzbar",
+    "permalink": "https://www.instagram.com/p/DhEo2hyJOir/",
+    "mediaType": "Video",
+    "slideCount": 1
+  },
+  "4054473738755110877": {
+    "version": 2,
+    "processedAt": "2026-12-18T04:28:32.413Z",
+    "method": "heuristic",
+    "reason": null,
+    "classification": "heuristic",
+    "eventIds": [
+      "ig-rexjazzbar-4054473738755110877-0"
+    ],
+    "outsideCity": false,
+    "curated": false,
+    "username": "rexjazzbar",
+    "permalink": "https://www.instagram.com/p/DhEYmJFpffd/",
+    "mediaType": "Video",
+    "slideCount": 1
+  },
+  "4054462319152211615": {
+    "version": 2,
+    "processedAt": "2026-12-18T04:28:33.066Z",
+    "method": "heuristic",
+    "reason": null,
+    "classification": "heuristic",
+    "eventIds": [
+      "ig-rexjazzbar-4054462319152211615-0"
+    ],
+    "outsideCity": false,
+    "curated": false,
+    "username": "rexjazzbar",
+    "permalink": "https://www.instagram.com/p/DhEV_9wRiaf/",
+    "mediaType": "Image",
+    "slideCount": 1
+  },
+  "4054482694323283335": {
+    "version": 2,
+    "processedAt": "2026-12-18T04:28:42.167Z",
+    "method": "skipped",
+    "reason": "not-a-cultural-event",
+    "classification": "gemini",
+    "eventIds": [],
+    "outsideCity": false,
+    "curated": false,
+    "username": "villahora.eventos",
+    "permalink": "https://www.instagram.com/p/DhEaodnG6WH/",
+    "mediaType": "Sidecar",
+    "slideCount": 6
+  },
+  "4054492844321206225": {
+    "version": 2,
+    "processedAt": "2026-12-18T04:28:57.395Z",
+    "method": "skipped",
+    "reason": "not-a-cultural-event",
+    "classification": "gemini",
+    "eventIds": [],
+    "outsideCity": false,
+    "curated": false,
+    "username": "espacoprimaveraal",
+    "permalink": "https://www.instagram.com/p/DhEc8KiIO_R/",
+    "mediaType": "Sidecar",
+    "slideCount": 6
+  },
+  "4054439316549243068": {
+    "version": 2,
+    "processedAt": "2026-12-18T04:28:52.179Z",
+    "method": "heuristic",
+    "reason": null,
+    "classification": "heuristic",
+    "eventIds": [
+      "ig-festanoitesbrasileiras-4054439316549243068-0"
+    ],
+    "outsideCity": false,
+    "curated": false,
+    "username": "festanoitesbrasileiras",
+    "permalink": "https://www.instagram.com/p/DhEQxO6S5C8/",
+    "mediaType": "Video",
+    "slideCount": 1
+  },
+  "4054495194206268061": {
+    "version": 2,
+    "processedAt": "2026-12-18T04:31:00.085Z",
+    "method": "gemini",
+    "reason": null,
+    "classification": "cultural-program",
+    "eventIds": [
+      "ig-maceioreggaefestival-4054495194206268061-0",
+      "ig-maceioreggaefestival-4054495194206268061-1"
+    ],
+    "outsideCity": false,
+    "curated": false,
+    "username": "maceioreggaefestival",
+    "permalink": "https://www.instagram.com/p/DhEdeXCMWqd/",
+    "mediaType": "Image",
+    "slideCount": 1
+  },
+  "4054497264372701848": {
+    "version": 2,
+    "processedAt": "2026-12-18T04:31:02.045Z",
+    "method": "skipped",
+    "reason": "not-a-cultural-event",
+    "classification": "cultural",
+    "eventIds": [],
+    "outsideCity": false,
+    "curated": false,
+    "username": "baile_charme_mcz",
+    "permalink": "https://www.instagram.com/p/DhEd8fBulqY/",
+    "mediaType": "Video",
+    "slideCount": 1
+  },
+  "4054578187937929122": {
+    "version": 2,
+    "processedAt": "2026-12-18T04:30:35.400Z",
+    "method": "skipped",
+    "reason": "not-a-cultural-event",
+    "classification": "gemini",
+    "eventIds": [],
+    "outsideCity": false,
+    "curated": false,
+    "username": "bandamemorias",
+    "permalink": "https://www.instagram.com/p/DhEwWE-Flei/",
+    "mediaType": "Sidecar",
+    "slideCount": 6
+  },
+  "4054479040713991320": {
+    "version": 2,
+    "processedAt": "2026-12-18T04:30:45.336Z",
+    "method": "gemini",
+    "reason": null,
+    "classification": "gemini",
+    "eventIds": [
+      "ig-bandamofio-4054479040713991320-0",
+      "ig-bandamofio-4054479040713991320-1",
+      "ig-bandamofio-4054479040713991320-2",
+      "ig-bandamofio-4054479040713991320-3",
+      "ig-bandamofio-4054479040713991320-4",
+      "ig-bandamofio-4054479040713991320-5"
+    ],
+    "outsideCity": false,
+    "curated": false,
+    "username": "bandamofio",
+    "permalink": "https://www.instagram.com/p/DhEZzS7BiSY/",
+    "mediaType": "Video",
+    "slideCount": 1
+  },
+  "4054164871309572771": {
+    "version": 2,
+    "processedAt": "2026-12-18T04:30:45.780Z",
+    "method": "heuristic",
+    "reason": null,
+    "classification": "heuristic",
+    "eventIds": [
+      "ig-rockmaceio-4054164871309572771-0"
+    ],
+    "outsideCity": false,
+    "curated": false,
+    "username": "rockmaceio",
+    "permalink": "https://www.instagram.com/p/DhDSXh3Rjqj/",
+    "mediaType": "Video",
+    "slideCount": 1
+  },
+  "4054488118391830799": {
+    "version": 2,
+    "processedAt": "2026-12-18T04:30:49.307Z",
+    "method": "skipped",
+    "reason": "not-a-cultural-event",
+    "classification": "cultural",
+    "eventIds": [],
+    "outsideCity": false,
+    "curated": false,
+    "username": "espacodedancaitalomiguel",
+    "permalink": "https://www.instagram.com/p/DhEb3ZKyXkP/",
+    "mediaType": "Video",
+    "slideCount": 1
+  },
+  "4054441895257369209": {
+    "version": 2,
+    "processedAt": "2026-12-18T04:31:02.531Z",
+    "method": "needs-review",
+    "reason": "not-a-cultural-event",
+    "classification": "cultural-program",
+    "eventIds": [],
+    "outsideCity": false,
+    "curated": false,
+    "username": "mostrasururu",
+    "permalink": "https://www.instagram.com/p/DhERWwhRup5/",
+    "mediaType": "Video",
+    "slideCount": 1
+  },
+  "4054489551558968140": {
+    "version": 2,
+    "processedAt": "2026-12-18T04:31:48.021Z",
+    "method": "heuristic",
+    "reason": null,
+    "classification": "heuristic",
+    "eventIds": [
+      "ig-nalajeshowbar-4054489551558968140-0"
+    ],
+    "outsideCity": false,
+    "curated": false,
+    "username": "nalajeshowbar",
+    "permalink": "https://www.instagram.com/p/DhEcMP6NINM/",
+    "mediaType": "Video",
+    "slideCount": 1
   }
 }
