@@ -5426,5 +5426,75 @@
     "permalink": "https://www.instagram.com/p/DhG30FqGX20/",
     "mediaType": "Sidecar",
     "slideCount": 9
+  },
+  "4055536446344606199": {
+    "version": 2,
+    "processedAt": "2026-12-19T11:39:26.375Z",
+    "method": "heuristic",
+    "reason": null,
+    "classification": "heuristic",
+    "eventIds": [
+      "ig-botecoresenha_mcz-4055536446344606199-0"
+    ],
+    "outsideCity": false,
+    "curated": false,
+    "username": "botecoresenha_mcz",
+    "permalink": "https://www.instagram.com/p/DhIKOkqBTH3/",
+    "mediaType": "Video",
+    "slideCount": 1
+  },
+  "4055554025858722260": {
+    "version": 2,
+    "processedAt": "2026-12-19T11:39:29.255Z",
+    "method": "gemini",
+    "reason": null,
+    "classification": "gemini",
+    "eventIds": [
+      "ig-kanoa_bar-4055554025858722260-0",
+      "ig-kanoa_bar-4055554025858722260-1",
+      "ig-kanoa_bar-4055554025858722260-2"
+    ],
+    "outsideCity": false,
+    "curated": false,
+    "username": "kanoa_bar",
+    "permalink": "https://www.instagram.com/p/DhIOOY2tunU/",
+    "mediaType": "Image",
+    "slideCount": 1
+  },
+  "4055548736765738457": {
+    "version": 2,
+    "processedAt": "2026-12-19T11:39:29.579Z",
+    "method": "skipped",
+    "reason": "no-event-signal",
+    "classification": "non-event",
+    "eventIds": [],
+    "outsideCity": false,
+    "curated": false,
+    "username": "kanoa_bar",
+    "permalink": "https://www.instagram.com/p/DhINBbANL3Z/",
+    "mediaType": "Image",
+    "slideCount": 1
+  },
+  "4055556249961279122": {
+    "version": 2,
+    "processedAt": "2026-12-19T11:41:02.997Z",
+    "method": "gemini",
+    "reason": null,
+    "classification": "cultural-program",
+    "eventIds": [
+      "ig-artepajucara-4055556249961279122-0",
+      "ig-artepajucara-4055556249961279122-1",
+      "ig-artepajucara-4055556249961279122-2",
+      "ig-artepajucara-4055556249961279122-3",
+      "ig-artepajucara-4055556249961279122-4",
+      "ig-artepajucara-4055556249961279122-5",
+      "ig-artepajucara-4055556249961279122-6"
+    ],
+    "outsideCity": false,
+    "curated": false,
+    "username": "artepajucara",
+    "permalink": "https://www.instagram.com/p/DhIOuwNjq6S/",
+    "mediaType": "Sidecar",
+    "slideCount": 2
   }
 }
