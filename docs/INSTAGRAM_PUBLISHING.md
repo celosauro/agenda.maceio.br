@@ -257,7 +257,7 @@ Validação dos workflows no GitHub (15/12/2026):
 | `skip=true` / `reason=already-published` | Chave já está em `src/data/instagram-posts.json` | Para republicar, remova a chave conscientemente |
 | `publish` com exit 3 / `stale` | Aprovação tarde demais | As imagens são removidas; o post não sai |
 | `URL pública indisponível` | Deploy do Pages ainda não publicou ou a imagem não foi commitada | Confira o run do `Deploy to GitHub Pages` e `public/social/<kind>/<data>/` |
-| `Defina IG_ACCESS_TOKEN` | Secret ausente no Environment `instagram` | Cadastre os secrets (veja o guia da conta Meta) |
+| `Defina IG_ACCESS_TOKEN` | Secret ausente no Environment `instagram`, ou não repassado ao workflow reutilizável | Cadastre `IG_ACCESS_TOKEN` e `IG_USER_ID` no Environment `instagram` (veja o guia da conta Meta). Se já estiverem lá e o log mostrar o valor vazio, confira se o chamador do `publish-instagram.yml` usa `secrets: inherit` |
 | `Publicação desativada` | `IG_PUBLISH_ENABLED` ≠ `true` | Ajuste a variable no Environment `instagram` |
 | `Estado inválido em src/data/instagram-posts.json` | JSON corrompido | Restaure o arquivo do `main` |
 | `Container ... ERROR/EXPIRED` | Imagem rejeitada ou container expirado | Veja o erro da API no log; rode de novo |
