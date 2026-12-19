@@ -12,5 +12,19 @@
     "publishedAt": "2026-12-15T18:43:17.010Z",
     "agendaUrl": "https://agenda.maceio.br/eventos-hoje/",
     "slides": 3
+  },
+  "today:2026-12-19": {
+    "key": "today:2026-12-19",
+    "kind": "today",
+    "referenceDate": "2026-12-19",
+    "window": {
+      "start": "2026-12-19",
+      "end": "2026-12-19"
+    },
+    "mediaId": "17921651253502070",
+    "permalink": "https://www.instagram.com/p/DhJaK9LCbpv/",
+    "publishedAt": "2026-12-19T22:32:45.699Z",
+    "agendaUrl": "https://agenda.maceio.br/eventos-hoje/",
+    "slides": 10
   }
 }
