@@ -5496,5 +5496,271 @@
     "permalink": "https://www.instagram.com/p/DhIOuwNjq6S/",
     "mediaType": "Sidecar",
     "slideCount": 2
+  },
+  "4055655726964885869": {
+    "version": 2,
+    "processedAt": "2026-12-19T16:41:12.095Z",
+    "method": "heuristic",
+    "reason": null,
+    "classification": "heuristic",
+    "eventIds": [
+      "ig-botecolugarnenhum-4055655726964885869-0"
+    ],
+    "outsideCity": false,
+    "curated": false,
+    "username": "botecolugarnenhum",
+    "permalink": "https://www.instagram.com/p/DhIlWVZBUlt/",
+    "mediaType": "Video",
+    "slideCount": 1
+  },
+  "4055630212284661309": {
+    "version": 2,
+    "processedAt": "2026-12-19T16:41:17.445Z",
+    "method": "skipped",
+    "reason": "not-a-cultural-event",
+    "classification": "gemini",
+    "eventIds": [],
+    "outsideCity": false,
+    "curated": false,
+    "username": "dicordeiro_",
+    "permalink": "https://www.instagram.com/p/DhIfjC_kb49/",
+    "mediaType": "Image",
+    "slideCount": 1
+  },
+  "4055669450971042119": {
+    "version": 2,
+    "processedAt": "2026-12-19T16:41:17.878Z",
+    "method": "heuristic",
+    "reason": null,
+    "classification": "heuristic",
+    "eventIds": [
+      "ig-botecodocervejeiro_-4055669450971042119-0"
+    ],
+    "outsideCity": false,
+    "curated": false,
+    "username": "botecodocervejeiro_",
+    "permalink": "https://www.instagram.com/p/DhIoeC3iFFH/",
+    "mediaType": "Image",
+    "slideCount": 1
+  },
+  "4055701051405955105": {
+    "version": 2,
+    "processedAt": "2026-12-19T16:41:20.792Z",
+    "method": "gemini",
+    "reason": null,
+    "classification": "gemini",
+    "eventIds": [
+      "ig-lopanamcz-4055701051405955105-0"
+    ],
+    "outsideCity": false,
+    "curated": false,
+    "username": "lopanamcz",
+    "permalink": "https://www.instagram.com/p/DhIvp5EOvAh/",
+    "mediaType": "Video",
+    "slideCount": 1
+  },
+  "4055634014086328369": {
+    "version": 2,
+    "processedAt": "2026-12-19T16:41:20.978Z",
+    "method": "heuristic",
+    "reason": null,
+    "classification": "heuristic",
+    "eventIds": [
+      "ig-rexjazzbar-4055634014086328369-0"
+    ],
+    "outsideCity": false,
+    "curated": false,
+    "username": "rexjazzbar",
+    "permalink": "https://www.instagram.com/p/DhIgaXsm3Ax/",
+    "mediaType": "Sidecar",
+    "slideCount": 4
+  },
+  "4055599914401696305": {
+    "version": 2,
+    "processedAt": "2026-12-19T16:41:25.401Z",
+    "method": "gemini",
+    "reason": null,
+    "classification": "gemini",
+    "eventIds": [
+      "ig-cafedelamusiquemaceio-4055599914401696305-0"
+    ],
+    "outsideCity": false,
+    "curated": false,
+    "username": "cafedelamusiquemaceio",
+    "permalink": "https://www.instagram.com/p/DhIYqJ5BIox/",
+    "mediaType": "Video",
+    "slideCount": 1
+  },
+  "4055676825442219506": {
+    "version": 2,
+    "processedAt": "2026-12-19T16:41:38.296Z",
+    "method": "heuristic",
+    "reason": null,
+    "classification": "heuristic",
+    "eventIds": [
+      "ig-confraria_do_rei_-4055676825442219506-0"
+    ],
+    "outsideCity": false,
+    "curated": false,
+    "username": "confraria_do_rei_",
+    "permalink": "https://www.instagram.com/p/DhIqJW4RHXy/",
+    "mediaType": "Video",
+    "slideCount": 1
+  },
+  "4055677413691129054": {
+    "version": 2,
+    "processedAt": "2026-12-19T16:41:41.892Z",
+    "method": "skipped",
+    "reason": "not-a-cultural-event",
+    "classification": "gemini",
+    "eventIds": [],
+    "outsideCity": false,
+    "curated": false,
+    "username": "elportenopub",
+    "permalink": "https://www.instagram.com/p/DhIqR6uonze/",
+    "mediaType": "Image",
+    "slideCount": 1
+  },
+  "4055697271843964506": {
+    "version": 2,
+    "processedAt": "2026-12-19T16:41:42.453Z",
+    "method": "heuristic",
+    "reason": null,
+    "classification": "heuristic",
+    "eventIds": [
+      "ig-giramundocitybar-4055697271843964506-0"
+    ],
+    "outsideCity": false,
+    "curated": false,
+    "username": "giramundocitybar",
+    "permalink": "https://www.instagram.com/p/DhIuy5Ex8Za/",
+    "mediaType": "Image",
+    "slideCount": 1
+  },
+  "4055695952743601966": {
+    "version": 2,
+    "processedAt": "2026-12-19T16:41:42.749Z",
+    "method": "heuristic",
+    "reason": null,
+    "classification": "heuristic",
+    "eventIds": [
+      "ig-giramundocitybar-4055695952743601966-0"
+    ],
+    "outsideCity": false,
+    "curated": false,
+    "username": "giramundocitybar",
+    "permalink": "https://www.instagram.com/p/DhIufskRZcu/",
+    "mediaType": "Image",
+    "slideCount": 1
+  },
+  "4055654252407311394": {
+    "version": 2,
+    "processedAt": "2026-12-19T16:42:05.733Z",
+    "method": "heuristic",
+    "reason": null,
+    "classification": "heuristic",
+    "eventIds": [
+      "ig-coletivoafrocaete_al-4055654252407311394-0"
+    ],
+    "outsideCity": false,
+    "curated": false,
+    "username": "coletivoafrocaete_al",
+    "permalink": "https://www.instagram.com/p/DhIlA4Gikwi/",
+    "mediaType": "Image",
+    "slideCount": 1
+  },
+  "4055603783204604612": {
+    "version": 2,
+    "processedAt": "2026-12-19T16:42:05.912Z",
+    "method": "heuristic",
+    "reason": null,
+    "classification": "heuristic",
+    "eventIds": [
+      "ig-rockmaceio-4055603783204604612-0"
+    ],
+    "outsideCity": false,
+    "curated": false,
+    "username": "rockmaceio",
+    "permalink": "https://www.instagram.com/p/DhIZic_pArE/",
+    "mediaType": "Image",
+    "slideCount": 1
+  },
+  "4055643603916408927": {
+    "version": 2,
+    "processedAt": "2026-12-19T16:42:30.159Z",
+    "method": "heuristic",
+    "reason": null,
+    "classification": "heuristic",
+    "eventIds": [],
+    "outsideCity": true,
+    "curated": false,
+    "username": "rodadechorodealagoas",
+    "permalink": "https://www.instagram.com/p/DhIil67Bchf/",
+    "mediaType": "Image",
+    "slideCount": 1
+  },
+  "4055682491745933093": {
+    "version": 2,
+    "processedAt": "2026-12-19T16:42:30.357Z",
+    "method": "heuristic",
+    "reason": null,
+    "classification": "heuristic",
+    "eventIds": [
+      "ig-txomacrew-4055682491745933093-0"
+    ],
+    "outsideCity": false,
+    "curated": false,
+    "username": "txomacrew",
+    "permalink": "https://www.instagram.com/p/DhIrb0CSZcl/",
+    "mediaType": "Video",
+    "slideCount": 1
+  },
+  "4055671333694385810": {
+    "version": 2,
+    "processedAt": "2026-12-19T16:42:30.617Z",
+    "method": "heuristic",
+    "reason": null,
+    "classification": "heuristic",
+    "eventIds": [
+      "ig-txomacrew-4055671333694385810-0"
+    ],
+    "outsideCity": false,
+    "curated": false,
+    "username": "txomacrew",
+    "permalink": "https://www.instagram.com/p/DhIo5cSlq6S/",
+    "mediaType": "Sidecar",
+    "slideCount": 4
+  },
+  "4055584985854718462": {
+    "version": 2,
+    "processedAt": "2026-12-19T16:42:30.662Z",
+    "method": "heuristic",
+    "reason": null,
+    "classification": "heuristic",
+    "eventIds": [
+      "ig-txomacrew-4055584985854718462-0"
+    ],
+    "outsideCity": false,
+    "curated": false,
+    "username": "txomacrew",
+    "permalink": "https://www.instagram.com/p/DhIVQ6mRzH-/",
+    "mediaType": "Video",
+    "slideCount": 1
+  },
+  "4055633050598776520": {
+    "version": 2,
+    "processedAt": "2026-12-19T16:42:30.804Z",
+    "method": "heuristic",
+    "reason": null,
+    "classification": "heuristic",
+    "eventIds": [
+      "ig-buganvilia_maceio_bailinho-4055633050598776520-0"
+    ],
+    "outsideCity": false,
+    "curated": false,
+    "username": "buganvilia_maceio_bailinho",
+    "permalink": "https://www.instagram.com/p/DhIgMWYRh7I/",
+    "mediaType": "Video",
+    "slideCount": 1
   }
 }
