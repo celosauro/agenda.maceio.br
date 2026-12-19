@@ -1,4 +1,4 @@
-import { useParams, Link, useNavigate } from 'react-router-dom';
+import { useParams, Link, Navigate, useNavigate } from 'react-router-dom';
 import { useLayoutEffect, useMemo, useRef, useState } from 'react';
 import {
   CalendarDays,
@@ -30,6 +30,7 @@ import {
   generateEventSlug,
   isPastEvent,
 } from '../utils/date';
+import { isAdEligibleEvent, isExpiredEvent, todayInMaceio } from '../utils/contentPolicy';
 import { googleCalendarUrl, mapsDirectionsUrl } from '../utils/links';
 import { eventShareImageUrl, shareEvent } from '../utils/share';
 import { allEvents } from '../data/allEvents';
@@ -95,7 +96,7 @@ export function EventDetailsPage() {
     image: event && eventSlug ? eventShareImageUrl(eventSlug) : undefined,
     type: 'article',
     robots:
-      event && !isPast
+      event && isAdEligibleEvent(event, isPast)
         ? 'index, follow, max-image-preview:large, max-snippet:-1'
         : 'noindex, follow',
   });
@@ -159,6 +160,11 @@ export function EventDetailsPage() {
         </div>
       </div>
     );
+  }
+
+  // Mesma regra do HTML estático: evento antigo leva ao local ou à categoria.
+  if (isExpiredEvent(event, todayInMaceio())) {
+    return <Navigate to={venuePath ?? categoryPath(event.category)} replace />;
   }
 
   const handleShare = () => {
@@ -555,10 +561,12 @@ export function EventDetailsPage() {
         )}
 
         {/* Bloco de anúncio fora dos CTAs e do rodapé fixo */}
-        <AdSlot
-          slot={import.meta.env.VITE_ADSENSE_SLOT_DETAIL as string | undefined}
-          className="mt-8"
-        />
+        {isAdEligibleEvent(event, isPast) && (
+          <AdSlot
+            slot={import.meta.env.VITE_ADSENSE_SLOT_DETAIL as string | undefined}
+            className="mt-8"
+          />
+        )}
       </main>
 
       {/* Barra de ação fixa (mobile): CTA principal + compartilhar sempre à mão */}
