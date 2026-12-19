@@ -5762,5 +5762,150 @@
     "permalink": "https://www.instagram.com/p/DhIgMWYRh7I/",
     "mediaType": "Video",
     "slideCount": 1
+  },
+  "4055713969551265587": {
+    "version": 2,
+    "processedAt": "2026-12-19T20:59:07.301Z",
+    "method": "heuristic",
+    "reason": null,
+    "classification": "heuristic",
+    "eventIds": [
+      "ig-maikaimaceio-4055713969551265587-0"
+    ],
+    "outsideCity": false,
+    "curated": false,
+    "username": "maikaimaceio",
+    "permalink": "https://www.instagram.com/p/DhIyl4BsU8z/",
+    "mediaType": "Image",
+    "slideCount": 1
+  },
+  "4055836085799764069": {
+    "version": 2,
+    "processedAt": "2026-12-19T20:59:07.574Z",
+    "method": "heuristic",
+    "reason": null,
+    "classification": "heuristic",
+    "eventIds": [
+      "ig-botecolugarnenhum-4055836085799764069-0"
+    ],
+    "outsideCity": false,
+    "curated": false,
+    "username": "botecolugarnenhum",
+    "permalink": "https://www.instagram.com/p/DhJOW5pTkBl/",
+    "mediaType": "Video",
+    "slideCount": 1
+  },
+  "4055765978500786238": {
+    "version": 2,
+    "processedAt": "2026-12-19T20:59:10.016Z",
+    "method": "gemini",
+    "reason": null,
+    "classification": "gemini",
+    "eventIds": [
+      "ig-botecolugarnenhum-4055765978500786238-0",
+      "ig-botecolugarnenhum-4055765978500786238-1"
+    ],
+    "outsideCity": false,
+    "curated": false,
+    "username": "botecolugarnenhum",
+    "permalink": "https://www.instagram.com/p/DhI-atIp2g-/",
+    "mediaType": "Image",
+    "slideCount": 1
+  },
+  "4055802830746154303": {
+    "version": 2,
+    "processedAt": "2026-12-19T20:59:10.179Z",
+    "method": "heuristic",
+    "reason": null,
+    "classification": "heuristic",
+    "eventIds": [
+      "ig-rexjazzbar-4055802830746154303-0"
+    ],
+    "outsideCity": false,
+    "curated": false,
+    "username": "rexjazzbar",
+    "permalink": "https://www.instagram.com/p/DhJGy-dpfU_/",
+    "mediaType": "Image",
+    "slideCount": 1
+  },
+  "4055743475012556395": {
+    "version": 2,
+    "processedAt": "2026-12-19T20:59:10.492Z",
+    "method": "heuristic",
+    "reason": null,
+    "classification": "heuristic",
+    "eventIds": [
+      "ig-rexjazzbar-4055743475012556395-0"
+    ],
+    "outsideCity": false,
+    "curated": false,
+    "username": "rexjazzbar",
+    "permalink": "https://www.instagram.com/p/DhI5TPIO1Zr/",
+    "mediaType": "Video",
+    "slideCount": 1
+  },
+  "4055800209966422804": {
+    "version": 2,
+    "processedAt": "2026-12-19T20:59:38.965Z",
+    "method": "heuristic",
+    "reason": null,
+    "classification": "heuristic",
+    "eventIds": [
+      "ig-confraria_do_rei_-4055800209966422804-0"
+    ],
+    "outsideCity": false,
+    "curated": false,
+    "username": "confraria_do_rei_",
+    "permalink": "https://www.instagram.com/p/DhJGM1rANsU/",
+    "mediaType": "Image",
+    "slideCount": 1
+  },
+  "4055750831986144129": {
+    "version": 2,
+    "processedAt": "2026-12-19T21:00:31.782Z",
+    "method": "heuristic",
+    "reason": null,
+    "classification": "heuristic",
+    "eventIds": [
+      "ig-rockmaceio-4055750831986144129-0"
+    ],
+    "outsideCity": false,
+    "curated": false,
+    "username": "rockmaceio",
+    "permalink": "https://www.instagram.com/p/DhI6-S2B3OB/",
+    "mediaType": "Image",
+    "slideCount": 1
+  },
+  "4055715798133703225": {
+    "version": 2,
+    "processedAt": "2026-12-19T21:01:22.705Z",
+    "method": "heuristic",
+    "reason": null,
+    "classification": "heuristic",
+    "eventIds": [
+      "ig-bailedahypemcz-4055715798133703225-0"
+    ],
+    "outsideCity": false,
+    "curated": false,
+    "username": "bailedahypemcz",
+    "permalink": "https://www.instagram.com/p/DhIzAfBswI5/",
+    "mediaType": "Image",
+    "slideCount": 1
+  },
+  "4055727157212081455": {
+    "version": 2,
+    "processedAt": "2026-12-19T21:01:23.014Z",
+    "method": "heuristic",
+    "reason": null,
+    "classification": "heuristic",
+    "eventIds": [
+      "ig-txomacrew-4055727157212081455-0"
+    ],
+    "outsideCity": false,
+    "curated": false,
+    "username": "txomacrew",
+    "permalink": "https://www.instagram.com/p/DhI1lx_h-0v/",
+    "mediaType": "Video",
+    "slideCount": 1
   }
 }
