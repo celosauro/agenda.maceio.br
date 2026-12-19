@@ -8,7 +8,7 @@ import {
   extractTime,
   parseCaption,
 } from '../../lib/caption-parser.js';
-import { dedupeEvents, pruneEvents } from '../../lib/normalize.js';
+import { carryMergedIds, dedupeEvents, pruneEvents } from '../../lib/normalize.js';
 
 const maikai = {
   username: 'maikaimaceio',
@@ -306,6 +306,37 @@ test('deduplica mantendo o evento mais completo', () => {
   const deduped = dedupeEvents(events);
   assert.equal(deduped.length, 1);
   assert.equal(deduped[0].id, 'a');
+});
+
+test('dedupe guarda os ids absorvidos, inclusive em merges encadeados', () => {
+  const show = {
+    title: 'Noite da Rainha',
+    date: '2026-12-19',
+    location: 'Boteco do Cervejeiro',
+    description: 'Noite da Rainha com Raquel dos Teclados',
+  };
+
+  const [first] = dedupeEvents([{ ...show, id: 'antigo' }, { ...show, id: 'novo', time: '20:00' }]);
+  assert.equal(first.id, 'novo');
+  assert.deepEqual(first.mergedIds, ['antigo']);
+
+  const [second] = dedupeEvents([first, { ...show, id: 'mais-novo', time: '20:00', price: 42, address: 'Rua 1' }]);
+  assert.equal(second.id, 'mais-novo');
+  assert.deepEqual([...second.mergedIds].sort(), ['antigo', 'novo']);
+});
+
+test('dedupe não cria mergedIds sem fusão nem aponta o evento para si', () => {
+  const event = { id: 'a', title: 'Show X', date: '2026-12-01', location: 'Local' };
+
+  assert.equal('mergedIds' in dedupeEvents([event])[0], false);
+  assert.equal('mergedIds' in dedupeEvents([event, { ...event }])[0], false);
+});
+
+test('reprocessar um post preserva os ids absorvidos pelo evento', () => {
+  const replaced = [{ id: 'a', mergedIds: ['antigo'] }, { id: 'b' }];
+  const fresh = carryMergedIds(replaced, [{ id: 'a', title: 'A' }, { id: 'c', title: 'C' }]);
+
+  assert.deepEqual(fresh, [{ id: 'a', title: 'A', mergedIds: ['antigo'] }, { id: 'c', title: 'C' }]);
 });
 
 test('remove eventos antigos', () => {

@@ -50,6 +50,7 @@
     "tests/publish/test-instagram-publish.mjs"
   ],
   "parity": [
-    "tests/parity/test-events-parity.mjs"
+    "tests/parity/test-events-parity.mjs",
+    "tests/parity/test-curation-alias-parity.mjs"
   ]
 }

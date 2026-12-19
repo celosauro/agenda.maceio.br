@@ -14,7 +14,25 @@ function readJson(relativePath) {
 
 const guidesData = readJson('src/data/guides.json');
 const instagramEvents = readJson('src/data/instagram-events.json');
-const eventIds = new Set(instagramEvents.map((event) => event.id));
+// Ids atuais mais os absorvidos pelo dedupe da coleta (`mergedIds`).
+const eventIds = new Set(
+  instagramEvents.flatMap((event) => [event.id, ...(event.mergedIds ?? [])]),
+);
+
+// Sugere os eventos do mesmo perfil para a chave órfã virar uma troca simples.
+function orphanMessage(file, id) {
+  const username = id.replace(/^ig-/, '').replace(/-\d+-\d+$/, '');
+  const candidates = instagramEvents
+    .filter((event) => event.sourceUsername === username)
+    .sort((a, b) => String(b.date).localeCompare(String(a.date)))
+    .slice(0, 8)
+    .map((event) => `  ${event.id}  ${String(event.date).slice(0, 10)}  ${event.title}`);
+  return [
+    `${file}: evento inexistente ${id}`,
+    'Troque a chave pelo id atual do evento ou remova a entrada. Eventos do mesmo perfil:',
+    ...(candidates.length ? candidates : ['  (nenhum)']),
+  ].join('\n');
+}
 
 test('guias: hub tem copy completa', () => {
   const { hub } = guidesData;
@@ -74,13 +92,28 @@ test('guias: categorias válidas e relacionados existentes', () => {
   }
 });
 
-test('curadoria: chaves de event-overrides e editorial-descriptions existem', () => {
-  const overrides = readJson('src/data/event-overrides.json');
-  const descriptions = readJson('src/data/editorial-descriptions.json');
+// `hidden-event-ids` fica de fora: um id oculto pode sumir da coleta sem problema.
+test('curadoria: chaves apontam para eventos existentes', () => {
+  const files = [
+    'event-overrides',
+    'editorial-descriptions',
+    'editorial-titles',
+    'editorial-notes',
+    'category-overrides',
+    'dance-style-overrides',
+    'featured-event-ids',
+  ];
+  const orphans = files.flatMap((file) => {
+    const data = readJson(`src/data/${file}.json`);
+    const ids = Array.isArray(data) ? data : Object.keys(data);
+    return ids.filter((id) => !eventIds.has(id)).map((id) => orphanMessage(file, id));
+  });
 
-  for (const id of Object.keys(overrides)) {
-    assert.ok(eventIds.has(id), `event-overrides: evento inexistente ${id}`);
-    const override = overrides[id];
+  assert.equal(orphans.length, 0, `\n${orphans.join('\n\n')}`);
+});
+
+test('curadoria: event-overrides e editorial-descriptions têm valores válidos', () => {
+  for (const [id, override] of Object.entries(readJson('src/data/event-overrides.json'))) {
     if (override.date !== undefined) {
       assert.match(override.date, /^\d{4}-\d{2}-\d{2}/, `${id}: date inválida`);
     }
@@ -89,8 +122,8 @@ test('curadoria: chaves de event-overrides e editorial-descriptions existem', ()
     }
   }
 
+  const descriptions = readJson('src/data/editorial-descriptions.json');
   for (const [id, description] of Object.entries(descriptions)) {
-    assert.ok(eventIds.has(id), `editorial-descriptions: evento inexistente ${id}`);
     assert.ok(description.trim().length > 0, `editorial-descriptions: texto vazio em ${id}`);
   }
 });

@@ -155,6 +155,11 @@ export interface Event {
   sourceSlide?: number | null;
   extraction?: 'heuristic' | 'gemini';
   /**
+   * Ids absorvidos pelo dedupe da coleta. A curadoria feita com um deles
+   * continua valendo para este evento.
+   */
+  mergedIds?: string[];
+  /**
    * Evento capturado de um post da curadoria (aba `Posts` da planilha).
    * A curadoria confirma que o evento é em Maceió, então o filtro automático
    * de cidade não se aplica.

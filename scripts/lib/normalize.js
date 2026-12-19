@@ -383,9 +383,20 @@ function chooseLocation(preferred, other) {
  * Combina o melhor de cada versão do mesmo evento, mantendo a identidade
  * (id, mídia, thumbnail e URL) da versão preferida.
  */
+/** Ids que o evento absorveu em fusões; a curadoria antiga continua valendo por eles. */
+function collectMergedIds(preferred, other) {
+  const ids = new Set([...(preferred.mergedIds || []), other.id, ...(other.mergedIds || [])]);
+  ids.delete(preferred.id);
+  ids.delete(undefined);
+  return [...ids];
+}
+
 function mergeEvents(preferred, other) {
+  const mergedIds = collectMergedIds(preferred, other);
+
   return {
     ...preferred,
+    ...(mergedIds.length > 0 ? { mergedIds } : {}),
     title: chooseTitle(preferred, other),
     description:
       (other.description || '').length > (preferred.description || '').length
@@ -500,6 +511,20 @@ export function dedupeEvents(events) {
   }
 
   return result;
+}
+
+/**
+ * Reprocessar um post recria os eventos dele; o histórico de ids absorvidos
+ * precisa passar para o evento recriado com o mesmo id.
+ */
+export function carryMergedIds(replaced, fresh) {
+  const history = new Map(
+    replaced.filter((event) => event.mergedIds).map((event) => [event.id, event.mergedIds]),
+  );
+
+  return fresh.map((event) =>
+    history.has(event.id) ? { ...event, mergedIds: history.get(event.id) } : event,
+  );
 }
 
 /**
