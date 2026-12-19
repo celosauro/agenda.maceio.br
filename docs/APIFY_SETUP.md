@@ -474,6 +474,12 @@ carrossel ou contém sinal de programação (`programação`, `agenda`, `tempora
 `grade`, `calendário`), o pipeline envia **todos os slides** ao Gemini em uma
 única chamada.
 
+A categoria `NATAL` é reservada a tema natalino forte (coral ou cantata, missa do
+galo, auto de Natal, chegada do Papai Noel, iluminação ou encontro natalino).
+Show, bar ou baile com "especial de Natal" mantém a categoria do ritmo/local, e
+venda de ceia ou encomenda não conta. A página
+`/categorias/natal/` e o chip do filtro ficam publicados o ano todo.
+
 - Cada evento extraído guarda `sourceSlide` (1-based) e usa como thumbnail o
   slide de onde veio.
 - Uma programação com “11 a 14 de dezembro” gera uma entrada por data. Sessões

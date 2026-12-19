@@ -35,6 +35,7 @@ import { collectMediaSlides } from '../lib/instagram-media.js';
 import { markWeekendHighlights } from '../lib/highlights.mjs';
 import { filterLocalEvents } from '../lib/local-events.mjs';
 import {
+  carryMergedIds,
   dedupeEvents,
   imageFilename,
   loadJson,
@@ -866,10 +867,12 @@ export async function runPipeline(options = {}) {
       ? existingEvents.filter((event) => !replacedEventIds.has(event.id))
       : existingEvents;
 
+  const replacedEvents = existingEvents.filter((event) => replacedEventIds.has(event.id));
+
   // Recalcula os destaques a cada coleta: o fim de semana em curso (sexta a
   // domingo, America/Maceio) define quem entra no carrossel da home.
   const merged = markWeekendHighlights(
-    dedupeEvents(filterLocalEvents(pruneEvents([...baseEvents, ...newEvents], 365))).sort(
+    dedupeEvents(filterLocalEvents(pruneEvents([...baseEvents, ...carryMergedIds(replacedEvents, newEvents)], 365))).sort(
       (a, b) => String(a.date).localeCompare(String(b.date)),
     ),
   );

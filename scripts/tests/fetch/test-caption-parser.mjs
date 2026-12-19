@@ -8,7 +8,7 @@ import {
   extractTime,
   parseCaption,
 } from '../../lib/caption-parser.js';
-import { dedupeEvents, pruneEvents } from '../../lib/normalize.js';
+import { carryMergedIds, dedupeEvents, pruneEvents } from '../../lib/normalize.js';
 
 const maikai = {
   username: 'maikaimaceio',
@@ -308,6 +308,37 @@ test('deduplica mantendo o evento mais completo', () => {
   assert.equal(deduped[0].id, 'a');
 });
 
+test('dedupe guarda os ids absorvidos, inclusive em merges encadeados', () => {
+  const show = {
+    title: 'Noite da Rainha',
+    date: '2026-12-19',
+    location: 'Boteco do Cervejeiro',
+    description: 'Noite da Rainha com Raquel dos Teclados',
+  };
+
+  const [first] = dedupeEvents([{ ...show, id: 'antigo' }, { ...show, id: 'novo', time: '20:00' }]);
+  assert.equal(first.id, 'novo');
+  assert.deepEqual(first.mergedIds, ['antigo']);
+
+  const [second] = dedupeEvents([first, { ...show, id: 'mais-novo', time: '20:00', price: 42, address: 'Rua 1' }]);
+  assert.equal(second.id, 'mais-novo');
+  assert.deepEqual([...second.mergedIds].sort(), ['antigo', 'novo']);
+});
+
+test('dedupe não cria mergedIds sem fusão nem aponta o evento para si', () => {
+  const event = { id: 'a', title: 'Show X', date: '2026-12-01', location: 'Local' };
+
+  assert.equal('mergedIds' in dedupeEvents([event])[0], false);
+  assert.equal('mergedIds' in dedupeEvents([event, { ...event }])[0], false);
+});
+
+test('reprocessar um post preserva os ids absorvidos pelo evento', () => {
+  const replaced = [{ id: 'a', mergedIds: ['antigo'] }, { id: 'b' }];
+  const fresh = carryMergedIds(replaced, [{ id: 'a', title: 'A' }, { id: 'c', title: 'C' }]);
+
+  assert.deepEqual(fresh, [{ id: 'a', title: 'A', mergedIds: ['antigo'] }, { id: 'c', title: 'C' }]);
+});
+
 test('remove eventos antigos', () => {
   const pruned = pruneEvents(
     [{ date: '2099-01-01' }, { date: '2000-01-01' }],
@@ -348,3 +379,26 @@ test('mantém título com dia da semana e extrai o local da linha com 📍', () 
   assert.match(event.title, /^DOMINGO TEM CHORO NA PRAÇA/);
 });
 
+
+test('detecta Natal quando o tema natalino é forte', () => {
+  for (const text of [
+    'cantata de natal na catedral',
+    'coral natalino no parque',
+    'missa do galo na matriz',
+    'chegada do papai noel no shopping',
+    'auto de natal no teatro deodoro',
+    'natal das luzes na orla',
+    'encontro natalino da comunidade',
+    'baile nao: acendimento da arvore de natal',
+  ]) {
+    assert.equal(detectCategory(text, 'SHOW'), 'NATAL', text);
+  }
+});
+
+test('não trata como Natal o especial de bar, o show e a venda', () => {
+  assert.equal(detectCategory('domingao especial de natal no boteco', 'BARZINHO'), 'BARZINHO');
+  assert.equal(detectCategory('show de natal com samba ao vivo', 'BARZINHO'), 'SAMBA');
+  assert.equal(detectCategory('ultimos dias para a sua encomenda de natal', 'BARZINHO'), 'BARZINHO');
+  assert.equal(detectCategory('cardapio da festa de natal', 'BARZINHO'), 'BARZINHO');
+  assert.equal(detectCategory('apresentacao do coral. proximo do natal tem mais', 'SHOW'), 'SHOW');
+});

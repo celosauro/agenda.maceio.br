@@ -15,6 +15,7 @@ export const CATEGORY_LABELS = {
   CINEMA: 'Cinema',
   DANCA: 'Dança',
   BARZINHO: 'Barzinho',
+  NATAL: 'Natal',
 };
 
 /**
@@ -328,6 +329,14 @@ export function buildEvents(root = process.cwd()) {
   const categoryOverrides = readJson(root, 'src/data/category-overrides.json');
   const danceOverrides = readJson(root, 'src/data/dance-style-overrides.json');
 
+  const liveIds = new Set(instagram.map((event) => event.id));
+
+  // Curadoria pelo id atual ou, na falta dele, por um id que o dedupe da coleta
+  // absorveu (`mergedIds`). Um id que voltou a existir não empresta curadoria.
+  const curationId = (event, has) =>
+    [event.id, ...(event.mergedIds ?? []).filter((id) => !liveIds.has(id))].find(has);
+  const curated = (map, event) => map[curationId(event, (id) => Object.hasOwn(map, id))];
+
   const merged = [];
   const seen = new Set();
 
@@ -336,12 +345,12 @@ export function buildEvents(root = process.cwd()) {
 
     // Correções de curadoria (local/endereço/data/hora/ingresso) entram antes
     // da normalização e do dedupe, como em src/data/allEvents.ts.
-    const override = eventOverrides[raw.id];
+    const override = curated(eventOverrides, raw);
     const base = override ? { ...raw, ...override } : raw;
 
-    const category = categoryOverrides[raw.id] || base.category;
-    const dance = danceOverrides[raw.id];
-    const editorialDescription = editorialDescriptions[raw.id];
+    const category = curated(categoryOverrides, raw) || base.category;
+    const dance = curated(danceOverrides, raw);
+    const editorialDescription = curated(editorialDescriptions, raw);
 
     const event = {
       ...base,
@@ -358,7 +367,7 @@ export function buildEvents(root = process.cwd()) {
       time: base.time ?? (base.date.match(/T(\d{2}:\d{2})/)?.[1] ?? null),
       description: editorialDescription ?? base.description,
       descriptionEditorial: Boolean(editorialDescription),
-      editorial: editorial[raw.id] || base.editorial,
+      editorial: curated(editorial, raw) || base.editorial,
     };
 
     // Eventos de outra cidade não entram na agenda, mesmo quando o perfil usa
@@ -375,8 +384,8 @@ export function buildEvents(root = process.cwd()) {
 
   const withEditorialFields = merged.map((event) => ({
     ...event,
-    title: editorialTitles[event.id] ?? event.title,
-    destaque: featuredEventIds.has(event.id) ? 'sim' : event.destaque,
+    title: curated(editorialTitles, event) ?? event.title,
+    destaque: curationId(event, (id) => featuredEventIds.has(id)) ? 'sim' : event.destaque,
   }));
 
   withEditorialFields.sort((a, b) => {

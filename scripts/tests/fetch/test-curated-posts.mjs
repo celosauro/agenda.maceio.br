@@ -229,3 +229,8 @@ test('expiração é inclusiva no fuso de Maceió', () => {
   assert.equal(isCuratedPostActive({ active: false }, '2026-12-11'), false);
   assert.equal(isCuratedPostActive({}, '2026-12-11'), true);
 });
+
+test('aceita a categoria Natal na planilha de posts', () => {
+  assert.equal(normalizeCategory('Natal'), 'NATAL');
+  assert.equal(normalizeCategory('Natalino'), 'NATAL');
+});

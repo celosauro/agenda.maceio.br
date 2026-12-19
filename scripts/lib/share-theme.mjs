@@ -55,6 +55,7 @@ export const CATEGORY_THEME = {
   CINEMA: { bg: '#E2E8F0', text: '#0F172A', solid: '#334155', label: 'Cinema' },
   DANCA: { bg: '#F5D0FE', text: '#701A75', solid: '#C026D3', label: 'Dança' },
   BARZINHO: { bg: '#FDE68A', text: '#78350F', solid: '#D97706', label: 'Barzinho' },
+  NATAL: { bg: '#BBF7D0', text: '#14532D', solid: '#16A34A', label: 'Natal' },
 };
 
 export function categoryTheme(category) {

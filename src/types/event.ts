@@ -12,6 +12,7 @@ export const EventCategory = {
   CINEMA: 'CINEMA',
   DANCA: 'DANCA',
   BARZINHO: 'BARZINHO',
+  NATAL: 'NATAL',
 } as const;
 
 export type EventCategory = typeof EventCategory[keyof typeof EventCategory];
@@ -111,6 +112,13 @@ export const CATEGORY_CONFIG: Record<EventCategory, CategoryConfig> = {
     borderColor: 'border-amber-300 dark:border-amber-700',
     icon: 'M17 11h1a3 3 0 0 1 0 6h-1M9 12v6M13 12v6M14 7.5c-1 0-1.44.5-3 .5s-2-.5-3-.5-1.72.5-2.5.5a2.5 2.5 0 0 1 0-5c.78 0 1.57.5 2.5.5S9.44 2 11 2s2 1.5 3 1.5 1.72-.5 2.5-.5a2.5 2.5 0 0 1 0 5c-.78 0-1.5-.5-2.5-.5ZM5 8v12a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2V8',
   },
+  [EventCategory.NATAL]: {
+    label: 'Natal',
+    bgColor: 'bg-green-200 dark:bg-green-900/50',
+    textColor: 'text-green-900 dark:text-green-100',
+    borderColor: 'border-green-300 dark:border-green-700',
+    icon: 'M21 11.25v8.25a1.5 1.5 0 01-1.5 1.5H5.25a1.5 1.5 0 01-1.5-1.5v-8.25M12 4.875A2.625 2.625 0 109.375 7.5H12m0-2.625V7.5m0-2.625A2.625 2.625 0 1114.625 7.5H12m0 0V21m-8.625-9.75h18c.621 0 1.125-.504 1.125-1.125v-1.5c0-.621-.504-1.125-1.125-1.125h-18c-.621 0-1.125.504-1.125 1.125v1.5c0 .621.504 1.125 1.125 1.125z',
+  },
 };
 
 // Interface do Evento
@@ -154,6 +162,11 @@ export interface Event {
   /** Slide do carrossel (1-based) de onde o evento foi extraído. */
   sourceSlide?: number | null;
   extraction?: 'heuristic' | 'gemini';
+  /**
+   * Ids absorvidos pelo dedupe da coleta. A curadoria feita com um deles
+   * continua valendo para este evento.
+   */
+  mergedIds?: string[];
   /**
    * Evento capturado de um post da curadoria (aba `Posts` da planilha).
    * A curadoria confirma que o evento é em Maceió, então o filtro automático

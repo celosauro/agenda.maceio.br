@@ -69,15 +69,29 @@ function normalizeDate(date: string, time?: string | null): string {
   return date;
 }
 
+const LIVE_IDS = new Set((instagramEvents as Event[]).map((event) => event.id));
+
+// Curadoria pelo id atual ou, na falta dele, por um id que o dedupe da coleta
+// absorveu (`mergedIds`). Um id que voltou a existir não empresta curadoria.
+// `hidden-event-ids` não usa isto: ids ocultos costumam ser duplicatas.
+function curationId(event: Event, has: (id: string) => boolean): string | undefined {
+  return [event.id, ...(event.mergedIds ?? []).filter((id) => !LIVE_IDS.has(id))].find(has);
+}
+
+function curated<T>(map: Record<string, T>, event: Event): T | undefined {
+  const id = curationId(event, (candidate) => Object.hasOwn(map, candidate));
+  return id === undefined ? undefined : map[id];
+}
+
 function normalizeEvent(event: Event, source: Event['source']): Event {
   // Correções de curadoria entram antes de tudo: data/hora corrigidas mudam
   // a normalização e o dedupe; local corrigido muda o filtro de cidade.
-  const override = EVENT_OVERRIDES[event.id];
+  const override = curated(EVENT_OVERRIDES, event);
   const base = override ? { ...event, ...override } : event;
   const timeFromDate = base.date.match(/T(\d{2}:\d{2})/)?.[1] ?? null;
-  const category = CATEGORY_OVERRIDES[event.id] ?? base.category;
-  const dance = DANCE_OVERRIDES[event.id];
-  const editorialDescription = EDITORIAL_DESCRIPTIONS[event.id];
+  const category = curated(CATEGORY_OVERRIDES, event) ?? base.category;
+  const dance = curated(DANCE_OVERRIDES, event);
+  const editorialDescription = curated(EDITORIAL_DESCRIPTIONS, event);
 
   return {
     ...base,
@@ -98,7 +112,7 @@ function normalizeEvent(event: Event, source: Event['source']): Event {
       (base.sourceUsername ? PROFILE_NAMES.get(base.sourceUsername) : undefined),
     description: editorialDescription ?? base.description,
     descriptionEditorial: Boolean(editorialDescription),
-    editorial: EDITORIAL_NOTES[event.id] ?? base.editorial,
+    editorial: curated(EDITORIAL_NOTES, event) ?? base.editorial,
   };
 }
 
@@ -202,8 +216,8 @@ for (const event of instagram) {
 // de destaques complementa os eventos que a coleta já marca no JSON gerado.
 const withEditorialFields = merged.map((event) => ({
   ...event,
-  title: EDITORIAL_TITLES[event.id] ?? event.title,
-  destaque: FEATURED_EVENT_IDS.has(event.id) ? 'sim' : event.destaque,
+  title: curated(EDITORIAL_TITLES, event) ?? event.title,
+  destaque: curationId(event, (id) => FEATURED_EVENT_IDS.has(id)) ? 'sim' : event.destaque,
 }));
 
 withEditorialFields.sort((a, b) => {
