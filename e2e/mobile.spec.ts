@@ -956,3 +956,11 @@ test('slot de anúncio mostra prévia em desenvolvimento e não carrega AdSense'
   );
   expect(adRequests).toBe(0);
 });
+
+test('o filtro oferece a categoria Natal mesmo sem eventos', async ({ page }) => {
+  await page.goto("/");
+  await page.getByRole("button", { name: /Filtros/ }).click();
+
+  const dialog = page.getByRole("dialog", { name: "Filtros" });
+  await expect(dialog.getByRole("button", { name: "Natal", exact: true })).toBeVisible();
+});

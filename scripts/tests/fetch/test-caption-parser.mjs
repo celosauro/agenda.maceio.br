@@ -379,3 +379,26 @@ test('mantém título com dia da semana e extrai o local da linha com 📍', () 
   assert.match(event.title, /^DOMINGO TEM CHORO NA PRAÇA/);
 });
 
+
+test('detecta Natal quando o tema natalino é forte', () => {
+  for (const text of [
+    'cantata de natal na catedral',
+    'coral natalino no parque',
+    'missa do galo na matriz',
+    'chegada do papai noel no shopping',
+    'auto de natal no teatro deodoro',
+    'natal das luzes na orla',
+    'encontro natalino da comunidade',
+    'baile nao: acendimento da arvore de natal',
+  ]) {
+    assert.equal(detectCategory(text, 'SHOW'), 'NATAL', text);
+  }
+});
+
+test('não trata como Natal o especial de bar, o show e a venda', () => {
+  assert.equal(detectCategory('domingao especial de natal no boteco', 'BARZINHO'), 'BARZINHO');
+  assert.equal(detectCategory('show de natal com samba ao vivo', 'BARZINHO'), 'SAMBA');
+  assert.equal(detectCategory('ultimos dias para a sua encomenda de natal', 'BARZINHO'), 'BARZINHO');
+  assert.equal(detectCategory('cardapio da festa de natal', 'BARZINHO'), 'BARZINHO');
+  assert.equal(detectCategory('apresentacao do coral. proximo do natal tem mais', 'SHOW'), 'SHOW');
+});

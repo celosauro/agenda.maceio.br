@@ -84,11 +84,28 @@ const COMMERCE_RE =
 const ATTRACTION_RE =
   /\b(show|shows|banda|cantor\w*|dj|pagode|samba|forro|teatro|espetaculo|festival|stand[- ]?up|comedia|exposicao|mostra|cinema|danca|baile|apresentacao|atracao\w*|ingresso\w*|turne|ao vivo|tributo|cover|sarau|roda de|feirinha|oficina|workshop|palestra|encontro|evento)\b/;
 
+// Tema natalino forte. "Natal" solto não basta: "especial de Natal" num bar ou
+// show continua na categoria do local/ritmo.
+const NATAL_STRONG_RE =
+  /\b(?:coral|cantata|concerto|recital|auto|espetaculo|missa|novena|encontro|confraternizacao|festa|feira|vila|parada|cortejo|evento)\b[^.!?\n]{0,40}\bnatal(?:in[oa]s?)?\b|\b(?:missa do galo|presepio|papai noel|natal iluminado|natal das luzes|luzes de natal|iluminacao (?:de natal|natalina)|arvore de natal)\b/;
+
+// Venda de ceia, encomenda ou promoção não vira evento de Natal.
+const NATAL_COMMERCE_RE =
+  /\b(?:encomenda\w*|delivery|cardapio|menu|ceia para viagem|promocao|promocoes)\b/;
+
+function isNatalEvent(normalizedText = '') {
+  return NATAL_STRONG_RE.test(normalizedText) && !NATAL_COMMERCE_RE.test(normalizedText);
+}
+
 /**
  * Legenda que só vende/pede algo, sem atração cultural anunciada.
  */
 function isCommerceCaption(normalizedText = '') {
-  return COMMERCE_RE.test(normalizedText) && !ATTRACTION_RE.test(normalizedText);
+  return (
+    COMMERCE_RE.test(normalizedText) &&
+    !ATTRACTION_RE.test(normalizedText) &&
+    !isNatalEvent(normalizedText)
+  );
 }
 
 const TITLE_SKIP_RE =
@@ -483,7 +500,10 @@ function detectMusicGenre(normalizedText) {
  * Detecta a categoria a partir de palavras-chave. Mantém a categoria do
  * perfil quando não há um sinal forte de outra categoria.
  *
- * A dança é avaliada primeiro: "espetáculo de dança" e "mostra de dança" são
+ * Natal vem antes de tudo, mas só com tema forte (cantata, missa do galo,
+ * Papai Noel…): um coral de Natal não é Show nem Teatro.
+ *
+ * Entre as demais, a dança é avaliada primeiro: "espetáculo de dança" e "mostra de dança" são
  * Dança, não Teatro nem Exposição. Nomes de dança isolados não bastam — é
  * preciso contexto (aula, baile, dançar, mostra, espetáculo) para não
  * transformar show de forró em Dança.
@@ -499,6 +519,7 @@ function detectMusicGenre(normalizedText) {
  * Pagode e Forró).
  */
 export function detectCategory(normalizedText, defaultCategory = 'SHOW') {
+  if (isNatalEvent(normalizedText)) return 'NATAL';
   if (hasDanceEvidence(normalizedText)) return 'DANCA';
   if (/\bstand[- ]?up\b|\bcomedia\b/.test(normalizedText)) return 'STANDUP';
   if (THEATER_STRONG_RE.test(normalizedText)) return 'TEATRO';

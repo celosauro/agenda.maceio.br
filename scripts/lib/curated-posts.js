@@ -31,6 +31,7 @@ export const VALID_CATEGORIES = new Set([
   'CINEMA',
   'DANCA',
   'BARZINHO',
+  'NATAL',
 ]);
 
 /** Ordem usada quando a aba não tem linha de cabeçalho. */
@@ -122,6 +123,7 @@ export function normalizeCategory(value) {
     EXPOSICAO: 'EXPOSICAO',
     FORRO: 'FORRO',
     DANCA: 'DANCA',
+    NATALINO: 'NATAL',
   };
 
   const category = aliases[compact] || compact;

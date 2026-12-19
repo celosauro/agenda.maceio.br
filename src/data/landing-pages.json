@@ -120,6 +120,17 @@
       "description": "Barzinhos de Maceió com música ao vivo, pagode, forró e DJs. Veja a agenda da noite e os locais.",
       "intro": "A noite de Maceió começa aqui: barzinhos, pubs e casas com música ao vivo, pagode, forró e DJs. Confira a agenda.",
       "listHeading": "Barzinhos com música ao vivo em Maceió"
+    },
+    {
+      "key": "NATAL",
+      "slug": "natal",
+      "path": "/categorias/natal/",
+      "shortLabel": "Natal",
+      "h1": "Natal em Maceió",
+      "title": "Natal em Maceió: corais, missas e festas — Agenda Maceió",
+      "description": "Programação de Natal em Maceió: corais, cantatas, missas, autos de Natal, iluminação natalina e encontros.",
+      "intro": "O Natal de Maceió reunido em um só lugar: corais e cantatas, missas, autos de Natal, vilas iluminadas e encontros de fim de ano.",
+      "listHeading": "Programação de Natal em Maceió"
     }
   ],
   "dates": [
