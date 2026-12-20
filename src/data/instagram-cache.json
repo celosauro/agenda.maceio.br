@@ -6079,5 +6079,180 @@
     "permalink": "https://www.instagram.com/p/DhKvHpDR_Sp/",
     "mediaType": "Image",
     "slideCount": 1
+  },
+  "4056370058971326251": {
+    "version": 2,
+    "processedAt": "2026-12-20T17:00:35.154Z",
+    "method": "heuristic",
+    "reason": null,
+    "classification": "heuristic",
+    "eventIds": [
+      "ig-botecolugarnenhum-4056370058971326251-0"
+    ],
+    "outsideCity": false,
+    "curated": false,
+    "username": "botecolugarnenhum",
+    "permalink": "https://www.instagram.com/p/DhLHxO6hCcr/",
+    "mediaType": "Video",
+    "slideCount": 1
+  },
+  "4056355341821496937": {
+    "version": 2,
+    "processedAt": "2026-12-20T17:00:37.735Z",
+    "method": "skipped",
+    "reason": "not-a-cultural-event",
+    "classification": "gemini",
+    "eventIds": [],
+    "outsideCity": false,
+    "curated": false,
+    "username": "dicordeiro_",
+    "permalink": "https://www.instagram.com/p/DhLEbEgB05p/",
+    "mediaType": "Video",
+    "slideCount": 1
+  },
+  "4056394747769063324": {
+    "version": 2,
+    "processedAt": "2026-12-20T17:00:37.904Z",
+    "method": "heuristic",
+    "reason": null,
+    "classification": "heuristic",
+    "eventIds": [
+      "ig-rexjazzbar-4056394747769063324-0"
+    ],
+    "outsideCity": false,
+    "curated": false,
+    "username": "rexjazzbar",
+    "permalink": "https://www.instagram.com/p/DhLNYgJiQec/",
+    "mediaType": "Image",
+    "slideCount": 1
+  },
+  "4056373334431647817": {
+    "version": 2,
+    "processedAt": "2026-12-20T17:00:38.154Z",
+    "method": "heuristic",
+    "reason": null,
+    "classification": "heuristic",
+    "eventIds": [
+      "ig-rexjazzbar-4056373334431647817-0"
+    ],
+    "outsideCity": false,
+    "curated": false,
+    "username": "rexjazzbar",
+    "permalink": "https://www.instagram.com/p/DhLIg5bKkhJ/",
+    "mediaType": "Video",
+    "slideCount": 1
+  },
+  "4056360471358762303": {
+    "version": 2,
+    "processedAt": "2026-12-20T17:00:38.349Z",
+    "method": "heuristic",
+    "reason": null,
+    "classification": "heuristic",
+    "eventIds": [
+      "ig-rexjazzbar-4056360471358762303-0"
+    ],
+    "outsideCity": false,
+    "curated": false,
+    "username": "rexjazzbar",
+    "permalink": "https://www.instagram.com/p/DhLFltwRm0_/",
+    "mediaType": "Image",
+    "slideCount": 1
+  },
+  "4056299513748781925": {
+    "version": 2,
+    "processedAt": "2026-12-20T17:00:45.010Z",
+    "method": "gemini",
+    "reason": null,
+    "classification": "gemini",
+    "eventIds": [
+      "ig-cafedelamusiquemaceio-4056299513748781925-0"
+    ],
+    "outsideCity": false,
+    "curated": false,
+    "username": "cafedelamusiquemaceio",
+    "permalink": "https://www.instagram.com/p/DhK3uqjlftl/",
+    "mediaType": "Sidecar",
+    "slideCount": 3
+  },
+  "4056343857011882811": {
+    "version": 2,
+    "processedAt": "2026-12-20T17:00:48.241Z",
+    "method": "skipped",
+    "reason": "not-a-cultural-event",
+    "classification": "gemini",
+    "eventIds": [],
+    "outsideCity": false,
+    "curated": false,
+    "username": "espaco.naturezaeventos",
+    "permalink": "https://www.instagram.com/p/DhLBz8cB_s7/",
+    "mediaType": "Video",
+    "slideCount": 1
+  },
+  "4056385086693984826": {
+    "version": 2,
+    "processedAt": "2026-12-20T17:00:43.327Z",
+    "method": "gemini",
+    "reason": null,
+    "classification": "cultural-program",
+    "eventIds": [
+      "ig-artepajucara-4056385086693984826-0",
+      "ig-artepajucara-4056385086693984826-1",
+      "ig-artepajucara-4056385086693984826-2",
+      "ig-artepajucara-4056385086693984826-3",
+      "ig-artepajucara-4056385086693984826-4",
+      "ig-artepajucara-4056385086693984826-5"
+    ],
+    "outsideCity": false,
+    "curated": false,
+    "username": "artepajucara",
+    "permalink": "https://www.instagram.com/p/DhLLL6klko6/",
+    "mediaType": "Sidecar",
+    "slideCount": 2
+  },
+  "4056321420307284807": {
+    "version": 2,
+    "processedAt": "2026-12-20T17:01:47.435Z",
+    "method": "heuristic",
+    "reason": null,
+    "classification": "heuristic",
+    "eventIds": [
+      "ig-quintalculturalmcz-4056321420307284807-0"
+    ],
+    "outsideCity": false,
+    "curated": false,
+    "username": "quintalculturalmcz",
+    "permalink": "https://www.instagram.com/p/DhK8tcoOUNH/",
+    "mediaType": "Image",
+    "slideCount": 1
+  },
+  "4056387179709326114": {
+    "version": 2,
+    "processedAt": "2026-12-20T17:01:47.938Z",
+    "method": "heuristic",
+    "reason": null,
+    "classification": "heuristic",
+    "eventIds": [
+      "ig-txomacrew-4056387179709326114-0"
+    ],
+    "outsideCity": false,
+    "curated": false,
+    "username": "txomacrew",
+    "permalink": "https://www.instagram.com/p/DhLLqX2BeMi/",
+    "mediaType": "Video",
+    "slideCount": 1
+  },
+  "4056087620079340759": {
+    "version": 2,
+    "processedAt": "2026-12-20T17:01:50.269Z",
+    "method": "skipped",
+    "reason": "not-a-cultural-event",
+    "classification": "gemini",
+    "eventIds": [],
+    "outsideCity": false,
+    "curated": false,
+    "username": "quintaldahop",
+    "permalink": "https://www.instagram.com/p/DhKHjNMsEzX/",
+    "mediaType": "Video",
+    "slideCount": 1
   }
 }

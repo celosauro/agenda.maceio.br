@@ -6794,7 +6794,10 @@
     "sourceUrl": "https://www.instagram.com/p/DhCIdZFFiUe/",
     "mediaType": "Sidecar",
     "sourceSlide": 1,
-    "extraction": "gemini"
+    "extraction": "gemini",
+    "mergedIds": [
+      "ig-artepajucara-4056385086693984826-0"
+    ]
   },
   {
     "id": "ig-kanoa_bar-4056266257660800795-0",
@@ -6863,26 +6866,29 @@
     "extraction": "heuristic"
   },
   {
-    "id": "ig-artepajucara-4053839818752664862-14",
+    "id": "ig-artepajucara-4056385086693984826-3",
     "title": "Minotauro",
     "category": "CINEMA",
-    "thumbnail": "/images/instagram/2026-12-17-artepajucara-4053839818752664862-s2.jpg",
+    "thumbnail": "/images/instagram/2026-12-20-artepajucara-4056385086693984826-s2.png",
     "date": "2026-12-20T14:30:00",
     "time": "14:30",
-    "description": "Em meio à guerra na Ucrânia, um empresário enfrenta uma crise pessoal e conjugal ao descobrir a infidelidade da esposa.",
+    "description": "Exibição do filme 'Minotauro'. Ambientado durante a invasão da Ucrânia em 2022, acompanha um empresário em crise pessoal.",
     "location": "Arte Pajuçara",
-    "address": "Av. Dr. Antônio Gouveia, 1113, Pajuçara, Maceió - AL",
+    "address": "Maceió - AL",
     "price": 15,
-    "priceNote": "Meia R$ 15 | Inteira R$ 30",
+    "priceNote": "Inteira R$ 30,00 | Meia R$ 15,00",
     "ticketUrl": null,
     "destaque": "sim",
     "source": "instagram",
     "sourceType": "post",
     "sourceUsername": "artepajucara",
-    "sourceUrl": "https://www.instagram.com/p/DhCIdZFFiUe/",
+    "sourceUrl": "https://www.instagram.com/p/DhLLL6klko6/",
     "mediaType": "Sidecar",
     "sourceSlide": 2,
-    "extraction": "gemini"
+    "extraction": "gemini",
+    "mergedIds": [
+      "ig-artepajucara-4053839818752664862-14"
+    ]
   },
   {
     "id": "ig-bandamofio-4054479040713991320-5",
@@ -6907,48 +6913,54 @@
     "extraction": "gemini"
   },
   {
-    "id": "ig-artepajucara-4053839818752664862-15",
+    "id": "ig-artepajucara-4056385086693984826-1",
     "title": "Vingadores: Doutor Destino",
     "category": "CINEMA",
-    "thumbnail": "/images/instagram/2026-12-17-artepajucara-4053839818752664862.jpg",
+    "thumbnail": "/images/instagram/2026-12-20-artepajucara-4056385086693984826.png",
     "date": "2026-12-20T16:30:00",
     "time": "16:30",
-    "description": "Heróis de diferentes universos se encontram diante de uma ameaça existencial sem precedentes.",
+    "description": "Exibição do filme 'Vingadores: Doutor Destino'. Na nova fase do Multiverso, heróis enfrentam uma ameaça existencial.",
     "location": "Arte Pajuçara",
-    "address": "Av. Dr. Antônio Gouveia, 1113, Pajuçara, Maceió - AL",
+    "address": "Maceió - AL",
     "price": 15,
-    "priceNote": "Meia R$ 15 | Inteira R$ 30",
+    "priceNote": "Inteira R$ 30,00 | Meia R$ 15,00",
     "ticketUrl": null,
     "destaque": "sim",
     "source": "instagram",
     "sourceType": "post",
     "sourceUsername": "artepajucara",
-    "sourceUrl": "https://www.instagram.com/p/DhCIdZFFiUe/",
+    "sourceUrl": "https://www.instagram.com/p/DhLLL6klko6/",
     "mediaType": "Sidecar",
     "sourceSlide": 1,
-    "extraction": "gemini"
+    "extraction": "gemini",
+    "mergedIds": [
+      "ig-artepajucara-4053839818752664862-15"
+    ]
   },
   {
-    "id": "ig-artepajucara-4053839818752664862-16",
+    "id": "ig-artepajucara-4056385086693984826-4",
     "title": "Duna: Parte 3",
     "category": "CINEMA",
-    "thumbnail": "/images/instagram/2026-12-17-artepajucara-4053839818752664862-s2.jpg",
+    "thumbnail": "/images/instagram/2026-12-20-artepajucara-4056385086693984826-s2.png",
     "date": "2026-12-20T17:00:00",
     "time": "17:00",
-    "description": "Doze anos após os acontecimentos do segundo filme, Paul Atreides enfrenta as consequências de suas escolhas.",
+    "description": "Exibição do filme 'Duna: Parte 3'. Paul Atreides governa seu império lidando com as consequências de suas escolhas.",
     "location": "Arte Pajuçara",
-    "address": "Av. Dr. Antônio Gouveia, 1113, Pajuçara, Maceió - AL",
+    "address": "Maceió - AL",
     "price": 15,
-    "priceNote": "Meia R$ 15 | Inteira R$ 30",
+    "priceNote": "Inteira R$ 30,00 | Meia R$ 15,00",
     "ticketUrl": null,
     "destaque": "sim",
     "source": "instagram",
     "sourceType": "post",
     "sourceUsername": "artepajucara",
-    "sourceUrl": "https://www.instagram.com/p/DhCIdZFFiUe/",
+    "sourceUrl": "https://www.instagram.com/p/DhLLL6klko6/",
     "mediaType": "Sidecar",
     "sourceSlide": 2,
-    "extraction": "gemini"
+    "extraction": "gemini",
+    "mergedIds": [
+      "ig-artepajucara-4053839818752664862-16"
+    ]
   },
   {
     "id": "ig-confraria_do_rei_-4054972128767011966-0",
@@ -7014,7 +7026,10 @@
     "sourceUrl": "https://www.instagram.com/p/Dgn1-eYP6cO/",
     "mediaType": "Image",
     "extraction": "heuristic",
-    "sourceSlide": null
+    "sourceSlide": null,
+    "mergedIds": [
+      "ig-rexjazzbar-4056373334431647817-0"
+    ]
   },
   {
     "id": "ig-botecodocervejeiro_-4055180070888391970-0",
@@ -7112,48 +7127,54 @@
     "extraction": "gemini"
   },
   {
-    "id": "ig-artepajucara-4053839818752664862-17",
+    "id": "ig-artepajucara-4056385086693984826-2",
     "title": "Vingadores: Doutor Destino",
     "category": "CINEMA",
-    "thumbnail": "/images/instagram/2026-12-17-artepajucara-4053839818752664862.jpg",
+    "thumbnail": "/images/instagram/2026-12-20-artepajucara-4056385086693984826.png",
     "date": "2026-12-20T19:15:00",
     "time": "19:15",
-    "description": "Heróis de diferentes universos se encontram diante de uma ameaça existencial sem precedentes.",
+    "description": "Exibição do filme 'Vingadores: Doutor Destino'. Na nova fase do Multiverso, heróis enfrentam uma ameaça existencial.",
     "location": "Arte Pajuçara",
-    "address": "Av. Dr. Antônio Gouveia, 1113, Pajuçara, Maceió - AL",
+    "address": "Maceió - AL",
     "price": 15,
-    "priceNote": "Meia R$ 15 | Inteira R$ 30",
+    "priceNote": "Inteira R$ 30,00 | Meia R$ 15,00",
     "ticketUrl": null,
     "destaque": "sim",
     "source": "instagram",
     "sourceType": "post",
     "sourceUsername": "artepajucara",
-    "sourceUrl": "https://www.instagram.com/p/DhCIdZFFiUe/",
+    "sourceUrl": "https://www.instagram.com/p/DhLLL6klko6/",
     "mediaType": "Sidecar",
     "sourceSlide": 1,
-    "extraction": "gemini"
+    "extraction": "gemini",
+    "mergedIds": [
+      "ig-artepajucara-4053839818752664862-17"
+    ]
   },
   {
-    "id": "ig-artepajucara-4053839818752664862-18",
+    "id": "ig-artepajucara-4056385086693984826-5",
     "title": "Covarde",
     "category": "CINEMA",
-    "thumbnail": "/images/instagram/2026-12-17-artepajucara-4053839818752664862-s2.jpg",
+    "thumbnail": "/images/instagram/2026-12-20-artepajucara-4056385086693984826-s2.png",
     "date": "2026-12-20T19:45:00",
     "time": "19:45",
-    "description": "Em meio à Primeira Guerra Mundial, dois soldados tentam encontrar momentos de humanidade.",
+    "description": "Exibição do filme 'Covarde'. Soldados belgas tentam escapar da brutalidade do front por meio de um espetáculo teatral.",
     "location": "Arte Pajuçara",
-    "address": "Av. Dr. Antônio Gouveia, 1113, Pajuçara, Maceió - AL",
+    "address": "Maceió - AL",
     "price": 15,
-    "priceNote": "Meia R$ 15 | Inteira R$ 30",
+    "priceNote": "Inteira R$ 30,00 | Meia R$ 15,00",
     "ticketUrl": null,
     "destaque": "sim",
     "source": "instagram",
     "sourceType": "post",
     "sourceUsername": "artepajucara",
-    "sourceUrl": "https://www.instagram.com/p/DhCIdZFFiUe/",
+    "sourceUrl": "https://www.instagram.com/p/DhLLL6klko6/",
     "mediaType": "Sidecar",
     "sourceSlide": 2,
-    "extraction": "gemini"
+    "extraction": "gemini",
+    "mergedIds": [
+      "ig-artepajucara-4053839818752664862-18"
+    ]
   },
   {
     "id": "ig-kanoa_bar-4056266257660800795-2",
@@ -7222,6 +7243,28 @@
     "mediaType": "Sidecar",
     "extraction": "heuristic",
     "sourceSlide": null
+  },
+  {
+    "id": "ig-quintalculturalmcz-4056321420307284807-0",
+    "title": "construiu uma trajetória marcada pela criatividade e pela expressão através do desenho e",
+    "category": "SHOW",
+    "thumbnail": "/images/instagram/2026-12-20-quintalculturalmcz-4056321420307284807.webp",
+    "date": "2026-12-21",
+    "time": null,
+    "description": "Nesta segunda-feira 21/12/2026 nosso convidado é José Adnael Silva, arquiteto e urbanista, designer gráfico, chargista e cartunista. Natural de Arapiraca (AL), Radicado em Maceió desde 1988, construiu uma trajetória marcada pela criatividade e pela expressão através do desenho e do humor gráfico. Desde a infância, desenvolve seu talento com ilustrações e histórias em quadrinhos. Em 2001, fundou a DAAZ Propaganda e Design, onde atua como diretor de criação, e desde 2019 é chargista diário do jornal Gazeta de Alagoas.\nCom trabalhos reconhecidos nacional e internacionalmente, acumula premiações em diversos salões de humor, incluindo o Prêmio Vladimir Herzog de Anistia e Direitos Humanos. Sua produção utiliza o desenho e o humor como instrumentos de reflexão, crítica e comunicação.\nNesta edição da Roda de Coco, recebemos José Adnael para um encontro de troca de experiências, saberes e olhare",
+    "location": "quintalculturalmcz",
+    "address": "Maceió - AL",
+    "price": null,
+    "priceNote": "Consulte",
+    "ticketUrl": null,
+    "destaque": "nao",
+    "source": "instagram",
+    "sourceType": "post",
+    "sourceUsername": "quintalculturalmcz",
+    "sourceUrl": "https://www.instagram.com/p/DhK8tcoOUNH/",
+    "mediaType": "Image",
+    "sourceSlide": null,
+    "extraction": "heuristic"
   },
   {
     "id": "ig-botecodabola77-4052988613444311138-5",
@@ -7609,7 +7652,10 @@
     "sourceUrl": "https://www.instagram.com/p/Dgf_XtpOW4B/",
     "mediaType": "Image",
     "extraction": "heuristic",
-    "sourceSlide": null
+    "sourceSlide": null,
+    "mergedIds": [
+      "ig-botecolugarnenhum-4056370058971326251-0"
+    ]
   },
   {
     "id": "ig-maikaimaceio-4055713969551265587-0",
@@ -7723,6 +7769,28 @@
     "mediaType": "Image",
     "sourceSlide": null,
     "extraction": "heuristic"
+  },
+  {
+    "id": "ig-cafedelamusiquemaceio-4056299513748781925-0",
+    "title": "Semana Cafe - Pré-Réveillon",
+    "category": "BARZINHO",
+    "thumbnail": "/images/instagram/2026-12-20-cafedelamusiquemaceio-4056299513748781925.png",
+    "date": "2026-12-29",
+    "time": null,
+    "description": "Últimos ingressos para a Semana Cafe, evento de pré-réveillon com área individual no Cafe de la Musique Maceió.",
+    "location": "Cafe de la Musique Maceió",
+    "address": "Maceió - AL",
+    "price": null,
+    "priceNote": "Consulte",
+    "ticketUrl": "link na bio (unique ingressos)",
+    "destaque": "nao",
+    "source": "instagram",
+    "sourceType": "post",
+    "sourceUsername": "cafedelamusiquemaceio",
+    "sourceUrl": "https://www.instagram.com/p/DhK3uqjlftl/",
+    "mediaType": "Sidecar",
+    "sourceSlide": 1,
+    "extraction": "gemini"
   },
   {
     "id": "ig-rexjazzbar-4055150499922751096-0",
@@ -7853,6 +7921,28 @@
     "sourceUsername": "rexjazzbar",
     "sourceUrl": "https://www.instagram.com/p/DhEYmJFpffd/",
     "mediaType": "Video",
+    "sourceSlide": null,
+    "extraction": "heuristic"
+  },
+  {
+    "id": "ig-rexjazzbar-4056360471358762303-0",
+    "title": "É HOJE! A virada vai ser de lote!",
+    "category": "BARZINHO",
+    "thumbnail": "/images/instagram/2026-12-20-rexjazzbar-4056360471358762303.jpg",
+    "date": "2026-12-31T23:59:00",
+    "time": "23:59",
+    "description": "🚨 É HOJE! A virada vai ser de lote! 🚨\n\n2027 já está batendo na porta e a gente tem um encontro marcado para celebrar do jeito que merece: muita música, energia lá em cima e aquela vibe que só o Réveillon Possa Crer tem! ❤️‍🔥\n\nÀs 23h59, a gente vira o lote! Então, se ainda não garantiu seu ingresso, essa é a hora de correr e aproveitar o valor atual.\n\n📅 31 de dezembro\n🕘 A partir das 21h\n📍 Espaço Garden (Toca do Calango)\n\nNão deixe para a última hora. O ano muda, o lote também! 🥂\n\n🎟️ Ingressos disponíveis pela Sympla.\n\nPossa Crer! A gente se encontra na virada!",
+    "location": "Espaço Garden (Toca do Calango)",
+    "address": "Maceió - AL",
+    "price": null,
+    "priceNote": "Consulte",
+    "ticketUrl": null,
+    "destaque": "nao",
+    "source": "instagram",
+    "sourceType": "post",
+    "sourceUsername": "rexjazzbar",
+    "sourceUrl": "https://www.instagram.com/p/DhLFltwRm0_/",
+    "mediaType": "Image",
     "sourceSlide": null,
     "extraction": "heuristic"
   },
@@ -8190,6 +8280,28 @@
     "extraction": "heuristic"
   },
   {
+    "id": "ig-rexjazzbar-4056394747769063324-0",
+    "title": "pelo Brasil (Informações na Legenda)",
+    "category": "BARZINHO",
+    "thumbnail": "/images/instagram/2026-12-20-rexjazzbar-4056394747769063324.png",
+    "date": "2027-01-21",
+    "time": null,
+    "description": "@seupereira pelo Brasil (Informações na Legenda)\n\n🎟️ INGRESSOS sympla.com.br/bicicletaprodutora \n(Link na Bio)\n\nCom um show intimista e interativo, Seu Pereira leva seu violão, as histórias e as canções da sua carreira solo e ao lado do Coletivo 401.\n\nJonathas Pereira Falcão atua como músico e compositor desde 1996, ao longo de sua carreira lançou 3 álbuns de estúdio com sua banda \"Seu Pereira e Coletivo 401\", coleciona parcerias musicais com nomes que vão de Chico César à Juliette e em 2022 debuta seu projeto solo com o disco \"Módulo Lunar\".\n\n📍DATAS & CIDADES\n21/01 MACEIÓ/AL @rexjazzbar\n22/01 FEIRA DE SANTANA/BA @casanoisefsa\n23/01 SALVADOR/BA @tonacazinha\n24/01 ARACAJU/SE @clashpubnrestaurant\n20/02 CAMPINA GRANDE/PB @quintaldotenebra\n23/03 CURITIBA/PR\n24/03 JOINVILLE/SC @poraodaliga\n25/03 BLUMENAU/SC \n26/03 BALNEÁRIO CAMBORIÚ/SC @arthousebc\n27/03 FLORIANÓPOLIS/SC @celulashowcase\n28/0",
+    "location": "Brasil (País)",
+    "address": "Maceió - AL",
+    "price": null,
+    "priceNote": "Consulte",
+    "ticketUrl": null,
+    "destaque": "nao",
+    "source": "instagram",
+    "sourceType": "post",
+    "sourceUsername": "rexjazzbar",
+    "sourceUrl": "https://www.instagram.com/p/DhLNYgJiQec/",
+    "mediaType": "Image",
+    "sourceSlide": null,
+    "extraction": "heuristic"
+  },
+  {
     "id": "ig-tocadocalangogastrobar-4046342058905282458-0",
     "title": "A assessoria de imprensa da Caatinga Rocks informa que não haverá pronunciamento oficial",
     "category": "BARZINHO",
@@ -8252,6 +8364,28 @@
     "sourceUrl": "https://www.instagram.com/p/DgXrxnIIfTK/",
     "mediaType": "Sidecar",
     "extraction": "gemini"
+  },
+  {
+    "id": "ig-txomacrew-4056387179709326114-0",
+    "title": "SAVE THE CAMAROTE TXOMA",
+    "category": "SHOW",
+    "thumbnail": "/images/instagram/2026-12-20-txomacrew-4056387179709326114.jpg",
+    "date": "2027-01-29",
+    "time": null,
+    "description": "SAVE THE CAMAROTE TXOMA\n✨29/01/27✨\n📍NaLaje\n\n•Seu camarote alternativo no Jaraguá folia.",
+    "location": "Maceió, Brazil",
+    "address": "Maceió - AL",
+    "price": null,
+    "priceNote": "Consulte",
+    "ticketUrl": null,
+    "destaque": "nao",
+    "source": "instagram",
+    "sourceType": "post",
+    "sourceUsername": "txomacrew",
+    "sourceUrl": "https://www.instagram.com/p/DhLLqX2BeMi/",
+    "mediaType": "Video",
+    "sourceSlide": null,
+    "extraction": "heuristic"
   },
   {
     "id": "ig-rcrockmaracatu-4047864593000136131-0",
