@@ -6015,5 +6015,69 @@
     "permalink": "https://www.instagram.com/p/DhJfOGZAt6l/",
     "mediaType": "Video",
     "slideCount": 1
+  },
+  "4056284400538269533": {
+    "version": 2,
+    "processedAt": "2026-12-20T11:47:54.063Z",
+    "method": "heuristic",
+    "reason": null,
+    "classification": "heuristic",
+    "eventIds": [
+      "ig-botecodocervejeiro_-4056284400538269533-0"
+    ],
+    "outsideCity": false,
+    "curated": false,
+    "username": "botecodocervejeiro_",
+    "permalink": "https://www.instagram.com/p/DhK0SvSCrdd/",
+    "mediaType": "Image",
+    "slideCount": 1
+  },
+  "4056168825157623338": {
+    "version": 2,
+    "processedAt": "2026-12-20T11:47:54.247Z",
+    "method": "heuristic",
+    "reason": null,
+    "classification": "heuristic",
+    "eventIds": [
+      "ig-botecodocervejeiro_-4056168825157623338-0"
+    ],
+    "outsideCity": false,
+    "curated": false,
+    "username": "botecodocervejeiro_",
+    "permalink": "https://www.instagram.com/p/DhKaA5UiJ4q/",
+    "mediaType": "Video",
+    "slideCount": 1
+  },
+  "4056266257660800795": {
+    "version": 2,
+    "processedAt": "2026-12-20T11:47:57.559Z",
+    "method": "gemini",
+    "reason": null,
+    "classification": "gemini",
+    "eventIds": [
+      "ig-kanoa_bar-4056266257660800795-0",
+      "ig-kanoa_bar-4056266257660800795-1",
+      "ig-kanoa_bar-4056266257660800795-2"
+    ],
+    "outsideCity": false,
+    "curated": false,
+    "username": "kanoa_bar",
+    "permalink": "https://www.instagram.com/p/DhKwKuaRm8b/",
+    "mediaType": "Image",
+    "slideCount": 1
+  },
+  "4056261647701374121": {
+    "version": 2,
+    "processedAt": "2026-12-20T11:47:57.824Z",
+    "method": "skipped",
+    "reason": "no-event-signal",
+    "classification": "non-event",
+    "eventIds": [],
+    "outsideCity": false,
+    "curated": false,
+    "username": "kanoa_bar",
+    "permalink": "https://www.instagram.com/p/DhKvHpDR_Sp/",
+    "mediaType": "Image",
+    "slideCount": 1
   }
 }
