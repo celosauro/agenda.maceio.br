@@ -156,6 +156,9 @@ sessão começa com* `patrocinio-`.
 
 ### Fluxo de uma campanha
 
+Passo a passo operacional completo, com configuração inicial, exemplos e
+solução de problemas: [`docs/PATROCINIOS.md`](PATROCINIOS.md). Resumo:
+
 1. Cadastre a campanha em `src/data/sponsored-campaigns.json` (ver
    `src/data/AGENTS.md`). O evento ganha o selo **Patrocinado** e entra nos
    destaques.
