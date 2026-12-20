@@ -1011,7 +1011,7 @@ function resolveThumbnailPath(thumbnail, root) {
 export async function flyerToDataUri(
   thumbnail,
   root,
-  { width = 660, height = 864, quality = 86 } = {},
+  { width = 660, height = 864, quality = 86, fit = 'cover' } = {},
 ) {
   if (!thumbnail) return null;
 
@@ -1029,12 +1029,42 @@ export async function flyerToDataUri(
     input = fs.readFileSync(file);
   }
 
-  const processed = await sharp(input)
-    .rotate()
-    .resize(width, height, { fit: 'cover', position: 'centre' })
-    .flatten({ background: COLORS.white })
-    .jpeg({ quality })
-    .toBuffer();
+  const processed =
+    fit === 'contain'
+      ? await containOverBlur(input, { width, height, quality })
+      : await sharp(input)
+          .rotate()
+          .resize(width, height, { fit: 'cover', position: 'centre' })
+          .flatten({ background: COLORS.white })
+          .jpeg({ quality })
+          .toBuffer();
 
   return `data:image/jpeg;base64,${processed.toString('base64')}`;
+}
+
+/**
+ * Flyer inteiro, na proporção original, centralizado sobre uma cópia ampliada,
+ * desfocada e escurecida dele mesmo. Evita cortar data e título de flyers em
+ * formato story (9:16) num slide 4:5.
+ */
+async function containOverBlur(input, { width, height, quality }) {
+  const source = await sharp(input)
+    .rotate()
+    .flatten({ background: COLORS.white })
+    .toBuffer();
+
+  const backdrop = await sharp(source)
+    .resize(width, height, { fit: 'cover', position: 'centre' })
+    .blur(40)
+    .modulate({ brightness: 0.55 })
+    .toBuffer();
+
+  const foreground = await sharp(source)
+    .resize(width, height, { fit: 'inside' })
+    .toBuffer();
+
+  return sharp(backdrop)
+    .composite([{ input: foreground, gravity: 'centre' }])
+    .jpeg({ quality })
+    .toBuffer();
 }
