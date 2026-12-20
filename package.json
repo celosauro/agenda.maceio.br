@@ -29,6 +29,7 @@
     "fetch:instagram": "node scripts/ingest/instagram-pipeline.js",
     "sync:instagram": "node scripts/ingest/sync-instagram.js",
     "sync:curated-posts": "node scripts/ingest/sync-curated-posts.mjs",
+    "draft:editorial": "node scripts/ingest/draft-editorial.mjs",
     "seed:profiles-sheet": "node scripts/ingest/seed-profiles-sheet.mjs",
     "carousel:weekend": "node scripts/publish/generate-weekend-carousel.mjs",
     "carousel:today": "node scripts/publish/generate-today-carousel.mjs",

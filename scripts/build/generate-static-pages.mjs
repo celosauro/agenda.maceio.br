@@ -33,6 +33,7 @@ import {
   todayISO,
   truncate,
 } from '../lib/events.mjs';
+import { isAdEligibleEvent, isExpiredEvent } from '../lib/content-policy.mjs';
 import { buildVenues, resolveVenue, resolveVenueSlug } from '../lib/venues.mjs';
 import {
   generateEventShareImage,
@@ -474,6 +475,20 @@ async function generateEventPages(events, baseHtml) {
     }
     usedSlugs.add(slug);
 
+    // Encerrado há mais de uma semana: a página vira redirect para o local ou a
+    // categoria, para o site não acumular conteúdo vencido e o link antigo
+    // continuar funcionando.
+    if (isExpiredEvent(event, TODAY)) {
+      writeRedirect(
+        path.join(eventDir, slug),
+        venuePathForEvent(event, venuePaths) ||
+          CATEGORY_PATHS.get(event.category) ||
+          '/eventos/',
+        'Este evento já aconteceu.',
+      );
+      continue;
+    }
+
     // O GitHub Pages serve /evento/<slug>/ (diretório com index.html).
     // Canonical, sitemap e links internos precisam usar a mesma URL final.
     const canonical = `${SITE_URL}/evento/${slug}/`;
@@ -490,6 +505,7 @@ async function generateEventPages(events, baseHtml) {
     );
     const pageImage = event.thumbnail && !share.fallback ? event.thumbnail : share.url;
     const isPast = !isUpcomingDate(event, TODAY);
+    const indexable = isAdEligibleEvent(event, isPast);
     const eventVenueSlug = resolveVenueSlug(event);
     const related = events
       .filter(
@@ -540,9 +556,9 @@ async function generateEventPages(events, baseHtml) {
       html,
       /<meta\s+name="robots"[^>]*>/i,
       `<meta name="robots" content="${
-        isPast
-          ? 'noindex, follow'
-          : 'index, follow, max-image-preview:large, max-snippet:-1'
+        indexable
+          ? 'index, follow, max-image-preview:large, max-snippet:-1'
+          : 'noindex, follow'
       }" />`,
     );
     html = replaceTag(
@@ -604,7 +620,7 @@ async function generateEventPages(events, baseHtml) {
     const pageDir = path.join(eventDir, slug);
     fs.mkdirSync(pageDir, { recursive: true });
     fs.writeFileSync(path.join(pageDir, 'index.html'), html, 'utf8');
-    generated.push({ slug, date: event.date.slice(0, 10), share });
+    generated.push({ slug, date: event.date.slice(0, 10), share, indexable });
   }
 
   return generated;
@@ -1014,6 +1030,11 @@ function writeCollectionPage(baseHtml, page, events, options = {}) {
 }
 
 function writeVenueRedirect(slug, targetPath) {
+  writeRedirect(path.join(DIST, 'locais', slug), targetPath, 'Este local mudou de endereço.');
+}
+
+/** Página noindex que leva um link antigo para o destino atual. */
+function writeRedirect(outputDir, targetPath, reason) {
   const canonical = `${SITE_URL}${targetPath}`;
   const safeUrl = escapeHtml(canonical);
   const html = `<!doctype html>
@@ -1027,12 +1048,11 @@ function writeVenueRedirect(slug, targetPath) {
   <script>window.location.replace(${JSON.stringify(canonical).replace(/</g, '\\u003c')});</script>
 </head>
 <body>
-  <p>Este local mudou de endereço. <a href="${safeUrl}">Continuar para ${escapeHtml(targetPath)}</a>.</p>
+  <p>${escapeHtml(reason)} <a href="${safeUrl}">Continuar para ${escapeHtml(targetPath)}</a>.</p>
 </body>
 </html>
 `;
 
-  const outputDir = path.join(DIST, 'locais', slug);
   fs.mkdirSync(outputDir, { recursive: true });
   fs.writeFileSync(path.join(outputDir, 'index.html'), html, 'utf8');
 }
@@ -1611,15 +1631,14 @@ function staticPageSitemapEntry(file, changefreq, priority) {
 }
 
 function generateSitemap(events, landingPages = []) {
-  // Só eventos futuros entram no sitemap. Páginas de eventos passados
-  // continuam acessíveis por links/backlinks, mas não devem ser anunciadas
-  // como conteúdo atual nem manter EventScheduled no passado.
-  const upcoming = events.filter((event) => isUpcomingDate(event, TODAY));
+  // Só entram no sitemap eventos vigentes com texto da curadoria. Os demais
+  // continuam acessíveis por link, com noindex.
+  const indexable = events.filter((event) => event.indexable);
 
   const entries = [
     { loc: `${SITE_URL}/`, lastmod: TODAY, changefreq: 'daily', priority: '1.0' },
     ...landingPages,
-    ...upcoming.map((event) => ({
+    ...indexable.map((event) => ({
       loc: `${SITE_URL}/evento/${event.slug}/`,
       // Sem lastmod: a data do evento não é a data de modificação da página.
       // Datas futuras no lastmod são ignoradas/desencorajadas pelo Google.
@@ -1654,7 +1673,7 @@ ${body}
 
   fs.writeFileSync(path.join(DIST, 'sitemap.xml'), xml, 'utf8');
 
-  return { total: entries.length, upcoming: upcoming.length };
+  return { total: entries.length, events: indexable.length };
 }
 
 function generateAdsTxt() {
@@ -1719,7 +1738,7 @@ async function main() {
 
   console.log(`  ✓ home share: ${homeShare.url} (${Math.round(homeShare.bytes / 1024)} KB)`);
   console.log(
-    `  ✓ ${generated.length} páginas de evento geradas (${sitemap.upcoming} futuras no sitemap)`,
+    `  ✓ ${generated.length} páginas de evento geradas (${sitemap.events} indexáveis no sitemap)`,
   );
   console.log(
     `  ✓ cards: ${reusedCards} do cache, ${generated.length + 1 - reusedCards} renderizados${

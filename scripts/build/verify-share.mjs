@@ -50,10 +50,12 @@ function collectPages() {
   if (fs.existsSync(eventDir)) {
     for (const entry of fs.readdirSync(eventDir, { withFileTypes: true })) {
       if (!entry.isDirectory()) continue;
-      pages.push({
-        label: `evento/${entry.name}`,
-        file: path.join(eventDir, entry.name, 'index.html'),
-      });
+      const file = path.join(eventDir, entry.name, 'index.html');
+      // Redirects de eventos antigos não têm card próprio.
+      if (fs.existsSync(file) && /http-equiv="refresh"/i.test(fs.readFileSync(file, 'utf8'))) {
+        continue;
+      }
+      pages.push({ label: `evento/${entry.name}`, file });
     }
   }
 

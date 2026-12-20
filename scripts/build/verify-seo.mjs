@@ -18,6 +18,7 @@ import {
   isUpcomingDate,
   todayISO,
 } from '../lib/events.mjs';
+import { isAdEligibleEvent, isExpiredEvent } from '../lib/content-policy.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
 const DIST = path.join(ROOT, 'dist');
@@ -305,6 +306,16 @@ function main() {
 
       const html = fs.readFileSync(file, 'utf8');
       const date = eventDateFromSlug(slug);
+      const event = EVENT_BY_SLUG.get(slug);
+      const isRedirect = /http-equiv="refresh"/i.test(html);
+
+      if (date && isExpiredEvent({ date }, TODAY)) {
+        if (!isRedirect || !/\bnoindex\b/i.test(robotsOf(html) || '')) {
+          fail(`evento encerrado há mais de 7 dias sem redirect noindex: ${label}`);
+        }
+        continue;
+      }
+
       const canonical = canonicalOf(html);
       const robots = robotsOf(html);
       const h1s = h1Count(html);
@@ -323,7 +334,6 @@ function main() {
       // Durante a madrugada o gerador mantém indexáveis shows, festivais,
       // barzinhos e dança da noite anterior até as 06:00 de Maceió. Consulta o
       // evento para aplicar a mesma regra em vez de comparar só a data.
-      const event = EVENT_BY_SLUG.get(slug);
       const isPast = event
         ? !isUpcomingDate(event, TODAY)
         : Boolean(date && date < TODAY);
@@ -335,8 +345,15 @@ function main() {
         if (/"@type"\s*:\s*"Event"/.test(html)) {
           fail(`evento passado ainda com JSON-LD de Event: ${label}`);
         }
-      } else if (!robots || /\bnoindex\b/i.test(robots)) {
-        fail(`evento futuro com noindex: ${label}`);
+      } else if (event) {
+        const noindex = /\bnoindex\b/i.test(robots || '');
+        if (isAdEligibleEvent(event, false) === noindex) {
+          fail(
+            noindex
+              ? `evento com texto próprio marcado noindex: ${label}`
+              : `evento sem texto próprio indexável: ${label}`,
+          );
+        }
       }
     }
   }
