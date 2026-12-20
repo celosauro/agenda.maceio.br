@@ -325,6 +325,11 @@ function renderEventContent(
     `<p style="margin:0 0 8px"><strong>Valor:</strong> ${escapeHtml(priceLabel(event))}</p>`,
   ].join('');
 
+  // Transparência publicitária: mesmo selo da SPA (SponsoredBadge).
+  const sponsoredBadge = event.sponsorship
+    ? `  <p style="margin:0 0 8px"><span style="display:inline-block;padding:2px 10px;border:1px solid #fcd34d;border-radius:999px;background:#fffbeb;color:#78350f;font-size:0.8rem;font-weight:600">Patrocinado</span></p>`
+    : '';
+
   const pastNotice = isPast
     ? `<div style="margin:0 0 20px;padding:12px 16px;border:1px solid #fed7aa;border-radius:12px;background:#fff7ed;color:#9a3412"><strong>Evento encerrado.</strong> Este evento já aconteceu. <a href="/" style="color:#9a3412;text-decoration:underline">Veja os próximos eventos em Maceió</a>.</div>`
     : '';
@@ -363,6 +368,7 @@ function renderEventContent(
   return `<div style="max-width:900px;margin:0 auto;padding:32px 20px;font-family:system-ui,-apple-system,'Segoe UI',sans-serif;color:#0f172a;line-height:1.65">
   <p style="margin:0 0 20px"><a href="/" style="color:#0369a1;text-decoration:none;font-weight:600">← Voltar para a agenda</a></p>
   <nav aria-label="Breadcrumb" style="margin:0 0 12px;font-size:0.85rem;color:#64748b"><a href="/" style="color:#0369a1;text-decoration:none">Eventos em Maceió</a> › <a href="${escapeHtml(categoryPath)}" style="color:#0369a1;text-decoration:none">${escapeHtml(category)}</a></nav>
+${sponsoredBadge}
   <h1 style="margin:0 0 16px;font-size:2rem;line-height:1.2">${escapeHtml(event.title)}</h1>
   ${pastNotice}
   ${imageMarkup}

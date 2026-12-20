@@ -326,6 +326,14 @@ export function buildEvents(root = process.cwd()) {
   const eventOverrides = readJson(root, 'src/data/event-overrides.json');
   const hiddenEventIds = new Set(readJson(root, 'src/data/hidden-event-ids.json'));
   const featuredEventIds = new Set(readJson(root, 'src/data/featured-event-ids.json'));
+  const sponsorshipByEventId = new Map();
+  for (const campaign of readJson(root, 'src/data/sponsored-campaigns.json')) {
+    for (const eventId of campaign.eventIds) {
+      if (!sponsorshipByEventId.has(eventId)) {
+        sponsorshipByEventId.set(eventId, { campaignId: campaign.id, sponsor: campaign.sponsor });
+      }
+    }
+  }
   const categoryOverrides = readJson(root, 'src/data/category-overrides.json');
   const danceOverrides = readJson(root, 'src/data/dance-style-overrides.json');
 
@@ -382,11 +390,19 @@ export function buildEvents(root = process.cwd()) {
     merged.push(event);
   }
 
-  const withEditorialFields = merged.map((event) => ({
-    ...event,
-    title: curated(editorialTitles, event) ?? event.title,
-    destaque: curationId(event, (id) => featuredEventIds.has(id)) ? 'sim' : event.destaque,
-  }));
+  // Patrocínio (sponsored-campaigns.json) entra nos destaques, como em
+  // src/data/allEvents.ts.
+  const withEditorialFields = merged.map((event) => {
+    const sponsorshipId = curationId(event, (id) => sponsorshipByEventId.has(id));
+    const sponsorship = sponsorshipId ? sponsorshipByEventId.get(sponsorshipId) : undefined;
+    return {
+      ...event,
+      title: curated(editorialTitles, event) ?? event.title,
+      destaque:
+        sponsorship || curationId(event, (id) => featuredEventIds.has(id)) ? 'sim' : event.destaque,
+      ...(sponsorship ? { sponsorship } : {}),
+    };
+  });
 
   withEditorialFields.sort((a, b) => {
     const dateA = new Date(a.date).getTime();

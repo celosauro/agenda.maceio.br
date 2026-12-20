@@ -122,6 +122,14 @@ export const CATEGORY_CONFIG: Record<EventCategory, CategoryConfig> = {
 };
 
 // Interface do Evento
+/** Vínculo de um evento a uma campanha de patrocínio. */
+export interface Sponsorship {
+  /** Id da campanha; vira `promotion_id` no GA4 e `utm_campaign=patrocinio-<id>`. */
+  campaignId: string;
+  /** Nome do patrocinador; vira `promotion_name` no GA4. */
+  sponsor: string;
+}
+
 export interface Event {
   id: string;
   title: string;
@@ -151,6 +159,8 @@ export interface Event {
   priceNote?: string | null; // "Consulte" ou detalhes de lote
   ticketUrl?: string | null;
   destaque?: 'sim' | 'nao'; // exibir no carrossel de destaque
+  /** Campanha patrocinada (src/data/sponsored-campaigns.json). */
+  sponsorship?: Sponsorship;
   // Rastreabilidade de origem (Instagram)
   source?: 'instagram';
   sourceType?: 'post' | 'story';

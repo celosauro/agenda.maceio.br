@@ -27,6 +27,7 @@ import {
   SITE_URL,
   SOCIAL,
 } from '../lib/divulgue-theme.mjs';
+import { buildUtmUrl } from '../lib/utm.mjs';
 import {
   buildQrDataUris,
   renderA6,
@@ -242,12 +243,12 @@ function printJobs(kit, qrs) {
 }
 
 function renderCaptions(kit) {
-  const links = {
-    instagram: `${SITE_URL}/?utm_source=instagram&utm_medium=social&utm_campaign=divulgacao`,
-    facebook: `${SITE_URL}/?utm_source=facebook&utm_medium=social&utm_campaign=divulgacao`,
-    twitter: `${SITE_URL}/?utm_source=twitter&utm_medium=social&utm_campaign=divulgacao`,
-    whatsapp: `${SITE_URL}/?utm_source=whatsapp&utm_medium=social&utm_campaign=divulgacao`,
-  };
+  const links = Object.fromEntries(
+    ['instagram', 'facebook', 'twitter', 'whatsapp'].map((source) => [
+      source,
+      buildUtmUrl(`${SITE_URL}/`, { source, medium: 'social', campaign: 'divulgacao' }),
+    ]),
+  );
   const headline = kit.headline.join(' ');
   const alt = `Arte da campanha ${kit.name}, com o texto “${headline}”, categorias de eventos e QR code para ${DISPLAY_URL}.`;
 

@@ -27,6 +27,8 @@ function comparableEvent(event) {
     address: event.address,
     danceStyles: event.danceStyles ?? null,
     danceFormat: event.danceFormat ?? null,
+    destaque: event.destaque ?? null,
+    sponsorship: event.sponsorship ?? null,
   };
 }
 

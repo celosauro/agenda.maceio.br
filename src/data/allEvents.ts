@@ -1,4 +1,4 @@
-import type { DanceFormat, Event } from '../types/event';
+import type { DanceFormat, Event, Sponsorship } from '../types/event';
 import instagramEvents from './instagram-events.json';
 import editorialNotes from './editorial-notes.json';
 import editorialTitles from './editorial-titles.json';
@@ -6,6 +6,7 @@ import editorialDescriptions from './editorial-descriptions.json';
 import eventOverrides from './event-overrides.json';
 import hiddenEventIds from './hidden-event-ids.json';
 import featuredEventIds from './featured-event-ids.json';
+import sponsoredCampaigns from './sponsored-campaigns.json';
 import categoryOverrides from './category-overrides.json';
 import danceStyleOverrides from './dance-style-overrides.json';
 import instagramProfiles from '../../scripts/ingest/instagram-profiles.json';
@@ -18,6 +19,24 @@ const EDITORIAL_TITLES = editorialTitles as Record<string, string>;
 const EDITORIAL_DESCRIPTIONS = editorialDescriptions as Record<string, string>;
 const HIDDEN_EVENT_IDS = new Set(hiddenEventIds as string[]);
 const FEATURED_EVENT_IDS = new Set(featuredEventIds as string[]);
+
+// Patrocínios (src/data/sponsored-campaigns.json): cada id de evento listado
+// numa campanha ganha `sponsorship` e entra nos destaques. O selo
+// "Patrocinado" e os eventos de promoção do GA4 dependem deste campo.
+interface SponsoredCampaign {
+  id: string;
+  sponsor: string;
+  eventIds: string[];
+}
+
+const SPONSORSHIP_BY_EVENT_ID = new Map<string, Sponsorship>();
+for (const campaign of sponsoredCampaigns as SponsoredCampaign[]) {
+  for (const eventId of campaign.eventIds) {
+    if (!SPONSORSHIP_BY_EVENT_ID.has(eventId)) {
+      SPONSORSHIP_BY_EVENT_ID.set(eventId, { campaignId: campaign.id, sponsor: campaign.sponsor });
+    }
+  }
+}
 
 // Curadoria manual vence a classificação automática. Chaves são `event.id`.
 const CATEGORY_OVERRIDES = categoryOverrides as Record<string, Event['category']>;
@@ -214,11 +233,17 @@ for (const event of instagram) {
 // Títulos editados manualmente vencem o texto extraído do Instagram. Aplicamos
 // depois do dedupe para não alterar a chave usada no agrupamento. A lista manual
 // de destaques complementa os eventos que a coleta já marca no JSON gerado.
-const withEditorialFields = merged.map((event) => ({
-  ...event,
-  title: curated(EDITORIAL_TITLES, event) ?? event.title,
-  destaque: curationId(event, (id) => FEATURED_EVENT_IDS.has(id)) ? 'sim' : event.destaque,
-}));
+const withEditorialFields = merged.map((event) => {
+  const sponsorshipId = curationId(event, (id) => SPONSORSHIP_BY_EVENT_ID.has(id));
+  const sponsorship = sponsorshipId ? SPONSORSHIP_BY_EVENT_ID.get(sponsorshipId) : undefined;
+  return {
+    ...event,
+    title: curated(EDITORIAL_TITLES, event) ?? event.title,
+    destaque:
+      sponsorship || curationId(event, (id) => FEATURED_EVENT_IDS.has(id)) ? 'sim' : event.destaque,
+    ...(sponsorship ? { sponsorship } : {}),
+  } satisfies Event;
+});
 
 withEditorialFields.sort((a, b) => {
   const dateA = new Date(a.date).getTime();

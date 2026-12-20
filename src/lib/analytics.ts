@@ -51,3 +51,80 @@ export function trackEvent(event: string, params: Record<string, unknown> = {}):
   if (!getMeasurementId() || !gtag) return;
   gtag('event', event, params);
 }
+
+/*
+ * Patrocínios. `view_promotion`/`select_promotion` são eventos recomendados
+ * do GA4: `promotion_id`, `promotion_name` e `creative_slot` já viram
+ * dimensões nos relatórios, sem cadastro no painel. Nenhum parâmetro carrega
+ * dado pessoal; o slug do evento é público.
+ */
+
+/** Onde o evento apareceu: carrossel da home, listas, relacionados. */
+export type PromotionSlot = 'home_carousel' | 'list' | 'related';
+
+/** Destino de um clique de saída na página do evento. */
+export type OutboundLinkType = 'ticket' | 'source' | 'maps' | 'calendar';
+
+interface TrackableEvent {
+  slug: string;
+  sponsorship?: { campaignId: string; sponsor: string };
+}
+
+const VIEWED_KEY = 'agenda:promotion-views';
+const viewedThisSession = new Set<string>();
+
+function hasViewed(key: string): boolean {
+  if (viewedThisSession.has(key)) return true;
+  try {
+    const stored = JSON.parse(sessionStorage.getItem(VIEWED_KEY) ?? '[]') as string[];
+    return stored.includes(key);
+  } catch {
+    return false;
+  }
+}
+
+function markViewed(key: string): void {
+  viewedThisSession.add(key);
+  try {
+    sessionStorage.setItem(VIEWED_KEY, JSON.stringify([...viewedThisSession]));
+  } catch {
+    // Modo privado ou storage cheio: fica só a deduplicação em memória.
+  }
+}
+
+function promotionParams(event: TrackableEvent, slot: PromotionSlot) {
+  return {
+    promotion_id: event.sponsorship!.campaignId,
+    promotion_name: event.sponsorship!.sponsor,
+    creative_slot: slot,
+    event_slug: event.slug,
+  };
+}
+
+/** Impressão de um evento patrocinado: uma vez por sessão por evento e slot. */
+export function trackPromotionView(event: TrackableEvent, slot: PromotionSlot): void {
+  if (!event.sponsorship) return;
+  const key = `${event.sponsorship.campaignId}|${event.slug}|${slot}`;
+  if (hasViewed(key)) return;
+  markViewed(key);
+  trackEvent('view_promotion', promotionParams(event, slot));
+}
+
+/** Clique em um evento patrocinado (card, carrossel). */
+export function trackPromotionSelect(event: TrackableEvent, slot: PromotionSlot): void {
+  if (!event.sponsorship) return;
+  trackEvent('select_promotion', promotionParams(event, slot));
+}
+
+/**
+ * Clique de saída na página do evento (ingresso, perfil de origem, mapa,
+ * calendário). Vale para todos os eventos: os não patrocinados são a base de
+ * comparação dos relatórios.
+ */
+export function trackOutbound(event: TrackableEvent, linkType: OutboundLinkType): void {
+  trackEvent('outbound_click', {
+    link_type: linkType,
+    event_slug: event.slug,
+    promotion_id: event.sponsorship?.campaignId ?? '(none)',
+  });
+}

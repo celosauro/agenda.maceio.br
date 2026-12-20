@@ -266,6 +266,19 @@ O `--refresh` continua funcionando com esse token (o endpoint de renovação nã
 usa Redirect URI), desde que o token tenha ao menos 24 h. O fluxo `mint` com
 Redirect URI só é necessário para gerar um token novo pelo OAuth local.
 
+### Escopo de insights (relatórios de patrocínio)
+
+O `npm run ig:token` pede também `instagram_business_manage_insights`, usado
+por `scripts/marketing/sponsor-insights.mjs` (alcance, views e interações das
+peças patrocinadas). O token gerado pelo painel (**Generate token**) já
+costuma trazer o escopo. Se a coleta falhar com erro de permissão, gere um
+token novo (`npm run ig:token`) e atualize os secrets com
+`--github --env instagram`.
+
+Confira com `npm run ig:token -- --check`: a lista de permissões precisa
+incluir `instagram_business_manage_insights`. Sem ela, a coleta falha com erro
+de permissão e o workflow `sponsor-insights.yml` fica vermelho.
+
 ## 6. Configurar o GitHub
 
 Crie o Environment com revisor obrigatório:

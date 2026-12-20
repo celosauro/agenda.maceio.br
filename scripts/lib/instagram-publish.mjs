@@ -315,6 +315,7 @@ export function stateEntryFor({
   permalink = '',
   publishedAt = new Date().toISOString(),
   recovered = false,
+  campaignId = '',
 }) {
   return {
     key: plan.key,
@@ -327,6 +328,9 @@ export function stateEntryFor({
     agendaUrl: plan.agendaUrl,
     slides: plan.slides.length,
     ...(recovered ? { recovered: true } : {}),
+    // Campanha patrocinada (sponsored-campaigns.json): a coleta de insights
+    // acompanha este mediaId sem cadastro manual.
+    ...(campaignId ? { campaignId } : {}),
   };
 }
 

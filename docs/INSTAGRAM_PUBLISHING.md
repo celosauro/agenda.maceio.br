@@ -173,6 +173,20 @@ comportamento continua sendo sair 1 com a mensagem de janela vazia.
   48 h) detecta o post no próximo `--approve`, grava a entrada com
   `"recovered": true` e não publica de novo.
 
+### Posts patrocinados
+
+- `--campaign <id>` em `ig:publish` grava `campaignId` na entrada do estado.
+  O id precisa existir em `src/data/sponsored-campaigns.json`.
+- Stories e publis feitos à mão entram pelo campo `instagramMediaIds` da
+  campanha.
+- `sponsor-insights.yml` roda a cada 6 h. O workflow coleta alcance, views e
+  interações dessas mídias e grava em `src/data/sponsor-insights.json`. Os
+  insights de stories expiram em 24 h. O token precisa do escopo
+  `instagram_business_manage_insights` (ver `docs/INSTAGRAM_META_SETUP.md`).
+- Links de legenda, story e bio: gere com `npm run sponsor:links -- --campaign <id>`.
+- O relatório (`npm run sponsor:report`) junta os insights às sessões no site.
+  Ver `docs/ANALYTICS_SETUP.md`.
+
 ## Primeira ativação
 
 1. Garanta que os workflows e scripts estão no `main` (workflows `schedule` e

@@ -7,17 +7,18 @@
  */
 
 import { COLORS } from './share-theme.mjs';
+import { buildUtmUrl } from './utm.mjs';
 
 export const SITE_URL = 'https://agenda.maceio.br';
 export const DISPLAY_URL = 'agenda.maceio.br';
 
 /** QR social é compartilhado por feed, story, X e WhatsApp. */
-export const QR_URLS = {
-  social: `${SITE_URL}/?utm_source=qr&utm_medium=social&utm_campaign=divulgacao`,
-  flyer: `${SITE_URL}/?utm_source=qr&utm_medium=flyer&utm_campaign=divulgacao`,
-  cartao: `${SITE_URL}/?utm_source=qr&utm_medium=cartao&utm_campaign=divulgacao`,
-  cartaz: `${SITE_URL}/?utm_source=qr&utm_medium=cartaz&utm_campaign=divulgacao`,
-};
+export const QR_URLS = Object.fromEntries(
+  ['social', 'flyer', 'cartao', 'cartaz'].map((medium) => [
+    medium,
+    buildUtmUrl(`${SITE_URL}/`, { source: 'qr', medium, campaign: 'divulgacao' }),
+  ]),
+);
 
 export const CATEGORIES = [
   'Shows',

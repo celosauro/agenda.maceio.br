@@ -23,6 +23,8 @@ const GRAPH_URL = 'https://graph.instagram.com';
 export const DEFAULT_SCOPES = Object.freeze([
   'instagram_business_basic',
   'instagram_business_content_publish',
+  // Leitura de insights das peças patrocinadas (sponsor-insights.mjs).
+  'instagram_business_manage_insights',
 ]);
 export const DEFAULT_API_VERSION = 'v27.0';
 

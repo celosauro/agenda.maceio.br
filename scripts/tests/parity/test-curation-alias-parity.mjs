@@ -44,6 +44,9 @@ const FIXTURES = {
   'featured-event-ids': ['antigo'],
   'category-overrides': { antigo: 'DANCA' },
   'dance-style-overrides': { antigo: { styles: ['forro'], format: 'baile' } },
+  'sponsored-campaigns': [
+    { id: 'camp', sponsor: 'Patrocinador', eventIds: ['antigo-direto'], start: '2027-01-01', end: '2027-01-31' },
+  ],
 };
 
 function createFixtureRoot() {
@@ -72,6 +75,7 @@ function pick(events) {
         description: event.description,
         editorial: event.editorial ?? null,
         destaque: event.destaque ?? null,
+        sponsorship: event.sponsorship ?? null,
         danceStyles: event.danceStyles ?? null,
       },
     ]),
@@ -100,9 +104,13 @@ test('curadoria de um id absorvido vale no evento sobrevivente, na SPA e no buil
       description: 'descrição do alias',
       editorial: 'nota do alias',
       destaque: 'sim',
+      sponsorship: null,
       danceStyles: ['forro'],
     });
     assert.equal(built.direto.title, 'Título direto');
+    // Patrocínio segue o alias, como o destaque manual.
+    assert.deepEqual(built.direto.sponsorship, { campaignId: 'camp', sponsor: 'Patrocinador' });
+    assert.equal(built.direto.destaque, 'sim');
     assert.equal(built.herdeiro.title, 'Evento herdeiro');
     assert.deepEqual(spa, built);
   } finally {
