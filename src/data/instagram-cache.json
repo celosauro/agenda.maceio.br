@@ -6254,5 +6254,140 @@
     "permalink": "https://www.instagram.com/p/DhKHjNMsEzX/",
     "mediaType": "Video",
     "slideCount": 1
+  },
+  "4056551437654882159": {
+    "version": 2,
+    "processedAt": "2026-12-20T21:15:12.290Z",
+    "method": "skipped",
+    "reason": "not-a-cultural-event",
+    "classification": "gemini",
+    "eventIds": [],
+    "outsideCity": false,
+    "curated": false,
+    "username": "lopanamcz",
+    "permalink": "https://www.instagram.com/p/DhLxAo-hPdv/",
+    "mediaType": "Video",
+    "slideCount": 1
+  },
+  "4056431684933196617": {
+    "version": 2,
+    "processedAt": "2026-12-20T21:15:12.778Z",
+    "method": "heuristic",
+    "reason": null,
+    "classification": "heuristic",
+    "eventIds": [
+      "ig-orakulochopperia-4056431684933196617-0"
+    ],
+    "outsideCity": false,
+    "curated": false,
+    "username": "orakulochopperia",
+    "permalink": "https://www.instagram.com/p/DhLVyAkFRtJ/",
+    "mediaType": "Sidecar",
+    "slideCount": 2
+  },
+  "4056518578666769758": {
+    "version": 2,
+    "processedAt": "2026-12-20T21:15:37.126Z",
+    "method": "gemini",
+    "reason": null,
+    "classification": "cultural-program",
+    "eventIds": [
+      "ig-maceioreggaefestival-4056518578666769758-0",
+      "ig-maceioreggaefestival-4056518578666769758-1"
+    ],
+    "outsideCity": false,
+    "curated": false,
+    "username": "maceioreggaefestival",
+    "permalink": "https://www.instagram.com/p/DhLpieqNI1e/",
+    "mediaType": "Video",
+    "slideCount": 1
+  },
+  "4056509724934505760": {
+    "version": 2,
+    "processedAt": "2026-12-20T21:15:39.179Z",
+    "method": "skipped",
+    "reason": "not-a-cultural-event",
+    "classification": "cultural",
+    "eventIds": [],
+    "outsideCity": false,
+    "curated": false,
+    "username": "maceioreggaefestival",
+    "permalink": "https://www.instagram.com/p/DhLnho-o4Ug/",
+    "mediaType": "Video",
+    "slideCount": 1
+  },
+  "4056572746726093032": {
+    "version": 2,
+    "processedAt": "2026-12-20T21:15:41.243Z",
+    "method": "skipped",
+    "reason": "not-a-cultural-event",
+    "classification": "gemini",
+    "eventIds": [],
+    "outsideCity": false,
+    "curated": false,
+    "username": "elportenopub",
+    "permalink": "https://www.instagram.com/p/DhL12umI7Do/",
+    "mediaType": "Image",
+    "slideCount": 1
+  },
+  "4056492125917882637": {
+    "version": 2,
+    "processedAt": "2026-12-20T21:16:32.014Z",
+    "method": "skipped",
+    "reason": "commerce-post",
+    "classification": "non-event",
+    "eventIds": [],
+    "outsideCity": false,
+    "curated": false,
+    "username": "torresmosmcz",
+    "permalink": "https://www.instagram.com/p/DhLjhingSkN/",
+    "mediaType": "Video",
+    "slideCount": 1
+  },
+  "4056511562830321663": {
+    "version": 2,
+    "processedAt": "2026-12-20T21:16:33.927Z",
+    "method": "skipped",
+    "reason": "not-a-cultural-event",
+    "classification": "gemini",
+    "eventIds": [],
+    "outsideCity": false,
+    "curated": false,
+    "username": "bandaroyalgarden",
+    "permalink": "https://www.instagram.com/p/DhLn8YpxBf_/",
+    "mediaType": "Video",
+    "slideCount": 1
+  },
+  "4056511698380987391": {
+    "version": 2,
+    "processedAt": "2026-12-20T21:16:34.561Z",
+    "method": "heuristic",
+    "reason": null,
+    "classification": "heuristic",
+    "eventIds": [
+      "ig-sambadaperiferia-al-4056511698380987391-0"
+    ],
+    "outsideCity": false,
+    "curated": false,
+    "username": "sambadaperiferia.al",
+    "permalink": "https://www.instagram.com/p/DhLn-W5Nxv_/",
+    "mediaType": "Image",
+    "slideCount": 1
+  },
+  "4056465010364694995": {
+    "version": 2,
+    "processedAt": "2026-12-20T21:16:41.271Z",
+    "method": "heuristic",
+    "reason": null,
+    "classification": "heuristic",
+    "eventIds": [
+      "ig-seubutecomcz-4056465010364694995-0"
+    ],
+    "outsideCity": false,
+    "curated": false,
+    "username": "seubutecomcz",
+    "permalink": "https://www.instagram.com/p/DhLdW9SlsHT/",
+    "mediaType": "Sidecar",
+    "slideCount": 5
   }
 }

@@ -6963,6 +6963,28 @@
     ]
   },
   {
+    "id": "ig-seubutecomcz-4056465010364694995-0",
+    "title": "O melhor domingo da cidade",
+    "category": "PAGODE",
+    "thumbnail": "/images/instagram/2026-12-20-seubutecomcz-4056465010364694995.png",
+    "date": "2026-12-20T17:00:00",
+    "time": "17:00",
+    "description": "O melhor domingo da cidade 💞💞\n\nVem que acabamos de começar com o pagode! Alan Araújo comandando o Ensaio do Alto e nossa casa está cheia de gente bonita e feliz 🥰🫶🏽\n\nHoje a gente vai até mais tarde e ainda tem Pagode do Chocolate a partir das 17h 🔥\n\n📍Rua José Maia Gomes, 321",
+    "location": "Rua José Maia Gomes, 321",
+    "address": "Maceió - AL",
+    "price": null,
+    "priceNote": "Consulte",
+    "ticketUrl": null,
+    "destaque": "sim",
+    "source": "instagram",
+    "sourceType": "post",
+    "sourceUsername": "seubutecomcz",
+    "sourceUrl": "https://www.instagram.com/p/DhLdW9SlsHT/",
+    "mediaType": "Sidecar",
+    "sourceSlide": null,
+    "extraction": "heuristic"
+  },
+  {
     "id": "ig-confraria_do_rei_-4054972128767011966-0",
     "title": "Todo domingo é dia de samba raiz na Confraria do Rei!",
     "category": "SAMBA",
@@ -7014,7 +7036,7 @@
     "date": "2026-12-20T18:00:00",
     "time": "18:00",
     "description": "| ATRAÇÃO CONFIRMADA | @mavibrown_ 🔥 .\n\n@mavibrown_ é uma artista Alagoana da nova geração do reggae. Natural de Maceió, constrói sua identidade musical a partir do reggae roots, soul, R&B e dos melôs nordestinos, em uma estética marcada pela nostalgia, ancestralidade e afeto. Cantora, compositora e atriz, utiliza a música e a performance como pontes entre memória, cultura popular e emoção, compartilhando também nas redes sociais playlists, raridades do reggae e referências musicais que conectam diferentes gerações.\n\nFazendo a noite ainda ficar mais mágica, ela chega com seu repertório recheado de pedras e promete um show especial no @rexjazzbar .\n\nCorre que os ingressos estão voando, pra essa noite de NOSTALGIA e MUITO REGGAE ALAGOANO ❤️💛💚.\n\nLink dos ingressos na BIO 🎟️.\n\n📅 20/12 DOMINGO \n📍 @rexjazzbar \n⏰ 18:00 (Abertura dos Portões).",
-    "location": "REX BAR",
+    "location": "Rex Jazz Bar - Jaraguá",
     "address": "Maceió - AL",
     "price": null,
     "priceNote": "Consulte",
@@ -7028,7 +7050,8 @@
     "extraction": "heuristic",
     "sourceSlide": null,
     "mergedIds": [
-      "ig-rexjazzbar-4056373334431647817-0"
+      "ig-rexjazzbar-4056373334431647817-0",
+      "ig-rexjazzbar-4054462319152211615-0"
     ]
   },
   {
@@ -7057,28 +7080,24 @@
     ]
   },
   {
-    "id": "ig-rexjazzbar-4054462319152211615-0",
-    "title": "domingo e Rex Jazz Bar",
-    "category": "DANCA",
-    "danceStyles": [
-      "JAZZ"
-    ],
-    "danceFormat": null,
-    "thumbnail": "/images/instagram/2026-12-17-rexjazzbar-4054462319152211615.jpg",
+    "id": "ig-orakulochopperia-4056431684933196617-0",
+    "title": "MACEIÓ, CHEGOU O GRANDE DIA",
+    "category": "BARZINHO",
+    "thumbnail": "/images/instagram/2026-12-20-orakulochopperia-4056431684933196617.jpg",
     "date": "2026-12-20T18:00:00",
     "time": "18:00",
-    "description": "Reggae, domingo e Rex Jazz Bar. Combinação perfeita, né?\n\nNo dia 20 de dezembro, a partir das 18h, o Jaraguá vai tremer com um time de peso:\n\nALMA RASTA, ÍTALO JOHN, MYRRA, ELISSON REVOLUÇÃO, DJ THUPPA, DJ WALISTON e MAVI BROWN\n\nUma noite pra dançar, cantar junto e sentir a energia do reggae do começo ao fim. Chama geral e bora!\n\n📍 Rex Jazz Bar - Jaraguá\n📅 Domingo, 20 de dezembro, às 18h\n🎟️ Ingressos na Sympla - corre que esgota!\n\n.",
-    "location": "Rex Jazz Bar - Jaraguá",
-    "address": "Maceió - AL",
+    "description": "MACEIÓ, CHEGOU O GRANDE DIA 🌻\n\nHoje é dia de fazer história! Sotam chega a Alagoas para um encontro especial com vocês, e queremos sentir essa energia do começo ao fim!\n\nE a programação tá formada: Lipê, Klaivda7 e Sotam juntos para movimentar essa noite!\n\n📅 20/12 HOJE\n📍 @orakulochopperia Maceió/AL\n⏰ A partir das 18H\n\n🚨 É HOJE! Se ainda não garantiu teu ingresso, não deixa pra depois, Chama seu duo e corre pra garantir o teu pelo link na bio!",
+    "location": "Maceió-Alagoas/ Nordeste Do Brasil",
+    "address": "Rua barão de jaraguá,717 - Maceió - AL",
     "price": null,
     "priceNote": "Consulte",
     "ticketUrl": null,
     "destaque": "sim",
     "source": "instagram",
     "sourceType": "post",
-    "sourceUsername": "rexjazzbar",
-    "sourceUrl": "https://www.instagram.com/p/DhEV_9wRiaf/",
-    "mediaType": "Image",
+    "sourceUsername": "orakulochopperia",
+    "sourceUrl": "https://www.instagram.com/p/DhLVyAkFRtJ/",
+    "mediaType": "Sidecar",
     "sourceSlide": null,
     "extraction": "heuristic"
   },
@@ -7306,6 +7325,32 @@
     "sourceType": "post",
     "sourceUsername": "sambadaperiferia.al",
     "sourceUrl": "https://www.instagram.com/p/DhJ5eivo2ZF/",
+    "mediaType": "Image",
+    "sourceSlide": null,
+    "extraction": "heuristic"
+  },
+  {
+    "id": "ig-sambadaperiferia-al-4056511698380987391-0",
+    "title": "A semana do Natal chegou!!",
+    "category": "DANCA",
+    "danceStyles": [
+      "SAMBA"
+    ],
+    "danceFormat": "BAILE",
+    "thumbnail": "/images/instagram/2026-12-20-sambadaperiferia-al-4056511698380987391.png",
+    "date": "2026-12-21T20:30:00",
+    "time": "20:30",
+    "description": "A semana do Natal chegou!!! É a penúltima Segunda Bombástica do ano... E o Samba da Periferia convida 03 grandes nomes da música alagoana para abrilhantar ainda mais nossa noite especial... Ana Gal, Juninho Lins e Ed Gama se unirão a Roda de Samba do SDP e prometem momentos inesquecíveis. O Bombar vai ferver com tanta alegria e música boa... Venham com a gente celebrar a vida e ser feliz!\n\nMOVIMENTO POPULAR CULTURAL E SOCIAL SAMBA DA PERIFERIA... É Samba de Primeira na Segunda!\n\nLocal: Bombar\nData: 21/12/26\nHora: A partir das 20:30\nEndereço: Rua Álvaro Marinho, 728, Prado.\nEntrada Social R$ 10,00",
+    "location": "SAMBA DA PERIFERIA",
+    "address": "Maceió - AL",
+    "price": 10,
+    "priceNote": null,
+    "ticketUrl": null,
+    "destaque": "nao",
+    "source": "instagram",
+    "sourceType": "post",
+    "sourceUsername": "sambadaperiferia.al",
+    "sourceUrl": "https://www.instagram.com/p/DhLn-W5Nxv_/",
     "mediaType": "Image",
     "sourceSlide": null,
     "extraction": "heuristic"
@@ -8472,7 +8517,10 @@
     "sourceUrl": "https://www.instagram.com/p/Dg_5YB-x-Um/",
     "mediaType": "Image",
     "sourceSlide": 1,
-    "extraction": "gemini"
+    "extraction": "gemini",
+    "mergedIds": [
+      "ig-maceioreggaefestival-4056518578666769758-0"
+    ]
   },
   {
     "id": "ig-maceioreggaefestival-4044703321389621869-0",
@@ -8578,7 +8626,10 @@
     "sourceUrl": "https://www.instagram.com/p/DhEdeXCMWqd/",
     "mediaType": "Image",
     "sourceSlide": 1,
-    "extraction": "gemini"
+    "extraction": "gemini",
+    "mergedIds": [
+      "ig-maceioreggaefestival-4056518578666769758-1"
+    ]
   },
   {
     "id": "ig-centrodeconvencoesmaceio-4046949000663241310-0",
