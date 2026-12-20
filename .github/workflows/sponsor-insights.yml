@@ -1,0 +1,89 @@
+name: Sponsor Insights (Instagram)
+
+# Snapshot dos insights das peças patrocinadas (posts e stories).
+# Stories só têm insights por 24 h: a coleta a cada 6 h garante ao menos
+# três leituras antes de expirar. Só leitura na API do Instagram.
+
+permissions:
+  contents: write
+
+on:
+  workflow_dispatch:
+    inputs:
+      campaign:
+        description: 'Id da campanha (vazio = todas as ativas hoje)'
+        required: false
+        default: ''
+  schedule:
+    - cron: '30 */6 * * *'
+
+concurrency:
+  # Mesmo grupo dos pipelines de dados para não haver corrida de commits.
+  group: data-sync
+  cancel-in-progress: false
+
+jobs:
+  insights:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment: instagram
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          token: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      # O coletor e seus testes só usam módulos nativos do Node: nenhum
+      # workspace precisa ser instalado.
+      - name: Run insights tests
+        run: npm run test:insights
+
+      - name: Check active campaigns
+        id: media
+        env:
+          CAMPAIGN: ${{ inputs.campaign }}
+        run: |
+          if [ -n "$CAMPAIGN" ]; then
+            out=$(node scripts/marketing/sponsor-insights.mjs --campaign "$CAMPAIGN" --dry-run)
+          else
+            out=$(node scripts/marketing/sponsor-insights.mjs --dry-run)
+          fi
+          echo "$out"
+          if echo "$out" | grep -q '^\[dry-run\]'; then
+            echo "has_media=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "has_media=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Collect insights
+        if: steps.media.outputs.has_media == 'true'
+        env:
+          IG_ACCESS_TOKEN: ${{ secrets.IG_ACCESS_TOKEN }}
+          IG_API_VERSION: ${{ vars.IG_API_VERSION || 'v27.0' }}
+          CAMPAIGN: ${{ inputs.campaign }}
+        run: |
+          if [ -n "$CAMPAIGN" ]; then
+            node scripts/marketing/sponsor-insights.mjs --campaign "$CAMPAIGN"
+          else
+            node scripts/marketing/sponsor-insights.mjs
+          fi
+
+      - name: Commit snapshot
+        if: steps.media.outputs.has_media == 'true'
+        run: |
+          git add src/data/sponsor-insights.json
+          if git diff --staged --quiet; then
+            echo "Sem mudanças."
+            exit 0
+          fi
+          git config --local user.email "github-actions[bot]@users.noreply.github.com"
+          git config --local user.name "github-actions[bot]"
+          git commit -m "📊 Snapshot de insights de patrocínio [skip ci]"
+          git pull --rebase origin main
+          git push origin HEAD:main

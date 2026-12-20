@@ -4,8 +4,11 @@ import { Link, useLocation } from 'react-router-dom';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import type { Event } from '../types/event';
 import { CategoryBadge } from './CategoryBadge';
+import { SponsoredBadge } from './SponsoredBadge';
 import { EventImage } from './EventImage';
 import { saveLastVisited } from '../utils/lastVisited';
+import { usePromotionView } from '../hooks/usePromotionView';
+import { trackPromotionSelect } from '../lib/analytics';
 import {
   formatShortDate,
   formatEventTime,
@@ -67,6 +70,10 @@ export function FeaturedCarousel({ events }: FeaturedCarouselProps) {
 
   const active = total > 0 ? ((position % total) + total) % total : 0;
   const activeEvent = events[active] ?? events[0];
+
+  // Impressão do patrocinado conta para o slide ativo com o carrossel visível.
+  const sectionRef = useRef<HTMLElement>(null);
+  usePromotionView(sectionRef, activeEvent, 'home_carousel');
 
   useEffect(() => {
     positionRef.current = position;
@@ -312,7 +319,7 @@ export function FeaturedCarousel({ events }: FeaturedCarouselProps) {
   const eventSlug = generateEventSlug(activeEvent.date, activeEvent.title);
 
   return (
-    <section className="mb-6">
+    <section ref={sectionRef} className="mb-6">
       {/* Dá hierarquia ao h3 de cada slide (h1 > h2 > h3) sem mudar o visual. */}
       <h2 className="sr-only">Eventos em destaque</h2>
       <div
@@ -374,6 +381,10 @@ export function FeaturedCarousel({ events }: FeaturedCarouselProps) {
                         goToPosition(index);
                         return;
                       }
+                      trackPromotionSelect(
+                        { slug, sponsorship: event.sponsorship },
+                        'home_carousel',
+                      );
                       if (
                         click.button !== 0 ||
                         click.metaKey ||
@@ -470,7 +481,10 @@ export function FeaturedCarousel({ events }: FeaturedCarouselProps) {
         )}
 
         <div className="flex min-h-[132px] flex-col items-center pt-1 text-center">
-          <CategoryBadge category={activeEvent.category} />
+          <div className="flex flex-wrap items-center justify-center gap-1.5">
+            <CategoryBadge category={activeEvent.category} />
+            <SponsoredBadge event={activeEvent} />
+          </div>
           <h3 className="mb-1 mt-2 line-clamp-2 min-h-[2.3em] max-w-xl text-lg font-bold leading-tight tracking-tight text-gray-900 sm:text-2xl dark:text-slate-100">
             {activeEvent.title}
           </h3>
@@ -484,6 +498,10 @@ export function FeaturedCarousel({ events }: FeaturedCarouselProps) {
           <Link
             to={`/evento/${eventSlug}/`}
             onClick={(click) => {
+              trackPromotionSelect(
+                { slug: eventSlug, sponsorship: activeEvent.sponsorship },
+                'home_carousel',
+              );
               if (
                 click.button !== 0 ||
                 click.metaKey ||

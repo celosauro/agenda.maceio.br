@@ -81,7 +81,7 @@ Demais scripts, agrupados:
 - **Taxonomia:** `audit:taxonomy`
 - **Testes:** as suítes por domínio ficam em `scripts/test-suites.json`; os workflows de coleta, sincronização e publicação executam apenas a suíte da própria pipeline, e `npm test` continua rodando todas. Cada domínio de script é um workspace npm com dependências próprias: `npm ci -w scripts/ingest` no fetch/sync, `npm ci -w scripts/publish` na publicação, `npm ci --include-workspace-root -w scripts/build` no deploy; `npm ci` local instala tudo.
 
-Regras do pipeline, curadoria e taxonomia estão em `AGENTS.md` (e em `scripts/AGENTS.md` e `src/data/AGENTS.md`); operação de Apify e Sheets em `docs/APIFY_SETUP.md` e `docs/GOOGLE_SHEETS_SETUP.md`; publicação no Instagram em `docs/INSTAGRAM_PUBLISHING.md`.
+Regras do pipeline, curadoria e taxonomia estão em `AGENTS.md` (e em `scripts/AGENTS.md` e `src/data/AGENTS.md`); operação de Apify e Sheets em `docs/APIFY_SETUP.md` e `docs/GOOGLE_SHEETS_SETUP.md`; publicação no Instagram em `docs/INSTAGRAM_PUBLISHING.md`; patrocínios (cadastro, links, insights e relatório) em [`docs/PATROCINIOS.md`](docs/PATROCINIOS.md).
 
 ---
 

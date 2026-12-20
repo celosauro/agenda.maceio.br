@@ -36,6 +36,9 @@
     "ig:token": "node scripts/ingest/instagram-token.mjs",
     "ig:publish": "node scripts/publish/publish-instagram.mjs",
     "meta:setup": "node scripts/marketing/meta-setup.mjs",
+    "sponsor:links": "node scripts/marketing/sponsor-links.mjs",
+    "sponsor:report": "node scripts/marketing/sponsor-report.mjs",
+    "sponsor:insights": "node scripts/marketing/sponsor-insights.mjs",
     "test": "node scripts/run-tests.mjs all",
     "test:app": "node scripts/run-tests.mjs app",
     "test:build": "node scripts/run-tests.mjs build",
@@ -46,7 +49,9 @@
     "test:e2e": "playwright test",
     "validate": "npm run lint && npm test && npm run build",
     "test:carousel": "node scripts/run-tests.mjs carousel",
-    "test:publish": "node scripts/run-tests.mjs publish"
+    "test:publish": "node scripts/run-tests.mjs publish",
+    "test:marketing": "node scripts/run-tests.mjs marketing",
+    "test:insights": "node scripts/run-tests.mjs insights"
   },
   "dependencies": {
     "lucide-react": "^0.563.0",

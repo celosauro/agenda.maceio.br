@@ -11,7 +11,15 @@ import {
   Navigation,
   CalendarPlus,
 } from 'lucide-react';
-import { AdSlot, CategoryBadge, EventCard, FlyerFrame, Footer, ThemeToggle } from '../components';
+import {
+  AdSlot,
+  CategoryBadge,
+  EventCard,
+  FlyerFrame,
+  Footer,
+  SponsoredBadge,
+  ThemeToggle,
+} from '../components';
 import { CATEGORY_CONFIG } from '../types/event';
 import { usePageMeta } from '../hooks/usePageMeta';
 import { categoryPath, getCategoryPage } from '../utils/landingPages';
@@ -34,6 +42,7 @@ import { isAdEligibleEvent, isExpiredEvent, todayInMaceio } from '../utils/conte
 import { googleCalendarUrl, mapsDirectionsUrl } from '../utils/links';
 import { eventShareImageUrl, shareEvent } from '../utils/share';
 import { allEvents } from '../data/allEvents';
+import { trackOutbound, type OutboundLinkType } from '../lib/analytics';
 
 export function EventDetailsPage() {
   const { slug } = useParams<{ slug: string }>();
@@ -175,6 +184,9 @@ export function EventDetailsPage() {
   };
 
   const hasTickets = Boolean(event.ticketUrl) && !isPast;
+  // Cliques de saída medidos no GA4 (base dos relatórios de patrocínio).
+  const trackOut = (linkType: OutboundLinkType) => () =>
+    trackOutbound({ slug: eventSlug!, sponsorship: event.sponsorship }, linkType);
 
   const danceStyles = (event.danceStyles ?? [])
     .map((key) => getDanceStyle(key))
@@ -282,8 +294,9 @@ export function EventDetailsPage() {
             {/* Conteúdo lateral */}
             <div className="flex-1 md:self-stretch flex flex-col justify-center p-5 sm:p-8">
               {/* Badge de categoria */}
-              <div className="mb-3">
+              <div className="mb-3 flex flex-wrap items-center gap-2">
                 <CategoryBadge category={event.category} size="md" />
+                <SponsoredBadge event={event} size="md" />
               </div>
 
               {/* Estilo e formato de dança */}
@@ -323,6 +336,7 @@ export function EventDetailsPage() {
                   {event.sourceUrl ? (
                     <a
                       href={event.sourceUrl}
+                      onClick={trackOut('source')}
                       target="_blank"
                       rel="noopener noreferrer"
                       className="inline-flex min-h-11 items-center -my-2 px-1 font-medium text-sky-600 hover:underline dark:text-sky-400"
@@ -358,6 +372,7 @@ export function EventDetailsPage() {
                 {hasTickets && (
                   <a
                     href={event.ticketUrl!}
+                    onClick={trackOut('ticket')}
                     target="_blank"
                     rel="noopener noreferrer"
                     className="col-span-2 flex min-h-12 items-center justify-center gap-2 rounded-xl bg-sky-500 px-4 font-semibold text-white transition-colors hover:bg-sky-600 focus:outline-none focus-visible:ring-2 focus-visible:ring-sky-400 focus-visible:ring-offset-2 dark:focus-visible:ring-offset-slate-900"
@@ -368,6 +383,7 @@ export function EventDetailsPage() {
                 )}
                 <a
                   href={mapsDirectionsUrl(event)}
+                  onClick={trackOut('maps')}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="flex min-h-12 items-center justify-center gap-2 rounded-xl border border-gray-200 bg-white px-4 font-semibold text-gray-700 transition-colors hover:border-sky-300 hover:bg-sky-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-sky-400 focus-visible:ring-offset-2 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:border-sky-600 dark:hover:bg-sky-900/20 dark:focus-visible:ring-offset-slate-900"
@@ -377,6 +393,7 @@ export function EventDetailsPage() {
                 </a>
                 <a
                   href={googleCalendarUrl(event)}
+                  onClick={trackOut('calendar')}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="flex min-h-12 items-center justify-center gap-2 rounded-xl border border-gray-200 bg-white px-4 font-semibold text-gray-700 transition-colors hover:border-sky-300 hover:bg-sky-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-sky-400 focus-visible:ring-offset-2 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:border-sky-600 dark:hover:bg-sky-900/20 dark:focus-visible:ring-offset-slate-900"
@@ -509,6 +526,7 @@ export function EventDetailsPage() {
                 {event.sourceUrl ? (
                   <a
                     href={event.sourceUrl}
+                    onClick={trackOut('source')}
                     target="_blank"
                     rel="noopener noreferrer"
                     className="font-medium text-sky-700 underline underline-offset-2 dark:text-sky-300"
@@ -541,7 +559,7 @@ export function EventDetailsPage() {
             </h2>
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
               {related.events.map((relatedEvent) => (
-                <EventCard key={relatedEvent.id} event={relatedEvent} />
+                <EventCard key={relatedEvent.id} event={relatedEvent} slot="related" />
               ))}
             </div>
           </section>
@@ -562,6 +580,7 @@ export function EventDetailsPage() {
           {hasTickets ? (
             <a
               href={event.ticketUrl!}
+              onClick={trackOut('ticket')}
               target="_blank"
               rel="noopener noreferrer"
               className="flex min-h-12 flex-1 items-center justify-center gap-2 rounded-full bg-sky-500 px-5 font-semibold text-white shadow-md transition-colors hover:bg-sky-600 focus:outline-none focus-visible:ring-2 focus-visible:ring-sky-400 focus-visible:ring-offset-2 dark:focus-visible:ring-offset-slate-900"
@@ -572,6 +591,7 @@ export function EventDetailsPage() {
           ) : (
             <a
               href={mapsDirectionsUrl(event)}
+              onClick={trackOut('maps')}
               target="_blank"
               rel="noopener noreferrer"
               className="flex min-h-12 flex-1 items-center justify-center gap-2 rounded-full bg-sky-500 px-5 font-semibold text-white shadow-md transition-colors hover:bg-sky-600 focus:outline-none focus-visible:ring-2 focus-visible:ring-sky-400 focus-visible:ring-offset-2 dark:focus-visible:ring-offset-slate-900"

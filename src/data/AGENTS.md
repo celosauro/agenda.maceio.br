@@ -9,6 +9,8 @@ Estes arquivos são fonte de verdade ou override de curadoria. Ao mexer em norma
 - `taxonomy-overrides.json`: classificação.
 - `hidden-event-ids.json`: oculta eventos.
 - `featured-event-ids.json`: override manual de destaques (opcional).
+- `sponsored-campaigns.json`: campanhas patrocinadas. Cada item tem `id` (slug, vira `utm_campaign=patrocinio-<id>`), `sponsor`, `eventIds`, `start`/`end` (YYYY-MM-DD, período do relatório), `placements` (`destaque`, `post`, `story`, `bio`, `whatsapp`, `qr`), `instagramMediaIds` e, opcional, `slugs` de eventos que já saíram da agenda. Evento listado ganha `sponsorship`, o selo **Patrocinado** e entra nos destaques. Fluxo de links e relatório em `docs/ANALYTICS_SETUP.md`; `test:app` valida o arquivo.
+- `sponsor-insights.json`: gerado pelo workflow `sponsor-insights.yml` (snapshots de insights do Instagram das peças patrocinadas). Não editar à mão.
 - `curated-posts.json`: posts de perfis que não ficam em Maceió, listados na aba `Posts` da planilha. Esses eventos recebem `cityOverride` e dispensam o filtro automático de cidade.
 
 As chaves são `event.id`. Quando o dedupe da coleta funde dois posts, o id absorvido fica em `mergedIds` e a curadoria feita com ele continua valendo (exceto `hidden-event-ids.json`, que só olha o id atual). Se `test:build` acusar "evento inexistente", troque a chave por um dos ids sugeridos na mensagem ou remova a entrada.

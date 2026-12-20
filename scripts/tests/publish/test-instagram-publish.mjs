@@ -662,3 +662,16 @@ test('parseArgs do carrossel aceita --allow-empty e mantém o padrão false', ()
   assert.equal(emptyWindowExitCode(true), 0);
   assert.equal(emptyWindowExitCode(false), 1);
 });
+
+test('stateEntryFor grava campaignId só quando o post é de campanha patrocinada', () => {
+  const plan = {
+    kind: 'today',
+    referenceDate: '2026-12-15',
+    window: { start: '2026-12-15', end: '2026-12-15' },
+    agendaUrl: 'https://agenda.maceio.br/eventos-hoje/',
+    slides: [{ file: 'a' }],
+    key: 'today:2026-12-15',
+  };
+  assert.equal('campaignId' in stateEntryFor({ plan, mediaId: '1' }), false);
+  assert.equal(stateEntryFor({ plan, mediaId: '1', campaignId: 'festa-x' }).campaignId, 'festa-x');
+});

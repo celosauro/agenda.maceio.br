@@ -9,6 +9,7 @@ export { VenueSearchResultCard } from './VenueSearchResult';
 export { FeaturedCarousel } from './FeaturedCarousel';
 export { EventList, PAGE_SIZE } from './EventList';
 export { CategoryBadge } from './CategoryBadge';
+export { SponsoredBadge } from './SponsoredBadge';
 export { PaletteSwitcher } from './PaletteSwitcher';
 export { ThemeToggle } from './ThemeToggle';
 export { EventImage } from './EventImage';

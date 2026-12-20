@@ -23,6 +23,7 @@ import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 
 import { PROJECT_ROOT, loadLocalEnv } from '../lib/env.js';
+import { findCampaign, readCampaigns } from '../lib/sponsorship.mjs';
 import {
   createCarouselItem,
   createCarouselContainer,
@@ -68,6 +69,8 @@ Opções:
   --base-url URL       Base pública das imagens (padrão: SITE_URL/social/<kind>/<data>/)
   --state-file ARQ     Estado de idempotência (padrão: ${DEFAULT_STATE_FILE})
   --report ARQ         Grava um JSON com o resultado (usado pelo workflow)
+  --campaign ID        Marca o post como peça da campanha patrocinada ID
+                       (src/data/sponsored-campaigns.json) para a coleta de insights
   --skip-url-check     Não verifica as URLs públicas (só para validação local)
   --help               Mostra esta ajuda
 
@@ -94,6 +97,7 @@ function parseArgs(argv) {
     baseUrl: '',
     stateFile: DEFAULT_STATE_FILE,
     report: '',
+    campaign: '',
     mode: '',
     skipUrlCheck: false,
     help: false,
@@ -131,6 +135,9 @@ function parseArgs(argv) {
         break;
       case '--report':
         args.report = take();
+        break;
+      case '--campaign':
+        args.campaign = take();
         break;
       case '--dry-run':
         setMode(args, 'dry-run');
@@ -243,6 +250,10 @@ async function checkPublicUrls(plan, { attempts = 1, intervalMs = URL_CHECK_INTE
 }
 
 async function run(args) {
+  if (args.campaign && !findCampaign(readCampaigns(PROJECT_ROOT), args.campaign)) {
+    throw new Error(`--campaign ${args.campaign} não existe em src/data/sponsored-campaigns.json.`);
+  }
+
   const plan = await loadPublishPlan({
     dir: path.resolve(PROJECT_ROOT, args.dir),
     kind: args.kind,
@@ -325,6 +336,7 @@ async function run(args) {
         permalink: duplicate.permalink || '',
         publishedAt: duplicate.timestamp || new Date().toISOString(),
         recovered: true,
+        campaignId: args.campaign,
       });
       upsertStateEntry(statePath, entry);
       console.log(
@@ -424,6 +436,7 @@ async function run(args) {
     permalink,
     publishedAt: new Date().toISOString(),
     recovered: recoveredAfterError,
+    campaignId: args.campaign,
   });
   upsertStateEntry(statePath, entry);
 

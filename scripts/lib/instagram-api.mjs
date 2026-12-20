@@ -239,3 +239,27 @@ export async function listRecentMedia(ctx) {
 
   return Array.isArray(data?.data) ? data.data : [];
 }
+
+/** Tipo e dados básicos de uma mídia (FEED, STORY, REELS). */
+export async function getMediaInfo(ctx) {
+  return request({
+    method: 'GET',
+    route: `${encodeURIComponent(ctx.mediaId)}?fields=id,media_product_type,media_type,permalink,timestamp`,
+    ...requestContext(ctx),
+    retries: ctx.retries ?? 2,
+  });
+}
+
+/**
+ * Insights de uma mídia (`instagram_business_manage_insights`). Devolve a
+ * resposta crua (`data[]`); a interpretação fica em sponsor-insights.mjs.
+ */
+export async function getMediaInsights(ctx) {
+  const metrics = ctx.metrics.map(encodeURIComponent).join(',');
+  return request({
+    method: 'GET',
+    route: `${encodeURIComponent(ctx.mediaId)}/insights?metric=${metrics}`,
+    ...requestContext(ctx),
+    retries: ctx.retries ?? 2,
+  });
+}

@@ -1,5 +1,7 @@
 import { expect, test } from '@playwright/test';
 import type { Page } from '@playwright/test';
+// @ts-expect-error módulo JS do build estático, sem tipos
+import { buildEvents, generateEventSlug } from '../scripts/lib/events.mjs';
 
 /**
  * GA4 (gtag.js) + Consent Mode v2 + page_view da SPA.
@@ -234,4 +236,114 @@ test('primeiro acesso: tudo negado até aceitar no banner', async ({ page }) => 
       return updates[updates.length - 1][2].analytics_storage;
     })
     .toBe('granted');
+});
+
+/* Patrocínios: view_promotion / select_promotion / outbound_click. */
+
+function eventCommands(entries: GtagCommand[], name: string) {
+  return commands(entries, 'event')
+    .filter((entry) => entry[1] === name && !!entry[2])
+    .map((entry) => entry[2] as Record<string, string>);
+}
+
+/**
+ * Substitui o cadastro de campanhas servido pelo Vite (módulo JSON) por uma
+ * campanha de teste com o evento informado.
+ */
+async function mockSponsoredCampaign(page: Page, eventId: string) {
+  const campaigns = [
+    {
+      id: 'e2e-campanha',
+      sponsor: 'Patrocinador E2E',
+      eventIds: [eventId],
+      start: '2026-01-01',
+      end: '2030-12-31',
+    },
+  ];
+  await page.route('**/src/data/sponsored-campaigns.json*', (route) =>
+    route.fulfill({
+      status: 200,
+      contentType: 'application/javascript',
+      body: `export default ${JSON.stringify(campaigns)};`,
+    }),
+  );
+}
+
+/** Id do primeiro evento da lista da home (o card que o teste vai patrocinar). */
+async function firstListedEventId(page: Page): Promise<string> {
+  await page.goto('/');
+  const href = await page.locator('article a[href^="/evento/"]:visible').first().getAttribute('href');
+  const slug = href!.replace(/^\/evento\//, '').replace(/\/$/, '');
+  const event = (buildEvents() as Array<{ id: string; date: string; title: string }>).find(
+    (candidate) => generateEventSlug(candidate.date, candidate.title) === slug,
+  );
+  expect(event, `evento ${slug} não encontrado em buildEvents`).toBeTruthy();
+  return event!.id;
+}
+
+test('evento patrocinado: selo, view_promotion único e select_promotion', async ({ page }) => {
+  await mockGtag(page);
+  await seedConsent(page, { analytics: true, advertising: false });
+  const eventId = await firstListedEventId(page);
+
+  await mockSponsoredCampaign(page, eventId);
+  await page.goto('/');
+
+  const card = page.locator('article', { hasText: 'Patrocinado' }).first();
+  await card.scrollIntoViewIfNeeded();
+  await expect(card.getByText('Patrocinado')).toBeVisible();
+
+  await expect
+    .poll(async () => eventCommands(await dataLayer(page), 'view_promotion').length)
+    .toBeGreaterThanOrEqual(1);
+
+  // Rolar de novo não repete a impressão do mesmo slot.
+  await page.mouse.wheel(0, 2000);
+  await card.scrollIntoViewIfNeeded();
+  await page.waitForTimeout(300);
+  const views = eventCommands(await dataLayer(page), 'view_promotion');
+  const listViews = views.filter((view) => view.creative_slot === 'list');
+  expect(listViews).toHaveLength(1);
+  expect(listViews[0]).toMatchObject({
+    promotion_id: 'e2e-campanha',
+    promotion_name: 'Patrocinador E2E',
+  });
+
+  await card.locator('a[href^="/evento/"]').first().click();
+  await page.waitForURL(/\/evento\//);
+  const selects = eventCommands(await dataLayer(page), 'select_promotion');
+  expect(selects).toHaveLength(1);
+  expect(selects[0]).toMatchObject({ promotion_id: 'e2e-campanha', creative_slot: 'list' });
+
+  // Página do evento: selo e clique de saída com a campanha.
+  await expect(page.locator('#detalhe-evento').getByText('Patrocinado').first()).toBeVisible();
+  await page.context().route('https://www.google.com/**', (route) => route.abort());
+  const popup = page.waitForEvent('popup');
+  await page.locator('#detalhe-evento a', { hasText: 'Como chegar' }).first().click();
+  await (await popup).close();
+  const outbound = eventCommands(await dataLayer(page), 'outbound_click');
+  expect(outbound.at(-1)).toMatchObject({ link_type: 'maps', promotion_id: 'e2e-campanha' });
+});
+
+test('evento sem patrocínio: sem selo nem view_promotion; saída usa promotion_id (none)', async ({
+  page,
+}) => {
+  await mockGtag(page);
+  await seedConsent(page, { analytics: true, advertising: false });
+  await page.goto('/');
+  await page.waitForTimeout(500);
+
+  await expect(page.getByText('Patrocinado', { exact: true })).toHaveCount(0);
+  expect(eventCommands(await dataLayer(page), 'view_promotion')).toHaveLength(0);
+
+  await page.locator('article a[href^="/evento/"]:visible').first().click();
+  await page.waitForURL(/\/evento\//);
+  expect(eventCommands(await dataLayer(page), 'select_promotion')).toHaveLength(0);
+
+  await page.context().route('https://www.google.com/**', (route) => route.abort());
+  const popup = page.waitForEvent('popup');
+  await page.locator('#detalhe-evento a', { hasText: 'Como chegar' }).first().click();
+  await (await popup).close();
+  const outbound = eventCommands(await dataLayer(page), 'outbound_click');
+  expect(outbound.at(-1)).toMatchObject({ link_type: 'maps', promotion_id: '(none)' });
 });

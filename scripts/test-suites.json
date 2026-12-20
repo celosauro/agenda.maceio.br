@@ -3,7 +3,8 @@
     "tests/app/test-date-utils.mjs",
     "tests/app/test-weekend-highlights.mjs",
     "tests/app/test-search-params.mjs",
-    "tests/app/test-content-policy.mjs"
+    "tests/app/test-content-policy.mjs",
+    "tests/app/test-sponsored-campaigns.mjs"
   ],
   "build": [
     "tests/build/test-guides.mjs",
@@ -54,5 +55,14 @@
   "parity": [
     "tests/parity/test-events-parity.mjs",
     "tests/parity/test-curation-alias-parity.mjs"
+  ],
+  "marketing": [
+    "tests/marketing/test-utm.mjs",
+    "tests/marketing/test-sponsor-report.mjs",
+    "tests/marketing/test-sponsor-insights.mjs"
+  ],
+  "insights": [
+    "tests/app/test-sponsored-campaigns.mjs",
+    "tests/marketing/test-sponsor-insights.mjs"
   ]
 }

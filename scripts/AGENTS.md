@@ -27,11 +27,12 @@ Google Sheets (aba Perfis)
 ## Comandos
 
 - Instalação local completa: `npm ci` (raiz + todos os workspaces). Em CI, cada pipeline instala só o workspace necessário com `npm ci -w scripts/<domínio>`; o deploy usa `npm ci --include-workspace-root -w scripts/build`.
-- Testes por domínio: `npm run test:fetch` (coleta/merge), `npm run test:sync` (perfis e curadoria), `npm run test:carousel`, `npm run test:publish`, `npm run test:build` (HTML estático, imagens e share), `npm run test:app` (utilitários da SPA) e `npm run test:parity`. Os workflows chamam só a suíte da própria pipeline; `npm test` roda todas. O job `merge` do fetch roda `npm run test:chunks` antes de unir os lotes.
+- Testes por domínio: `npm run test:fetch` (coleta/merge), `npm run test:sync` (perfis e curadoria), `npm run test:carousel`, `npm run test:publish`, `npm run test:build` (HTML estático, imagens e share), `npm run test:app` (utilitários da SPA), `npm run test:marketing` (links, relatório e insights de patrocínio), `npm run test:insights` (suíte do `sponsor-insights.yml`) e `npm run test:parity`. Os workflows chamam só a suíte da própria pipeline; `npm test` roda todas. O job `merge` do fetch roda `npm run test:chunks` antes de unir os lotes.
 - `npm run sync:instagram`: sincroniza perfis. `-- --skip-posts` não busca posts; `-- --backfill-new` processa só perfis novos (janela de 7 dias).
 - `npm run fetch:instagram`: coleta e processa posts. Carrosséis e programações de perfis culturais vão ao Gemini com todos os slides; posts simples ficam no parser heurístico.
 - `npm run draft:editorial`: rascunhos de texto editorial (Gemini) em `output/editorial-drafts.json`; revise, marque `"approved": true` e rode com `-- --promote`. `-- --dry-run` não chama a API.
 - `npm run ig:publish -- --dir <saída> --dry-run`: prévia da publicação no Instagram. Os workflows `publish-today.yml` (08:00 em Maceió) e `publish-weekend.yml` (sexta, 09:00) usam o Environment `instagram` e o estado em `src/data/instagram-posts.json`.
+- Patrocínios: `npm run sponsor:links`, `npm run sponsor:insights` e `npm run sponsor:report` (`-- --campaign <id>`, `--dry-run` primeiro). `sponsor-insights.yml` (a cada 6 h, Environment `instagram`) grava `src/data/sponsor-insights.json`; não instala workspace, o coletor só usa módulos nativos. Fluxo em `docs/ANALYTICS_SETUP.md`.
 - `npm run build`: `tsc -b`, Vite, imagens, páginas estáticas, cards de compartilhamento, `verify-share` e `verify-seo`.
 - Etapas isoladas: `npm run generate:static`, `npm run optimize:images`, `npm run share:static-og`, `npm run verify:seo`, `npm run verify:share`.
 

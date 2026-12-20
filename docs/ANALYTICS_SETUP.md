@@ -119,16 +119,73 @@ npm run build   # confira dist/index.html e dist/evento/*/index.html
 | Banner reapareceu | Esperado ao subir `CONSENT_VERSION` (hoje 2) |
 | Snippet antigo do GTM no HTML | HTML em cache do CDN; aguardar a invalidação ou forçar recarga |
 
-## Fase 2 — eventos customizados
+## Eventos customizados e patrocínios
 
-O helper `trackEvent(nome, params)` em `src/lib/analytics.ts` já envia
-`gtag('event', nome, params)` — não precisa de configuração no GA4 para
-aparecer em **Tempo real**; para virar relatório, marque o evento como
-conversão em **Administrador → Eventos**. Sugestões:
+O helper `trackEvent(nome, params)` em `src/lib/analytics.ts` envia
+`gtag('event', nome, params)`. Os eventos abaixo já estão no site:
 
-- `view_event` — slug, categoria e local no detalhe do evento;
-- `select_content` — clique em ingresso/mais informações;
-- `share` — compartilhamento (WhatsApp etc.);
-- `generate_lead` — envio do formulário de feedback.
+| Evento | Quando | Parâmetros |
+|---|---|---|
+| `view_promotion` | Card/slide de evento **patrocinado** fica ≥ 50% visível (1× por sessão, evento e slot) | `promotion_id` (campanha), `promotion_name` (patrocinador), `creative_slot` (`home_carousel`, `list`, `related`), `event_slug` |
+| `select_promotion` | Clique no evento patrocinado (card ou carrossel) | idem |
+| `outbound_click` | Clique de saída na página de **qualquer** evento | `link_type` (`ticket`, `source`, `maps`, `calendar`), `event_slug`, `promotion_id` (`(none)` fora de campanha) |
+
+Os eventos de saída valem para todos os eventos: os não patrocinados servem
+de base de comparação. Nenhum parâmetro carrega dado pessoal.
+
+### Registrar as dimensões personalizadas (uma vez)
+
+**Administrador → Definições personalizadas → Criar dimensão personalizada**,
+escopo **Evento**:
+
+| Nome | Parâmetro do evento |
+|---|---|
+| Slug do evento | `event_slug` |
+| Tipo de link | `link_type` |
+
+Sem elas o relatório de patrocínio sai só com views e UTMs (avisa no topo).
+O GA4 só preenche a dimensão daí para frente: registre **antes** da primeira
+campanha.
+
+### Exploração "Patrocínios" (opcional)
+
+**Explorar → Exploração livre**: dimensões *Campanha da sessão*, *Origem /
+mídia da sessão*, *Conteúdo do anúncio manual*, *Nome do evento*, *Slug do
+evento*; métricas *Sessões*, *Contagem de eventos*; filtro *Campanha da
+sessão começa com* `patrocinio-`.
+
+### Fluxo de uma campanha
+
+Passo a passo operacional completo, com configuração inicial, exemplos e
+solução de problemas: [`docs/PATROCINIOS.md`](PATROCINIOS.md). Resumo:
+
+1. Cadastre a campanha em `src/data/sponsored-campaigns.json` (ver
+   `src/data/AGENTS.md`). O evento ganha o selo **Patrocinado** e entra nos
+   destaques.
+2. `npm run sponsor:links -- --campaign <id>` gera os links com UTM
+   (`utm_campaign=patrocinio-<id>`, `utm_medium` = peça) e os QR codes em
+   `out/sponsor/<id>/`. Use **só** esses links nas peças.
+3. Peças no Instagram: publique com `ig:publish -- --campaign <id>` ou
+   liste os ids em `instagramMediaIds`. O workflow `sponsor-insights.yml`
+   guarda os insights a cada 6 h em `src/data/sponsor-insights.json`, antes
+   que os stories expirem (ver `docs/INSTAGRAM_PUBLISHING.md`). Para coletar
+   na hora: `npm run sponsor:insights -- --campaign <id>`.
+4. Durante ou depois da campanha:
+   `npm run sponsor:report -- --campaign <id> [--start] [--end]` grava
+   `out/sponsor/<id>/relatorio.{md,html}`. O relatório junta site (GA4) e
+   Instagram (último snapshot). Rode antes com `--dry-run` para ver as
+   consultas.
+
+### Acesso da GA4 Data API (relatório)
+
+O relatório usa a mesma conta de serviço do Google Sheets
+(`GOOGLE_CREDENTIALS`):
+
+1. **Google Cloud** → projeto da conta de serviço → ative a
+   **Google Analytics Data API**.
+2. **GA4 → Administrador → Gerenciamento de acesso à propriedade** →
+   adicione o `client_email` da conta de serviço com o papel **Leitor**.
+3. `.env`: `GA4_PROPERTY_ID=<id numérico da propriedade>` (Administrador →
+   Detalhes da propriedade; **não** é o `G-…`).
 
 Atualize a política de privacidade se novos dados pessoais forem coletados.

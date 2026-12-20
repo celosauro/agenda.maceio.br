@@ -1,13 +1,16 @@
 import { Link, useLocation } from 'react-router-dom';
-import type { MouseEvent } from 'react';
+import { useRef, type MouseEvent } from 'react';
 import { CalendarDays, MapPin, Share2 } from 'lucide-react';
 import type { Event } from '../types/event';
 import { CategoryBadge } from './CategoryBadge';
+import { SponsoredBadge } from './SponsoredBadge';
 import { EventImage } from './EventImage';
 import { FlyerFrame } from './FlyerFrame';
 import { getDanceStyle } from '../utils/danceStyles';
 import { eventShareImageUrl, shareEvent } from '../utils/share';
 import { saveLastVisited } from '../utils/lastVisited';
+import { usePromotionView } from '../hooks/usePromotionView';
+import { trackPromotionSelect, type PromotionSlot } from '../lib/analytics';
 import { venueNameForEvent, venuePathForEvent } from '../data/venues';
 import {
   formatShortDate,
@@ -22,6 +25,8 @@ interface EventCardProps {
   variant?: 'default' | 'wide';
   /** Marca como candidato a LCP (primeiro item visível). */
   priority?: boolean;
+  /** Onde o card aparece; vira `creative_slot` nos eventos de patrocínio. */
+  slot?: PromotionSlot;
 }
 
 function shareUrlFor(eventUrl: string): string {
@@ -63,8 +68,15 @@ function rememberCard(eventSlug: string, search: string): void {
   saveLastVisited(eventSlug, search);
 }
 
-export function EventCard({ event, variant = 'default', priority = false }: EventCardProps) {
+export function EventCard({
+  event,
+  variant = 'default',
+  priority = false,
+  slot = 'list',
+}: EventCardProps) {
   const eventSlug = generateEventSlug(event.date, event.title);
+  const cardRef = useRef<HTMLElement>(null);
+  usePromotionView(cardRef, event, slot);
   // O GitHub Pages serve cada evento como diretório (index.html); a barra
   // final evita um 301 em todo clique/compartilhamento.
   const eventUrl = `/evento/${eventSlug}/`;
@@ -82,10 +94,12 @@ export function EventCard({ event, variant = 'default', priority = false }: Even
   // Obs.: não dá para usar `defaultPrevented` — o Link do React Router chama
   // preventDefault antes do clique borbulhar até o card.
   const handleCardClick = (click: MouseEvent<HTMLElement>) => {
+    if (!(click.target as HTMLElement).closest('a[href^="/evento/"]')) return;
+    // Abrir em nova aba também é clique no patrocinado.
+    trackPromotionSelect({ slug: eventSlug, sponsorship: event.sponsorship }, slot);
     if (click.button !== 0 || click.metaKey || click.ctrlKey || click.shiftKey || click.altKey) {
       return;
     }
-    if (!(click.target as HTMLElement).closest('a[href^="/evento/"]')) return;
     rememberCard(eventSlug, listSearch);
   };
 
@@ -93,6 +107,7 @@ export function EventCard({ event, variant = 'default', priority = false }: Even
   if (variant === 'wide') {
     return (
       <article
+        ref={cardRef}
         id={`evento-${eventSlug}`}
         tabIndex={-1}
         onClick={handleCardClick}
@@ -150,8 +165,9 @@ export function EventCard({ event, variant = 'default', priority = false }: Even
             </div>
 
             <div className="flex items-center justify-between pt-3 border-t border-gray-100 dark:border-slate-800">
-              <div className="flex items-center gap-3">
+              <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
                 <CategoryBadge category={event.category} size="sm" />
+                <SponsoredBadge event={event} />
                 <span className={`text-sm font-bold ${event.price === 0 ? 'text-emerald-600 dark:text-emerald-400' : 'text-gray-800 dark:text-slate-100'}`}>
                   {formatEventPrice(event)}
                 </span>
@@ -189,6 +205,7 @@ export function EventCard({ event, variant = 'default', priority = false }: Even
   // Card padrão (vertical) - grid de 3 colunas
   return (
     <article
+      ref={cardRef}
       id={`evento-${eventSlug}`}
       tabIndex={-1}
       onClick={handleCardClick}
@@ -206,8 +223,9 @@ export function EventCard({ event, variant = 'default', priority = false }: Even
             sizes="(min-width: 1024px) 380px, (min-width: 640px) 45vw, 92vw"
           >
             {/* Badge sobreposto */}
-            <div className="absolute top-3 left-3">
+            <div className="absolute top-3 left-3 right-3 flex flex-wrap gap-1.5">
               <CategoryBadge category={event.category} size="sm" />
+              <SponsoredBadge event={event} />
             </div>
             {/* Preço no canto */}
             <div className="absolute bottom-3 right-3">
