@@ -12,6 +12,7 @@ export { CategoryBadge } from './CategoryBadge';
 export { PaletteSwitcher } from './PaletteSwitcher';
 export { ThemeToggle } from './ThemeToggle';
 export { EventImage } from './EventImage';
+export { FlyerFrame } from './FlyerFrame';
 export { ToastHost } from './Toast';
 export { AdSlot } from './AdSlot';
 export { GuidesSection } from './GuidesSection';

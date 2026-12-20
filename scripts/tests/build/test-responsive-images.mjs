@@ -1,8 +1,11 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 
+import sharp from 'sharp';
+
 import {
   isResponsiveImage,
+  readImageSize,
   RESPONSIVE_IMAGE_WIDTHS,
   responsivePreloadHref,
   responsiveSrcSet,
@@ -40,4 +43,29 @@ test('srcset cobre todas as larguras publicadas', () => {
     RESPONSIVE_IMAGE_WIDTHS.map((width) => `${width}w`),
   );
   assert.equal(responsiveSrcSet('/share/home.jpg'), null);
+});
+
+test('readImageSize lê a proporção real de JPEG, PNG e WebP', async () => {
+  const cases = [
+    // Flyer quadrado de carrossel e capa 9:16 de vídeo (casos reais).
+    { width: 1122, height: 1119, format: 'jpeg', options: {} },
+    { width: 941, height: 1672, format: 'jpeg', options: { progressive: true } },
+    { width: 300, height: 375, format: 'png', options: {} },
+    { width: 320, height: 569, format: 'webp', options: {} },
+    { width: 320, height: 569, format: 'webp', options: { lossless: true } },
+  ];
+
+  for (const { width, height, format, options } of cases) {
+    const buffer = await sharp({
+      create: { width, height, channels: 3, background: '#e11d48' },
+    })
+      [format](options)
+      .toBuffer();
+    assert.deepEqual(readImageSize(buffer), { width, height }, `${format} ${width}x${height}`);
+  }
+});
+
+test('readImageSize devolve null para conteúdo desconhecido', () => {
+  assert.equal(readImageSize(null), null);
+  assert.equal(readImageSize(Buffer.from('não é imagem, só texto qualquer aqui')), null);
 });
