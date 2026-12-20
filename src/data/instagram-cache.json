@@ -5907,5 +5907,113 @@
     "permalink": "https://www.instagram.com/p/DhI1lx_h-0v/",
     "mediaType": "Video",
     "slideCount": 1
+  },
+  "4055909600119527791": {
+    "version": 2,
+    "processedAt": "2026-12-20T04:03:10.257Z",
+    "method": "heuristic",
+    "reason": null,
+    "classification": "heuristic",
+    "eventIds": [
+      "ig-botecolugarnenhum-4055909600119527791-0"
+    ],
+    "outsideCity": false,
+    "curated": false,
+    "username": "botecolugarnenhum",
+    "permalink": "https://www.instagram.com/p/DhJfErMOJlv/",
+    "mediaType": "Image",
+    "slideCount": 1
+  },
+  "4055951057020099338": {
+    "version": 2,
+    "processedAt": "2026-12-20T04:03:14.730Z",
+    "method": "gemini",
+    "reason": null,
+    "classification": "gemini",
+    "eventIds": [
+      "ig-botecodabola77-4055951057020099338-0"
+    ],
+    "outsideCity": false,
+    "curated": false,
+    "username": "botecodabola77",
+    "permalink": "https://www.instagram.com/p/DhJof88DZsK/",
+    "mediaType": "Sidecar",
+    "slideCount": 2
+  },
+  "4055871767093577114": {
+    "version": 2,
+    "processedAt": "2026-12-20T04:03:15.244Z",
+    "method": "heuristic",
+    "reason": null,
+    "classification": "heuristic",
+    "eventIds": [
+      "ig-rexjazzbar-4055871767093577114-0"
+    ],
+    "outsideCity": false,
+    "curated": false,
+    "username": "rexjazzbar",
+    "permalink": "https://www.instagram.com/p/DhJWeIcJgWa/",
+    "mediaType": "Video",
+    "slideCount": 1
+  },
+  "4055932056681255252": {
+    "version": 2,
+    "processedAt": "2026-12-20T04:03:37.885Z",
+    "method": "skipped",
+    "reason": "not-a-cultural-event",
+    "classification": "gemini",
+    "eventIds": [],
+    "outsideCity": false,
+    "curated": false,
+    "username": "villahora.eventos",
+    "permalink": "https://www.instagram.com/p/DhJkLdfmxFU/",
+    "mediaType": "Sidecar",
+    "slideCount": 10
+  },
+  "4055867741610093195": {
+    "version": 2,
+    "processedAt": "2026-12-20T04:03:15.219Z",
+    "method": "skipped",
+    "reason": "not-a-cultural-event",
+    "classification": "gemini",
+    "eventIds": [],
+    "outsideCity": false,
+    "curated": false,
+    "username": "elportenopub",
+    "permalink": "https://www.instagram.com/p/DhJVjjaoqqL/",
+    "mediaType": "Video",
+    "slideCount": 1
+  },
+  "4056025726965737029": {
+    "version": 2,
+    "processedAt": "2026-12-20T04:04:20.648Z",
+    "method": "heuristic",
+    "reason": null,
+    "classification": "heuristic",
+    "eventIds": [
+      "ig-sambadaperiferia-al-4056025726965737029-0"
+    ],
+    "outsideCity": false,
+    "curated": false,
+    "username": "sambadaperiferia.al",
+    "permalink": "https://www.instagram.com/p/DhJ5eivo2ZF/",
+    "mediaType": "Image",
+    "slideCount": 1
+  },
+  "4055910247800430245": {
+    "version": 2,
+    "processedAt": "2026-12-20T04:04:35.094Z",
+    "method": "heuristic",
+    "reason": null,
+    "classification": "heuristic",
+    "eventIds": [
+      "ig-quintalculturalmcz-4055910247800430245-0"
+    ],
+    "outsideCity": false,
+    "curated": false,
+    "username": "quintalculturalmcz",
+    "permalink": "https://www.instagram.com/p/DhJfOGZAt6l/",
+    "mediaType": "Video",
+    "slideCount": 1
   }
 }
