@@ -239,6 +239,7 @@ async function generatePreview({
       width: CAROUSEL_WIDTH,
       height: CAROUSEL_HEIGHT,
       quality: 86,
+      fit: 'contain',
     });
     const meta = {
       type: 'event',
@@ -543,6 +544,7 @@ export async function runCarousel(config) {
       width: CAROUSEL_WIDTH,
       height: CAROUSEL_HEIGHT,
       quality: 86,
+      fit: 'contain',
     });
     const suffix = `evento-${slugify(event.title).slice(0, 40) || 'destaque'}`;
     const meta = {
