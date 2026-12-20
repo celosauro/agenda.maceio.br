@@ -121,6 +121,20 @@ export function resolveVenue(event) {
   };
 }
 
+/**
+ * Slug do local só quando o nome do local casa com uma entrada de
+ * `venue-aliases.json`. Usado pelo dedupe da coleta: "REX BAR" e "Rex Jazz
+ * Bar - Jaraguá" são o mesmo local. Locais desconhecidos retornam null, para
+ * não afrouxar a comparação textual deles.
+ */
+export function canonicalVenueSlug(event) {
+  const name = String(event?.location || '').trim();
+  const key = normalizeVenueKey(name);
+  if (!key || CITY_ONLY_LOCATIONS.has(key)) return null;
+
+  return matchConfigInText(name)?.slug ?? null;
+}
+
 export function resolveVenueSlug(event) {
   return resolveVenue(event)?.slug ?? null;
 }

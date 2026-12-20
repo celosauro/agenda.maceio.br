@@ -10,6 +10,7 @@ import {
   normalizeDanceFormat,
   normalizeDanceStyles,
 } from './dance-styles.js';
+import { canonicalVenueSlug } from './venues.mjs';
 
 const MACEIO_TZ = 'America/Maceio';
 const IMAGE_PREFIX = '/images/instagram/';
@@ -267,6 +268,11 @@ function venueCompatible(a, b) {
   if (!ka || !kb) return true;
   if (isGenericVenue(ka) || isGenericVenue(kb)) return true;
   if (ka === kb || ka.includes(kb) || kb.includes(ka)) return true;
+
+  // Nomes diferentes do mesmo local cadastrado em venue-aliases.json
+  // (ex.: "REX BAR" e "Rex Jazz Bar - Jaraguá").
+  const slugA = canonicalVenueSlug(a);
+  if (slugA && slugA === canonicalVenueSlug(b)) return true;
 
   return (
     locationMentionedInEvent(ka, b) || locationMentionedInEvent(kb, a)

@@ -381,3 +381,58 @@ test('não junta show transferido e karaokê do mesmo perfil/local/horário de a
   const result = dedupeEvents([show, karaoke]);
   assert.equal(result.length, 2);
 });
+
+test('une posts do mesmo perfil e horário com nomes diferentes do mesmo local cadastrado', () => {
+  const older = makeEvent({
+    id: 'ig-rexjazzbar-4046440179907405582-0',
+    title: 'ALMA RASTA ESTÁ DE VOLTA!',
+    date: '2026-12-20T18:00:00',
+    time: '18:00',
+    location: 'REX BAR',
+    sourceUsername: 'rexjazzbar',
+    sourceUrl: 'https://www.instagram.com/p/Dgn1-eYP6cO/',
+    description:
+      '| ATRAÇÃO CONFIRMADA | @mavibrown_ 🔥 Alma Rasta volta aos palcos na Domingueira do Reggae.',
+  });
+  const newer = makeEvent({
+    id: 'ig-rexjazzbar-4054462319152211615-0',
+    title: 'domingo e Rex Jazz Bar',
+    category: 'DANCA',
+    date: '2026-12-20T18:00:00',
+    time: '18:00',
+    location: 'Rex Jazz Bar - Jaraguá',
+    sourceUsername: 'rexjazzbar',
+    sourceUrl: 'https://www.instagram.com/p/DhEV_9wRiaf/',
+    description:
+      'Reggae, domingo e Rex Jazz Bar. ALMA RASTA, ÍTALO JOHN, MYRRA e MAVI BROWN a partir das 18h.',
+  });
+
+  const result = dedupeEvents([older, newer]);
+
+  assert.equal(result.length, 1);
+});
+
+test('mantém separados eventos do mesmo perfil e horário em locais distintos sem alias', () => {
+  const a = makeEvent({
+    id: 'ig-perfilteste-1-0',
+    title: 'Noite de reggae',
+    date: '2026-12-20T18:00:00',
+    time: '18:00',
+    location: 'Bar do Centro',
+    sourceUsername: 'perfilteste',
+    sourceUrl: 'https://www.instagram.com/p/AAA/',
+    description: 'Noite de reggae com Alma Rasta.',
+  });
+  const b = makeEvent({
+    id: 'ig-perfilteste-2-0',
+    title: 'Noite de reggae',
+    date: '2026-12-20T18:00:00',
+    time: '18:00',
+    location: 'Quiosque da Praia',
+    sourceUsername: 'perfilteste',
+    sourceUrl: 'https://www.instagram.com/p/BBB/',
+    description: 'Noite de reggae com Alma Rasta.',
+  });
+
+  assert.equal(dedupeEvents([a, b]).length, 2);
+});
