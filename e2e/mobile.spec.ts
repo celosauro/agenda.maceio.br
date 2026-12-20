@@ -83,23 +83,28 @@ test('nenhum alvo de toque < 44x44 (skip links fora — expandem no foco)', asyn
   expect(small).toEqual([]);
 });
 
-test('card mobile: imagem sem corte na proporção real e título alcançável', async ({ page }) => {
+test('card mobile: moldura fixa 4:5, flyer sem corte e título alcançável', async ({ page }) => {
   await page.goto('/');
-  // Opção B: moldura segue a proporção natural (object-contain, sem corte)
+  // Moldura fixa 4:5 (mesma altura para qualquer flyer) com object-contain
   const img = page.locator('article img:visible').first();
   const info = await img.evaluate((el: HTMLImageElement) => {
     const box = el.closest('[data-event-image-frame]') as HTMLElement;
+    const rect = box.getBoundingClientRect();
     return {
       fit: getComputedStyle(el).objectFit,
       ratio: box.style.aspectRatio,
-      w: el.naturalWidth,
-      h: el.naturalHeight,
+      measured: rect.width / rect.height,
     };
   });
   expect(info.fit).toBe('contain');
-  if (info.w && info.h) {
-    expect(info.ratio).toBe(`${info.w} / ${info.h}`);
-  }
+  expect(info.ratio).toBe('4 / 5');
+  expect(info.measured).toBeCloseTo(0.8, 2);
+
+  // Cards da mesma lista têm molduras da mesma altura
+  const heights = await page
+    .locator('article [data-event-image-frame]:visible')
+    .evaluateAll((frames) => frames.slice(0, 6).map((f) => Math.round(f.getBoundingClientRect().height)));
+  expect(new Set(heights).size).toBe(1);
 
   // O título fica abaixo da dobra com flyers 3:4 — mas é alcançável com scroll
   const firstTitle = page.locator('article h3:visible').first();
@@ -313,7 +318,7 @@ test('página de detalhes: CTA "Como chegar" e "Calendário" presentes', async (
   );
 });
 
-test('página de detalhes: imagem sem corte na proporção real (Opção B)', async ({ page }) => {
+test('página de detalhes: moldura fixa 4:5 com flyer sem corte', async ({ page }) => {
   await page.goto('/');
   await page.locator('article a[href^="/evento/"]:visible').first().click();
   await page.waitForURL(/\/evento\//);
@@ -327,16 +332,14 @@ test('página de detalhes: imagem sem corte na proporção real (Opção B)', as
     return {
       fit: getComputedStyle(img).objectFit,
       ratio: box.style.aspectRatio,
-      w: img.naturalWidth,
-      h: img.naturalHeight,
+      backdropHidden: box.querySelector('[data-flyer-backdrop]')?.getAttribute('aria-hidden') ?? 'true',
     };
   });
 
   expect(info).not.toBeNull();
   expect(info!.fit).toBe('contain');
-  if (info!.w && info!.h) {
-    expect(info!.ratio).toBe(`${info!.w} / ${info!.h}`);
-  }
+  expect(info!.ratio).toBe('4 / 5');
+  expect(info!.backdropHidden).toBe('true');
 });
 
 test('rota inexistente renderiza 404 (não página em branco)', async ({ page }) => {

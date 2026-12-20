@@ -1,10 +1,10 @@
 import { Link, useLocation } from 'react-router-dom';
-import { useState } from 'react';
 import type { MouseEvent } from 'react';
 import { CalendarDays, MapPin, Share2 } from 'lucide-react';
 import type { Event } from '../types/event';
 import { CategoryBadge } from './CategoryBadge';
 import { EventImage } from './EventImage';
+import { FlyerFrame } from './FlyerFrame';
 import { getDanceStyle } from '../utils/danceStyles';
 import { eventShareImageUrl, shareEvent } from '../utils/share';
 import { saveLastVisited } from '../utils/lastVisited';
@@ -88,10 +88,6 @@ export function EventCard({ event, variant = 'default', priority = false }: Even
     if (!(click.target as HTMLElement).closest('a[href^="/evento/"]')) return;
     rememberCard(eventSlug, listSearch);
   };
-
-  // Opção B: a moldura acompanha a proporção real do flyer (sem corte).
-  // Estado inicial 16/10 mantém a dobra estável durante o carregamento.
-  const [imageAspect, setImageAspect] = useState('16 / 10');
 
   // Card horizontal (wide) - estilo Open Event
   if (variant === 'wide') {
@@ -200,25 +196,15 @@ export function EventCard({ event, variant = 'default', priority = false }: Even
     >
       <div className="flex flex-1 flex-col">
         <Link to={eventUrl} className="block">
-          {/* Imagem — moldura acompanha a proporção real do flyer (sem corte) */}
-          <div
-            data-event-image-frame
-            className="relative w-full overflow-hidden bg-gradient-to-br from-sky-100 to-sky-50 dark:from-sky-900/40 dark:to-slate-900"
-            style={{ aspectRatio: imageAspect }}
+          {/* Imagem — moldura fixa 4:5: todos os cards com a mesma altura, flyer
+              inteiro e sobras preenchidas pelo fundo desfocado */}
+          <FlyerFrame
+            src={event.thumbnail}
+            className="w-full"
+            imageClassName="group-hover:scale-105 transition-transform duration-500"
+            priority={priority}
+            sizes="(min-width: 1024px) 380px, (min-width: 640px) 45vw, 92vw"
           >
-            <EventImage
-              src={event.thumbnail}
-              className="w-full h-full object-contain group-hover:scale-105 transition-transform duration-500"
-              priority={priority}
-              aspectRatio={imageAspect}
-              sizes="(min-width: 1024px) 380px, (min-width: 640px) 45vw, 92vw"
-              onLoad={(e) => {
-                const img = e.currentTarget;
-                if (img.naturalWidth && img.naturalHeight) {
-                  setImageAspect(`${img.naturalWidth} / ${img.naturalHeight}`);
-                }
-              }}
-            />
             {/* Badge sobreposto */}
             <div className="absolute top-3 left-3">
               <CategoryBadge category={event.category} size="sm" />
@@ -233,7 +219,7 @@ export function EventCard({ event, variant = 'default', priority = false }: Even
                 {formatEventPrice(event)}
               </span>
             </div>
-          </div>
+          </FlyerFrame>
         </Link>
 
         {/* Conteúdo */}

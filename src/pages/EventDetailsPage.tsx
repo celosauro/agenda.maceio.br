@@ -1,5 +1,5 @@
 import { useParams, Link, Navigate, useNavigate } from 'react-router-dom';
-import { useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { useLayoutEffect, useMemo, useRef } from 'react';
 import {
   CalendarDays,
   MapPin,
@@ -11,7 +11,7 @@ import {
   Navigation,
   CalendarPlus,
 } from 'lucide-react';
-import { AdSlot, CategoryBadge, EventCard, EventImage, Footer, ThemeToggle } from '../components';
+import { AdSlot, CategoryBadge, EventCard, FlyerFrame, Footer, ThemeToggle } from '../components';
 import { CATEGORY_CONFIG } from '../types/event';
 import { usePageMeta } from '../hooks/usePageMeta';
 import { categoryPath, getCategoryPage } from '../utils/landingPages';
@@ -46,7 +46,6 @@ export function EventDetailsPage() {
 
   // Proporção real do flyer, atualizada quando a imagem carrega.
   // Garante que a moldura acompanhe a imagem e nada seja cortado.
-  const [imageAspect, setImageAspect] = useState('3 / 4');
 
   // Ao chegar na página, o foco fica no topo do detalhe (container raiz) e o
   // scroll é resetado: sem isso o SPA herdaria a posição da lista e abriria
@@ -270,27 +269,15 @@ export function EventDetailsPage() {
 
         <article className="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden dark:border-slate-800 dark:bg-slate-900">
           <div className="flex flex-col md:flex-row md:items-start">
-            {/* Imagem lateral — moldura acompanha a proporção real do flyer (Opção B, sem corte) */}
-            <div
-              data-event-image-frame
-              className="relative w-full aspect-[3/4] md:w-[55%] flex-shrink-0 overflow-hidden bg-gradient-to-br from-sky-100 to-sky-50 dark:from-sky-900/40 dark:to-slate-900"
-              style={{ aspectRatio: imageAspect }}
-            >
-              <EventImage
-                src={event.thumbnail || '/images/placeholder.svg'}
-                alt={`Imagem do evento ${event.title}`}
-                priority
-                sizes="(min-width: 768px) 55vw, 100vw"
-                className="w-full h-full object-contain"
-                aspectRatio={imageAspect}
-                onLoad={(e) => {
-                  const img = e.currentTarget;
-                  if (img.naturalWidth && img.naturalHeight) {
-                    setImageAspect(`${img.naturalWidth} / ${img.naturalHeight}`);
-                  }
-                }}
-              />
-            </div>
+            {/* Imagem lateral — moldura fixa 4:5 (mesma do card): flyer inteiro e
+                sobras preenchidas pelo fundo desfocado */}
+            <FlyerFrame
+              src={event.thumbnail || '/images/placeholder.svg'}
+              alt={`Imagem do evento ${event.title}`}
+              priority
+              sizes="(min-width: 768px) 55vw, 100vw"
+              className="w-full md:w-[55%] flex-shrink-0"
+            />
 
             {/* Conteúdo lateral */}
             <div className="flex-1 md:self-stretch flex flex-col justify-center p-5 sm:p-8">

@@ -43,8 +43,10 @@ import {
 import { isWeekendDate, selectWeekendHighlights } from '../lib/highlights.mjs';
 import {
   isResponsiveImage,
+  readImageSize,
   responsivePreloadHref,
   responsiveSrcSet,
+  responsiveVariantPath,
 } from '../lib/images.mjs';
 import { DANCE_FAMILIES, DANCE_STYLES } from '../lib/dance-styles.js';
 import {
@@ -143,7 +145,9 @@ function injectImagePreload(html, image, sizes = null) {
 }
 
 /** Largura que o flyer ocupa no conteúdo pré-renderizado do evento. */
-const EVENT_IMAGE_SIZES = '(min-width: 900px) 860px, calc(100vw - 40px)';
+const EVENT_IMAGE_SIZES = '(min-width: 600px) 560px, calc(100vw - 40px)';
+/** Moldura fixa do flyer, espelho de `FLYER_FRAME_RATIO` em src/components/FlyerFrame.tsx. */
+const FLYER_FRAME_RATIO = '4 / 5';
 /** Largura do slide ativo do carrossel da home (mesma referência da SPA). */
 const HOME_HERO_SIZES = '(min-width: 640px) 360px, 248px';
 
@@ -164,6 +168,32 @@ function injectModulePreload(html, prefixes) {
     .join('\n  ');
 
   return links ? html.replace('</head>', `  ${links}\n  </head>`) : html;
+}
+
+/** Proporção 3:4 usada quando a imagem não pode ser lida do dist. */
+const FALLBACK_FLYER_SIZE = { width: 800, height: 1067 };
+const flyerSizeCache = new Map();
+
+/**
+ * Dimensões reais do flyer já otimizado em dist/ (o build roda depois de
+ * optimize-images.mjs). Os flyers vêm em proporções diferentes (quadrado,
+ * 4:5, 9:16); o `width`/`height` do `<img>` precisa da proporção real para o
+ * navegador reservar o espaço certo antes de baixar a imagem.
+ */
+function flyerSize(src) {
+  if (flyerSizeCache.has(src)) return flyerSizeCache.get(src);
+
+  let size = null;
+  if (typeof src === 'string' && src.startsWith('/') && !src.includes('..')) {
+    try {
+      size = readImageSize(fs.readFileSync(path.join(DIST, src)));
+    } catch {
+      size = null;
+    }
+  }
+  const result = size?.width && size?.height ? size : FALLBACK_FLYER_SIZE;
+  flyerSizeCache.set(src, result);
+  return result;
 }
 
 /**
@@ -261,23 +291,33 @@ function renderEventContent(
     : escapeHtml(venueName);
   const time = eventTime(event);
   const isShareImage = image.startsWith('/share/');
-  const imageWidth = isShareImage ? 1200 : 800;
-  const imageHeight = isShareImage ? 630 : 1067;
+  const { width: imageWidth, height: imageHeight } = isShareImage
+    ? { width: 1200, height: 630 }
+    : flyerSize(image);
   const source = event.sourceUsername
     ? `@${event.sourceUsername}`
     : event.source === 'instagram'
       ? 'Instagram'
       : null;
 
-  const imageMarkup = renderResponsivePicture({
+  const picture = renderResponsivePicture({
     src: image,
     alt: `Imagem do evento ${event.title}`,
     sizes: EVENT_IMAGE_SIZES,
     width: imageWidth,
     height: imageHeight,
-    style: 'display:block;max-width:100%;height:auto;border-radius:16px;margin-bottom:24px',
+    style: isShareImage
+      ? 'display:block;max-width:100%;height:auto;border-radius:16px;margin-bottom:24px'
+      : 'position:relative;display:block;width:100%;height:100%;object-fit:contain',
+    pictureStyle: isShareImage ? 'display:block' : 'display:block;width:100%;height:100%',
     priority: true,
   });
+  // Flyer na mesma moldura 4:5 da SPA: imagem inteira e sobras preenchidas pela
+  // própria imagem desfocada (decorativa, fora da árvore de acessibilidade).
+  const backdrop = responsiveVariantPath(image, 320) || image;
+  const imageMarkup = isShareImage
+    ? picture
+    : `<div data-event-image-frame style="position:relative;width:100%;max-width:560px;aspect-ratio:${FLYER_FRAME_RATIO};overflow:hidden;border-radius:16px;margin-bottom:24px;background:linear-gradient(135deg,#e0f2fe,#f0f9ff)"><div aria-hidden="true" style="position:absolute;inset:-10%;background:url(&quot;${escapeHtml(backdrop)}&quot;) center/cover no-repeat;filter:blur(40px) brightness(.9) saturate(1.25)"></div>${picture}</div>`;
 
   const bullets = [
     `<p style="margin:0 0 8px"><strong>Quando:</strong> ${escapeHtml(formatDate(event.date))}${time ? `, às ${escapeHtml(time)}` : ''}</p>`,
@@ -675,8 +715,7 @@ function renderHomeContent(events, hero = null) {
             src: hero.thumbnail,
             alt: `Flyer — ${hero.title}`,
             sizes: HOME_HERO_SIZES,
-            width: 800,
-            height: 1067,
+            ...flyerSize(hero.thumbnail),
             style: 'display:block;width:100%;height:100%;object-fit:contain;border-radius:16px',
             pictureStyle: 'display:block;width:100%;height:100%',
             priority: true,

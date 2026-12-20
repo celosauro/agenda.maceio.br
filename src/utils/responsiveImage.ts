@@ -24,3 +24,9 @@ export function responsiveSrcSet(src?: string | null): string | null {
     (width) => `${src.replace(EXTENSION_RE, '')}-${width}.webp ${width}w`,
   ).join(', ');
 }
+
+/** Caminho da variante WebP de uma largura (mesma regra de `scripts/lib/images.mjs`). */
+export function responsiveVariantPath(src: string | null | undefined, width: number): string | null {
+  if (!isResponsiveImage(src)) return null;
+  return `${src.replace(EXTENSION_RE, '')}-${width}.webp`;
+}

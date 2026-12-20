@@ -136,6 +136,11 @@ test('SPA e scripts geram o mesmo srcset das imagens responsivas', async () => {
         scriptImages.responsiveSrcSet(src),
         `srcset diverge em ${src}`,
       );
+      assert.equal(
+        spaImages.responsiveVariantPath(src, 320),
+        scriptImages.responsiveVariantPath(src, 320),
+        `variante de 320 px diverge em ${src}`,
+      );
     }
   } finally {
     await server.close();
