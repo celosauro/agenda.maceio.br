@@ -1,1 +1,15 @@
-[]
+[
+  {
+    "id": "agenda-maceio-br-2026-12",
+    "sponsor": "agenda.maceio.br",
+    "eventIds": [
+      "ig-rexjazzbar-4053535153084373635-0"
+    ],
+    "start": "2026-12-21",
+    "end": "2026-12-24",
+    "placements": [
+      "destaque"
+    ],
+    "instagramMediaIds": []
+  }
+]
