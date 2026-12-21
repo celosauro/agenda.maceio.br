@@ -97,7 +97,7 @@ test('admin API: fluxo de eventos, simulação e gravação com diff mínimo', a
   const simulate = await fetch(`${server.baseUrl}/api/events/ev-1/simulate`, {
     method: 'POST',
     headers: { 'content-type': 'application/json' },
-    body: JSON.stringify(desiredEvent({ location: 'Local Simulado' })),
+    body: JSON.stringify({ event: desiredEvent({ location: 'Local Simulado' }) }),
   });
   assert.equal(simulate.status, 200);
   const simulateJson = await simulate.json();
@@ -150,30 +150,47 @@ test('admin API: campanhas, isolamento local e códigos de erro', async (t) => {
   assert.ok(taxonomy.categories.some((option) => option.value === 'DANCA'));
   assert.deepEqual(taxonomy.danceStyles.map((option) => option.value), ['FORRO', 'BACHATA']);
   assert.ok(taxonomy.danceFormats.some((option) => option.value === 'BAILE'));
+  assert.ok(taxonomy.placements.includes('destaque'));
 
   const stateResponse = await fetch(`${server.baseUrl}/api/campaigns`);
   assert.equal(stateResponse.status, 200);
   const state = await stateResponse.json();
   assert.deepEqual(state.campaigns, []);
-  assert.ok(state.placements.includes('destaque'));
 
-  const created = await fetch(`${server.baseUrl}/api/campaigns`, {
-    method: 'POST',
-    headers: { 'content-type': 'application/json' },
-    body: JSON.stringify({ version: state.version, campaign: campaign() }),
+  const put = (body) =>
+    fetch(`${server.baseUrl}/api/events/ev-1`, {
+      method: 'PUT',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify(body),
+    });
+
+  const created = await put({
+    version: state.version,
+    event: desiredEvent(),
+    campaign: { action: 'create', campaign: campaign() },
   });
   assert.equal(created.status, 200);
   const createdJson = await created.json();
-  assert.equal(createdJson.createdId, 'marca-2027-01');
+  assert.deepEqual(createdJson.changedFiles, ['src/data/sponsored-campaigns.json']);
   assert.deepEqual(fixture.readData('src/data/sponsored-campaigns.json'), [campaign()]);
 
-  const invalid = await fetch(`${server.baseUrl}/api/campaigns/marca-2027-01`, {
-    method: 'PUT',
-    headers: { 'content-type': 'application/json' },
-    body: JSON.stringify({ version: createdJson.version, campaign: campaign({ end: '2026-12-01' }) }),
+  const invalid = await put({
+    version: createdJson.version,
+    event: desiredEvent(),
+    campaign: { action: 'update', id: 'marca-2027-01', campaign: campaign({ end: '2026-12-01' }) },
   });
   assert.equal(invalid.status, 400);
-  assert.ok((await invalid.json()).errors.some((error) => error.includes('start depois de end')));
+  assert.deepEqual((await invalid.json()).fields.map((item) => item.field), ['campaign.end']);
+
+  // Criar e editar campanhas só existe pelo evento.
+  for (const [method, route] of [['POST', 'campaigns'], ['PUT', 'campaigns/marca-2027-01']]) {
+    const gone = await fetch(`${server.baseUrl}/api/${route}`, {
+      method,
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ version: createdJson.version, campaign: campaign() }),
+    });
+    assert.equal(gone.status, 404);
+  }
 
   // Escrita sem JSON (ex.: formulário de outro site) é recusada antes de tudo.
   const form = await fetch(`${server.baseUrl}/api/campaigns/marca-2027-01`, {
@@ -192,8 +209,8 @@ test('admin API: campanhas, isolamento local e códigos de erro', async (t) => {
   assert.equal(removed.status, 200);
   assert.deepEqual(fixture.readData('src/data/sponsored-campaigns.json'), []);
 
-  const badJson = await fetch(`${server.baseUrl}/api/campaigns`, {
-    method: 'POST',
+  const badJson = await fetch(`${server.baseUrl}/api/events/ev-1`, {
+    method: 'PUT',
     headers: { 'content-type': 'application/json' },
     body: '{',
   });
@@ -235,4 +252,29 @@ test('admin API: campanhas, isolamento local e códigos de erro', async (t) => {
     },
   });
   assert.equal(validOrigin.status, 200);
+});
+
+test('admin API: miniaturas saem só da pasta de imagens da coleta', async (t) => {
+  const fixture = createFixture();
+  const dir = path.join(fixture.root, 'public/images/instagram');
+  fs.mkdirSync(dir, { recursive: true });
+  fs.writeFileSync(path.join(dir, 'ev1.jpg'), 'jpeg');
+  fs.writeFileSync(path.join(dir, 'nota.txt'), 'texto');
+  fs.writeFileSync(path.join(fixture.root, 'segredo.jpg'), 'fora');
+  const server = await startApi(fixture.root);
+  t.after(async () => {
+    await server.close();
+    fixture.cleanup();
+  });
+  const { port } = new URL(server.baseUrl);
+  const get = (name, headers = {}) =>
+    rawRequest({ port, path: `/api/images/${name}`, headers });
+
+  const image = await get('ev1.jpg');
+  assert.equal(image.status, 200);
+  assert.equal(image.text, 'jpeg');
+  for (const name of ['nota.txt', 'nao-existe.jpg', '..%2F..%2F..%2Fsegredo.jpg', '%2e%2e']) {
+    assert.equal((await get(name)).status, 404, name);
+  }
+  assert.equal((await get('ev1.jpg', { host: 'evil.example' })).status, 403);
 });

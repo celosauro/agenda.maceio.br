@@ -31,6 +31,9 @@ export const ALLOWED_WRITE_FILES = new Set(Object.values(MUTABLE_FILES));
 // Arquivos lidos pelo buildEvents que o admin apenas consulta na simulação.
 const SIM_READ_ONLY_FILES = [EVENTS_FILE];
 
+/** Miniaturas da lista: imagens da coleta, somente leitura. */
+export const IMAGES_DIR = 'public/images/instagram';
+
 /** Arquivos que o admin só lê (nunca grava). */
 export const DANCE_STYLES_FILE = 'src/data/dance-styles.json';
 
@@ -221,21 +224,30 @@ export function writeJsonFiles(root, updates) {
     }
   }
 
-  for (const [relativePath, data] of Object.entries(updates)) {
-    const absolute = path.join(root, relativePath);
-    fs.mkdirSync(path.dirname(absolute), { recursive: true });
-    const temp = path.join(
-      path.dirname(absolute),
-      `.${path.basename(absolute)}.${process.pid}.${crypto.randomBytes(4).toString('hex')}.tmp`,
-    );
-    const previousText = fs.existsSync(absolute) ? fs.readFileSync(absolute, 'utf8') : null;
-    try {
+  // Prepara todos os temporários antes do primeiro rename: uma falha de escrita
+  // (disco cheio, permissão) não deixa evento e campanha gravados pela metade.
+  const staged = [];
+  let current = '';
+  try {
+    for (const [relativePath, data] of Object.entries(updates)) {
+      current = relativePath;
+      const absolute = path.join(root, relativePath);
+      fs.mkdirSync(path.dirname(absolute), { recursive: true });
+      const temp = path.join(
+        path.dirname(absolute),
+        `.${path.basename(absolute)}.${process.pid}.${crypto.randomBytes(4).toString('hex')}.tmp`,
+      );
+      const previousText = fs.existsSync(absolute) ? fs.readFileSync(absolute, 'utf8') : null;
+      staged.push({ relativePath, absolute, temp });
       fs.writeFileSync(temp, serializeLike(previousText, data), 'utf8');
-      fs.renameSync(temp, absolute);
-    } catch (error) {
-      if (fs.existsSync(temp)) fs.rmSync(temp, { force: true });
-      throw new ApiError(500, `Falha ao gravar ${relativePath}: ${error.message}`);
     }
+    for (const { relativePath, absolute, temp } of staged) {
+      current = relativePath;
+      fs.renameSync(temp, absolute);
+    }
+  } catch (error) {
+    for (const { temp } of staged) fs.rmSync(temp, { force: true });
+    throw new ApiError(500, `Falha ao gravar ${current}: ${error.message}`);
   }
 }
 

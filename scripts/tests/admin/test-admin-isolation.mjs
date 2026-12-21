@@ -24,7 +24,12 @@ const FORBIDDEN = [
   [/instagram-(api|auth|publish)|ga4-data|sponsor-(insights|report)|google-sheets/, 'integração externa'],
 ];
 
-const ALLOWED_LIB_IMPORTS = new Set(['events.mjs', 'local-events.mjs', 'sponsorship.mjs']);
+const ALLOWED_LIB_IMPORTS = new Set([
+  'events.mjs',
+  'highlights.mjs',
+  'local-events.mjs',
+  'sponsorship.mjs',
+]);
 
 function serverFiles() {
   return fs.readdirSync(SERVER).filter((file) => file.endsWith('.mjs'));

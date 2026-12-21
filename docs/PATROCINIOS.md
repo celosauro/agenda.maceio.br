@@ -105,9 +105,9 @@ e o nome da pasta do relatório. **Não mude o id depois de divulgar os links.**
 
 ### 2.2 Descobrir o id do evento
 
-> **Atalho:** `npm run admin` → **Campanhas** → **Nova campanha** faz os passos
-> 2.2 e 2.3 com busca de eventos e a mesma validação do `test:app`. Veja
-> `docs/ADMIN_LOCAL.md`. O roteiro manual abaixo continua valendo.
+> **Atalho:** `npm run admin` → abra o evento → aba **Patrocínio** → **Patrocinar
+> este evento** faz os passos 2.1 a 2.3 com a mesma validação do `test:app`, e avisa
+> se o evento não aparece no site. Veja `docs/ADMIN_LOCAL.md`. O roteiro manual abaixo continua valendo.
 
 O cadastro usa o `id` interno do evento, não o endereço da página. Busque por
 um trecho do título ou do endereço (`/evento/<slug>/`):
@@ -158,7 +158,9 @@ npm run test:app
 1. Abra uma PR com a mudança do JSON. A PR roda `npm run validate`.
 2. Faça o merge. O deploy publica o evento com o selo **Patrocinado**, dentro
    dos destaques.
-3. Confira no site: o selo aparece no card, no carrossel e na página do evento.
+3. Confira no site: o selo aparece no card e na página do evento. No carrossel, só
+   quando o evento cai de sexta a domingo do fim de semana em curso e está entre os 8
+   primeiros. Evento de segunda a quinta não entra no carrossel.
 
 > O selo é obrigatório por transparência publicitária. Não remova.
 

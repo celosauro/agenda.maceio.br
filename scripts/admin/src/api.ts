@@ -1,6 +1,5 @@
 import type {
-  Campaign,
-  CampaignMutationResponse,
+  CampaignChange,
   CampaignsStateResponse,
   DesiredEvent,
   EventFilter,
@@ -16,19 +15,17 @@ export class ApiClientError extends Error {
   status: number;
   fields: FieldError[];
   warnings: string[];
-  errors: string[];
 
   constructor(
     status: number,
     message: string,
-    details: { fields?: FieldError[]; warnings?: string[]; errors?: string[] } = {},
+    details: { fields?: FieldError[]; warnings?: string[] } = {},
   ) {
     super(message);
     this.name = 'ApiClientError';
     this.status = status;
     this.fields = Array.isArray(details.fields) ? details.fields : [];
     this.warnings = Array.isArray(details.warnings) ? details.warnings : [];
-    this.errors = Array.isArray(details.errors) ? details.errors : [];
   }
 }
 
@@ -69,7 +66,7 @@ async function request<T>(path: string, options: RequestOptions = {}): Promise<T
   if (!response.ok) {
     const details =
       payload && typeof payload === 'object'
-        ? (payload as { error?: string; fields?: FieldError[]; warnings?: string[]; errors?: string[] })
+        ? (payload as { error?: string; fields?: FieldError[]; warnings?: string[] })
         : {};
     throw new ApiClientError(
       response.status,
@@ -104,12 +101,13 @@ export function fetchEvent(id: string, signal?: AbortSignal): Promise<EventRespo
 
 export function simulateEvent(
   id: string,
-  desired: DesiredEvent,
+  event: DesiredEvent,
+  campaign: CampaignChange | null,
   signal?: AbortSignal,
 ): Promise<SimulateEventResponse> {
   return request<SimulateEventResponse>(`/api/events/${encodeURIComponent(id)}/simulate`, {
     method: 'POST',
-    body: desired,
+    body: { event, campaign },
     signal,
   });
 }
@@ -117,13 +115,12 @@ export function simulateEvent(
 export function saveEvent(
   id: string,
   version: string,
-  desired: DesiredEvent,
-  signal?: AbortSignal,
+  event: DesiredEvent,
+  campaign: CampaignChange | null,
 ): Promise<UpdateEventResponse> {
   return request<UpdateEventResponse>(`/api/events/${encodeURIComponent(id)}`, {
     method: 'PUT',
-    body: { version, event: desired },
-    signal,
+    body: { version, event, campaign },
   });
 }
 
@@ -131,26 +128,8 @@ export function fetchCampaigns(signal?: AbortSignal): Promise<CampaignsStateResp
   return request<CampaignsStateResponse>('/api/campaigns', { signal });
 }
 
-export function createCampaign(version: string, campaign: Campaign): Promise<CampaignMutationResponse> {
-  return request<CampaignMutationResponse>('/api/campaigns', {
-    method: 'POST',
-    body: { version, campaign },
-  });
-}
-
-export function updateCampaign(
-  id: string,
-  version: string,
-  campaign: Campaign,
-): Promise<CampaignMutationResponse> {
-  return request<CampaignMutationResponse>(`/api/campaigns/${encodeURIComponent(id)}`, {
-    method: 'PUT',
-    body: { version, campaign },
-  });
-}
-
-export function deleteCampaign(id: string, version: string): Promise<CampaignMutationResponse> {
-  return request<CampaignMutationResponse>(`/api/campaigns/${encodeURIComponent(id)}`, {
+export function deleteCampaign(id: string, version: string): Promise<CampaignsStateResponse> {
+  return request<CampaignsStateResponse>(`/api/campaigns/${encodeURIComponent(id)}`, {
     method: 'DELETE',
     body: { version },
   });

@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react';
 
 import type { CampaignStatus, EventSummary } from '../types';
-import { CAMPAIGN_STATUS_LABELS } from '../utils';
+import { CAMPAIGN_STATUS_LABELS, REVIEW_LABELS } from '../utils';
 
 type Tone = 'green' | 'rose' | 'amber' | 'sky' | 'violet' | 'slate';
 
@@ -14,7 +14,7 @@ const TONES: Record<Tone, string> = {
   slate: 'border-slate-200 bg-slate-100 text-slate-800',
 };
 
-function Badge({ tone = 'slate', children }: { tone?: Tone; children: ReactNode }) {
+export function Badge({ tone = 'slate', children }: { tone?: Tone; children: ReactNode }) {
   return (
     <span
       className={`inline-flex items-center rounded-full border px-2 py-0.5 text-xs font-medium ${TONES[tone]}`}
@@ -30,57 +30,42 @@ const CAMPAIGN_STATUS_TONES: Record<CampaignStatus, Tone> = {
   ended: 'slate',
 };
 
-export function EventStatusBadges({
-  event,
-}: {
-  event: Pick<EventSummary, 'status' | 'hasCorrections' | 'sponsorship'>;
-}) {
+const MAX_BADGES = 2;
+
+/** No máximo dois selos por linha, do que mais importa para o que menos importa. */
+export function EventBadges({ event }: { event: EventSummary }) {
   const { status } = event;
+  const badges: Array<[string, Tone]> = [];
+  if (status.hidden) badges.push(['Oculto', 'rose']);
+  else if (status.outsideMaceio) badges.push(['Fora de Maceió', 'amber']);
+  else if (status.deduped) badges.push(['Duplicado', 'amber']);
+  else if (!status.upcoming) badges.push(['Passado', 'slate']);
+  if (event.inCampaign) badges.push(['Patrocinado', 'violet']);
+  else if (status.appears && status.featured) badges.push(['Destaque', 'amber']);
+  if (event.hasCorrections && !status.hidden) badges.push(['Corrigido', 'sky']);
+  if (badges.length === 0) return null;
+
   return (
-    <ul className="flex flex-wrap gap-1.5" aria-label="Situação do evento">
-      {status.appears ? (
-        <li>
-          <Badge tone={status.upcoming ? 'green' : 'slate'}>
-            {status.upcoming ? 'Na agenda' : 'Passado'}
-          </Badge>
-        </li>
-      ) : null}
-      {status.hidden ? (
-        <li>
-          <Badge tone="rose">Oculto</Badge>
-        </li>
-      ) : null}
-      {status.outsideMaceio ? (
-        <li>
-          <Badge tone="amber">Fora de Maceió</Badge>
-        </li>
-      ) : null}
-      {status.deduped ? (
-        <li>
-          <Badge tone="amber">Duplicado</Badge>
-        </li>
-      ) : null}
-      {!status.appears && !status.hidden && !status.outsideMaceio && !status.deduped ? (
-        <li>
-          <Badge>Fora da agenda</Badge>
-        </li>
-      ) : null}
-      {event.hasCorrections ? (
-        <li>
-          <Badge tone="sky">Corrigido</Badge>
-        </li>
-      ) : null}
-      {status.appears && status.featured && !event.sponsorship ? (
-        <li>
-          <Badge tone="amber">Destaque</Badge>
-        </li>
-      ) : null}
-      {event.sponsorship ? (
-        <li>
-          <Badge tone="violet">Patrocinado · {event.sponsorship.sponsor}</Badge>
-        </li>
-      ) : null}
-    </ul>
+    <span className="mt-1 flex flex-wrap gap-1">
+      {badges.slice(0, MAX_BADGES).map(([label, tone]) => (
+        <Badge key={label} tone={tone}>
+          {label}
+        </Badge>
+      ))}
+    </span>
+  );
+}
+
+/** Na fila, o motivo importa mais que a situação do evento. */
+export function ReviewBadges({ event }: { event: EventSummary }) {
+  return (
+    <span className="mt-1 flex flex-wrap gap-1">
+      {event.review.map((reason) => (
+        <Badge key={reason} tone="amber">
+          {REVIEW_LABELS[reason]}
+        </Badge>
+      ))}
+    </span>
   );
 }
 

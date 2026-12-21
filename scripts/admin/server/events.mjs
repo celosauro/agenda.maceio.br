@@ -7,6 +7,12 @@ import {
   todayISO,
 } from '../../lib/events.mjs';
 import { isOutsideMaceio } from '../../lib/local-events.mjs';
+import {
+  PLACEMENTS,
+  applyCampaignChange,
+  campaignStatus,
+  newCampaignErrors,
+} from './campaign-rules.mjs';
 import { ApiError } from './http-error.mjs';
 import {
   DANCE_STYLES_FILE,
@@ -21,6 +27,8 @@ import {
   withTempRepo,
   writeJsonFiles,
 } from './repo.mjs';
+import { reviewReasons } from './review.mjs';
+import { eventVisibility, highlightsContext } from './visibility.mjs';
 
 export const CATEGORY_OPTIONS = Object.entries(CATEGORY_LABELS).map(([value, label]) => ({
   value,
@@ -55,6 +63,7 @@ export function getTaxonomy(root) {
     categories: CATEGORY_OPTIONS,
     danceStyles: readDanceStyleOptions(root),
     danceFormats: DANCE_FORMAT_OPTIONS,
+    placements: PLACEMENTS,
   };
 }
 
@@ -112,24 +121,65 @@ function setCuration(map, raw, liveIds, value) {
   if (value !== undefined) map[raw.id] = value;
 }
 
-/** Status de campanha em `today` (YYYY-MM-DD). */
-export function campaignStatus(campaign, today) {
-  if (String(campaign.end ?? '') < today) return 'ended';
-  if (String(campaign.start ?? '') > today) return 'scheduled';
-  return 'active';
+/** Campanhas que listam o evento, pelo id atual ou por um absorvido. */
+function campaignsForEvent(campaigns, raw, liveIds) {
+  const ids = new Set(curationIds(raw, liveIds));
+  return campaigns.filter((campaign) => (campaign?.eventIds ?? []).some((id) => ids.has(id)));
 }
 
-function campaignsForEvent(campaigns, raw, liveIds, today) {
-  const ids = new Set(curationIds(raw, liveIds));
-  return campaigns
-    .filter((campaign) => (campaign?.eventIds ?? []).some((id) => ids.has(id)))
-    .map((campaign) => ({
-      id: campaign.id,
-      sponsor: campaign.sponsor,
-      start: campaign.start,
-      end: campaign.end,
-      status: campaignStatus(campaign, today),
-    }));
+/** Campanha com status e os dados de cada evento listado, para a interface. */
+export function describeCampaign(campaign, view, today) {
+  return {
+    ...campaign,
+    status: campaignStatus(campaign, today),
+    events: (campaign.eventIds ?? []).map((eventId) => {
+      const summary = view.summaryById.get(eventId);
+      return {
+        id: eventId,
+        // Id com que o evento abre no painel: difere se `id` foi absorvido.
+        openId: summary?.id ?? null,
+        exists: view.knownIds.has(eventId),
+        title: summary?.title ?? null,
+        datePart: summary?.datePart ?? null,
+        time: summary?.time ?? null,
+        upcoming: summary?.status.upcoming ?? false,
+      };
+    }),
+  };
+}
+
+const POST_DATE_RE = /\/(\d{4}-\d{2}-\d{2})-[^/]*$/;
+/** Mesmo limite de `resolveYear` em scripts/lib/caption-parser.js. */
+const MAX_DAYS_BEFORE_POST = 30;
+
+function daysBetween(a, b) {
+  return Math.round((Date.parse(`${b}T00:00:00Z`) - Date.parse(`${a}T00:00:00Z`)) / 86_400_000);
+}
+
+/**
+ * Data do post, tirada do nome da imagem (`imageFilename`, na coleta, grava
+ * `AAAA-MM-DD-<perfil>-<mídia>`). O JSON da coleta não guarda o timestamp.
+ */
+function postDateOf(raw) {
+  const date = POST_DATE_RE.exec(String(raw.thumbnail ?? ''))?.[1];
+  return date && isValidDate(date) ? date : null;
+}
+
+/**
+ * Uma data mais de 30 dias anterior ao post quase sempre é ano errado da
+ * coleta. Devolve o mesmo dia e mês no ano que `resolveYear` escolheria.
+ */
+export function suggestDate(date, postDate) {
+  if (!postDate || !isValidDate(date)) return null;
+  if (daysBetween(date, postDate) <= MAX_DAYS_BEFORE_POST) return null;
+  const postYear = Number(postDate.slice(0, 4));
+  for (const year of [postYear, postYear + 1]) {
+    const candidate = `${year}${date.slice(4)}`;
+    if (isValidDate(candidate) && daysBetween(candidate, postDate) <= MAX_DAYS_BEFORE_POST) {
+      return candidate;
+    }
+  }
+  return null;
 }
 
 /** Data/hora efetivas de um evento bruto com um objeto de override. */
@@ -159,8 +209,18 @@ function sameDance(a, b) {
   );
 }
 
+/**
+ * `isUpcomingDate` sem a conta de fuso para os antigos: a madrugada só estende
+ * o evento por um dia, então 2 dias atrás já passou. São a maioria da base.
+ */
+function isStillUpcoming(event, today, now) {
+  const date = String(event.date ?? '').slice(0, 10);
+  if (isValidDate(date) && daysBetween(date, today) >= 2) return false;
+  return isUpcomingDate(event, today, now);
+}
+
 function analyzeRecord(raw, data, context) {
-  const { effectiveMap, liveIds, now, today } = context;
+  const { effectiveMap, highlights, liveIds, now, today } = context;
   const pick = (map) => {
     const key = curationKey(map, raw, liveIds);
     return key === undefined ? undefined : map[key];
@@ -186,13 +246,15 @@ function analyzeRecord(raw, data, context) {
   const hidden = data.hidden.includes(raw.id);
   const featuredSet = new Set(data.featured);
   const manualFeatured = curationIds(raw, liveIds).some((id) => featuredSet.has(id));
-  const campaigns = campaignsForEvent(data.campaigns, raw, liveIds, today);
+  const campaigns = campaignsForEvent(data.campaigns, raw, liveIds);
   const outsideMaceio = isOutsideMaceio(base);
   const appears = Boolean(effectiveEvent);
   const deduped = !hidden && !outsideMaceio && !appears;
-  const upcoming = effectiveEvent
-    ? isUpcomingDate(effectiveEvent, today, now)
-    : isUpcomingDate({ date: derived.normalized, category: effectiveCategory }, today, now);
+  const upcoming = isStillUpcoming(
+    effectiveEvent ?? { date: derived.normalized, category: effectiveCategory },
+    today,
+    now,
+  );
 
   const dance = danceOverride
     ? { styles: danceOverride.styles ?? [], format: danceOverride.format ?? null }
@@ -250,8 +312,12 @@ function analyzeRecord(raw, data, context) {
       reason: hidden ? 'hidden' : outsideMaceio ? 'outside' : deduped ? 'duplicate' : 'active',
     },
     hasCorrections,
+    inCampaign: campaigns.length > 0,
     sponsorship: effectiveEvent?.sponsorship ?? null,
+    visibility: eventVisibility(effectiveEvent, { upcoming, today, now, highlights }),
   };
+  const suggestedDate = suggestDate(derived.datePart, postDateOf(raw));
+  summary.review = reviewReasons({ ...summary, suggestedDate });
 
   const rawDatePart = String(raw.date ?? '').slice(0, 10);
   const rawTime = raw.time ?? String(raw.date ?? '').match(/T(\d{2}:\d{2})/)?.[1] ?? null;
@@ -295,6 +361,8 @@ function analyzeRecord(raw, data, context) {
       current,
       flags,
       campaigns,
+      ownIds: curationIds(raw, liveIds),
+      suggestedDate,
     },
   };
 }
@@ -309,8 +377,16 @@ export function buildView(root, data, now = new Date()) {
   const effectiveEvents = buildEvents(root);
   const effectiveMap = new Map(effectiveEvents.map((event) => [event.id, event]));
   const liveIds = new Set(rawEvents.map((event) => event?.id));
-  const context = { effectiveMap, liveIds, now, today: todayISO(now) };
+  const context = {
+    effectiveMap,
+    highlights: highlightsContext(effectiveEvents, now),
+    liveIds,
+    now,
+    today: todayISO(now),
+  };
 
+  // Uma campanha pode citar um id absorvido pelo dedupe: ele vale como o atual.
+  const knownIds = new Set(rawEvents.flatMap((event) => [event?.id, ...(event?.mergedIds ?? [])]));
   const records = [];
   const recordById = new Map();
   for (const raw of rawEvents) {
@@ -320,12 +396,26 @@ export function buildView(root, data, now = new Date()) {
     if (!recordById.has(raw.id)) recordById.set(raw.id, record);
   }
 
-  return { records, recordById, effectiveEvents, effectiveMap, liveIds };
+  const summaryById = new Map([...recordById].map(([id, record]) => [id, record.summary]));
+  for (const { raw, summary } of records) {
+    for (const merged of raw.mergedIds ?? []) {
+      if (!summaryById.has(merged)) summaryById.set(merged, summary);
+    }
+  }
+
+  const view = { records, recordById, summaryById, knownIds };
+  for (const { detail } of records) {
+    detail.campaigns = detail.campaigns.map((campaign) =>
+      describeCampaign(campaign, view, context.today),
+    );
+  }
+  return view;
 }
 
 const FILTERS = [
   'all',
   'upcoming',
+  'review',
   'corrected',
   'hidden',
   'outside',
@@ -347,13 +437,14 @@ export function listEvents(root, options = {}) {
   for (const { summary } of view.records) {
     if (summary.status.appears) counts.eligible += 1;
     if (summary.status.appears && summary.status.upcoming) counts.upcoming += 1;
+    if (summary.review.length > 0) counts.review += 1;
     if (summary.hasCorrections) counts.corrected += 1;
     if (summary.status.hidden) counts.hidden += 1;
     if (summary.status.outsideMaceio) counts.outside += 1;
     if (summary.status.deduped) counts.duplicate += 1;
     if (!summary.status.upcoming) counts.past += 1;
     if (summary.status.appears && summary.status.featured) counts.featured += 1;
-    if (summary.sponsorship) counts.sponsored += 1;
+    if (summary.inCampaign) counts.sponsored += 1;
   }
 
   const query = fold(q).trim();
@@ -377,6 +468,8 @@ export function listEvents(root, options = {}) {
     switch (filter) {
       case 'upcoming':
         return summary.status.appears && summary.status.upcoming;
+      case 'review':
+        return summary.review.length > 0;
       case 'corrected':
         return summary.hasCorrections;
       case 'hidden':
@@ -392,7 +485,9 @@ export function listEvents(root, options = {}) {
       case 'featured':
         return summary.status.appears && summary.status.featured;
       case 'sponsored':
-        return Boolean(summary.sponsorship);
+        // Inclui evento de campanha que está oculto ou duplicado: sem o selo no
+        // site, a lista é o único caminho até ele.
+        return summary.inCampaign;
       default:
         return true;
     }
@@ -400,7 +495,7 @@ export function listEvents(root, options = {}) {
 
   const filtered = view.records.filter(matches).map((record) => record.summary);
 
-  const ascending = ['upcoming', 'eligible', 'featured', 'sponsored'].includes(filter);
+  const ascending = ['upcoming', 'review', 'eligible', 'featured', 'sponsored'].includes(filter);
   filtered.sort((a, b) => {
     const dateA = `${a.datePart}T${a.time ?? '00:00'}`;
     const dateB = `${b.datePart}T${b.time ?? '00:00'}`;
@@ -424,6 +519,7 @@ export function listEvents(root, options = {}) {
     totalPages,
     counts,
     categories: CATEGORY_OPTIONS,
+    today: todayISO(now),
     version,
   };
 }
@@ -433,7 +529,12 @@ export function getEvent(root, id, { now = new Date() } = {}) {
   const view = buildView(root, data, now);
   const record = view.recordById.get(id);
   if (!record) throw new ApiError(404, `Evento não encontrado: ${id}`);
-  return { event: record.detail, version };
+  return {
+    event: record.detail,
+    notices: eventNotices(record.detail),
+    today: todayISO(now),
+    version,
+  };
 }
 
 function validateDance(value, root, add) {
@@ -668,44 +769,96 @@ function updatesFromCandidate(before, candidate) {
   return updates;
 }
 
+function runningCampaigns(detail) {
+  return detail.campaigns.filter((campaign) => campaign.status !== 'ended');
+}
+
 /**
  * Avisos que bloqueiam a gravação: um evento de campanha ainda não encerrada
  * não pode sair da agenda (ocultado, fora de Maceió ou absorvido pelo dedupe).
+ * Olha as campanhas de `after`, para que retirar e ocultar caibam num só Salvar.
  */
 function sponsorshipWarnings(before, after) {
   if (!before || !after) return [];
-  const running = before.campaigns.filter((campaign) => campaign.status !== 'ended');
+  const running = runningCampaigns(after);
   if (running.length === 0 || !before.status.appears || after.status.appears) return [];
   const why = after.status.hidden
     ? 'ficaria oculto'
     : after.status.outsideMaceio
       ? 'seria descartado como fora de Maceió'
-      : 'seria absorvido pelo dedupe';
+      : 'seria tratado como duplicado de outro evento';
   return running.map(
     (campaign) =>
-      `O evento está na campanha “${campaign.id}” (${campaign.sponsor}, até ${campaign.end}) e ${why}. Remova-o da campanha antes (página Campanhas).`,
+      `O evento está na campanha “${campaign.id}” (${campaign.sponsor}, até ${campaign.end}) e ${why}. Retire-o da campanha na aba Patrocínio; dá para salvar as duas mudanças juntas.`,
   );
 }
 
-function prepareEventPatch(root, id, desired, now) {
+const NOT_VISIBLE_REASONS = {
+  hidden: 'está oculto',
+  outside: 'foi classificado como fora de Maceió',
+  duplicate: 'é duplicado de outro evento',
+};
+
+/** Avisos que não bloqueiam: patrocinar evento encerrado pode ser retroativo. */
+function eventNotices(detail) {
+  const notices = [];
+  const { appears, upcoming, reason } = detail.status;
+  if (runningCampaigns(detail).length > 0 && !(appears && upcoming)) {
+    const past = appears;
+    notices.push({
+      code: past ? 'sponsored-past' : 'sponsored-not-listed',
+      message: past
+        ? 'Este evento não aparece no site porque a data já passou.'
+        : `Este evento não aparece no site porque ${NOT_VISIBLE_REASONS[reason]}.`,
+    });
+  }
+  if (detail.suggestedDate) {
+    notices.push({
+      code: 'suspicious-year',
+      message: 'A data é bem anterior ao post do Instagram. O ano pode ter vindo errado da coleta.',
+    });
+  }
+  return notices;
+}
+
+/**
+ * Aplica evento e campanha ao mesmo candidato. `change` ausente deixa as
+ * campanhas como estão. Os erros dos dois lados voltam juntos, em `fields`.
+ */
+function prepareEventPatch(root, id, desired, change, now) {
   const { data, version } = readMutableData(root);
-  const rawEvents = readJsonFile(root, EVENTS_FILE, []);
-  const raw = Array.isArray(rawEvents) ? rawEvents.find((event) => event?.id === id) : null;
-  if (!raw) throw new ApiError(404, `Evento não encontrado: ${id}`);
-  const liveIds = new Set(rawEvents.map((event) => event?.id));
+  const view = buildView(root, data, now);
+  const record = view.recordById.get(id);
+  if (!record) throw new ApiError(404, `Evento não encontrado: ${id}`);
+  const { raw, detail: before } = record;
+  const liveIds = new Set(view.recordById.keys());
 
   const validation = validateDesiredEvent(root, raw, desired);
-  if (validation.fields.length > 0) {
-    return { ok: false, fields: validation.fields, version };
-  }
+  const fields = [...validation.fields];
 
-  const before = buildView(root, data, now).recordById.get(id)?.detail ?? null;
+  let campaigns = data.campaigns;
+  if (change !== undefined && change !== null) {
+    const applied = applyCampaignChange(data.campaigns, change, curationIds(raw, liveIds));
+    if (applied.error) {
+      fields.push({ field: 'campaign', message: applied.error });
+    } else {
+      campaigns = applied.campaigns;
+      fields.push(
+        ...newCampaignErrors(data.campaigns, campaigns, applied.targetId, {
+          liveIds: view.knownIds,
+          today: todayISO(now),
+        }),
+      );
+    }
+  }
+  if (fields.length > 0) return { ok: false, fields, version };
+
   const candidate = applyEventPatch(cloneData(data), raw, validation.cleaned, liveIds);
-  const changed = changedFiles(data, candidate);
+  candidate.campaigns = campaigns;
 
   const detail = withTempRepo(root, candidate, (tempRoot) => {
-    const view = buildView(tempRoot, candidate, now);
-    return view.recordById.get(id)?.detail ?? null;
+    const after = buildView(tempRoot, candidate, now);
+    return after.recordById.get(id).detail;
   });
 
   return {
@@ -713,34 +866,45 @@ function prepareEventPatch(root, id, desired, now) {
     version,
     data,
     candidate,
-    changedFiles: changed,
+    changedFiles: changedFiles(data, candidate),
     warnings: sponsorshipWarnings(before, detail),
+    notices: eventNotices(detail),
     detail,
   };
 }
 
-export function simulateEventPatch(root, id, desired, { now = new Date() } = {}) {
-  const prepared = prepareEventPatch(root, id, desired, now);
+export function simulateEventPatch(root, id, desired, { campaign, now = new Date() } = {}) {
+  const prepared = prepareEventPatch(root, id, desired, campaign, now);
   if (!prepared.ok) {
-    return { valid: false, errors: prepared.fields, warnings: [], changedFiles: [], event: null };
+    // Só a campanha incompleta: a prévia ainda mostra o evento com as correções.
+    const eventOnly = prepareEventPatch(root, id, desired, null, now);
+    return {
+      valid: false,
+      errors: prepared.fields,
+      warnings: [],
+      notices: eventOnly.notices ?? [],
+      changedFiles: [],
+      event: eventOnly.detail ?? null,
+    };
   }
   return {
     valid: prepared.warnings.length === 0,
     errors: [],
     warnings: prepared.warnings,
+    notices: prepared.notices,
     changedFiles: prepared.changedFiles,
     event: prepared.detail,
   };
 }
 
-export function updateEvent(root, id, desired, { version, now = new Date() } = {}) {
+export function updateEvent(root, id, desired, { campaign, version, now = new Date() } = {}) {
   assertVersion(root, version);
-  const prepared = prepareEventPatch(root, id, desired, now);
+  const prepared = prepareEventPatch(root, id, desired, campaign, now);
   if (!prepared.ok) {
-    throw new ApiError(400, 'Correções inválidas.', { fields: prepared.fields });
+    throw new ApiError(400, 'Há campos inválidos. Nada foi gravado.', { fields: prepared.fields });
   }
   if (prepared.warnings.length > 0) {
-    throw new ApiError(400, 'A alteração tiraria da agenda um evento patrocinado e não foi gravada.', {
+    throw new ApiError(400, 'A alteração tiraria do site um evento patrocinado. Nada foi gravado.', {
       warnings: prepared.warnings,
     });
   }
@@ -749,9 +913,8 @@ export function updateEvent(root, id, desired, { version, now = new Date() } = {
     writeJsonFiles(root, updatesFromCandidate(prepared.data, prepared.candidate));
   }
 
-  const fresh = getEvent(root, id, { now });
   return {
-    event: fresh.event,
+    ...getEvent(root, id, { now }),
     changedFiles: prepared.changedFiles,
     warnings: [],
     version: currentVersion(root),

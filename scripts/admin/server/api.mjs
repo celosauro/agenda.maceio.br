@@ -1,7 +1,10 @@
-import { ApiError } from './http-error.mjs';
-import { createCampaign, deleteCampaign, getCampaignsState, updateCampaign } from './campaigns.mjs';
+import fs from 'node:fs';
+import path from 'node:path';
+
+import { deleteCampaign, getCampaignsState } from './campaigns.mjs';
 import { getEvent, getTaxonomy, listEvents, simulateEventPatch, updateEvent } from './events.mjs';
-import { REPO_ROOT } from './repo.mjs';
+import { ApiError } from './http-error.mjs';
+import { IMAGES_DIR, REPO_ROOT } from './repo.mjs';
 
 const MAX_BODY_BYTES = 1024 * 1024;
 const LOOPBACK_HOST_RE = /^(127\.0\.0\.1|localhost)(:\d+)?$/i;
@@ -11,6 +14,23 @@ function sendJson(res, status, payload) {
   res.statusCode = status;
   res.setHeader('Content-Type', 'application/json; charset=utf-8');
   res.setHeader('Cache-Control', 'no-store');
+  res.setHeader('X-Content-Type-Options', 'nosniff');
+  res.end(body);
+}
+
+const IMAGE_TYPES = { '.jpg': 'image/jpeg', '.png': 'image/png', '.webp': 'image/webp' };
+const IMAGE_NAME_RE = /^[\w-]+\.(jpg|png|webp)$/;
+
+/** Miniatura da coleta. O nome não aceita barra nem `..`: não sai da pasta. */
+function sendImage(res, root, name) {
+  const file = path.join(root, IMAGES_DIR, name);
+  if (!IMAGE_NAME_RE.test(name) || !fs.existsSync(file)) {
+    throw new ApiError(404, 'Imagem não encontrada.');
+  }
+  const body = fs.readFileSync(file);
+  res.statusCode = 200;
+  res.setHeader('Content-Type', IMAGE_TYPES[path.extname(name)]);
+  res.setHeader('Cache-Control', 'private, max-age=3600');
   res.setHeader('X-Content-Type-Options', 'nosniff');
   res.end(body);
 }
@@ -90,7 +110,7 @@ function requireObject(value, label) {
 export function createAdminApi({ root = REPO_ROOT, now = () => new Date() } = {}) {
   const nowFn = typeof now === 'function' ? now : () => now;
 
-  async function route(req) {
+  async function route(req, res) {
     const url = new URL(req.url ?? '/', 'http://127.0.0.1');
     const pathname = url.pathname.replace(/\/+$/, '') || '/';
     if (pathname !== '/api' && !pathname.startsWith('/api/')) return null;
@@ -114,6 +134,11 @@ export function createAdminApi({ root = REPO_ROOT, now = () => new Date() } = {}
       return getTaxonomy(root);
     }
 
+    if (resource === 'images' && method === 'GET' && segments.length === 2) {
+      sendImage(res, root, id);
+      return undefined;
+    }
+
     if (resource === 'events') {
       if (!id && method === 'GET') {
         return listEvents(root, {
@@ -128,12 +153,16 @@ export function createAdminApi({ root = REPO_ROOT, now = () => new Date() } = {}
         return getEvent(root, id, { now: nowFn() });
       }
       if (id && action === 'simulate' && method === 'POST') {
-        const desired = await readJsonBody(req);
-        return simulateEventPatch(root, id, desired, { now: nowFn() });
+        const body = await readJsonBody(req);
+        return simulateEventPatch(root, id, requireObject(body.event, 'event'), {
+          campaign: body.campaign,
+          now: nowFn(),
+        });
       }
       if (id && !action && method === 'PUT') {
         const body = await readJsonBody(req);
         return updateEvent(root, id, requireObject(body.event, 'event'), {
+          campaign: body.campaign,
           version: body.version,
           now: nowFn(),
         });
@@ -142,20 +171,6 @@ export function createAdminApi({ root = REPO_ROOT, now = () => new Date() } = {}
 
     if (resource === 'campaigns' && !action) {
       if (!id && method === 'GET') return getCampaignsState(root, { now: nowFn() });
-      if (!id && method === 'POST') {
-        const body = await readJsonBody(req);
-        return createCampaign(root, requireObject(body.campaign, 'campaign'), {
-          version: body.version,
-          now: nowFn(),
-        });
-      }
-      if (id && method === 'PUT') {
-        const body = await readJsonBody(req);
-        return updateCampaign(root, id, requireObject(body.campaign, 'campaign'), {
-          version: body.version,
-          now: nowFn(),
-        });
-      }
       if (id && method === 'DELETE') {
         const body = await readJsonBody(req);
         return deleteCampaign(root, id, { version: body.version, now: nowFn() });
@@ -173,8 +188,8 @@ export function createAdminApi({ root = REPO_ROOT, now = () => new Date() } = {}
     }
 
     try {
-      const result = await route(req);
-      sendJson(res, 200, result);
+      const result = await route(req, res);
+      if (result !== undefined) sendJson(res, 200, result);
     } catch (error) {
       if (error instanceof ApiError) {
         sendJson(res, error.status, { error: error.message, ...error.details });

@@ -14,6 +14,16 @@
     outline-offset: 2px;
   }
 
+  /* O inline-flex tira a seta nativa; o texto vazio a esconde do leitor de tela. */
+  summary::before {
+    content: '▸' / '';
+    @apply mr-1.5 text-slate-500;
+  }
+
+  details[open] > summary::before {
+    content: '▾' / '';
+  }
+
   code {
     @apply rounded bg-slate-100 px-1 py-0.5 font-mono text-[0.85em] text-slate-800;
   }

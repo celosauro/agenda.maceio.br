@@ -103,7 +103,7 @@ export function Dialog({ title, description, onClose, children, size = 'md' }: D
         aria-describedby={description ? descriptionId : undefined}
         tabIndex={-1}
         className={`flex max-h-[92dvh] w-full flex-col overflow-hidden rounded-t-2xl bg-white shadow-xl outline-none sm:rounded-2xl ${
-          size === 'lg' ? 'sm:max-w-2xl' : 'sm:max-w-lg'
+          size === 'lg' ? 'sm:max-w-4xl' : 'sm:max-w-lg'
         }`}
       >
         <div className="flex items-start justify-between gap-4 border-b border-slate-200 px-5 py-4">
