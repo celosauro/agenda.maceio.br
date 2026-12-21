@@ -6,6 +6,7 @@ Os scripts são separados por domínio e cada domínio é um workspace npm com a
 - `scripts/publish/` — publicação no Instagram e geração dos carrosséis `today`/`weekend` (`sharp`, `satori`, `react`, `qrcode`).
 - `scripts/build/` — build estático, imagens, cards de compartilhamento e verificações de SEO/share.
 - `scripts/marketing/` — divulgação (QR/PDF), setup da Meta e validações visuais (`playwright`, `sharp`, `satori`).
+- `scripts/admin/` — painel administrativo **local** (`npm run admin`, 127.0.0.1:4317) que grava os JSONs de curadoria e de campanhas. Nenhum workflow o sobe (o `validate.yml` só roda typecheck e testes); o servidor só usa `fs`. Ver `docs/ADMIN_LOCAL.md`.
 - `scripts/lib/` — funções compartilhadas entre domínios.
 - `scripts/tests/<domínio>/test-*.mjs` — testes unitários organizados por domínio em `scripts/test-suites.json`.
 

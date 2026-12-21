@@ -105,6 +105,10 @@ e o nome da pasta do relatório. **Não mude o id depois de divulgar os links.**
 
 ### 2.2 Descobrir o id do evento
 
+> **Atalho:** `npm run admin` → **Campanhas** → **Nova campanha** faz os passos
+> 2.2 e 2.3 com busca de eventos e a mesma validação do `test:app`. Veja
+> `docs/ADMIN_LOCAL.md`. O roteiro manual abaixo continua valendo.
+
 O cadastro usa o `id` interno do evento, não o endereço da página. Busque por
 um trecho do título ou do endereço (`/evento/<slug>/`):
 

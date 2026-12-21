@@ -28,6 +28,7 @@ Agenda cultural de Maceió. SPA React 19 + TypeScript + Vite (Tailwind 4) que ta
 | Patrocínios (campanhas, UTM, relatório) | `docs/PATROCINIOS.md`, `docs/ANALYTICS_SETUP.md` |
 | Taxonomia | `src/data/taxonomy.json`, `docs/PLANO_TAXONOMIA_EVENTOS.md` |
 | SEO | `docs/SEO_PLAYBOOK.md`, `docs/SEO_VALIDATION.md` |
+| Painel administrativo local | `docs/ADMIN_LOCAL.md` |
 | Estrutura e scripts | `README.md`, `package.json`, `scripts/test-suites.json` |
 
 ## Convenções
