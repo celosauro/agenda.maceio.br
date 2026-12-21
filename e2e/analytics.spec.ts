@@ -365,6 +365,10 @@ test('evento sem patrocínio: sem selo nem view_promotion; saída usa promotion_
   page,
 }) => {
   await mockGtag(page);
+  // Independe das campanhas reais cadastradas.
+  await page.route('**/src/data/sponsored-campaigns.json*', (route) =>
+    route.fulfill({ status: 200, contentType: 'application/javascript', body: 'export default []' }),
+  );
   await seedConsent(page, { analytics: true, advertising: false });
   await page.goto('/');
   await page.waitForTimeout(500);

@@ -180,7 +180,12 @@ test('admin eventos: ocultar grava hidden-event-ids e bloqueia evento de campanh
   t.after(() => fixture.cleanup());
 
   const detail = getEvent(fixture.root, 'ev-1', { now: FIXED_NOW }).event;
-  assert.deepEqual(detail.sponsorship, { campaignId: 'marca-2027-01', sponsor: 'Marca Local' });
+  assert.deepEqual(detail.sponsorship, {
+    campaignId: 'marca-2027-01',
+    sponsor: 'Marca Local',
+    start: '2027-01-01',
+    end: '2027-01-31',
+  });
   assert.equal(detail.campaigns[0].status, 'active');
 
   assert.throws(

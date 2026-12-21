@@ -5,7 +5,13 @@ import test from 'node:test';
 import { fileURLToPath } from 'node:url';
 
 import { buildEvents, todayISO } from '../../lib/events.mjs';
-import { isCampaignActive, readCampaigns, validateCampaigns } from '../../lib/sponsorship.mjs';
+import { sponsoredFirst } from '../../../src/utils/sponsoredFirst.ts';
+import {
+  isCampaignActive,
+  readCampaigns,
+  sponsoredFirst as sponsoredFirstStatic,
+  validateCampaigns,
+} from '../../lib/sponsorship.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..', '..');
 
@@ -70,9 +76,29 @@ test('buildEvents marca o evento patrocinado e o coloca em destaque', () => {
       JSON.stringify([{ ...valid, eventIds: [sample.id] }]),
     );
     const event = buildEvents(tmp).find((candidate) => candidate.id === sample.id);
-    assert.deepEqual(event.sponsorship, { campaignId: valid.id, sponsor: valid.sponsor });
+    assert.deepEqual(event.sponsorship, {
+      campaignId: valid.id,
+      sponsor: valid.sponsor,
+      start: valid.start,
+      end: valid.end,
+    });
     assert.equal(event.destaque, 'sim');
   } finally {
     fs.rmSync(tmp, { recursive: true, force: true });
   }
+});
+
+test('listagem: campanha vigente vai ao topo sem mudar a ordem dos demais', () => {
+  const sponsorship = { campaignId: valid.id, sponsor: valid.sponsor, start: valid.start, end: valid.end };
+  const events = [{ id: 'a' }, { id: 'b' }, { id: 'c', sponsorship }, { id: 'd' }, { id: 'e', sponsorship }];
+  const ids = (today) => {
+    const spa = sponsoredFirst(events, today);
+    assert.deepEqual(spa, sponsoredFirstStatic(events, today), 'SPA e estático divergem');
+    return spa.map((event) => event.id).join('');
+  };
+
+  assert.equal(ids('2027-01-05'), 'ceabd');
+  assert.equal(ids('2027-01-20'), 'ceabd');
+  assert.equal(ids('2027-01-04'), 'abcde');
+  assert.equal(ids('2027-01-21'), 'abcde');
 });

@@ -128,6 +128,9 @@ export interface Sponsorship {
   campaignId: string;
   /** Nome do patrocinador; vira `promotion_name` no GA4. */
   sponsor: string;
+  /** Período contratado (YYYY-MM-DD), extremos inclusos. */
+  start: string;
+  end: string;
 }
 
 export interface Event {

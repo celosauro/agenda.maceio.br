@@ -31,6 +31,15 @@ export function isCampaignActive(campaign, today) {
 }
 
 /**
+ * Eventos com campanha vigente primeiro, preservando a ordem dos demais.
+ * Espelha src/utils/sponsoredFirst.ts.
+ */
+export function sponsoredFirst(events, today) {
+  const isPinned = ({ sponsorship }) => Boolean(sponsorship) && isCampaignActive(sponsorship, today);
+  return [...events.filter(isPinned), ...events.filter((event) => !isPinned(event))];
+}
+
+/**
  * Valida o cadastro e devolve a lista de erros (vazia = válido).
  * `liveIds` só é conferido para campanhas que ainda não terminaram: eventos
  * passados saem do JSON da coleta e a campanha encerrada continua válida.

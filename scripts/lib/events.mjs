@@ -330,7 +330,12 @@ export function buildEvents(root = process.cwd()) {
   for (const campaign of readJson(root, 'src/data/sponsored-campaigns.json')) {
     for (const eventId of campaign.eventIds) {
       if (!sponsorshipByEventId.has(eventId)) {
-        sponsorshipByEventId.set(eventId, { campaignId: campaign.id, sponsor: campaign.sponsor });
+        sponsorshipByEventId.set(eventId, {
+          campaignId: campaign.id,
+          sponsor: campaign.sponsor,
+          start: campaign.start,
+          end: campaign.end,
+        });
       }
     }
   }

@@ -27,13 +27,20 @@ interface SponsoredCampaign {
   id: string;
   sponsor: string;
   eventIds: string[];
+  start: string;
+  end: string;
 }
 
 const SPONSORSHIP_BY_EVENT_ID = new Map<string, Sponsorship>();
 for (const campaign of sponsoredCampaigns as SponsoredCampaign[]) {
   for (const eventId of campaign.eventIds) {
     if (!SPONSORSHIP_BY_EVENT_ID.has(eventId)) {
-      SPONSORSHIP_BY_EVENT_ID.set(eventId, { campaignId: campaign.id, sponsor: campaign.sponsor });
+      SPONSORSHIP_BY_EVENT_ID.set(eventId, {
+        campaignId: campaign.id,
+        sponsor: campaign.sponsor,
+        start: campaign.start,
+        end: campaign.end,
+      });
     }
   }
 }

@@ -187,7 +187,7 @@ Edite `src/data/sponsored-campaigns.json`. Ele é uma lista; acrescente um item:
 | `id` | sim | Id da campanha (passo 2.1) |
 | `sponsor` | sim | Nome do patrocinador, como aparece no relatório |
 | `eventIds` | sim | Ids dos eventos (passo 2.2); pode ter mais de um |
-| `start` / `end` | sim | Período contratado (`AAAA-MM-DD`). Define o período padrão do relatório e quando os insights são coletados |
+| `start` / `end` | sim | Período contratado (`AAAA-MM-DD`). Define quando o evento fica no topo da listagem da home, o período padrão do relatório e quando os insights são coletados |
 | `placements` | não | Peças contratadas: `destaque`, `post`, `story`, `bio`, `whatsapp`, `qr`. Define quais links são gerados |
 | `instagramMediaIds` | não | Ids de posts e stories publicados à mão (passo 2.5) |
 | `slugs` | não | Slugs de eventos que já saíram da agenda, para relatórios tardios |
@@ -206,6 +206,9 @@ npm run test:app
 3. Confira no site: o selo aparece no card e na página do evento. No carrossel, só
    quando o evento cai de sexta a domingo do fim de semana em curso e está entre os 8
    primeiros. Evento de segunda a quinta não entra no carrossel.
+4. Na listagem da home, o evento aparece em primeiro lugar entre `start` e `end`,
+   em qualquer dia da semana, desde que atenda aos filtros ativos (o padrão é
+   "próximos 7 dias"). Fora do período, volta à ordem por data.
 
 > O selo é obrigatório por transparência publicitária. Não remova.
 
