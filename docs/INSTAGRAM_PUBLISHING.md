@@ -233,7 +233,7 @@ Validação dos workflows no GitHub (15/12/2026):
 | Guarda | Regra |
 |---|---|
 | Estrutura | `manifest.kind` em `today`/`weekend`, `referenceDate` e `window` em `YYYY-MM-DD`, sem preview |
-| Slides | 3 a 10, JPEG, largura ≥ 320 px, proporção 4:5–1.91:1, ≤ 8 MB, tamanho igual ao manifest |
+| Slides | 3 a 20, JPEG, largura ≥ 320 px, proporção 4:5–1.91:1, ≤ 8 MB, tamanho igual ao manifest |
 | Legenda | `caption.txt` não vazio, ≤ 2.200 caracteres, usado sem reescrita |
 | Alt | todo slide presente em `alt-text.txt`, ≤ 1.000 caracteres, igual ao `manifest.alt` |
 | URLs | cada imagem pública responde `200` + `image/jpeg` antes das chamadas de escrita |

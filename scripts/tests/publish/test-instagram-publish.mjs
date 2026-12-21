@@ -462,12 +462,12 @@ test('loadPublishPlan aplica os limites do Instagram', async () => {
 
   const tooManySlides = writeFixture({
     mutateManifest: (m) => {
-      m.slides = Array.from({ length: 11 }, (_, i) => ({ ...m.slides[0], index: i + 1 }));
+      m.slides = Array.from({ length: 21 }, (_, i) => ({ ...m.slides[0], index: i + 1 }));
     },
   });
   await assert.rejects(
     () => loadPublishPlan({ dir: tooManySlides.dir }),
-    /aceita de 3 a 10/,
+    /aceita de 3 a 20/,
   );
 
   const wrongAspect = writeFixture();

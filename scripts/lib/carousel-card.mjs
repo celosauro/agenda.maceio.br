@@ -24,6 +24,7 @@ import {
   CAROUSEL_WIDTH,
   formatDateRange,
   formatTimeShort,
+  isGenericLocation,
 } from './carousel-layout.mjs';
 import { WEEKEND_COPY } from './carousel-copy.mjs';
 
@@ -127,6 +128,10 @@ function flyerTile(event, flyerDataUri, { width, height, radius = 22 } = {}) {
   const weekday = WEEKDAY_SHORT.format(new Date(`${String(event.date).slice(0, 10)}T12:00:00`))
     .replace('.', '')
     .toUpperCase();
+  // A fonte não tem emoji, e o que vem depois dele não é o nome do local.
+  const location = String(event.location || '').split(/\p{Extended_Pictographic}/u)[0].trim();
+  // Grade de 2 colunas: cartão largo, texto maior.
+  const large = width >= 400;
   const stamp =
     dates.length > 1
       ? [formatDateRange(dates), time].filter(Boolean).join(' · ')
@@ -183,8 +188,8 @@ function flyerTile(event, flyerDataUri, { width, height, radius = 22 } = {}) {
         left: 0,
         right: 0,
         bottom: 0,
-        height: Math.round(height * 0.5),
-        backgroundImage: 'linear-gradient(180deg, rgba(15,23,42,0) 0%, rgba(15,23,42,0.94) 100%)',
+        height: Math.round(height * 0.62),
+        backgroundImage: 'linear-gradient(180deg, rgba(15,23,42,0) 0%, rgba(15,23,42,0.8) 38%, rgba(15,23,42,0.96) 100%)',
       },
     }),
     h('div', {
@@ -210,20 +215,29 @@ function flyerTile(event, flyerDataUri, { width, height, radius = 22 } = {}) {
         },
       },
       text(stamp, {
-        fontSize: 15,
+        fontSize: large ? 26 : 20,
         fontWeight: 900,
         color: COLORS.amberLight,
-        letterSpacing: 1.2,
+        letterSpacing: 1,
         textTransform: 'uppercase',
       }),
       text(clampText(event.title, 48), {
         marginTop: 5,
-        fontSize: 21,
+        fontSize: large ? 34 : 26,
         lineHeight: 1.12,
         fontWeight: 800,
         color: COLORS.white,
         letterSpacing: -0.3,
       }),
+      isGenericLocation(location)
+        ? null
+        : text(clampText(location, large ? 30 : 24), {
+            marginTop: 6,
+            fontSize: large ? 24 : 19,
+            fontWeight: 700,
+            color: COLORS.white,
+            opacity: 0.85,
+          }),
     ),
   );
 }

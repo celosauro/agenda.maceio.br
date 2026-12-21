@@ -12,8 +12,14 @@ import { WEEKEND_COPY } from './carousel-copy.mjs';
 export const CAROUSEL_WIDTH = 1080;
 export const CAROUSEL_HEIGHT = 1350;
 
-/** Limite atual do carrossel do Instagram. */
-export const INSTAGRAM_MAX_SLIDES = 10;
+/** Limite do carrossel na API do Instagram (imagens e vídeos somados). */
+export const INSTAGRAM_MAX_SLIDES = 20;
+
+/** Eventos por grade, na ordem de preferência. */
+const GRID_SIZES = [4, 6];
+
+/** Mínimo de destaques em tela cheia antes de recorrer a grades maiores. */
+const MIN_HIGHLIGHT_SLIDES = 3;
 
 /** Limite de legenda do Instagram. */
 export const CAPTION_MAX_CHARS = 2200;
@@ -167,8 +173,8 @@ function compareEventDate(a, b) {
 
 /**
  * Um representante por categoria: o evento mais antigo (primeira data/hora)
- * daquela categoria no fim de semana. É a regra de seleção das imagens do post
- * quando o carrossel tem limite de 10 slides.
+ * daquela categoria na janela. São os destaques em tela cheia quando não cabe um
+ * slide por evento.
  */
 export function selectOldestPerCategory(events) {
   const byCategory = new Map();
@@ -293,8 +299,11 @@ export function eventLine(event, options = {}) {
   return composeEventLine(event, options).text;
 }
 
-/** Limite de texto alternativo do Instagram. */
+/** Limite de texto alternativo dos slides de um único assunto. */
 export const ALT_TEXT_MAX_CHARS = 100;
+
+/** Limite da API para o texto alternativo; usado pela grade, que lista vários eventos. */
+export const GRID_ALT_TEXT_MAX_CHARS = 1000;
 
 function fitAltText(candidates) {
   const fit = candidates.find((text) => text.length <= ALT_TEXT_MAX_CHARS);
@@ -364,15 +373,32 @@ export function ctaAltText({ count, siteUrl = 'https://agenda.maceio.br', copy =
   ]);
 }
 
-/** Texto alternativo do mosaico de eventos. */
+/**
+ * Texto alternativo do mosaico: título, data e local de cada evento. Se passar
+ * do limite, saem os locais e, por último, os títulos são encurtados.
+ */
 export function gridAltText(events, copy = WEEKEND_COPY) {
   const count = `${events.length} ${events.length === 1 ? 'evento' : 'eventos'}`;
-  const titles = events.map((event) => cleanCaptionTitle(event.title)).join('; ');
+  const describe = ({ withLocation, maxTitle = Infinity }) => {
+    const items = events.map((event) => {
+      const clean = cleanCaptionTitle(event.title);
+      const title = clean.length > maxTitle ? truncateCaptionTitle(clean, maxTitle) : clean;
+      const location = cleanCaptionTitle(event.location);
+      const showLocation =
+        withLocation && !isGenericLocation(location) && !titleIncludesLocation(title, location);
+      return [title, altEventDate(event), showLocation ? `em ${location}` : '']
+        .filter(Boolean)
+        .join(', ');
+    });
+    return `Mosaico com ${count} ${copy.grid.altSuffix}: ${items.join('; ')}.`;
+  };
 
-  return fitAltText([
-    `Mosaico com ${count} ${copy.grid.altSuffix}: ${titles}.`,
-    `Mosaico com ${count} ${copy.grid.altSuffix}.`,
-  ]);
+  const candidates = [
+    describe({ withLocation: true }),
+    describe({ withLocation: false }),
+    describe({ withLocation: false, maxTitle: 80 }),
+  ];
+  return candidates.find((text) => text.length <= GRID_ALT_TEXT_MAX_CHARS) ?? candidates.at(-1);
 }
 
 /** Agrupa eventos por dia preservando a ordem recebida. */
@@ -496,26 +522,81 @@ export function buildCaption({
   };
 }
 
+/** Divide a lista em `groupCount` grupos consecutivos de tamanho parecido. */
+function splitEvenly(items, groupCount) {
+  const groups = [];
+  let start = 0;
+
+  for (let index = 0; index < groupCount; index += 1) {
+    const size = Math.ceil((items.length - start) / (groupCount - index));
+    groups.push(items.slice(start, start + size));
+    start += size;
+  }
+
+  return groups;
+}
+
 /**
- * Monta o carrossel com limite de 10 slides: capa + um evento por categoria
- * (o mais antigo de cada) + CTA. Os demais eventos continuam na legenda e na
- * agenda do site.
+ * Quantos destaques e de que tamanho são as grades para `total` eventos em
+ * `slots` slides: prefere grades de 4 e reduz os destaques até o mínimo; só
+ * depois passa para grades de 6.
+ */
+function planGrid(total, slots, highlightCount) {
+  const most = Math.min(highlightCount, slots);
+  const least = Math.min(MIN_HIGHLIGHT_SLIDES, most, Math.max(0, slots - 1));
+
+  for (const gridSize of GRID_SIZES) {
+    for (let count = most; count >= least; count -= 1) {
+      if (count + Math.ceil((total - count) / gridSize) <= slots) {
+        return { count, gridSize };
+      }
+    }
+  }
+
+  return { count: least, gridSize: GRID_SIZES.at(-1) };
+}
+
+/**
+ * Monta o carrossel: capa + eventos + CTA, em até `maxSlides` slides.
+ *
+ * Se todos couberem, cada evento ganha um slide. Senão, os destaques (o mais
+ * antigo de cada categoria) abrem o post e os demais seguem em grades. O que
+ * exceder a capacidade fica em `notSelected`, do fim da ordem cronológica.
  */
 export function allocateSlides(events, { maxSlides = INSTAGRAM_MAX_SLIDES } = {}) {
-  const maxEventSlides = Math.max(0, maxSlides - 2);
-  const bigEvents = selectOldestPerCategory(events).slice(0, maxEventSlides);
-  const selectedIds = new Set(bigEvents.map((event) => event.id));
-  const notSelected = events.filter((event) => !selectedIds.has(event.id));
+  const slots = Math.max(0, maxSlides - 2);
+  const ordered = [...events].sort(compareEventDate);
+
+  let bigEvents = ordered;
+  let gridGroups = [];
+  let notSelected = [];
+
+  if (ordered.length > slots) {
+    const highlights = selectOldestPerCategory(ordered);
+    const { count, gridSize } = planGrid(ordered.length, slots, highlights.length);
+    bigEvents = highlights.slice(0, count);
+
+    const bigIds = new Set(bigEvents.map((event) => event.id));
+    const rest = ordered.filter((event) => !bigIds.has(event.id));
+    const capacity = (slots - count) * gridSize;
+    const gridEvents = rest.slice(0, capacity);
+
+    notSelected = rest.slice(capacity);
+    gridGroups = splitEvenly(gridEvents, Math.ceil(gridEvents.length / gridSize));
+  }
 
   const slides = [
     { type: 'cover' },
     ...bigEvents.map((event) => ({ type: 'event', event })),
+    ...gridGroups.map((group) => ({ type: 'grid', events: group })),
     { type: 'cta' },
   ];
 
   return {
     slides,
     bigEvents,
+    gridGroups,
+    selectedEvents: [...bigEvents, ...gridGroups.flat()],
     notSelected,
     totalSlides: slides.length,
   };
