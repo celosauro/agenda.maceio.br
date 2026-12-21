@@ -87,16 +87,23 @@ function h1Count(html) {
   return (html.match(/<h1\b/gi) || []).length;
 }
 
-function eventDateFromUrl(url) {
-  const match = url.match(/\/evento\/(\d{2})-(\d{2})-(\d{4})-/);
-  if (!match) return null;
-  return `${match[3]}-${match[2]}-${match[1]}`;
+function eventSlugFromUrl(url) {
+  return url.match(/\/evento\/([^/]+)/)?.[1] || '';
 }
 
 function eventDateFromSlug(slug) {
   const match = slug.match(/^(\d{2})-(\d{2})-(\d{4})-/);
   if (!match) return null;
   return `${match[3]}-${match[2]}-${match[1]}`;
+}
+
+/**
+ * Durante a madrugada o gerador mantém indexáveis shows, festivais, barzinhos
+ * e dança da noite anterior até as 06:00 de Maceió. Consulta o evento para
+ * aplicar a mesma regra; sem ele, compara só a data do slug.
+ */
+function isPastSlug(slug) {
+  return !isUpcomingDate(EVENT_BY_SLUG.get(slug) || eventDateFromSlug(slug), TODAY);
 }
 
 function extractUrlBlocks(xml) {
@@ -154,10 +161,10 @@ function main() {
       }
     }
 
-    const eventDate = isEvent ? eventDateFromUrl(loc) : null;
-    if (isEvent && !eventDate) {
+    const eventSlug = isEvent ? eventSlugFromUrl(loc) : null;
+    if (isEvent && !eventDateFromSlug(eventSlug)) {
       fail(`sitemap: não foi possível ler a data do evento em ${loc}`);
-    } else if (eventDate && eventDate < TODAY) {
+    } else if (isEvent && isPastSlug(eventSlug)) {
       fail(`sitemap: evento passado ainda publicado: ${loc}`);
     }
 
@@ -331,12 +338,7 @@ function main() {
         fail(`JSON-LD de BreadcrumbList ausente em ${label}`);
       }
 
-      // Durante a madrugada o gerador mantém indexáveis shows, festivais,
-      // barzinhos e dança da noite anterior até as 06:00 de Maceió. Consulta o
-      // evento para aplicar a mesma regra em vez de comparar só a data.
-      const isPast = event
-        ? !isUpcomingDate(event, TODAY)
-        : Boolean(date && date < TODAY);
+      const isPast = Boolean(date) && isPastSlug(slug);
 
       if (isPast) {
         if (!robots || !/\bnoindex\b/i.test(robots)) {
