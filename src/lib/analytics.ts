@@ -73,20 +73,26 @@ interface TrackableEvent {
 const VIEWED_KEY = 'agenda:promotion-views';
 const viewedThisSession = new Set<string>();
 
-function hasViewed(key: string): boolean {
-  if (viewedThisSession.has(key)) return true;
+function storedViews(): string[] {
   try {
-    const stored = JSON.parse(sessionStorage.getItem(VIEWED_KEY) ?? '[]') as string[];
-    return stored.includes(key);
+    const stored: unknown = JSON.parse(sessionStorage.getItem(VIEWED_KEY) ?? '[]');
+    return Array.isArray(stored) ? (stored as string[]) : [];
   } catch {
-    return false;
+    return [];
   }
+}
+
+function hasViewed(key: string): boolean {
+  return viewedThisSession.has(key) || storedViews().includes(key);
 }
 
 function markViewed(key: string): void {
   viewedThisSession.add(key);
   try {
-    sessionStorage.setItem(VIEWED_KEY, JSON.stringify([...viewedThisSession]));
+    // Soma ao que já está gravado: depois de um reload a memória começa vazia,
+    // e gravar só ela faria impressões antigas serem contadas de novo.
+    const views = new Set([...storedViews(), ...viewedThisSession]);
+    sessionStorage.setItem(VIEWED_KEY, JSON.stringify([...views]));
   } catch {
     // Modo privado ou storage cheio: fica só a deduplicação em memória.
   }

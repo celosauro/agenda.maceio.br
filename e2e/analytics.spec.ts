@@ -325,6 +325,42 @@ test('evento patrocinado: selo, view_promotion único e select_promotion', async
   expect(outbound.at(-1)).toMatchObject({ link_type: 'maps', promotion_id: 'e2e-campanha' });
 });
 
+test('recarregar a página não apaga impressões já contadas na sessão', async ({ page }) => {
+  await mockGtag(page);
+  await seedConsent(page, { analytics: true, advertising: false });
+  const eventId = await firstListedEventId(page);
+  await mockSponsoredCampaign(page, eventId);
+
+  // Impressão de outro evento, contada antes desta carga da página.
+  const previous = 'outra-campanha|outro-evento|list';
+  await page.evaluate(
+    (key) => sessionStorage.setItem('agenda:promotion-views', JSON.stringify([key])),
+    previous,
+  );
+
+  const card = page.locator('article', { hasText: 'Patrocinado' }).first();
+  const listViews = async () =>
+    eventCommands(await dataLayer(page), 'view_promotion').filter(
+      (view) => view.creative_slot === 'list',
+    ).length;
+
+  await page.goto('/');
+  await card.scrollIntoViewIfNeeded();
+  await expect.poll(listViews).toBe(1);
+  const stored = await page.evaluate(
+    () => JSON.parse(sessionStorage.getItem('agenda:promotion-views') ?? '[]') as string[],
+  );
+  expect(stored).toContain(previous);
+  expect(stored.some((key) => key.startsWith('e2e-campanha|') && key.endsWith('|list'))).toBe(true);
+
+  // O dataLayer recomeça vazio: qualquer view_promotion aqui seria repetida.
+  await page.reload();
+  await card.scrollIntoViewIfNeeded();
+  await expect(card.getByText('Patrocinado')).toBeVisible();
+  await page.waitForTimeout(500);
+  expect(await listViews()).toBe(0);
+});
+
 test('evento sem patrocínio: sem selo nem view_promotion; saída usa promotion_id (none)', async ({
   page,
 }) => {
