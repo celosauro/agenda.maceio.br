@@ -185,7 +185,9 @@ O relatório usa a mesma conta de serviço do Google Sheets
    **Google Analytics Data API**.
 2. **GA4 → Administrador → Gerenciamento de acesso à propriedade** →
    adicione o `client_email` da conta de serviço com o papel **Leitor**.
+   Se a tela recusar o e-mail, siga o passo 1.2 de `docs/PATROCINIOS.md`.
 3. `.env`: `GA4_PROPERTY_ID=<id numérico da propriedade>` (Administrador →
    Detalhes da propriedade; **não** é o `G-…`).
+4. Confira tudo com `npm run ga4:check` (só leitura).
 
 Atualize a política de privacidade se novos dados pessoais forem coletados.

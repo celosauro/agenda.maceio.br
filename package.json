@@ -36,6 +36,7 @@
     "ig:token": "node scripts/ingest/instagram-token.mjs",
     "ig:publish": "node scripts/publish/publish-instagram.mjs",
     "meta:setup": "node scripts/marketing/meta-setup.mjs",
+    "ga4:check": "node scripts/marketing/ga4-check.mjs",
     "sponsor:links": "node scripts/marketing/sponsor-links.mjs",
     "sponsor:report": "node scripts/marketing/sponsor-report.mjs",
     "sponsor:insights": "node scripts/marketing/sponsor-insights.mjs",

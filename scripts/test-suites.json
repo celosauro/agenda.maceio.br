@@ -58,6 +58,7 @@
   ],
   "marketing": [
     "tests/marketing/test-utm.mjs",
+    "tests/marketing/test-ga4-check.mjs",
     "tests/marketing/test-sponsor-report.mjs",
     "tests/marketing/test-sponsor-insights.mjs"
   ],

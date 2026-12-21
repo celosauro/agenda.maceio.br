@@ -52,23 +52,54 @@ O relatório usa a mesma conta de serviço da planilha do Google Sheets
    vá em **APIs e serviços → Biblioteca**, procure **Google Analytics Data API**
    e clique em **Ativar**.
 2. **Copie o e-mail da conta de serviço.** É o campo `client_email` do JSON em
-   `GOOGLE_CREDENTIALS` (termina em `iam.gserviceaccount.com`).
-3. **Dê acesso no GA4.** Vá em **Administrador → Gerenciamento de acesso à
+   `GOOGLE_CREDENTIALS` (termina em `iam.gserviceaccount.com`). O comando abaixo
+   mostra o e-mail na primeira linha, sem expor a chave. Nesta etapa é normal
+   ele terminar com erro:
+
+   ```bash
+   npm run ga4:check
+   ```
+
+   Use exatamente esse e-mail. Se o acesso for dado a outra conta de serviço, o
+   relatório falha com 403.
+3. **Anote o ID da propriedade.** No GA4, está em **Administrador → Detalhes da
+   propriedade**. É um número como `468123456`, **não** o `G-9SX4L0YFHL`.
+4. **Dê acesso no GA4.** Vá em **Administrador → Gerenciamento de acesso à
    propriedade → + → Adicionar usuários**, cole o e-mail, escolha o papel
    **Leitor** e salve. Desmarque "Notificar por e-mail".
-4. **Anote o ID da propriedade.** Está em **Administrador → Detalhes da
-   propriedade**. É um número como `468123456`, **não** o `G-9SX4L0YFHL`.
+
+   Apareceu **"Esse e-mail não corresponde a uma Conta do Google"**? A tela do
+   GA4 pode recusar contas de serviço válidas. Nesta ordem:
+
+   1. No Google Cloud, em **IAM e administrador → Contas de serviço**, confirme
+      que o e-mail existe e está ativado.
+   2. Se a conta é nova, espere algumas horas e tente de novo. Não a recrie.
+   3. Se a recusa continuar, dê o acesso pela API. Abra a página do método
+      [`properties.accessBindings.create`](https://developers.google.com/analytics/devguides/config/admin/v1/rest/v1alpha/properties.accessBindings/create)
+      e use o painel **Try it!** com uma conta Google que seja
+      **Administrador** da propriedade. Em `parent`, informe
+      `properties/<ID da propriedade>`; no corpo:
+
+      ```json
+      {
+        "user": "<client_email>",
+        "roles": ["predefinedRoles/viewer"]
+      }
+      ```
+
+      Autorize o escopo `analytics.manage.users` e execute. Com resposta `200`,
+      a conta aparece em **Gerenciamento de acesso à propriedade**.
 5. **Grave no `.env`** (local; não vai para o GitHub):
 
    ```bash
    GA4_PROPERTY_ID=468123456
    ```
 
-6. Teste com uma campanha cadastrada (Parte 2). Esperado: o relatório é
-   gerado sem erro de autenticação.
+6. **Confira a configuração.** O comando só lê dados, não precisa de campanha
+   e mostra qual passo corrigir. Ele também confere as dimensões do passo 1.1.
 
    ```bash
-   npm run sponsor:report -- --campaign <id>
+   npm run ga4:check
    ```
 
 ### 1.3 Conferir a permissão de insights do Instagram
@@ -305,7 +336,8 @@ Opções úteis:
 | Sintoma | Causa e solução |
 |---|---|
 | `GA4 Data API não configurada` | Falta `GA4_PROPERTY_ID` ou `GOOGLE_CREDENTIALS` no `.env` (passo 1.2) |
-| `runReport falhou (403)` | Conta de serviço sem papel **Leitor** no GA4 ou API não ativada (passo 1.2) |
+| "Esse e-mail não corresponde a uma Conta do Google" ao dar acesso no GA4 | A tela do GA4 recusou a conta de serviço. Confira a conta, espere se for nova ou dê o acesso pela API (passo 1.2, item 4) |
+| `runReport falhou (403)` | Conta de serviço sem papel **Leitor** no GA4, acesso dado a uma conta diferente da de `GOOGLE_CREDENTIALS` ou API não ativada. Rode `npm run ga4:check` para saber qual (passo 1.2) |
 | Aviso "impressões, cliques e saídas indisponíveis" | Dimensões `event_slug` e `link_type` não registradas (passo 1.1) |
 | `Nenhum evento da campanha encontrado` | Id errado em `eventIds`, evento oculto ou já fora da agenda. Use `slugs` para eventos antigos |
 | Sessões da campanha zeradas | Peças publicadas sem os links do passo 2.5, ou o período não cobre a divulgação |
