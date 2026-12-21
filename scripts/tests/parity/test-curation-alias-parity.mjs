@@ -109,7 +109,12 @@ test('curadoria de um id absorvido vale no evento sobrevivente, na SPA e no buil
     });
     assert.equal(built.direto.title, 'Título direto');
     // Patrocínio segue o alias, como o destaque manual.
-    assert.deepEqual(built.direto.sponsorship, { campaignId: 'camp', sponsor: 'Patrocinador' });
+    assert.deepEqual(built.direto.sponsorship, {
+      campaignId: 'camp',
+      sponsor: 'Patrocinador',
+      start: '2027-01-01',
+      end: '2027-01-31',
+    });
     assert.equal(built.direto.destaque, 'sim');
     assert.equal(built.herdeiro.title, 'Evento herdeiro');
     assert.deepEqual(spa, built);

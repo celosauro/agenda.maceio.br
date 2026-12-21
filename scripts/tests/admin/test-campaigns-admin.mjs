@@ -60,6 +60,8 @@ test('admin patrocínio: evento e campanha são gravados num só Salvar', (t) =>
   assert.deepEqual(saved.event.sponsorship, {
     campaignId: 'marca-2027-01',
     sponsor: 'Marca Local',
+    start: '2027-01-01',
+    end: '2027-01-31',
   });
   assert.equal(saved.event.status.featured, true);
   assert.equal(saved.event.campaigns[0].status, 'active');

@@ -41,6 +41,7 @@ import {
   pruneShareCache,
 } from './generate-share-images.mjs';
 import { isWeekendDate, selectWeekendHighlights } from '../lib/highlights.mjs';
+import { sponsoredFirst } from '../lib/sponsorship.mjs';
 import {
   isResponsiveImage,
   readImageSize,
@@ -679,7 +680,8 @@ async function generateEventPages(events, baseHtml) {
  */
 function renderHomeContent(events, hero = null) {
   const upcoming = events.filter((event) => isUpcomingDate(event, TODAY));
-  const highlights = upcoming.slice(0, 12);
+  // Mesma ordem da listagem da SPA: patrocinados vigentes primeiro.
+  const highlights = sponsoredFirst(upcoming, TODAY).slice(0, 12);
 
   const categoryLinks = LANDING_PAGES.categories
     .map(
@@ -701,7 +703,7 @@ function renderHomeContent(events, hero = null) {
       const time = eventTime(event);
       return `<li style="padding:14px 0;border-bottom:1px solid #e2e8f0">
         <a href="/evento/${escapeHtml(slug)}/" style="color:#0f172a;text-decoration:none;font-weight:700">${escapeHtml(event.title)}</a>
-        <p style="margin:4px 0 0;color:#475569;font-size:0.9rem">${escapeHtml(formatDate(event.date))}${time ? `, às ${escapeHtml(time)}` : ''} · ${escapeHtml(eventVenueName(event))} · ${escapeHtml(priceLabel(event))}</p>
+        <p style="margin:4px 0 0;color:#475569;font-size:0.9rem">${event.sponsorship ? '<strong>Patrocinado</strong> · ' : ''}${escapeHtml(formatDate(event.date))}${time ? `, às ${escapeHtml(time)}` : ''} · ${escapeHtml(eventVenueName(event))} · ${escapeHtml(priceLabel(event))}</p>
       </li>`;
     })
     .join('');
@@ -757,7 +759,7 @@ function renderHomeContent(events, hero = null) {
 
 function buildHomeJsonLd(events) {
   const upcoming = events.filter((event) => isUpcomingDate(event, TODAY));
-  const items = upcoming.slice(0, 12).map((event, index) => ({
+  const items = sponsoredFirst(upcoming, TODAY).slice(0, 12).map((event, index) => ({
     '@type': 'ListItem',
     position: index + 1,
     url: `${SITE_URL}/evento/${generateEventSlug(event.date, event.title)}/`,

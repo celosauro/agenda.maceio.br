@@ -25,6 +25,8 @@ export type EventFilter =
 export interface Sponsorship {
   campaignId: string;
   sponsor: string;
+  start: string;
+  end: string;
 }
 
 export type ReviewReason = 'suspicious-year' | 'poor-title' | 'generic-address';

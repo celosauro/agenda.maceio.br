@@ -6,6 +6,7 @@ import { isWithinNextDays, isThisWeekend, isPastEvent, isToday, parseLocalDate }
 import { DEFAULT_DATE_FILTER, resolveDateFilter } from '../utils/dateFilters';
 import { serializeSearchParams } from '../utils/searchParams';
 import { eventMatchesSearch, normalizeSearchText, searchVenues } from '../utils/search';
+import { sponsoredFirst } from '../utils/sponsoredFirst';
 import { resolveVenue } from '../utils/venues';
 import type { Venue } from '../utils/venues';
 import {
@@ -205,7 +206,8 @@ export function useEventFilters(): UseEventFiltersReturn {
       return a.title.localeCompare(b.title, 'pt-BR');
     });
 
-    return result;
+    // Patrocinados com campanha vigente abrem a lista (dentro dos filtros).
+    return sponsoredFirst(result);
   }, [
     upcomingEvents,
     search,
