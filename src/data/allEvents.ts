@@ -57,7 +57,7 @@ const DANCE_OVERRIDES = danceStyleOverrides as Record<string, DanceOverride>;
 
 /**
  * Correções pontuais de dados extraídos (local/endereço/data/hora/link de
- * ingresso). Aplicadas antes da normalização de data e do dedupe, nos dois
+ * ingresso/preço). Aplicadas antes da normalização de data e do dedupe, nos dois
  * lados (SPA e estático). Chaves são `event.id`.
  */
 interface EventOverride {
@@ -66,6 +66,8 @@ interface EventOverride {
   date?: string;
   time?: string | null;
   ticketUrl?: string | null;
+  price?: number | null;
+  priceNote?: string | null;
 }
 
 const EVENT_OVERRIDES = eventOverrides as Record<string, EventOverride>;
