@@ -7,13 +7,16 @@
     "scripts/ingest",
     "scripts/publish",
     "scripts/build",
-    "scripts/marketing"
+    "scripts/marketing",
+    "scripts/admin"
   ],
   "engines": {
     "node": ">=22.12"
   },
   "scripts": {
     "dev": "vite",
+    "admin": "npm run dev -w scripts/admin",
+    "admin:typecheck": "npm run typecheck -w scripts/admin",
     "build": "tsc -b && vite build && node scripts/build/optimize-images.mjs && node scripts/build/generate-static-pages.mjs && node scripts/build/verify-share.mjs && node scripts/build/verify-seo.mjs",
     "generate:static": "node scripts/build/generate-static-pages.mjs",
     "optimize:images": "node scripts/build/optimize-images.mjs",
@@ -46,9 +49,10 @@
     "test:fetch": "node scripts/run-tests.mjs fetch",
     "test:sync": "node scripts/run-tests.mjs sync",
     "test:parity": "node scripts/run-tests.mjs parity",
+    "test:admin": "node scripts/run-tests.mjs admin",
     "test:chunks": "node --test scripts/tests/fetch/test-chunk.mjs scripts/tests/fetch/test-dedupe.mjs scripts/tests/fetch/test-highlights.mjs scripts/tests/fetch/test-local-events.mjs scripts/tests/fetch/test-env.mjs",
     "test:e2e": "playwright test",
-    "validate": "npm run lint && npm test && npm run build",
+    "validate": "npm run lint && npm run admin:typecheck && npm test && npm run build",
     "test:carousel": "node scripts/run-tests.mjs carousel",
     "test:publish": "node scripts/run-tests.mjs publish",
     "test:marketing": "node scripts/run-tests.mjs marketing",

@@ -65,5 +65,13 @@
   "insights": [
     "tests/app/test-sponsored-campaigns.mjs",
     "tests/marketing/test-sponsor-insights.mjs"
+  ],
+  "admin": [
+    "tests/admin/test-events-admin.mjs",
+    "tests/admin/test-campaigns-admin.mjs",
+    "tests/admin/test-visibility-admin.mjs",
+    "tests/admin/test-review-admin.mjs",
+    "tests/admin/test-api-admin.mjs",
+    "tests/admin/test-admin-isolation.mjs"
   ]
 }

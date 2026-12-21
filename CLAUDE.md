@@ -28,8 +28,9 @@ dist + src/data ─ publish-today/weekend.yml ─▶ carrosséis do Instagram (E
 ```bash
 npm ci                     # raiz + todos os workspaces (scripts/ingest|publish|build|marketing)
 npm run dev                # http://localhost:5173
-npm run validate           # lint + testes + build — gate obrigatório
-npm run test:<suíte>       # app | build | fetch | sync | carousel | publish | parity
+npm run admin              # painel local http://127.0.0.1:4317 (grava JSONs de src/data/)
+npm run validate           # lint + admin:typecheck + testes + build — gate obrigatório
+npm run test:<suíte>       # app | build | fetch | sync | carousel | publish | parity | admin
 node --test scripts/tests/app/test-date-utils.mjs   # um arquivo de teste isolado
 npm run test:e2e           # Playwright, 4 viewports mobile (Chromium), sobe o dev server sozinho
 npx playwright test e2e/mobile.spec.ts --project=iphone-se-320

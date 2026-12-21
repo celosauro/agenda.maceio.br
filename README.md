@@ -58,7 +58,8 @@ A lista completa fica em `package.json`; os principais são:
 | Comando | Descrição |
 |---------|-----------|
 | `npm run dev` | Inicia o servidor Vite em `http://localhost:5173` |
-| `npm run validate` | Gate completo antes de commit: `lint` + `test` + `build` |
+| `npm run admin` | Painel administrativo local em `http://127.0.0.1:4317`: corrige eventos e cadastra campanhas patrocinadas gravando os JSONs de `src/data/` ([`docs/ADMIN_LOCAL.md`](docs/ADMIN_LOCAL.md)) |
+| `npm run validate` | Gate completo antes de commit: `lint` + `admin:typecheck` + `test` + `build` |
 | `npm run lint` | ESLint em todo o projeto |
 | `npm test` | Todos os testes Node (`scripts/tests/**/test-*.mjs`), incluindo paridade SPA × HTML estático (`test:parity`) |
 | `npm run test:fetch` | Testes do pipeline de coleta (Apify, parser, Gemini, dedupe, merge e destaques) |
@@ -68,6 +69,7 @@ A lista completa fica em `package.json`; os principais são:
 | `npm run test:build` | Testes de HTML estático, guias, locais, imagens e cards de compartilhamento |
 | `npm run test:app` | Testes dos utilitários da SPA (datas, busca, destaques) |
 | `npm run test:parity` | Contrato SPA × HTML estático |
+| `npm run test:admin` | Painel local: eventos, campanhas, API e isolamento |
 | `npm run test:e2e` | Playwright mobile-first contra o dev server |
 | `npm run lighthouse` | Gate Lighthouse/LHCI local (mobile) sobre o `preview` |
 | `npm run build` | `tsc -b`, Vite, imagens, páginas estáticas, cards de compartilhamento, `verify:share` e `verify:seo` |
