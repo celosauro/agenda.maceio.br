@@ -200,3 +200,59 @@ test('eventos fora de dança não recebem estilo', () => {
   assert.deepEqual(result.events[0].danceStyles, []);
   assert.equal(result.events[0].danceFormat, null);
 });
+
+function extractDates(dates, postDate) {
+  const result = normalizeExtractedEvents(
+    {
+      isCulturalEvent: true,
+      events: dates.map((date, index) =>
+        makeRawEvent({ title: `Evento ${index}`, ...(typeof date === 'string' ? { date } : date) }),
+      ),
+    },
+    teatro,
+    { slideCount: 9, postDate },
+  );
+  return result.events.map((event) => event.date);
+}
+
+test('corrige o ano de data muito anterior ao post', () => {
+  assert.deepEqual(
+    extractDates(
+      ['2025-12-25', '2025-12-25T22:00:00', { date: '2025-12-25', time: '22:00' }],
+      '2026-12-19',
+    ),
+    ['2026-12-25', '2026-12-25T22:00:00', '2026-12-25T22:00:00'],
+  );
+});
+
+test('janeiro anunciado em dezembro vai para o ano seguinte', () => {
+  assert.deepEqual(extractDates(['2026-01-05', '2025-01-05'], '2026-12-19'), [
+    '2027-01-05',
+    '2027-01-05',
+  ]);
+});
+
+test('data até 30 dias antes do post, ou futura, não muda', () => {
+  assert.deepEqual(
+    extractDates(['2026-11-19', '2026-12-19', '2027-01-05'], '2026-12-19'),
+    ['2026-11-19', '2026-12-19', '2027-01-05'],
+  );
+  assert.deepEqual(extractDates(['2026-11-18'], '2026-12-19'), ['2027-11-18']);
+  // Virada do ano: dezembro recente continua no ano anterior.
+  assert.deepEqual(extractDates(['2026-12-20'], '2027-01-05'), ['2026-12-20']);
+});
+
+test('29/02 só vai para ano bissexto', () => {
+  assert.deepEqual(extractDates(['2024-02-29'], '2028-02-10'), ['2028-02-29']);
+  assert.deepEqual(extractDates(['2024-02-29', '2027-02-29'], '2027-12-19'), [
+    '2028-02-29',
+    '2028-02-29',
+  ]);
+  // Nem o ano do post nem o seguinte são bissextos: mantém o original.
+  assert.deepEqual(extractDates(['2024-02-29'], '2026-02-20'), ['2024-02-29']);
+});
+
+test('sem data do post ou com data fora do formato, mantém o valor', () => {
+  assert.deepEqual(extractDates(['2025-12-25'], undefined), ['2025-12-25']);
+  assert.deepEqual(extractDates(['25/12/2025'], '2026-12-19'), ['25/12/2025']);
+});

@@ -206,22 +206,40 @@ function localDateFromTimestamp(timestamp) {
   };
 }
 
+// Datas mais antigas que isso em relação ao post indicam ano errado.
+const MAX_DAYS_BEFORE_POST = 30;
+
+/**
+ * Resolve o ano de um dia/mês: o do post ou, se a data ficar muito no passado
+ * (ou não existir, como 29/02 fora de ano bissexto), o seguinte.
+ */
 function resolveYear(month, day, postDate) {
   const postYear = Number(postDate.slice(0, 4));
-  let year = postYear;
 
-  if (!isValidDate(year, month, day)) return null;
+  for (const year of [postYear, postYear + 1]) {
+    if (!isValidDate(year, month, day)) continue;
 
-  let candidate = `${year}-${pad2(month)}-${pad2(day)}`;
-
-  // Datas muito no passado provavelmente são do próximo ano.
-  if (diffDays(candidate, postDate) > 30) {
-    year += 1;
-    if (!isValidDate(year, month, day)) return null;
-    candidate = `${year}-${pad2(month)}-${pad2(day)}`;
+    const candidate = `${year}-${pad2(month)}-${pad2(day)}`;
+    if (diffDays(candidate, postDate) <= MAX_DAYS_BEFORE_POST) return candidate;
   }
 
-  return candidate;
+  return null;
+}
+
+/**
+ * Corrige o ano de uma data completa (YYYY-MM-DD, com ou sem horário) muito
+ * anterior ao post. Sem ano provável (29/02 sem bissexto próximo) ou sem data
+ * de referência, devolve o valor original.
+ */
+export function correctPastYear(value, postDate) {
+  const match = /^(\d{4})-(\d{2})-(\d{2})(?=T|$)/.exec(value || '');
+  if (!match || !postDate) return value;
+
+  const [date, , month, day] = match;
+  if (!(diffDays(date, postDate) > MAX_DAYS_BEFORE_POST)) return value;
+
+  const resolved = resolveYear(Number(month), Number(day), postDate);
+  return resolved ? `${resolved}${value.slice(date.length)}` : value;
 }
 
 function resolveDayOnly(day, postDate) {
