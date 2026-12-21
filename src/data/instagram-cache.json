@@ -6389,5 +6389,77 @@
     "permalink": "https://www.instagram.com/p/DhLdW9SlsHT/",
     "mediaType": "Sidecar",
     "slideCount": 5
+  },
+  "4056651578068033340": {
+    "version": 2,
+    "processedAt": "2026-12-21T04:36:01.671Z",
+    "method": "gemini",
+    "reason": null,
+    "classification": "gemini",
+    "eventIds": [
+      "ig-rexjazzbar-4056651578068033340-0"
+    ],
+    "outsideCity": false,
+    "curated": false,
+    "username": "rexjazzbar",
+    "permalink": "https://www.instagram.com/p/DhMHx4ARd88/",
+    "mediaType": "Image",
+    "slideCount": 1
+  },
+  "4056658195359933392": {
+    "version": 2,
+    "processedAt": "2026-12-21T04:36:08.236Z",
+    "method": "skipped",
+    "reason": "not-a-cultural-event",
+    "classification": "gemini",
+    "eventIds": [],
+    "outsideCity": false,
+    "curated": false,
+    "username": "villahora.eventos",
+    "permalink": "https://www.instagram.com/p/DhMJSK1myPQ/",
+    "mediaType": "Sidecar",
+    "slideCount": 10
+  },
+  "4056747205295635653": {
+    "version": 2,
+    "processedAt": "2026-12-21T04:37:12.742Z",
+    "method": "skipped",
+    "reason": "not-a-cultural-event",
+    "classification": "gemini",
+    "eventIds": [],
+    "outsideCity": false,
+    "curated": false,
+    "username": "txomacrew",
+    "permalink": "https://www.instagram.com/p/DhMdhbzNHzF/",
+    "mediaType": "Video",
+    "slideCount": 1
+  },
+  "4056704514471000910": {
+    "version": 2,
+    "processedAt": "2026-12-21T04:37:14.527Z",
+    "method": "skipped",
+    "reason": "not-a-cultural-event",
+    "classification": "gemini",
+    "eventIds": [],
+    "outsideCity": false,
+    "curated": false,
+    "username": "txomacrew",
+    "permalink": "https://www.instagram.com/p/DhMT0M3xHtO/",
+    "mediaType": "Video",
+    "slideCount": 1
+  },
+  "4056693400526013804": {
+    "version": 2,
+    "processedAt": "2026-12-21T04:37:16.163Z",
+    "method": "skipped",
+    "reason": "not-a-cultural-event",
+    "classification": "gemini",
+    "eventIds": [],
+    "outsideCity": false,
+    "curated": false,
+    "username": "txomacrew",
+    "permalink": "https://www.instagram.com/p/DhMRSeNBkVs/",
+    "mediaType": "Video",
+    "slideCount": 1
   }
 }
