@@ -6461,5 +6461,93 @@
     "permalink": "https://www.instagram.com/p/DhMRSeNBkVs/",
     "mediaType": "Video",
     "slideCount": 1
+  },
+  "4057079984636109477": {
+    "version": 2,
+    "processedAt": "2026-12-21T14:33:50.571Z",
+    "method": "skipped",
+    "reason": "commerce-post",
+    "classification": "non-event",
+    "eventIds": [],
+    "outsideCity": false,
+    "curated": false,
+    "username": "dicordeiro_",
+    "permalink": "https://www.instagram.com/p/DhNpMAtlSKl/",
+    "mediaType": "Sidecar",
+    "slideCount": 5
+  },
+  "4057055395397990179": {
+    "version": 2,
+    "processedAt": "2026-12-21T14:33:50.952Z",
+    "method": "heuristic",
+    "reason": null,
+    "classification": "heuristic",
+    "eventIds": [
+      "ig-kanoa_bar-4057055395397990179-0"
+    ],
+    "outsideCity": false,
+    "curated": false,
+    "username": "kanoa_bar",
+    "permalink": "https://www.instagram.com/p/DhNjmMMx3cj/",
+    "mediaType": "Image",
+    "slideCount": 1
+  },
+  "4057021514959527750": {
+    "version": 2,
+    "processedAt": "2026-12-21T14:34:02.809Z",
+    "method": "skipped",
+    "reason": "not-a-cultural-event",
+    "classification": "gemini",
+    "eventIds": [],
+    "outsideCity": false,
+    "curated": false,
+    "username": "kanoa_bar",
+    "permalink": "https://www.instagram.com/p/DhNb5KlR59G/",
+    "mediaType": "Image",
+    "slideCount": 1
+  },
+  "4057084961421144058": {
+    "version": 2,
+    "processedAt": "2026-12-21T14:34:03.245Z",
+    "method": "skipped",
+    "reason": "no-event-signal",
+    "classification": "non-event",
+    "eventIds": [],
+    "outsideCity": false,
+    "curated": false,
+    "username": "popfuzzpub",
+    "permalink": "https://www.instagram.com/p/DhNqUbtFi_6/",
+    "mediaType": "Sidecar",
+    "slideCount": 5
+  },
+  "4057041787690955943": {
+    "version": 2,
+    "processedAt": "2026-12-21T14:34:26.331Z",
+    "method": "gemini",
+    "reason": null,
+    "classification": "gemini",
+    "eventIds": [
+      "ig-popfuzzpub-4057041787690955943-0"
+    ],
+    "outsideCity": false,
+    "curated": false,
+    "username": "popfuzzpub",
+    "permalink": "https://www.instagram.com/p/DhNggLCPDSn/",
+    "mediaType": "Image",
+    "slideCount": 1
+  },
+  "4054815081710812707": {
+    "version": 2,
+    "processedAt": "2026-12-21T14:33:33.704Z",
+    "method": "skipped",
+    "reason": "not-a-cultural-event",
+    "classification": "cultural",
+    "eventIds": [],
+    "outsideCity": false,
+    "curated": false,
+    "username": "galeriakarandash",
+    "permalink": "https://www.instagram.com/p/DhFmNVfRP4j/",
+    "mediaType": "Video",
+    "slideCount": 1
   }
 }
