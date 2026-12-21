@@ -402,3 +402,8 @@ test('não trata como Natal o especial de bar, o show e a venda', () => {
   assert.equal(detectCategory('cardapio da festa de natal', 'BARZINHO'), 'BARZINHO');
   assert.equal(detectCategory('apresentacao do coral. proximo do natal tem mais', 'SHOW'), 'SHOW');
 });
+
+test('29/02 sem ano vai para o próximo ano bissexto ou é ignorado', () => {
+  assert.equal(extractDate('dia 29/02', '2027-12-19')?.date, '2028-02-29');
+  assert.equal(extractDate('29/02', '2026-02-20'), null);
+});

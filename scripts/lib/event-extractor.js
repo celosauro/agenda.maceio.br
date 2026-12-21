@@ -8,6 +8,7 @@
  */
 import { GoogleGenAI, Type } from '@google/genai';
 
+import { correctPastYear } from './caption-parser.js';
 import { isCulturalVenue } from './classification.js';
 import {
   DANCE_FORMATS,
@@ -212,13 +213,14 @@ function normalizeSlideIndex(value, slideCount) {
   return number;
 }
 
-function normalizeEvent(raw, profile, { slideCount = null } = {}) {
+function normalizeEvent(raw, profile, { slideCount = null, postDate = null } = {}) {
   const category = VALID_CATEGORIES.includes(raw.category)
     ? raw.category
     : profile?.category || 'SHOW';
 
   const time = raw.time && /^\d{2}:\d{2}$/.test(raw.time) ? raw.time : null;
-  const date = normalizeDate(raw.date, time);
+  // O modelo às vezes erra o ano (post de dez/2026 com data de dez/2025).
+  const date = correctPastYear(normalizeDate(raw.date, time), postDate);
 
   let price = typeof raw.price === 'number' && Number.isFinite(raw.price) ? raw.price : null;
   let priceNote = raw.priceNote || null;
@@ -277,9 +279,14 @@ function eventIdentity(event) {
 
 /**
  * Normaliza a resposta do Gemini sem descartar eventos quando o modelo marca
- * `isCulturalEvent: false` mas devolve eventos válidos.
+ * `isCulturalEvent: false` mas devolve eventos válidos. Com `postDate`, corrige
+ * o ano de datas muito anteriores ao post.
  */
-export function normalizeExtractedEvents(parsed, profile, { slideCount = null } = {}) {
+export function normalizeExtractedEvents(
+  parsed,
+  profile,
+  { slideCount = null, postDate = null } = {},
+) {
   if (!parsed || !Array.isArray(parsed.events)) {
     return { events: [], isCulturalEvent: false, reason: 'invalid-response' };
   }
@@ -288,7 +295,7 @@ export function normalizeExtractedEvents(parsed, profile, { slideCount = null } 
   const events = [];
 
   for (const raw of parsed.events) {
-    const event = normalizeEvent(raw || {}, profile, { slideCount });
+    const event = normalizeEvent(raw || {}, profile, { slideCount, postDate });
     if (!event.title || !event.date) continue;
 
     const identity = eventIdentity(event);
@@ -421,6 +428,7 @@ export async function extractEventsWithGemini({
     const parsed = parseJson(response.text);
     const normalized = normalizeExtractedEvents(parsed, profile, {
       slideCount: slideImages.length,
+      postDate,
     });
 
     if (normalized.events.length === 0) {
