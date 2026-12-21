@@ -124,6 +124,20 @@ token do Instagram.
 3. Confira o token do GitHub na primeira campanha com post (passo 2.5). Rode o
    workflow manualmente e veja se termina verde.
 
+4. **Opcional: coletar sem aprovação manual.** O Environment `instagram` pede
+   aprovação porque também é usado para publicar. Para a coleta rodar sozinha:
+
+   1. GitHub → **Settings → Environments → New environment**, com o nome
+      `instagram-insights` e **sem** revisor obrigatório. Em **Deployment
+      branches**, permita só a `main`.
+   2. Nesse Environment, crie o secret `IG_ACCESS_TOKEN` com o mesmo token.
+   3. Em **Settings → Secrets and variables → Actions → Variables**, crie
+      `SPONSOR_INSIGHTS_ENVIRONMENT` com o valor `instagram-insights`.
+
+   O token também permite publicar, então qualquer workflow da `main` que use
+   esse Environment terá acesso a ele sem aprovação. Ao renovar o token,
+   atualize os dois Environments.
+
 ---
 
 ## Parte 2 — A cada campanha
@@ -251,6 +265,9 @@ npm run ig:publish -- --dir <diretório> --approve --campaign festival-verao-202
 - O workflow **Sponsor Insights** roda a cada 6 h e coleta as mídias das
   campanhas ativas (entre `start` e `end`). Ele faz commit dos dados em
   `src/data/sponsor-insights.json`.
+- **Aprovação:** com o Environment `instagram`, cada coleta espera a sua
+  aprovação em **Actions → Sponsor Insights → Review deployments**. Aprove em
+  menos de 24 h para não perder stories, ou dispense a aprovação (passo 1.3).
 - Para coletar na hora: GitHub → **Actions → Sponsor Insights → Run workflow**
   (campo `campaign` opcional). Localmente, o comando equivalente é:
 

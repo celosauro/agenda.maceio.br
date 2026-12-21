@@ -1,8 +1,14 @@
 name: Sponsor Insights (Instagram)
 
 # Snapshot dos insights das peças patrocinadas (posts e stories).
-# Stories só têm insights por 24 h: a coleta a cada 6 h garante ao menos
-# três leituras antes de expirar. Só leitura na API do Instagram.
+# Stories só têm insights por 24 h, por isso a coleta roda a cada 6 h.
+# Só leitura na API do Instagram.
+#
+# O Environment `instagram` exige aprovação manual. Por isso ele fica só no job
+# `insights`, que é pulado quando não há mídia de campanha para coletar. Para
+# coletar sem aprovação, crie um Environment sem revisor com o secret
+# IG_ACCESS_TOKEN e aponte a variable SPONSOR_INSIGHTS_ENVIRONMENT para ele
+# (docs/PATROCINIOS.md, passo 1.3).
 
 permissions:
   contents: write
@@ -18,21 +24,24 @@ on:
     - cron: '30 */6 * * *'
 
 concurrency:
-  # Mesmo grupo dos pipelines de dados para não haver corrida de commits.
-  group: data-sync
-  cancel-in-progress: false
+  # Grupo próprio: um job à espera de aprovação segura o grupo inteiro e, no
+  # `data-sync`, travaria a coleta de eventos e a sincronização de perfis.
+  # A execução nova substitui a que ainda espera aprovação.
+  group: sponsor-insights
+  cancel-in-progress: true
 
 jobs:
-  insights:
+  check:
     runs-on: ubuntu-latest
     timeout-minutes: 10
-    environment: instagram
+    outputs:
+      has_media: ${{ steps.media.outputs.has_media }}
 
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
         with:
-          token: ${{ secrets.GITHUB_TOKEN }}
+          ref: main
 
       - name: Setup Node.js
         uses: actions/setup-node@v4
@@ -61,8 +70,27 @@ jobs:
             echo "has_media=false" >> "$GITHUB_OUTPUT"
           fi
 
+  insights:
+    needs: check
+    if: needs.check.outputs.has_media == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment: ${{ vars.SPONSOR_INSIGHTS_ENVIRONMENT || 'instagram' }}
+
+    steps:
+      # `ref: main`: a aprovação pode demorar, e o cadastro pode ter mudado.
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          token: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
       - name: Collect insights
-        if: steps.media.outputs.has_media == 'true'
         env:
           IG_ACCESS_TOKEN: ${{ secrets.IG_ACCESS_TOKEN }}
           IG_API_VERSION: ${{ vars.IG_API_VERSION || 'v27.0' }}
@@ -75,7 +103,6 @@ jobs:
           fi
 
       - name: Commit snapshot
-        if: steps.media.outputs.has_media == 'true'
         run: |
           git add src/data/sponsor-insights.json
           if git diff --staged --quiet; then
@@ -85,5 +112,14 @@ jobs:
           git config --local user.email "github-actions[bot]@users.noreply.github.com"
           git config --local user.name "github-actions[bot]"
           git commit -m "📊 Snapshot de insights de patrocínio [skip ci]"
-          git pull --rebase origin main
-          git push origin HEAD:main
+
+          # Fora do `data-sync`, outra pipeline pode empurrar para a main entre
+          # o pull e o push. Só este workflow escreve o arquivo, então refazer o
+          # rebase não gera conflito.
+          for attempt in 1 2 3; do
+            git pull --rebase origin main
+            if git push origin HEAD:main; then exit 0; fi
+            echo "Push recusado (tentativa $attempt)."
+            sleep 5
+          done
+          exit 1
