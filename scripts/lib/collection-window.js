@@ -73,3 +73,20 @@ export function resolveMaxPosts(
 
   return profileMax ? Math.min(profileMax, cap) : cap;
 }
+
+const UNIT_MS = {
+  minute: 60_000,
+  hour: 3_600_000,
+  day: 86_400_000,
+  week: 7 * 86_400_000,
+  month: 30 * 86_400_000,
+  year: 365 * 86_400_000,
+};
+
+/** Converte uma janela válida ("2 days" ou data ISO, em UTC) em data absoluta. */
+export function windowToDate(window, now) {
+  const relative = String(window).trim().match(/^(\d+)\s*([a-z]+?)s?$/i);
+  if (relative) return new Date(now - Number(relative[1]) * UNIT_MS[relative[2].toLowerCase()]);
+  const text = String(window).trim();
+  return new Date(/T/i.test(text) && !/Z$/i.test(text) ? `${text}Z` : text);
+}

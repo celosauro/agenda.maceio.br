@@ -431,6 +431,7 @@
       "defaultLocation": "Cervejaria Deodora",
       "defaultAddress": "Maceió - AL",
       "enabled": true,
+      "restricted": true,
       "scrapeStories": false,
       "maxPosts": 5,
       "autoAdded": true
@@ -498,6 +499,7 @@
       "defaultLocation": "Hop Bros Cervejaria Artesanal",
       "defaultAddress": "Maceió - AL",
       "enabled": true,
+      "restricted": true,
       "scrapeStories": false,
       "maxPosts": 5,
       "autoAdded": true
@@ -1038,6 +1040,7 @@
       "defaultAddress": "Maceió - AL",
       "culturalVenue": false,
       "enabled": true,
+      "restricted": true,
       "scrapeStories": false,
       "maxPosts": 3,
       "addedAt": "2026-12-12T23:19:55.717Z",

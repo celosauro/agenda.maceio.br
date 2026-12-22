@@ -46,6 +46,8 @@ import {
   todayInMaceio,
 } from '../lib/normalize.js';
 import { normalizeUsername } from '../lib/profile-sync.js';
+import { localDay } from '../lib/collection-plan.mjs';
+import { collectRound, DEFAULT_POST_ACTOR_ID } from '../lib/post-scraper.js';
 import {
   resolveCollectionWindow,
   resolveMaxPosts,
@@ -79,6 +81,8 @@ function parseArgs(argv) {
     postsFile: null,
     curatedPosts: false,
     curatedFile: null,
+    detect: false,
+    retryUrls: [],
     since: null,
     chunkOut: null,
     imagesOut: null,
@@ -92,6 +96,8 @@ function parseArgs(argv) {
     else if (arg === '--force') args.force = true;
     else if (arg === '--reprocess-skipped') args.reprocessSkipped = true;
     else if (arg === '--curated-posts') args.curatedPosts = true;
+    else if (arg === '--detect') args.detect = true;
+    else if (arg === '--retry') args.retryUrls = argv[++i].split(',').filter(Boolean);
     else if (arg === '--help' || arg === '-h') args.help = true;
     else if (arg === '--limit') args.limit = Number(argv[++i]);
     else if (arg.startsWith('--limit=')) args.limit = Number(arg.split('=')[1]);
@@ -164,6 +170,9 @@ Opções:
   --curated-posts    Processa os posts da aba "Posts" (src/data/curated-posts.json)
   --curated-file F   Usa outro JSON de posts curados (teste/local)
   --since JANELA     Força a janela de coleta (ex.: "7 hours", "2 days", 2026-12-01)
+  --detect           Rodada em duas etapas com o actor de posts; exige
+                     --profiles, --since e --chunk-out
+  --retry URLS       Com --detect: posts que falharam, a tentar pelo link
   --chunk-out DIR    Modo parcial: grava eventos/cache do lote em DIR
   --images-out DIR   Salva imagens em DIR (padrão: public/images/instagram)
   --dry-run          Não grava JSON, cache nem imagens
@@ -510,6 +519,8 @@ export async function runPipeline(options = {}) {
     postsFile: options.postsFile ?? null,
     curatedPosts: Boolean(options.curatedPosts),
     curatedFile: options.curatedFile ?? null,
+    detect: Boolean(options.detect),
+    retryUrls: options.retryUrls ?? [],
     since: options.since ?? null,
     chunkOut: options.chunkOut ?? null,
     imagesOut: options.imagesOut ?? null,
@@ -522,12 +533,17 @@ export async function runPipeline(options = {}) {
 
   const apifyToken = process.env.APIFY_TOKEN;
   const actorId = process.env.APIFY_ACTOR_ID || DEFAULT_ACTOR_ID;
-  const geminiKey = process.env.GEMINI_API_KEY;
+  const geminiKey =
+    options.geminiKey !== undefined ? options.geminiKey : process.env.GEMINI_API_KEY;
   const geminiModel = process.env.GEMINI_MODEL || 'gemini-3.5-flash-lite';
   const geminiCarouselModel = process.env.GEMINI_CAROUSEL_MODEL || 'gemini-3.5-flash';
 
   if (!apifyToken) {
     throw new Error('APIFY_TOKEN não definido. Configure no .env ou como variável de ambiente.');
+  }
+
+  if (args.detect && !(args.profileNames?.length > 0 && args.since && args.chunkOut)) {
+    throw new Error('--detect exige --profiles, --since e --chunk-out.');
   }
 
   // A curadoria lista posts específicos de perfis que não ficam em Maceió.
@@ -560,6 +576,7 @@ export async function runPipeline(options = {}) {
 
   let profiles = Array.isArray(options.profiles) ? options.profiles : loadProfiles();
   profiles = profiles.filter((profile) => profile.enabled !== false);
+  const monitoredProfiles = profiles;
 
   if (args.profileNames && args.profileNames.length > 0) {
     const wanted = new Set(args.profileNames.map((username) => normalizeUsername(username)));
@@ -679,38 +696,101 @@ export async function runPipeline(options = {}) {
   }
   if (chunkMode) console.log(`   Saída parcial: ${path.resolve(args.chunkOut)}`);
 
-  const input = postMode
-    ? {
-        directUrls: requestPostUrls,
-        resultsType: 'posts',
-        resultsLimit: 1,
-      }
-    : {
-        directUrls: profiles.map((profile) => `https://www.instagram.com/${profile.username}`),
-        resultsType: 'posts',
-        resultsLimit: Math.max(1, ...maxPostsByUsername.values()),
-        onlyPostsNewerThan: postsNewerThan,
-      };
+  // O relatório nasce como falha e só vira sucesso no fim: um lote interrompido
+  // não pode avançar a janela de coleta dos seus perfis.
+  const saveReport = (report) => {
+    if (args.detect && !args.dryRun) {
+      saveJson(path.join(path.resolve(args.chunkOut), 'report.json'), report);
+    }
+  };
+  let report = {
+    usernames: profiles.map((profile) => profile.username),
+    startedAt: new Date().toISOString(),
+    since: postsNewerThan,
+    ok: false,
+    rows: 0,
+    known: 0,
+    fresh: 0,
+    detailed: 0,
+    costUsd: 0,
+    lagMinutes: [],
+    failedUrls: [],
+    retriedUrls: [],
+  };
+  saveReport(report);
 
-  console.log(
-    postMode
-      ? `\n☁️ Apify: ${requestPostUrls.length} post(s) avulso(s)...`
-      : `\n☁️ Apify: ${input.directUrls.length} perfil(is), janela ${postsNewerThan}...`,
-  );
-  const items = await runActor({ token: apifyToken, actorId, input });
-  console.log(`   ↳ ${items.length} itens recebidos`);
+  const fetchBuckets = async () => {
+    const input = postMode
+      ? {
+          directUrls: requestPostUrls,
+          resultsType: 'posts',
+          resultsLimit: 1,
+        }
+      : {
+          directUrls: profiles.map((profile) => `https://www.instagram.com/${profile.username}`),
+          resultsType: 'posts',
+          resultsLimit: Math.max(1, ...maxPostsByUsername.values()),
+          onlyPostsNewerThan: postsNewerThan,
+        };
 
-  // Garante que o corte de maxPosts use os posts mais recentes, mesmo que o
-  // actor devolva os itens em outra ordem.
-  const sortedItems = [...items].sort((a, b) => {
-    const timeA = Date.parse(a?.timestamp || '') || 0;
-    const timeB = Date.parse(b?.timestamp || '') || 0;
-    return timeB - timeA;
-  });
+    console.log(
+      postMode
+        ? `\n☁️ Apify: ${requestPostUrls.length} post(s) avulso(s)...`
+        : `\n☁️ Apify: ${input.directUrls.length} perfil(is), janela ${postsNewerThan}...`,
+    );
+    const items = await runActor({ token: apifyToken, actorId, input });
+    console.log(`   ↳ ${items.length} itens recebidos`);
 
-  const buckets = groupItemsByProfile(sortedItems, profiles, maxPostsByUsername, {
-    postMode,
-  });
+    // Garante que o corte de maxPosts use os posts mais recentes, mesmo que o
+    // actor devolva os itens em outra ordem.
+    const sortedItems = [...items].sort((a, b) => {
+      const timeA = Date.parse(a?.timestamp || '') || 0;
+      const timeB = Date.parse(b?.timestamp || '') || 0;
+      return timeB - timeA;
+    });
+
+    return groupItemsByProfile(sortedItems, profiles, maxPostsByUsername, {
+      postMode,
+    });
+  };
+
+  let buckets;
+
+  if (args.detect) {
+    const limit = args.limit ?? maxPostsCap;
+    console.log(`\n☁️ Apify: ${profiles.length} perfil(is) desde ${postsNewerThan}...`);
+    const { posts, ...totals } = await collectRound({
+      token: apifyToken,
+      actorId: process.env.APIFY_POST_ACTOR_ID || DEFAULT_POST_ACTOR_ID,
+      usernames: report.usernames,
+      since: postsNewerThan,
+      limit,
+      profiles: monitoredProfiles,
+      cache,
+      retryUrls: args.retryUrls,
+      geminiAvailable: Boolean(geminiKey),
+      ...(options.runActorImpl ? { runActorImpl: options.runActorImpl } : {}),
+    });
+    report = { ...report, ...totals, fresh: posts.length };
+    console.log(
+      `   ↳ ${totals.rows} linha(s), ${totals.known} já conhecido(s), ` +
+        `${posts.length} novo(s), ${totals.detailed} detalhado(s)`,
+    );
+
+    const byProfile = new Map();
+    for (const { item, profile } of posts) {
+      const bucket = byProfile.get(profile.username) || { profile, posts: [] };
+      bucket.posts.push(item);
+      byProfile.set(profile.username, bucket);
+    }
+    buckets = [...byProfile.values()];
+  } else {
+    buckets = await fetchBuckets();
+  }
+
+  const markFailed = (item) => {
+    if (args.detect) report.failedUrls.push(item.url);
+  };
 
   const existingEvents = args.dryRun || chunkMode ? [] : loadJson(OUTPUT_FILE, []);
   const cacheUpdates = {};
@@ -829,6 +909,15 @@ export async function runPipeline(options = {}) {
           console.log(`${icon} ${item.id} [${result.method}]${result.reason ? ` — ${result.reason}` : ''}`);
         }
 
+        if (['error', 'pending-gemini'].includes(result.method)) markFailed(item);
+
+        const postedAt = Number.isFinite(Date.parse(item.timestamp || ''))
+          ? new Date(item.timestamp)
+          : null;
+        if (postedAt && result.method !== 'error') {
+          report.lagMinutes.push(Math.round((Date.now() - postedAt.getTime()) / 60_000));
+        }
+
         if (!args.dryRun && result.method !== 'error') {
           // Um post reprocessado pode mudar de quantidade/ordem de eventos.
           // Removemos os ids antigos antes de mesclar os novos.
@@ -847,6 +936,10 @@ export async function runPipeline(options = {}) {
             outsideCity: outsideCount > 0,
             curated: Boolean(curatedPost),
             username: profile.username,
+            postedAt: postedAt ? postedAt.toISOString() : null,
+            sameDay:
+              postedAt !== null &&
+              result.events.some((event) => String(event.date).slice(0, 10) === localDay(postedAt)),
             permalink: item.url || item.permalink || null,
             mediaType: item.type || null,
             slideCount: result.slideCount ?? null,
@@ -857,6 +950,7 @@ export async function runPipeline(options = {}) {
         }
       } catch (error) {
         summary.errors += 1;
+        markFailed(item);
         console.error(`  ❌ ${item.id}: ${error.message}`);
       }
     }
@@ -884,6 +978,7 @@ export async function runPipeline(options = {}) {
       const chunkDir = path.resolve(args.chunkOut);
       saveJson(path.join(chunkDir, 'events.json'), merged);
       saveJson(path.join(chunkDir, 'cache.json'), cacheUpdates);
+      saveReport({ ...report, ok: true });
     } else {
       saveJson(OUTPUT_FILE, merged);
       saveJson(CACHE_FILE, cache);

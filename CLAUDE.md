@@ -9,8 +9,8 @@ Regras locais complementares: `scripts/AGENTS.md` (pipeline de conteúdo) e `src
 ## Mapa rápido
 
 ```text
-Google Sheets (Perfis/Posts) ─ sync-profiles.yml (1h) ─▶ scripts/ingest/instagram-profiles.json, curated-posts.json
-Apify + parser + Gemini ───── fetch-instagram.yml (6h) ─▶ src/data/instagram-events.json + public/images/instagram/
+Google Sheets (Perfis/Posts) ─ sync-profiles.yml (3h) ─▶ scripts/ingest/instagram-profiles.json, curated-posts.json
+Apify + parser + Gemini ───── fetch-instagram.yml (5x/dia) ─▶ src/data/instagram-events.json + public/images/instagram/
                                                           │  (commit [skip ci]; deploy dispara por workflow_run)
 src/data/allEvents.ts  ◀── SPA (Vite/React)               │
 scripts/lib/events.mjs ◀── build estático (scripts/build) ─▶ dist/ → GitHub Pages (deploy.yml)

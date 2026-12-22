@@ -7,9 +7,10 @@ on:
   # Executar manualmente
   workflow_dispatch:
 
-  # Verificar novos perfis na planilha a cada 1 hora
+  # Verificar novos perfis na planilha a cada 3 horas, longe do início das
+  # rodadas: os dois workflows dividem a fila `data-sync`.
   schedule:
-    - cron: '0 * * * *'
+    - cron: '40 */3 * * *'
 
 concurrency:
   # Mesmo grupo do fetch-instagram para não haver corrida de commits.

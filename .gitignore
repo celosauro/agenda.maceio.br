@@ -19,6 +19,7 @@ output/
 *.local
 .env
 scripts/ingest/.chunk-output/
+scripts/ingest/round-plan.json
 test-results/
 playwright-report/
 .lighthouseci/
