@@ -9,7 +9,7 @@
  */
 
 // Iguais a FULL_ROUNDS em scripts/lib/collection-plan.mjs.
-var RODADAS = [9, 11, 13, 15, 17, 19];
+var RODADAS = [9, 12, 15, 18, 21];
 var FUSO = 'America/Maceio';
 var LIMITE_MINUTOS = 20;
 var URL_DISPARO =

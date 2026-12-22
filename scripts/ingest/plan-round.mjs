@@ -7,7 +7,8 @@
  *   node scripts/ingest/plan-round.mjs --origin trigger --out plano.json --github-output
  *
  * O uso da Apify vem de APIFY_USAGE_USD, APIFY_LIMIT_USD e APIFY_CYCLE_END,
- * que o workflow preenche com a saída de apify-budget-check.mjs.
+ * que o workflow preenche com a saída de apify-budget-check.mjs. O orçamento do
+ * ciclo vem de APIFY_CYCLE_BUDGET_USD.
  */
 import fs from 'fs';
 import path from 'path';
@@ -34,7 +35,7 @@ const ORIGINS = ['manual', 'trigger', 'schedule'];
 const NO_CHANGES = { entered: [], left: [], leftOut: [] };
 
 function planDay({ profiles, cache, events, state, now, budget }) {
-  const { quotaUsd, maxPriority, rounds } = planQuota({
+  const { quotaUsd, maxPriority, rounds, overBudget } = planQuota({
     ...budget,
     now,
     activeProfiles: activeProfiles(profiles).length,
@@ -44,7 +45,7 @@ function planDay({ profiles, cache, events, state, now, budget }) {
   const previous = state.dayPlan?.priority || [];
 
   return {
-    dayPlan: { date: localDay(now), rounds, priority, quotaUsd },
+    dayPlan: { date: localDay(now), rounds, priority, quotaUsd, overBudget },
     priorityChanges: {
       entered: selected.filter((entry) => !previous.includes(entry.username)),
       left: previous.filter((username) => !priority.includes(username)),
@@ -142,6 +143,7 @@ function main() {
       usageUsd: envNumber('APIFY_USAGE_USD'),
       limitUsd: envNumber('APIFY_LIMIT_USD'),
       cycleEnd: process.env.APIFY_CYCLE_END || null,
+      cycleBudgetUsd: envNumber('APIFY_CYCLE_BUDGET_USD'),
       stopRatio: stopRatio > 0 && stopRatio <= 1 ? stopRatio : undefined,
     },
   });

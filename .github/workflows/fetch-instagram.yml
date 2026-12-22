@@ -25,11 +25,11 @@ on:
         type: boolean
         default: false
 
-  # Reserva: das 9h25 às 20h25 em Maceió. Quem dispara as rodadas no horário é
+  # Reserva: das 9h25 às 22h25 em Maceió. Quem dispara as rodadas no horário é
   # o gatilho da planilha (scripts/apps-script/disparo-coleta.gs); aqui só há
   # coleta se a rodada devida ainda não foi concluída.
   schedule:
-    - cron: '25 12-23 * * *'
+    - cron: '25 0,1,12-23 * * *'
 
 concurrency:
   group: data-sync
@@ -44,6 +44,8 @@ env:
   APIFY_PROFILE_CHUNK_SIZE: ${{ vars.APIFY_PROFILE_CHUNK_SIZE || '25' }}
   MAX_POSTS_PER_PROFILE: ${{ vars.MAX_POSTS_PER_PROFILE || '3' }}
   APIFY_MAX_CHARGE_USD: ${{ vars.APIFY_MAX_CHARGE_USD || '0.25' }}
+  # Gasto máximo previsto por ciclo; aumentar é decisão do dono do projeto.
+  APIFY_CYCLE_BUDGET_USD: ${{ vars.APIFY_CYCLE_BUDGET_USD || '15.5' }}
   APIFY_BUDGET_WARN_RATIO: ${{ vars.APIFY_BUDGET_WARN_RATIO || '0.8' }}
   APIFY_BUDGET_STOP_RATIO: ${{ vars.APIFY_BUDGET_STOP_RATIO || '0.9' }}
   MAX_PROFILES: ${{ vars.MAX_PROFILES || '200' }}

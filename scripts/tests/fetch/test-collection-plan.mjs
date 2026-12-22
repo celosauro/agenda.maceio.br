@@ -41,58 +41,66 @@ const names = (result) => result.selected.map((entry) => entry.username);
 test('rodada devida respeita horário, conclusão e espera da reserva', () => {
   const r = (hm, origin = 'trigger', state = empty) => resolveRound({ state, now: at(hm), origin });
 
-  assert.deepEqual(FULL_ROUNDS, [9, 11, 13, 15, 17, 19]);
+  assert.deepEqual(FULL_ROUNDS, [9, 12, 15, 18, 21]);
   assert.equal(r('08:59'), null);
   assert.equal(r('09:00'), '2026-12-23T09');
-  assert.equal(r('11:01'), '2026-12-23T11');
-  assert.equal(r('11:10', 'schedule'), null);
-  assert.equal(r('11:20', 'schedule'), '2026-12-23T11');
-  assert.equal(r('12:50', 'trigger', { ...empty, lastRound: '2026-12-23T11' }), null);
-  assert.equal(r('12:50', 'manual', { ...empty, lastRound: '2026-12-23T11' }), '2026-12-23T11');
-  assert.equal(r('15:30'), '2026-12-23T15');
+  assert.equal(r('12:01'), '2026-12-23T12');
+  assert.equal(r('12:10', 'schedule'), null);
+  assert.equal(r('12:20', 'schedule'), '2026-12-23T12');
+  assert.equal(r('13:50', 'trigger', { ...empty, lastRound: '2026-12-23T12' }), null);
+  assert.equal(r('13:50', 'manual', { ...empty, lastRound: '2026-12-23T12' }), '2026-12-23T12');
+  assert.equal(r('17:30'), '2026-12-23T15');
 });
 
-test('plano reduzido usa 9h, 13h e 17h só no próprio dia', () => {
-  const dayPlan = { date: '2026-12-23', rounds: [9, 13, 17], priority: [], quotaUsd: 0.2 };
-  const r = (plan) =>
-    resolveRound({ state: { ...empty, dayPlan: plan }, now: at('11:30'), origin: 'trigger' });
-
-  assert.equal(r(dayPlan), '2026-12-23T09');
-  assert.equal(r({ ...dayPlan, date: '2026-12-22' }), '2026-12-23T11');
-  // A rodada das 11h já foi feita antes de o plano cortar para três.
-  assert.equal(
-    resolveRound({
-      state: { ...empty, dayPlan, lastRound: '2026-12-23T11' }, now: at('12:00'), origin: 'trigger',
-    }),
-    null,
-  );
+test('reserva das 21h vale no dia local, já no dia seguinte em UTC', () => {
+  for (const hm of ['21:25', '22:25']) {
+    assert.equal(resolveRound({ state: empty, now: at(hm), origin: 'schedule' }), '2026-12-23T21');
+  }
 });
 
-test('cota: cresce com o limite, cai com mais perfis e corta rodadas no aperto', () => {
-  const q = (usageUsd, cycleEnd, extra = {}) => {
+test('plano do dia com outros horários vale só no próprio dia', () => {
+  const dayPlan = { date: '2026-12-23', rounds: [9, 15], priority: [], quotaUsd: 0.2 };
+  const r = (state) =>
+    resolveRound({ state: { ...empty, ...state }, now: at('12:30'), origin: 'trigger' });
+
+  assert.equal(r({ dayPlan }), '2026-12-23T09');
+  assert.equal(r({ dayPlan: { ...dayPlan, date: '2026-12-22' } }), '2026-12-23T12');
+  assert.equal(r({ dayPlan, lastRound: '2026-12-23T12' }), null);
+});
+
+test('cota: valor fixo por dia, que só diminui quando o ciclo aperta', () => {
+  const q = (extra = {}) => {
     const plan = planQuota({
-      usageUsd, limitUsd: 19, cycleEnd, now: at('09:00'), activeProfiles: 100, ...extra,
+      usageUsd: 0,
+      limitUsd: 19,
+      cycleEnd: '2027-01-22T09:00:00-03:00',
+      now: at('09:00'),
+      activeProfiles: 100,
+      ...extra,
     });
-    return [plan.maxPriority, plan.rounds.length];
+    assert.deepEqual(plan.rounds, FULL_ROUNDS);
+    return [Number(plan.quotaUsd.toFixed(4)), plan.maxPriority, plan.overBudget];
   };
-  const full = '2027-01-20T23:59:59Z';
-  const current = '2027-01-11T23:59:59Z';
+  const inDays = (days) => new Date(at('09:00').getTime() + days * 86_400_000).toISOString();
 
-  assert.deepEqual(q(0, full), [45, 6]);
-  assert.deepEqual(q(0, full, { activeProfiles: 200 }), [29, 3]);
-  assert.deepEqual(q(0, full, { activeProfiles: 200, limitUsd: 37 }), [86, 6]);
-  assert.deepEqual(q(8.1, current), [26, 6]);
-  assert.deepEqual(q(11.1, current), [16, 3]);
-  assert.deepEqual(q(17.1, current), [0, 3]);
-  assert.deepEqual(q(NaN, null), [40, 6]);
-});
+  assert.deepEqual(q(), [0.5, 17, false]);
+  assert.deepEqual(q({ limitUsd: 100 }), [0.5, 17, false]);
+  assert.deepEqual(q({ usageUsd: 6, cycleEnd: inDays(20) }), [0.475, 12, false]);
+  assert.deepEqual(q({ usageUsd: 14.9 }), [0.02, 0, true]);
+  assert.deepEqual(q({ usageUsd: 18 }), [0, 0, true]);
+  assert.deepEqual(q({ usageUsd: NaN, cycleEnd: null }), [0.5, 17, false]);
 
-test('lista pequena não reduz rodadas nem passa do total de ativos', () => {
-  const plan = planQuota({
-    usageUsd: 0, limitUsd: 19, cycleEnd: '2027-01-20T23:59:59Z', now: at('09:00'), activeProfiles: 5,
-  });
-  assert.equal(plan.maxPriority, 5);
-  assert.equal(plan.rounds.length, 6);
+  // Orçamento maior não aumenta o gasto do dia nem passa do ponto de pausa.
+  assert.deepEqual(q({ cycleBudgetUsd: 50 }), [0.5, 17, false]);
+  assert.deepEqual(q({ cycleBudgetUsd: 50, usageUsd: 17, cycleEnd: inDays(1) }), [0.1, 0, true]);
+  for (const cycleBudgetUsd of [NaN, 0, -1]) {
+    assert.deepEqual(q({ cycleBudgetUsd, usageUsd: 6, cycleEnd: inDays(20) }), [0.475, 12, false]);
+  }
+
+  assert.deepEqual(q({ activeProfiles: 105 }), [0.5, 13, false]);
+  assert.deepEqual(q({ activeProfiles: 110 }), [0.5, 8, false]);
+  assert.deepEqual(q({ activeProfiles: 120 }), [0.5, 0, true]);
+  assert.deepEqual(q({ activeProfiles: 5 }), [0.5, 5, false]);
 });
 
 test('data do post vem do id do Instagram', () => {
@@ -198,34 +206,47 @@ test('post com mais de 21 dias não conta', () => {
   assert.deepEqual(result.selected, []);
 });
 
-test('quem não foi lido hoje entra na rodada seguinte', () => {
-  const profiles = [{ username: 'prio' }, { username: 'ontem' }, { username: 'hoje' }, { username: 'nunca' }];
-  const state = {
-    ...empty,
-    profiles: {
-      prio: read(iso('09:00')),
-      ontem: read(iso('19:00', '2026-12-22')),
-      hoje: read(iso('09:00')),
-    },
-  };
+test('demais perfis são lidos às 12h e às 15h; prioritários, em todas', () => {
+  const profiles = [{ username: 'prio' }, { username: 'b' }];
   const dayPlan = { date: '2026-12-23', rounds: FULL_ROUNDS, priority: ['prio'], quotaUsd: 0.5 };
-  assert.deepEqual(
-    selectRoundProfiles({ profiles, state, dayPlan, now: at('11:00') }),
-    ['prio', 'ontem', 'nunca'],
-  );
-});
-
-test('restrito volta após 7 dias', () => {
-  const profiles = [{ username: 'r', restricted: true }];
-  const run = (day) =>
+  const run = (hm, lastRead) =>
     selectRoundProfiles({
       profiles,
-      state: { ...empty, profiles: { r: read(iso('09:00', day)) } },
+      state: { ...empty, profiles: { prio: read(lastRead), b: read(lastRead) } },
+      dayPlan,
+      now: at(hm),
+    });
+
+  assert.deepEqual(run('09:01', iso('15:01', '2026-12-22')), ['prio']);
+  assert.deepEqual(run('12:01', iso('15:01', '2026-12-22')), ['prio', 'b']);
+  assert.deepEqual(run('15:01', iso('12:01')), ['prio', 'b']);
+  assert.deepEqual(run('18:01', iso('15:01')), ['prio']);
+  assert.deepEqual(run('21:01', iso('15:01')), ['prio']);
+
+  // Leitura perdida às 12h entra às 15h; perdida às 15h, entra às 18h.
+  assert.deepEqual(run('15:01', iso('15:01', '2026-12-22')), ['prio', 'b']);
+  assert.deepEqual(run('18:01', iso('12:01')), ['prio', 'b']);
+});
+
+test('perfil nunca lido entra na primeira leitura do dia', () => {
+  const run = (hm) =>
+    selectRoundProfiles({ profiles: [{ username: 'x' }], state: empty, dayPlan: null, now: at(hm) });
+  assert.deepEqual(run('09:01'), []);
+  assert.deepEqual(run('12:01'), ['x']);
+});
+
+test('restrito volta após 7 dias, a partir das 12h', () => {
+  const profiles = [{ username: 'r', restricted: true }];
+  const run = (day, hm = '12:00') =>
+    selectRoundProfiles({
+      profiles,
+      state: { ...empty, profiles: { r: read(iso('12:00', day)) } },
       dayPlan: null,
-      now: at('09:00'),
+      now: at(hm),
     });
   assert.deepEqual(run('2026-12-17'), []);
   assert.deepEqual(run('2026-12-16'), ['r']);
+  assert.deepEqual(run('2026-12-15', '09:00'), []);
 });
 
 test('perfil atrasado não alarga a janela dos outros', () => {
@@ -249,4 +270,24 @@ test('lotes respeitam o tamanho e usam o ponto mais antigo', () => {
   const groups = groupByWindow({ usernames, state, now });
   assert.deepEqual(groups.map((g) => g.profiles.length), [25, 1]);
   assert.equal(groups[0].since, iso('08:35'));
+});
+
+test('janela normal de 3 horas não se mistura com leitura atrasada', () => {
+  const state = {
+    ...empty,
+    profiles: {
+      a: read(iso('09:00')),
+      atrasado: read(iso('21:00', '2026-12-22')),
+      b: read(iso('15:00', '2026-12-22')),
+    },
+  };
+  const groups = groupByWindow({ usernames: ['a', 'atrasado', 'b'], state, now: at('12:00') });
+  assert.deepEqual(
+    groups.map((g) => [g.profiles, g.since, g.limit]),
+    [
+      [['a'], iso('08:45'), 3],
+      [['atrasado'], iso('20:45', '2026-12-22'), 5],
+      [['b'], iso('14:45', '2026-12-22'), 5],
+    ],
+  );
 });

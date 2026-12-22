@@ -30,6 +30,7 @@ function normalizeDayPlan(raw) {
     rounds: raw.rounds,
     priority: raw.priority,
     quotaUsd: Number.isFinite(raw.quotaUsd) ? raw.quotaUsd : null,
+    overBudget: raw.overBudget === true,
   };
 }
 

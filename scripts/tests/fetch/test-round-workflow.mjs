@@ -13,8 +13,8 @@ const script = readText('scripts/apps-script/disparo-coleta.gs');
 /** Trecho de um job, do nome até o próximo job. */
 const job = (name) => fetchWorkflow.split(new RegExp(`^  ${name}:$`, 'm'))[1].split(/^ {2}\w+:$/m)[0];
 
-test('crons: reserva da coleta entre 9h25 e 20h25 e perfis a cada 3 horas', () => {
-  assert.match(fetchWorkflow, /cron: '25 12-23 \* \* \*'/);
+test('crons: reserva da coleta entre 9h25 e 22h25 e perfis a cada 3 horas', () => {
+  assert.match(fetchWorkflow, /cron: '25 0,1,12-23 \* \* \*'/);
   assert.match(syncWorkflow, /cron: '40 \*\/3 \* \* \*'/);
 });
 
@@ -37,6 +37,10 @@ test('planejador roda antes de instalar dependências e o merge grava o estado',
   assert.match(job('merge'), /--round-plan scripts\/ingest\/round-plan\.json/);
   assert.match(job('merge'), /scripts\/ingest\/collection-state\.json/);
   assert.doesNotMatch(fetchWorkflow, /profile-chunks|375 minutes/);
+});
+
+test('orçamento do ciclo chega ao planejador, com US$ 15,50 como padrão', () => {
+  assert.match(fetchWorkflow, /APIFY_CYCLE_BUDGET_USD: \$\{\{ vars\.APIFY_CYCLE_BUDGET_USD \|\| '15\.5' \}\}/);
 });
 
 test('entradas manuais não são interpoladas dentro dos comandos', () => {
@@ -84,17 +88,17 @@ test('gatilho dispara uma vez por rodada, nos mesmos horários do planejador', (
   }
   assert.deepEqual(fired, FULL_ROUNDS);
 
-  const repeated = runScript({ hour: 11, minute: 13, last: '2026-12-23T11' });
+  const repeated = runScript({ hour: 12, minute: 13, last: '2026-12-23T12' });
   repeated.run();
   assert.equal(repeated.requests.length, 0);
 
-  const late = runScript({ hour: 11, minute: 25 });
+  const late = runScript({ hour: 12, minute: 25 });
   late.run();
   assert.equal(late.requests.length, 0);
 });
 
 test('gatilho chama o workflow certo e só registra a rodada se der certo', () => {
-  const ok = runScript({ hour: 11, minute: 3 });
+  const ok = runScript({ hour: 12, minute: 3 });
   ok.run();
   assert.match(
     ok.requests[0].url,
@@ -104,9 +108,9 @@ test('gatilho chama o workflow certo e só registra a rodada se der certo', () =
     ref: 'main',
     inputs: { origin: 'trigger' },
   });
-  assert.equal(ok.properties.ULTIMA_RODADA, '2026-12-23T11');
+  assert.equal(ok.properties.ULTIMA_RODADA, '2026-12-23T12');
 
-  const failed = runScript({ hour: 11, minute: 3, status: 401 });
+  const failed = runScript({ hour: 12, minute: 3, status: 401 });
   assert.throws(failed.run, (error) => /401/.test(error.message) && !/segredo/.test(error.message));
   assert.equal(failed.properties.ULTIMA_RODADA, undefined);
 });

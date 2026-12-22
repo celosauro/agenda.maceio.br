@@ -91,6 +91,13 @@ test('resumo da rodada mostra volume, custo, atraso e prioridade', () => {
   assert.match(text, /@a \(mesmo dia\)/);
   assert.match(text, /Saíram: @z/);
   assert.match(text, /fora por falta de cota: @w/);
+  assert.doesNotMatch(text, /passam da cota/);
+
+  const over = summarizeReports([report()], {
+    round: '2026-12-23T12',
+    dayPlan: { rounds: [9, 12], priority: [], quotaUsd: 0.5, overBudget: true },
+  });
+  assert.match(over, /As duas leituras diárias passam da cota do dia/);
 });
 
 test('mesmo post em dois lotes: curado vence, pendente perde e a base antiga sai', () => {

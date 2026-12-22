@@ -12,24 +12,28 @@ const TIMEZONE = 'America/Maceio';
 const HOUR_MS = 60 * 60_000;
 const DAY_MS = 24 * HOUR_MS;
 
-export const FULL_ROUNDS = [9, 11, 13, 15, 17, 19];
-export const REDUCED_ROUNDS = [9, 13, 17];
+// Prioritários são lidos em todas as rodadas; os demais, só nestas duas.
+export const FULL_ROUNDS = [9, 12, 15, 18, 21];
+export const DAILY_READ_HOURS = [12, 15];
 // O cron do GitHub é só a reserva: espera o gatilho da planilha agir antes.
 export const SCHEDULE_GRACE_MINUTES = 20;
 
 // Preços do instagram-post-scraper no plano Starter.
 export const BASIC_ROW_USD = 0.0015;
 export const DETAILED_ROW_USD = 0.0023;
-// Reserva diária para detalhar posts novos, por perfil monitorado.
-export const DETAILS_RESERVE_USD = 0.001;
+// Reserva diária para posts novos, por perfil monitorado.
+export const DETAILS_RESERVE_USD = 0.0012;
 
-export const MIN_PRIORITY_FULL_ROUNDS = 15;
+// Orçamento fixo: sobra não vira leitura. Aumentar é decisão do dono do projeto.
+export const DAILY_BUDGET_USD = 0.5;
+export const CYCLE_BUDGET_USD = 15.5;
+
 export const HISTORY_DAYS = 21;
 export const NEW_PROFILE_DAYS = 14;
 export const NEW_PROFILE_SHARE = 0.2;
 export const RESTRICTED_INTERVAL_DAYS = 7;
 
-const MAX_BAND_HOURS = [3, 16, 30, Infinity];
+const MAX_BAND_HOURS = [4, 16, 30, Infinity];
 const LONG_WINDOW_MS = 6 * HOUR_MS;
 
 const localFormat = new Intl.DateTimeFormat('en-CA', {
@@ -56,6 +60,9 @@ function localParts(date) {
 /** Dia (YYYY-MM-DD) em Maceió. */
 export const localDay = (date) => localParts(date).day;
 
+/** Identificador ordenável de dia e hora locais: 2026-12-23T09. */
+const roundId = (day, hour) => `${day}T${String(hour).padStart(2, '0')}`;
+
 const isActive = (profile) => profile.enabled !== false && profile.restricted !== true;
 
 /** Perfis lidos todo dia: ativos e não restritos. */
@@ -76,9 +83,9 @@ export function resolveRound({ state, now, origin }) {
   const elapsed = (currentHour - hour) * 60 + minute;
   if (origin === 'schedule' && elapsed < SCHEDULE_GRACE_MINUTES) return null;
 
-  const round = `${day}T${String(hour).padStart(2, '0')}`;
-  // Comparação por ordem: o plano do dia pode ter reduzido as rodadas depois
-  // que uma mais recente já foi concluída.
+  const round = roundId(day, hour);
+  // Comparação por ordem: o plano do dia pode ter outros horários e uma rodada
+  // mais recente já concluída.
   if (origin !== 'manual' && state.lastRound && state.lastRound >= round) return null;
   return round;
 }
@@ -171,7 +178,11 @@ export function selectPriority({ profiles, cache, events, now, maxPriority }) {
   };
 }
 
-/** Divide o que resta do limite mensal pelos dias do ciclo. */
+/**
+ * Cota do dia: um valor fixo, menor só quando o que resta do ciclo não o
+ * comporta. As duas leituras diárias de todos os perfis não são cortadas; o que
+ * sobra depois delas define quantos prioritários cabem.
+ */
 export function planQuota({
   usageUsd,
   limitUsd,
@@ -179,40 +190,61 @@ export function planQuota({
   now,
   activeProfiles: active,
   stopRatio = 0.9,
+  cycleBudgetUsd = CYCLE_BUDGET_USD,
 }) {
   const end = Date.parse(cycleEnd || '');
   const known =
     Number.isFinite(usageUsd) && Number.isFinite(limitUsd) && limitUsd > 0 && Number.isFinite(end);
 
-  if (!known) {
-    return { quotaUsd: null, maxPriority: Math.floor(active * 0.4), rounds: FULL_ROUNDS };
+  let quotaUsd = DAILY_BUDGET_USD;
+  if (known) {
+    const cycleBudget = Math.min(
+      cycleBudgetUsd > 0 ? cycleBudgetUsd : CYCLE_BUDGET_USD,
+      stopRatio * limitUsd,
+    );
+    const days = Math.max(1, Math.ceil((end - now) / DAY_MS));
+    quotaUsd = Math.min(DAILY_BUDGET_USD, Math.max(0, (cycleBudget - usageUsd) / days));
   }
 
-  const days = Math.max(1, Math.ceil((end - now) / DAY_MS));
-  const quotaUsd = Math.max(0, (stopRatio * limitUsd - usageUsd) / days);
-  const available = quotaUsd - (BASIC_ROW_USD + DETAILS_RESERVE_USD) * active;
-  const fits = (rounds) => Math.floor(available / (BASIC_ROW_USD * (rounds.length - 1)));
+  const base = (BASIC_ROW_USD * DAILY_READ_HOURS.length + DETAILS_RESERVE_USD) * active;
+  const extraRounds = FULL_ROUNDS.filter((hour) => !DAILY_READ_HOURS.includes(hour)).length;
+  const fits = Math.floor((quotaUsd - base) / (BASIC_ROW_USD * extraRounds));
 
-  const rounds = fits(FULL_ROUNDS) >= MIN_PRIORITY_FULL_ROUNDS ? FULL_ROUNDS : REDUCED_ROUNDS;
-  return { quotaUsd, maxPriority: Math.min(active, Math.max(0, fits(rounds))), rounds };
+  return {
+    quotaUsd,
+    maxPriority: Math.min(active, Math.max(0, fits)),
+    rounds: FULL_ROUNDS,
+    overBudget: base > quotaUsd,
+  };
 }
 
 /**
- * Prioritários mais quem ainda não foi lido hoje. Assim a primeira rodada lê
- * todos, e uma rodada perdida ou um lote com falha é recuperado na seguinte.
+ * Prioritários mais quem ainda não foi lido desde o último horário de leitura
+ * geral já alcançado hoje. Assim, uma rodada perdida ou um lote com falha é
+ * recuperado na rodada seguinte.
  */
 export function selectRoundProfiles({ profiles, state, dayPlan, now }) {
-  const today = localDay(now);
+  const { day, hour } = localParts(now);
   const enabled = profiles.filter((profile) => profile.enabled !== false);
   const known = new Set(activeProfiles(profiles).map((profile) => profile.username));
   const priority = (dayPlan?.priority || []).filter((username) => known.has(username));
   const chosen = new Set(priority);
 
+  const readHour = DAILY_READ_HOURS.filter((value) => value <= hour).at(-1);
+  if (readHour === undefined) return [...chosen];
+
+  const readRound = roundId(day, readHour);
   for (const { username, restricted } of enabled) {
     const checkedAt = state.profiles[username]?.checkedAt;
+    if (!checkedAt) {
+      chosen.add(username);
+      continue;
+    }
+
+    const last = localParts(new Date(checkedAt));
     const due = restricted
-      ? !checkedAt || now - Date.parse(checkedAt) >= RESTRICTED_INTERVAL_DAYS * DAY_MS
-      : !checkedAt || localDay(new Date(checkedAt)) < today;
+      ? now - Date.parse(checkedAt) >= RESTRICTED_INTERVAL_DAYS * DAY_MS
+      : roundId(last.day, last.hour) < readRound;
     if (due) chosen.add(username);
   }
 

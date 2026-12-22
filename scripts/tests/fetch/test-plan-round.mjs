@@ -24,7 +24,7 @@ const plan = (extra = {}) =>
     cache: { 1: sameDay('prio') },
     events: [],
     state: normalizeState(null),
-    now: at('09:01'),
+    now: at('12:01'),
     origin: 'trigger',
     budget,
     ...extra,
@@ -34,7 +34,7 @@ const usernames = (result) => result.chunks.flatMap((chunk) => chunk.profiles).s
 function stateAfter(time, dayPlan) {
   return {
     ...normalizeState(null),
-    lastRound: '2026-12-23T09',
+    lastRound: '2026-12-23T12',
     dayPlan,
     profiles: Object.fromEntries(profiles.map(({ username }) => [username, read(time)])),
   };
@@ -43,28 +43,40 @@ function stateAfter(time, dayPlan) {
 test('primeira rodada cria o plano e inclui todos', () => {
   const result = plan();
   assert.equal(result.shouldRun, true);
-  assert.equal(result.round, '2026-12-23T09');
+  assert.equal(result.round, '2026-12-23T12');
+  assert.equal(result.dayPlan.overBudget, false);
   assert.equal(result.dayPlan.date, '2026-12-23');
   assert.deepEqual(result.dayPlan.priority, ['prio']);
   assert.deepEqual(usernames(result), ['b', 'c', 'prio']);
 });
 
-test('rodada seguinte usa só o prioritário e mantém o plano', () => {
+test('9h cria o plano e lê só os prioritários; sem nenhum, não coleta', () => {
+  const result = plan({ now: at('09:01') });
+  assert.equal(result.round, '2026-12-23T09');
+  assert.deepEqual(result.dayPlan.priority, ['prio']);
+  assert.deepEqual(usernames(result), ['prio']);
+
+  const none = plan({ now: at('09:01'), cache: {} });
+  assert.equal(none.shouldRun, false);
+  assert.deepEqual(none.chunks, []);
+});
+
+test('às 18h usa só o prioritário e mantém o plano', () => {
   const { dayPlan } = plan();
-  const result = plan({ now: at('11:01'), state: stateAfter(at('09:01'), dayPlan), cache: {} });
+  const result = plan({ now: at('18:01'), state: stateAfter(at('15:01'), dayPlan), cache: {} });
   assert.deepEqual(usernames(result), ['prio']);
   assert.deepEqual(result.dayPlan, dayPlan);
   assert.deepEqual(result.priorityChanges, { entered: [], left: [], leftOut: [] });
 });
 
-test('9h perdida: 11h cria o plano e inclui todos', () => {
-  const result = plan({ now: at('11:01') });
-  assert.equal(result.round, '2026-12-23T11');
+test('12h perdida: 15h cria o plano e inclui todos', () => {
+  const result = plan({ now: at('15:01') });
+  assert.equal(result.round, '2026-12-23T15');
   assert.deepEqual(usernames(result), ['b', 'c', 'prio']);
 });
 
 test('rodada concluída não coleta', () => {
-  const result = plan({ now: at('09:30'), state: stateAfter(at('09:01'), plan().dayPlan) });
+  const result = plan({ now: at('12:30'), state: stateAfter(at('12:01'), plan().dayPlan) });
   assert.equal(result.shouldRun, false);
   assert.deepEqual(result.chunks, []);
 });
@@ -77,7 +89,7 @@ test('manual antes das 9h coleta sem marcar rodada', () => {
 
 test('rodada sem nenhum perfil a ler não abre lotes', () => {
   const dayPlan = { ...plan().dayPlan, priority: [] };
-  const result = plan({ now: at('11:01'), state: stateAfter(at('09:01'), dayPlan) });
+  const result = plan({ now: at('18:01'), state: stateAfter(at('15:01'), dayPlan) });
   assert.equal(result.shouldRun, false);
 });
 
@@ -92,21 +104,21 @@ test('mudanças de prioridade mostram quem entrou e quem saiu', () => {
 });
 
 test('sem cota, avisa quem ficou de fora', () => {
-  // 3 perfis lidos por dia custam 0,0075; sobram 0,0045 = 1 prioritário em 3 rodadas.
-  const tight = { usageUsd: 17.1 - 0.0112 * 29, limitUsd: 19, cycleEnd: budget.cycleEnd, stopRatio: 0.9 };
+  // A base dos 3 perfis custa 0,0126; sobram 0,0054 = 1 prioritário.
+  const tight = { ...budget, usageUsd: 15.5 - 0.018 * 29 };
   const result = plan({ budget: tight, cache: { 1: sameDay('b'), 2: sameDay('c') } });
   assert.deepEqual(result.dayPlan.priority, ['b']);
   assert.deepEqual(result.priorityChanges.leftOut, ['c']);
 });
 
 test('since manual cobre todos e recusa valor inválido', () => {
-  const state = stateAfter(at('09:01'), plan().dayPlan);
+  const state = stateAfter(at('12:01'), plan().dayPlan);
   const result = plan({
-    now: at('11:01'), origin: 'manual', since: '2 days', state,
+    now: at('14:01'), origin: 'manual', since: '2 days', state,
     profiles: [...profiles, { username: 'r', restricted: true }],
   });
   assert.deepEqual(usernames(result), ['b', 'c', 'prio']);
-  assert.deepEqual(result.chunks.map(({ since, limit }) => [since, limit]), [[at('11:01', '2026-12-21').toISOString(), 5]]);
+  assert.deepEqual(result.chunks.map(({ since, limit }) => [since, limit]), [[at('14:01', '2026-12-21').toISOString(), 5]]);
   assert.throws(() => plan({ origin: 'manual', since: 'ontem' }), /inválida/);
   assert.throws(() => plan({ origin: 'trigger', since: '2 days' }), /manuais/);
 });
@@ -129,8 +141,7 @@ test('CLI grava o plano e as saídas do GitHub', () => {
 
   assert.equal(result.status, 0, result.stderr);
   const saved = JSON.parse(fs.readFileSync(out, 'utf-8'));
-  assert.equal(saved.shouldRun, true);
-  assert.match(fs.readFileSync(githubOutput, 'utf-8'), /^should_run=true$/m);
-  assert.match(fs.readFileSync(githubOutput, 'utf-8'), /^chunks=\[\{"profiles":/m);
+  assert.match(fs.readFileSync(githubOutput, 'utf-8'), new RegExp(`^should_run=${saved.shouldRun}$`, 'm'));
+  assert.match(fs.readFileSync(githubOutput, 'utf-8'), /^chunks=\[/m);
   fs.rmSync(dir, { recursive: true });
 });

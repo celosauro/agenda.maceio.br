@@ -105,8 +105,9 @@ test('sem nenhum lote concluído, a rodada continua devida', () => {
 });
 
 test('plano do dia é gravado e, quando nulo, preservado', () => {
-  const dayPlan = { date: '2026-12-23', rounds: [9], priority: ['a'], quotaUsd: 0.5 };
+  const dayPlan = { date: '2026-12-23', rounds: [9], priority: ['a'], quotaUsd: 0.5, overBudget: true };
   const first = advanceState(normalizeState(null), { round: null, dayPlan, reports: [base] });
   const second = advanceState(first, { round: null, dayPlan: null, reports: [base] });
   assert.deepEqual(second.dayPlan, dayPlan);
+  assert.deepEqual(normalizeState(second).dayPlan, dayPlan);
 });

@@ -111,7 +111,7 @@ export function summarizeReports(reports, plan) {
   const lags = done.flatMap((report) => report.lagMinutes || []);
   const retries = done.reduce((total, report) => total + (report.failedUrls?.length || 0), 0);
   const { entered = [], left = [], leftOut = [] } = plan.priorityChanges || {};
-  const { priority = [], rounds = [], quotaUsd = null } = plan.dayPlan || {};
+  const { priority = [], rounds = [], quotaUsd = null, overBudget = false } = plan.dayPlan || {};
 
   const lines = [
     `### Rodada ${plan.round || 'manual'}`,
@@ -123,6 +123,9 @@ export function summarizeReports(reports, plan) {
       (quotaUsd === null ? '' : ` (cota de ${usd(quotaUsd, 2)})`),
   ];
 
+  if (overBudget) {
+    lines.push('- ⚠️ As duas leituras diárias passam da cota do dia; reveja o orçamento ou a lista de perfis.');
+  }
   if (lags.length > 0) lines.push(`- Atraso mediano: ${median(lags)} min entre o post e a coleta`);
   if (retries > 0) lines.push(`- ⚠️ Tentativas pendentes por falha em post: ${retries}`);
   if (failed.length > 0) {
