@@ -6950,5 +6950,51 @@
     "permalink": "https://www.instagram.com/p/DhOZjv_FCEh/",
     "mediaType": "Sidecar",
     "slideCount": 2
+  },
+  "4057736799516439706": {
+    "version": 2,
+    "processedAt": "2026-12-22T13:40:40.555Z",
+    "method": "skipped",
+    "reason": "not-a-cultural-event",
+    "classification": "gemini",
+    "eventIds": [],
+    "outsideCity": false,
+    "curated": false,
+    "username": "kanoa_bar",
+    "permalink": "https://www.instagram.com/p/DhP-h7PNTSa/",
+    "mediaType": "Image",
+    "slideCount": 1
+  },
+  "4057774650382736355": {
+    "version": 2,
+    "processedAt": "2026-12-22T13:40:56.109Z",
+    "method": "gemini",
+    "reason": null,
+    "classification": "gemini",
+    "eventIds": [
+      "ig-cafedelamusiquemaceio-4057774650382736355-0"
+    ],
+    "outsideCity": false,
+    "curated": false,
+    "username": "cafedelamusiquemaceio",
+    "permalink": "https://www.instagram.com/p/DhQHIumpdvj/",
+    "mediaType": "Sidecar",
+    "slideCount": 3
+  },
+  "4057765088969746650": {
+    "version": 2,
+    "processedAt": "2026-12-22T13:42:09.015Z",
+    "method": "heuristic",
+    "reason": null,
+    "classification": "heuristic",
+    "eventIds": [
+      "ig-tripinhacultural-4057765088969746650-0"
+    ],
+    "outsideCity": false,
+    "curated": false,
+    "username": "tripinhacultural",
+    "permalink": "https://www.instagram.com/p/DhQE9l2Beja/",
+    "mediaType": "Video",
+    "slideCount": 1
   }
 }
