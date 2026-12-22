@@ -25,7 +25,7 @@ import {
   selectRoundProfiles,
 } from '../lib/collection-plan.mjs';
 import { normalizeState } from '../lib/collection-state.mjs';
-import { resolveCollectionWindow } from '../lib/collection-window.js';
+import { resolveCollectionWindow, windowToDate } from '../lib/collection-window.js';
 import { loadJson, saveJson } from '../lib/normalize.js';
 
 const INGEST_DIR = path.join(PROJECT_ROOT, 'scripts', 'ingest');
@@ -67,7 +67,9 @@ export function buildRoundPlan({
   if (since && origin !== 'manual') {
     throw new Error('--since só pode ser usado em coletas manuais.');
   }
-  const manualSince = since ? resolveCollectionWindow({ since }) : null;
+  const manualSince = since
+    ? windowToDate(resolveCollectionWindow({ since }), now).toISOString()
+    : null;
 
   const round = resolveRound({ state, now, origin });
   if (!round && origin !== 'manual') {
@@ -88,6 +90,12 @@ export function buildRoundPlan({
         now,
         size: resolveChunkSize(size),
       });
+
+  // Vão todos no primeiro lote; se ele falhar, continuam no estado.
+  const retry = Object.keys(state.retries);
+  chunks.forEach((chunk, index) => {
+    chunk.retry = index === 0 ? retry : [];
+  });
 
   return { shouldRun: chunks.length > 0, round, dayPlan, chunks, priorityChanges };
 }

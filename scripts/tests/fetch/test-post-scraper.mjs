@@ -132,21 +132,14 @@ test('pendente do Gemini só volta quando há chave', async () => {
 test('linha de erro conta no custo e não vira post', async () => {
   const result = await collect(fakeActor({ basic: [{ error: 'no_items', inputUrl: 'x' }] }));
   assert.deepEqual(result.posts, []);
-  assert.deepEqual(result.failedPosts, []);
+  assert.deepEqual(result.failedUrls, []);
   near(result.costUsd, 0.0015);
 });
 
-test('detalhe ausente vira falha com a data do post', async () => {
+test('detalhe ausente vira falha com o link do post', async () => {
   const result = await collect(fakeActor({ basic: [post('1', { type: 'Sidecar' })] }));
   assert.deepEqual(result.posts, []);
-  assert.deepEqual(result.failedPosts, [
-    { username: 'rexjazzbar', postedAt: '2026-12-23T12:30:00.000Z' },
-  ]);
-});
-
-test('colaboração sem detalhe nem autoria segura todos os perfis do lote', async () => {
-  const result = await collect(fakeActor({ basic: [post('1', { ownerUsername: 'banda' })] }));
-  assert.deepEqual(result.failedPosts.map((f) => f.username), ['rexjazzbar', 'artepajucara']);
+  assert.deepEqual(result.failedUrls, [post('1').url]);
 });
 
 test('erro na chamada de detalhe não derruba o lote e segura os posts', async () => {
@@ -154,13 +147,13 @@ test('erro na chamada de detalhe não derruba o lote e segura os posts', async (
     fakeActor({ basic: [post('1'), post('2')], details: new Error('falhou') }),
   );
   assert.deepEqual(result.posts, []);
-  assert.equal(result.failedPosts.length, 2);
+  assert.equal(result.failedUrls.length, 2);
 });
 
 test('detalhe de um post não depende dos outros', async () => {
   const result = await collect(fakeActor({ basic: [post('1'), post('2')], details: [post('2')] }));
   assert.deepEqual(result.posts.map(({ item }) => item.id), ['2']);
-  assert.equal(result.failedPosts.length, 1);
+  assert.equal(result.failedUrls.length, 1);
 });
 
 test('limite de uso esgotado no detalhe interrompe o lote', async () => {
@@ -183,7 +176,17 @@ test('colaboração: local, menção única e, sem correspondência, o próprio 
   assert.equal(who({ mentions: ['artepajucara', 'outro'] }).username, 'artepajucara');
   assert.equal(who({ caption: 'Hoje no @rexjazzbar.' }).username, 'rexjazzbar');
 
-  for (const extra of [{ mentions: ['rexjazzbar', 'artepajucara'] }, {}]) {
+  assert.equal(
+    who({ locationName: 'Maceió, Alagoas, Brasil', mentions: ['rexjazzbar'] }).username,
+    'rexjazzbar',
+    'cidade não é um local',
+  );
+
+  for (const extra of [
+    { mentions: ['rexjazzbar', 'artepajucara'] },
+    { locationName: 'Bar do Zé', mentions: ['rexjazzbar'] },
+    {},
+  ]) {
     assert.deepEqual(who(extra), {
       username: 'banda',
       category: 'SHOW',
@@ -195,10 +198,29 @@ test('colaboração: local, menção única e, sem correspondência, o próprio 
   }
 });
 
-test('falha de perfil monitorado em outro lote segura os perfis que o devolveram', async () => {
-  const result = await collect(
-    fakeActor({ basic: [post('1', { type: 'Sidecar', ownerUsername: 'artepajucara' })] }),
-    { usernames: ['rexjazzbar'] },
-  );
-  assert.deepEqual(result.failedPosts.map((f) => f.username), ['rexjazzbar']);
+test('post que falhou antes é detalhado pelo link, mesmo fora da busca', async () => {
+  const old = post('9', { ownerUsername: 'artepajucara' });
+  const actor = fakeActor({ basic: [post('1')], details: [post('1'), old] });
+  const result = await collect(actor, { usernames: ['rexjazzbar'], retryUrls: [old.url] });
+
+  assert.deepEqual(actor.inputs[1].username, [post('1').url, old.url]);
+  assert.deepEqual(result.posts.map(({ item }) => item.id), ['1', '9']);
+  assert.deepEqual([result.retriedUrls, result.failedUrls], [[old.url], []]);
+
+  const again = await collect(fakeActor({}), { retryUrls: [old.url] });
+  assert.deepEqual(again.failedUrls, [old.url]);
+});
+
+test('nova tentativa não paga por post já resolvido nem por pendente sem chave', async () => {
+  const { url } = post('9');
+  const run = async (method) => {
+    const actor = fakeActor({});
+    const result = await collect(actor, {
+      retryUrls: [url], cache: { 9: { method, permalink: url } }, geminiAvailable: false,
+    });
+    assert.equal(actor.inputs.length, 1);
+    return result.retriedUrls;
+  };
+  assert.deepEqual(await run('gemini'), [url]);
+  assert.deepEqual(await run('pending-gemini'), [], 'continua na lista');
 });

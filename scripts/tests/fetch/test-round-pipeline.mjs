@@ -94,7 +94,8 @@ test('modo detect grava eventos, cache e relatório', async (t) => {
   assert.deepEqual(report.usernames, ['bar_teste', 'teatro_teste']);
   assert.deepEqual([report.fresh, report.known, report.rows, report.detailed], [1, 0, 1, 1]);
   assert.equal(report.lagMinutes.length, 1);
-  assert.deepEqual(report.failedPosts, []);
+  assert.deepEqual(report.failedUrls, []);
+  assert.equal(report.since, '2026-11-27T20:00:00.000Z');
 });
 
 test('perfil sem linha conta como lido', async (t) => {
@@ -111,24 +112,21 @@ test('falha na detecção deixa ok: false', async (t) => {
   assert.equal(readJson(dir, 'report.json').ok, false);
 });
 
-test('sem Gemini, o carrossel fica pendente e segura a janela', async (t) => {
+test('sem Gemini, o carrossel fica pendente para nova tentativa', async (t) => {
   const dir = tempDir(t);
   await run(dir, [carousel]);
   assert.equal(readJson(dir, 'cache.json')[carousel.id].method, 'pending-gemini');
-  assert.deepEqual(readJson(dir, 'report.json').failedPosts, [
-    { username: 'teatro_teste', postedAt: carousel.timestamp },
-  ]);
+  assert.deepEqual(readJson(dir, 'report.json').failedUrls, [carousel.url]);
 });
 
-test('post pendente de perfil de outro lote segura os perfis que o devolveram', async (t) => {
+test('nova tentativa publica o post que já tinha falhado', async (t) => {
   const dir = tempDir(t);
-  await run(dir, [{ ...carousel, ownerUsername: 'outro_lote', caption: 'Hoje às 21h' }], {
-    profiles: profiles.map((p) => ({ ...p, culturalVenue: true })),
+  await run(dir, [], {
+    retryUrls: [imagePost.url],
+    runActorImpl: async ({ input }) => (input.dataDetailLevel === 'basicData' ? [] : [imagePost]),
   });
-  assert.deepEqual(
-    readJson(dir, 'report.json').failedPosts.map((post) => post.username),
-    ['bar_teste', 'teatro_teste'],
-  );
+  assert.equal(readJson(dir, 'events.json').length, 1);
+  assert.deepEqual(readJson(dir, 'report.json').retriedUrls, [imagePost.url]);
 });
 
 test('modo detect exige perfis, janela e saída do lote', async (t) => {
@@ -139,7 +137,8 @@ test('modo detect exige perfis, janela e saída do lote', async (t) => {
 
 const report = (usernames, ok) => ({
   usernames, ok, startedAt: '2026-12-23T14:00:00.000Z', rows: 3, known: 1, fresh: 2, detailed: 1,
-  costUsd: 0.01, lagMinutes: [30, 60], failedPosts: [],
+  costUsd: 0.01, lagMinutes: [30, 60], failedUrls: [], retriedUrls: [],
+  since: '2026-12-22T14:00:00.000Z',
 });
 const event = {
   id: 'ig-rex-1-0', title: 'Show no Rex', category: 'SHOW', date: '2026-12-23T21:00:00', time: '21:00',
@@ -197,6 +196,30 @@ test('mesma colaboração em dois lotes gera um evento', (t) => {
   const { files, merge } = mergeFixture(t);
   merge('--round-plan', files.plan);
   assert.equal(readJson(files.events).length, 1);
+});
+
+test('extrações diferentes do mesmo post não se somam entre lotes nem com a base', (t) => {
+  const { files, merge } = mergeFixture(t);
+  const make = (n, title, time) => ({
+    ...event, id: `ig-rex-1-${n}`, title, time, date: `2026-12-23T${time}:00`,
+  });
+  const entry = { method: 'gemini', eventIds: ['ig-rex-1-0', 'ig-rex-1-1'] };
+  const lots = [
+    [make(0, 'Samba da Ana', '18:00'), make(1, 'Rock do Beto', '20:00')],
+    [make(0, 'Rock do Beto', '21:00'), make(1, 'Samba da Ana', '19:00')],
+  ];
+  writeJson(files.events, [make(0, 'Título antigo', '17:00')]);
+  writeJson(files.cache, { 1: { method: 'gemini', eventIds: ['ig-rex-1-0'] } });
+  lots.forEach((events, index) => {
+    writeJson(path.join(files.chunks, `chunk-${index}`, 'events.json'), events);
+    writeJson(path.join(files.chunks, `chunk-${index}`, 'cache.json'), { 1: entry });
+  });
+
+  merge('--round-plan', files.plan);
+  assert.deepEqual(
+    readJson(files.events).map(({ title, time }) => [title, time]).sort(),
+    [['Rock do Beto', '21:00'], ['Samba da Ana', '19:00']],
+  );
 });
 
 test('merge sem plano não toca no estado; dry-run não grava nada', (t) => {

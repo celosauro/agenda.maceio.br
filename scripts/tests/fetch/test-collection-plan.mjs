@@ -15,7 +15,7 @@ import {
 const at = (hm, day = '2026-12-23') => new Date(`${day}T${hm}:00-03:00`);
 const iso = (hm, day) => at(hm, day).toISOString();
 const empty = normalizeState(null);
-const read = (time) => ({ checkedAt: time, since: time });
+const read = (time) => ({ checkedAt: time });
 
 const mediaId = (time) => String((BigInt(Date.parse(time)) - 1314220021721n) << 23n);
 

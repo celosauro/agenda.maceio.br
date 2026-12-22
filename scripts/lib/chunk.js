@@ -1,3 +1,5 @@
+import { carryMergedIds } from './normalize.js';
+
 /**
  * Utilitários para dividir perfis em lotes e mesclar os resultados.
  *
@@ -50,6 +52,48 @@ export function mergeCaches(base = {}, updates = []) {
   return merged;
 }
 
+const isPending = (entry) => entry?.method === 'pending-gemini';
+
+/**
+ * Junta os eventos da base e dos lotes sem repetir posts. Uma colaboração pode
+ * ser extraída por dois lotes, com horários ou ordem diferentes: vale um só
+ * (curado antes de coletado, resolvido antes de pendente, depois o último). A
+ * versão anterior de um post reprocessado sai da base.
+ */
+export function resolvePostConflicts(baseEvents, baseCache, lots) {
+  const rank = (entry) => (isPending(entry) ? 0 : entry?.curated ? 2 : 1);
+  const winners = new Map();
+  lots.forEach(({ cache }, index) => {
+    for (const [id, entry] of Object.entries(cache)) {
+      const current = winners.get(id);
+      if (!current || rank(entry) >= rank(current.entry)) winners.set(id, { index, entry });
+    }
+  });
+
+  const stale = new Set();
+  for (const [id, { entry }] of winners) {
+    if (!isPending(entry)) for (const eventId of baseCache[id]?.eventIds || []) stale.add(eventId);
+  }
+
+  const fresh = lots.flatMap(({ events, cache }, index) => {
+    const lost = new Set(
+      Object.entries(cache)
+        .filter(([id]) => winners.get(id).index !== index)
+        .flatMap(([, entry]) => entry?.eventIds || []),
+    );
+    return events.filter((event) => !lost.has(event.id));
+  });
+
+  const replaced = baseEvents.filter((event) => stale.has(event.id));
+  return {
+    events: [
+      ...baseEvents.filter((event) => !stale.has(event.id)),
+      ...carryMergedIds(replaced, fresh),
+    ],
+    cache: Object.fromEntries([...winners].map(([id, { entry }]) => [id, entry])),
+  };
+}
+
 const usd = (value, digits) => `US$ ${value.toFixed(digits).replace('.', ',')}`;
 const handles = (usernames) => usernames.map((username) => `@${username}`).join(', ');
 
@@ -65,7 +109,7 @@ export function summarizeReports(reports, plan) {
   const failed = reports.filter((report) => !report.ok);
   const sum = (field) => done.reduce((total, report) => total + (report[field] || 0), 0);
   const lags = done.flatMap((report) => report.lagMinutes || []);
-  const retries = done.reduce((total, report) => total + (report.failedPosts?.length || 0), 0);
+  const retries = done.reduce((total, report) => total + (report.failedUrls?.length || 0), 0);
   const { entered = [], left = [], leftOut = [] } = plan.priorityChanges || {};
   const { priority = [], rounds = [], quotaUsd = null } = plan.dayPlan || {};
 

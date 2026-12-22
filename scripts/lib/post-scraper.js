@@ -10,6 +10,7 @@
  */
 import { runActor } from './apify-client.js';
 import { BASIC_ROW_USD, DETAILED_ROW_USD } from './collection-plan.mjs';
+import { postShortcode } from './curated-posts.js';
 import { normalizeVenueKey } from './venues.mjs';
 
 export const DEFAULT_POST_ACTOR_ID = 'apify~instagram-post-scraper';
@@ -35,19 +36,23 @@ function mentionedUsernames(item) {
   return new Set([...(item.mentions || []), ...inCaption].map((name) => name.toLowerCase()));
 }
 
+// "Maceió, Alagoas, Brasil" marca a cidade, não um local.
+const CITY_ONLY_RE = /^(?:maceio|alagoas|al|brasil|brazil)(?: (?:maceio|alagoas|al|brasil|brazil))*$/;
+
 /** Perfil monitorado a que o post pertence, ou null se não houver um só. */
 function findMonitored(item, profiles) {
   const owner = profiles.find((profile) => profile.username === item.ownerUsername);
   if (owner) return owner;
 
   const venue = normalizeVenueKey(item.locationName);
-  if (venue) {
+  if (venue && !CITY_ONLY_RE.test(venue)) {
     const matches = profiles.filter((profile) =>
       [profile.name, profile.defaultLocation, profile.username].some(
         (value) => normalizeVenueKey(value) === venue,
       ),
     );
-    if (matches.length === 1) return matches[0];
+    // Local de terceiros: uma menção não pode emprestar o endereço de outra casa.
+    return matches.length === 1 ? matches[0] : null;
   }
 
   const mentioned = mentionedUsernames(item);
@@ -75,14 +80,6 @@ export function attributeProfile(item, profiles) {
   };
 }
 
-/**
- * Perfis cuja janela precisa voltar até um post que falhou. Se o dono não está
- * no lote, não dá para saber quem devolveu o post: voltam todos.
- */
-export function holdTargets(username, usernames) {
-  return usernames.includes(username) ? [username] : usernames;
-}
-
 const isPost = (item) => Boolean(item?.id && item?.shortCode);
 
 export async function collectRound({
@@ -94,6 +91,7 @@ export async function collectRound({
   profiles,
   cache,
   geminiAvailable,
+  retryUrls = [],
   runActorImpl = runActor,
 }) {
   const rows = await runActorImpl({
@@ -115,35 +113,40 @@ export async function collectRound({
   };
   const fresh = unique.filter((item) => !isKnown(item));
 
+  // Posts que falharam em rodadas anteriores: os já resolvidos saem da lista sem
+  // custo; os pendentes do Gemini esperam a chave voltar.
+  const cachedByUrl = new Map(Object.values(cache).map((entry) => [entry.permalink, entry]));
+  const waitsForKey = (url) =>
+    cachedByUrl.get(url)?.method === 'pending-gemini' && !geminiAvailable;
+  const isResolved = (url) =>
+    cachedByUrl.has(url) && cachedByUrl.get(url).method !== 'pending-gemini';
+  const retriedUrls = retryUrls.filter((url) => !waitsForKey(url));
+
+  const urls = [
+    ...new Set([
+      ...fresh.map((item) => item.url),
+      ...retriedUrls.filter((url) => !isResolved(url)),
+    ]),
+  ];
+
   let details = [];
-  if (fresh.length > 0) {
+  if (urls.length > 0) {
     try {
-      details = await runActorImpl({
-        token,
-        actorId,
-        input: detailsInput(fresh.map((item) => item.url)),
-      });
+      details = await runActorImpl({ token, actorId, input: detailsInput(urls) });
     } catch (error) {
       if (error.fatal) throw error;
-      console.warn(`  ⚠️ Falha ao detalhar ${fresh.length} post(s): ${error.message}`);
+      console.warn(`  ⚠️ Falha ao detalhar ${urls.length} post(s): ${error.message}`);
     }
   }
 
-  const detailById = new Map(details.filter(isPost).map((item) => [item.id, item]));
+  const detailByCode = new Map(details.filter(isPost).map((item) => [item.shortCode, item]));
   const posts = [];
-  const failedPosts = [];
+  const failedUrls = [];
 
-  for (const item of fresh) {
-    const complete = detailById.get(item.id);
-    if (complete) {
-      posts.push({ item: complete, profile: attributeProfile(complete, profiles) });
-      continue;
-    }
-
-    const owner = findMonitored(item, profiles)?.username;
-    for (const username of holdTargets(owner, usernames)) {
-      failedPosts.push({ username, postedAt: item.timestamp });
-    }
+  for (const url of urls) {
+    const item = detailByCode.get(postShortcode(url));
+    if (item) posts.push({ item, profile: attributeProfile(item, profiles) });
+    else failedUrls.push(url);
   }
 
   return {
@@ -152,6 +155,7 @@ export async function collectRound({
     rows: rows.length,
     detailed: details.length,
     costUsd: rows.length * BASIC_ROW_USD + details.length * DETAILED_ROW_USD,
-    failedPosts,
+    failedUrls,
+    retriedUrls,
   };
 }

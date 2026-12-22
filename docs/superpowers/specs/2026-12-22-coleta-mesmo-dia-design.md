@@ -70,7 +70,7 @@ O resumo da primeira rodada mostra quem entrou, quem saiu e o motivo, e avisa qu
 3. **Detalhar:** buscar pela URL do post, no modo detalhado, todos os posts novos. A versão aprovada detalhava só carrosséis e colaborações; o teste de 22/12 mostrou que, sem o local marcado, 57 de 124 eventos de imagem ou vídeo sairiam com outro local.
 4. **Processar:** o parser, o Gemini, o dedupe e o merge atuais.
 
-Post em colaboração é associado ao perfil monitorado pelo local ou pelas menções. Sem correspondência única, segue com os dados do próprio autor, sem herdar local de ninguém. Falha ao detalhar deixa o post fora do cache, para nova tentativa.
+Post em colaboração é associado ao perfil monitorado pelo local marcado ou, se não houver local, pelas menções. Sem correspondência única, segue com os dados do próprio autor, sem herdar local de ninguém. Falha ao detalhar deixa o post fora do cache, para nova tentativa.
 
 Posts curados e backfill de perfis novos continuam no actor atual.
 
@@ -78,7 +78,7 @@ Posts curados e backfill de perfis novos continuam no actor atual.
 
 `scripts/ingest/collection-state.json` guarda o início da última coleta bem-sucedida de cada perfil e as rodadas concluídas. A busca usa uma data ISO: o ponto mais antigo do grupo menos 15 minutos. Perfis muito atrasados vão em um grupo separado, para não alargar a janela dos outros.
 
-O estado só avança depois do merge. Lote com falha mantém o ponto anterior. O limite por perfil sobe de 3 para 5 quando a janela passa de 6 horas.
+O estado só avança depois do merge. Lote com falha mantém o ponto anterior. Posts que falham ficam em uma lista própria e são tentados pelo link por até 48 horas. O limite por perfil sobe de 3 para 5 quando a janela passa de 6 horas.
 
 ### 4. Disparo pontual
 

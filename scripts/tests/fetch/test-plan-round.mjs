@@ -11,7 +11,7 @@ import { buildRoundPlan } from '../../ingest/plan-round.mjs';
 
 const SCRIPT = fileURLToPath(new URL('../../ingest/plan-round.mjs', import.meta.url));
 const at = (hm, day = '2026-12-23') => new Date(`${day}T${hm}:00-03:00`);
-const read = (time) => ({ checkedAt: time.toISOString(), since: time.toISOString() });
+const read = (time) => ({ checkedAt: time.toISOString() });
 const budget = { usageUsd: 0, limitUsd: 19, cycleEnd: '2027-01-20T23:59:59Z', stopRatio: 0.9 };
 const profiles = [{ username: 'prio' }, { username: 'b' }, { username: 'c' }];
 const sameDay = (username) => ({
@@ -106,9 +106,15 @@ test('since manual cobre todos e recusa valor inválido', () => {
     profiles: [...profiles, { username: 'r', restricted: true }],
   });
   assert.deepEqual(usernames(result), ['b', 'c', 'prio']);
-  assert.deepEqual(result.chunks.map(({ since, limit }) => [since, limit]), [['2 days', 5]]);
+  assert.deepEqual(result.chunks.map(({ since, limit }) => [since, limit]), [[at('11:01', '2026-12-21').toISOString(), 5]]);
   assert.throws(() => plan({ origin: 'manual', since: 'ontem' }), /inválida/);
   assert.throws(() => plan({ origin: 'trigger', since: '2 days' }), /manuais/);
+});
+
+test('posts a tentar de novo vão no primeiro lote', () => {
+  const state = { ...normalizeState(null), retries: { u1: at('08:00').toISOString() } };
+  const result = plan({ state, size: 2 });
+  assert.deepEqual(result.chunks.map((chunk) => chunk.retry), [['u1'], []]);
 });
 
 test('CLI grava o plano e as saídas do GitHub', () => {

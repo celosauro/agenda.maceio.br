@@ -40,7 +40,7 @@ Os US$ 0,0025 cobrem uma leitura diária e a reserva para detalhar posts novos. 
 4. Os novos são detalhados pela URL, para trazer slides e local.
 5. O merge grava eventos, cache e, por último, `scripts/ingest/collection-state.json`.
 
-Se um lote falha, a janela dos seus perfis não avança. Se um post falha, a próxima busca volta até ele por até 48 horas.
+Se um lote falha, a janela dos seus perfis não avança. Se um post falha, o link dele entra em `retries` e é tentado em cada rodada por até 48 horas.
 
 O `collection-state.json` é gerado: não edite. Apagar o conteúdo não quebra a coleta; os perfis voltam a ser lidos com janela de 24 horas.
 
@@ -55,7 +55,7 @@ Fica na página da execução, em **Actions → Fetch Instagram Events**. Mostra
 Em **Actions → Fetch Instagram Events → Run workflow**:
 
 - sem opções, faz a rodada atual, mesmo que já concluída;
-- **since** relê todos os perfis desde a data ou o período informado, até 5 posts por perfil;
+- **since** relê todos os perfis desde a data ou o período informado, até 5 posts por perfil. Se o período começar depois da última leitura, o perfil não conta como lido, para não deixar um intervalo sem coleta;
 - **dry_run** não grava nada, mas consome a Apify.
 
 Prévia local do plano, sem custo:

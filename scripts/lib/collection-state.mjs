@@ -1,9 +1,10 @@
 /**
  * Estado da coleta por perfil (`scripts/ingest/collection-state.json`).
  *
- * `checkedAt` é o início da última leitura concluída; `since` é o ponto de onde
- * a próxima busca parte. Os dois diferem quando um post falhou: a leitura
- * terminou, mas a janela precisa voltar até ele.
+ * `profiles[usuário].checkedAt` é o início da última leitura concluída, de onde
+ * a próxima busca parte. `retries` guarda o link dos posts que falharam e o
+ * momento da primeira falha: eles são tentados de novo pelo link, sem depender
+ * de a busca do perfil devolvê-los outra vez.
  *
  * Só funções puras; quem lê e grava o arquivo é o planejador e o merge.
  */
@@ -14,8 +15,8 @@ const HOUR_MS = 60 * MINUTE_MS;
 export const WINDOW_SLACK_MS = 15 * MINUTE_MS;
 export const DEFAULT_WINDOW_MS = 24 * HOUR_MS;
 export const MAX_WINDOW_MS = 7 * 24 * HOUR_MS;
-// Um post que falha é tentado de novo por até 48h; depois a janela segue.
-export const FAILED_POST_HOLD_MS = 48 * HOUR_MS;
+// Um post que falha é tentado de novo por até 48h desde a primeira falha.
+export const RETRY_MS = 48 * HOUR_MS;
 
 const isObject = (value) =>
   Boolean(value) && typeof value === 'object' && !Array.isArray(value);
@@ -38,8 +39,7 @@ export function normalizeState(raw) {
   const profiles = {};
 
   for (const [username, entry] of Object.entries(isObject(source.profiles) ? source.profiles : {})) {
-    if (!isDate(entry?.checkedAt) || !isDate(entry?.since)) continue;
-    profiles[username] = { checkedAt: entry.checkedAt, since: entry.since };
+    if (isDate(entry?.checkedAt)) profiles[username] = { checkedAt: entry.checkedAt };
   }
 
   return {
@@ -47,16 +47,28 @@ export function normalizeState(raw) {
     lastRound: typeof source.lastRound === 'string' ? source.lastRound : null,
     dayPlan: normalizeDayPlan(source.dayPlan),
     profiles,
+    retries: Object.fromEntries(
+      Object.entries(isObject(source.retries) ? source.retries : {}).filter(([, at]) => isDate(at)),
+    ),
   };
 }
 
 /** Início da busca de um perfil, com folga e teto de 7 dias. */
 export function windowStart(state, username, now) {
-  const since = state.profiles[username]?.since;
-  if (!since) return new Date(now.getTime() - DEFAULT_WINDOW_MS);
+  const checkedAt = state.profiles[username]?.checkedAt;
+  if (!checkedAt) return new Date(now.getTime() - DEFAULT_WINDOW_MS);
   return new Date(
-    Math.max(Date.parse(since) - WINDOW_SLACK_MS, now.getTime() - MAX_WINDOW_MS),
+    Math.max(Date.parse(checkedAt) - WINDOW_SLACK_MS, now.getTime() - MAX_WINDOW_MS),
   );
+}
+
+/** A busca cobriu tudo desde a última leitura? Um `since` manual curto não cobre. */
+function coversGap(report, checkedAt) {
+  const startedAt = Date.parse(report.startedAt);
+  const needed = checkedAt
+    ? Math.max(Date.parse(checkedAt), startedAt - MAX_WINDOW_MS)
+    : startedAt - DEFAULT_WINDOW_MS;
+  return Date.parse(report.since) <= needed;
 }
 
 /**
@@ -65,21 +77,24 @@ export function windowStart(state, username, now) {
  */
 export function advanceState(state, { round = null, dayPlan = null, reports = [] }) {
   const profiles = { ...state.profiles };
+  const retries = { ...state.retries };
   const done = reports.filter((report) => report?.ok);
 
   for (const report of done) {
-    const startedAt = Date.parse(report.startedAt);
-
     for (const username of report.usernames) {
-      const pending = (report.failedPosts || [])
-        .filter((post) => post.username === username)
-        .map((post) => Date.parse(post.postedAt))
-        .filter((time) => Number.isFinite(time) && startedAt - time <= FAILED_POST_HOLD_MS);
+      if (coversGap(report, state.profiles[username]?.checkedAt)) {
+        profiles[username] = { checkedAt: report.startedAt };
+      }
+    }
+    for (const url of report.retriedUrls || []) delete retries[url];
+  }
 
-      profiles[username] = {
-        checkedAt: report.startedAt,
-        since: new Date(Math.min(startedAt, ...pending)).toISOString(),
-      };
+  for (const report of done) {
+    for (const url of report.failedUrls || []) {
+      const firstFailure = state.retries[url] || report.startedAt;
+      if (Date.parse(report.startedAt) - Date.parse(firstFailure) <= RETRY_MS) {
+        retries[url] = firstFailure;
+      }
     }
   }
 
@@ -88,5 +103,6 @@ export function advanceState(state, { round = null, dayPlan = null, reports = []
     lastRound: round && done.length > 0 ? round : state.lastRound,
     dayPlan: dayPlan ?? state.dayPlan,
     profiles,
+    retries,
   };
 }

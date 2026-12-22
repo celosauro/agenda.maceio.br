@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 
-import { chunkArray, mergeCaches, resolveChunkSize, summarizeReports } from '../../lib/chunk.js';
+import { chunkArray, mergeCaches, resolvePostConflicts, resolveChunkSize, summarizeReports } from '../../lib/chunk.js';
 
 test('divide uma lista em lotes exatos', () => {
   assert.deepEqual(chunkArray(['a', 'b', 'c', 'd'], 2), [
@@ -67,10 +67,10 @@ test('mergeCaches ignora entradas inválidas', () => {
 test('resumo da rodada mostra volume, custo, atraso e prioridade', () => {
   const report = (extra) => ({
     ok: true, usernames: ['a', 'b'], rows: 4, known: 1, fresh: 2, detailed: 1,
-    costUsd: 0.01, lagMinutes: [30, 90], failedPosts: [], ...extra,
+    costUsd: 0.01, lagMinutes: [30, 90], failedUrls: [], ...extra,
   });
   const text = summarizeReports(
-    [report(), report({ lagMinutes: [60], failedPosts: [{}] }), report({ ok: false, usernames: ['c'] })],
+    [report(), report({ lagMinutes: [60], failedUrls: ['u'] }), report({ ok: false, usernames: ['c'] })],
     {
       round: '2026-12-23T11',
       dayPlan: { rounds: [9, 11], priority: ['a'], quotaUsd: 0.5 },
@@ -91,4 +91,16 @@ test('resumo da rodada mostra volume, custo, atraso e prioridade', () => {
   assert.match(text, /@a \(mesmo dia\)/);
   assert.match(text, /Saíram: @z/);
   assert.match(text, /fora por falta de cota: @w/);
+});
+
+test('mesmo post em dois lotes: curado vence, pendente perde e a base antiga sai', () => {
+  const entry = (method, extra) => ({ 1: { method, eventIds: method === 'gemini' ? ['e'] : [], ...extra } });
+  const lot = (title, cache) => ({ events: cache[1].eventIds.map((id) => ({ id, title })), cache });
+  const titles = (lots) =>
+    resolvePostConflicts([{ id: 'e', title: 'base' }], entry('gemini'), lots).events.map((e) => e.title);
+
+  assert.deepEqual(titles([lot('a', entry('gemini')), lot('b', entry('gemini'))]), ['b']);
+  assert.deepEqual(titles([lot('a', entry('gemini', { curated: true })), lot('b', entry('gemini'))]), ['a']);
+  assert.deepEqual(titles([lot('a', entry('gemini')), lot('b', entry('pending-gemini'))]), ['a']);
+  assert.deepEqual(titles([lot('b', entry('pending-gemini'))]), ['base']);
 });

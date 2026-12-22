@@ -179,9 +179,13 @@ jobs:
           CHUNK_PROFILES: ${{ join(matrix.chunk.profiles, ',') }}
           CHUNK_SINCE: ${{ matrix.chunk.since }}
           CHUNK_LIMIT: ${{ matrix.chunk.limit }}
+          CHUNK_RETRY: ${{ join(matrix.chunk.retry, ',') }}
           CHUNK_DIR: scripts/ingest/.chunk-output/chunk-${{ strategy.job-index }}
         run: |
           ARGS=(--detect --profiles "$CHUNK_PROFILES" --since "$CHUNK_SINCE" --limit "$CHUNK_LIMIT" --chunk-out "$CHUNK_DIR")
+          if [ -n "$CHUNK_RETRY" ]; then
+            ARGS+=(--retry "$CHUNK_RETRY")
+          fi
           if [ "${{ inputs.dry_run }}" = "true" ]; then
             ARGS+=(--dry-run)
           fi

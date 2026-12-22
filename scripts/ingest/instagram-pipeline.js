@@ -47,7 +47,7 @@ import {
 } from '../lib/normalize.js';
 import { normalizeUsername } from '../lib/profile-sync.js';
 import { localDay } from '../lib/collection-plan.mjs';
-import { collectRound, DEFAULT_POST_ACTOR_ID, holdTargets } from '../lib/post-scraper.js';
+import { collectRound, DEFAULT_POST_ACTOR_ID } from '../lib/post-scraper.js';
 import {
   resolveCollectionWindow,
   resolveMaxPosts,
@@ -82,6 +82,7 @@ function parseArgs(argv) {
     curatedPosts: false,
     curatedFile: null,
     detect: false,
+    retryUrls: [],
     since: null,
     chunkOut: null,
     imagesOut: null,
@@ -96,6 +97,7 @@ function parseArgs(argv) {
     else if (arg === '--reprocess-skipped') args.reprocessSkipped = true;
     else if (arg === '--curated-posts') args.curatedPosts = true;
     else if (arg === '--detect') args.detect = true;
+    else if (arg === '--retry') args.retryUrls = argv[++i].split(',').filter(Boolean);
     else if (arg === '--help' || arg === '-h') args.help = true;
     else if (arg === '--limit') args.limit = Number(argv[++i]);
     else if (arg.startsWith('--limit=')) args.limit = Number(arg.split('=')[1]);
@@ -170,6 +172,7 @@ Opções:
   --since JANELA     Força a janela de coleta (ex.: "7 hours", "2 days", 2026-12-01)
   --detect           Rodada em duas etapas com o actor de posts; exige
                      --profiles, --since e --chunk-out
+  --retry URLS       Com --detect: posts que falharam, a tentar pelo link
   --chunk-out DIR    Modo parcial: grava eventos/cache do lote em DIR
   --images-out DIR   Salva imagens em DIR (padrão: public/images/instagram)
   --dry-run          Não grava JSON, cache nem imagens
@@ -517,6 +520,7 @@ export async function runPipeline(options = {}) {
     curatedPosts: Boolean(options.curatedPosts),
     curatedFile: options.curatedFile ?? null,
     detect: Boolean(options.detect),
+    retryUrls: options.retryUrls ?? [],
     since: options.since ?? null,
     chunkOut: options.chunkOut ?? null,
     imagesOut: options.imagesOut ?? null,
@@ -702,6 +706,7 @@ export async function runPipeline(options = {}) {
   let report = {
     usernames: profiles.map((profile) => profile.username),
     startedAt: new Date().toISOString(),
+    since: postsNewerThan,
     ok: false,
     rows: 0,
     known: 0,
@@ -709,7 +714,8 @@ export async function runPipeline(options = {}) {
     detailed: 0,
     costUsd: 0,
     lagMinutes: [],
-    failedPosts: [],
+    failedUrls: [],
+    retriedUrls: [],
   };
   saveReport(report);
 
@@ -761,6 +767,7 @@ export async function runPipeline(options = {}) {
       limit,
       profiles: monitoredProfiles,
       cache,
+      retryUrls: args.retryUrls,
       geminiAvailable: Boolean(geminiKey),
       ...(options.runActorImpl ? { runActorImpl: options.runActorImpl } : {}),
     });
@@ -781,11 +788,8 @@ export async function runPipeline(options = {}) {
     buckets = await fetchBuckets();
   }
 
-  const holdWindow = (item, profile) => {
-    if (!args.detect) return;
-    for (const username of holdTargets(profile.username, report.usernames)) {
-      report.failedPosts.push({ username, postedAt: item.timestamp });
-    }
+  const markFailed = (item) => {
+    if (args.detect) report.failedUrls.push(item.url);
   };
 
   const existingEvents = args.dryRun || chunkMode ? [] : loadJson(OUTPUT_FILE, []);
@@ -905,7 +909,7 @@ export async function runPipeline(options = {}) {
           console.log(`${icon} ${item.id} [${result.method}]${result.reason ? ` — ${result.reason}` : ''}`);
         }
 
-        if (['error', 'pending-gemini'].includes(result.method)) holdWindow(item, profile);
+        if (['error', 'pending-gemini'].includes(result.method)) markFailed(item);
 
         const postedAt = Number.isFinite(Date.parse(item.timestamp || ''))
           ? new Date(item.timestamp)
@@ -946,7 +950,7 @@ export async function runPipeline(options = {}) {
         }
       } catch (error) {
         summary.errors += 1;
-        holdWindow(item, profile);
+        markFailed(item);
         console.error(`  ❌ ${item.id}: ${error.message}`);
       }
     }

@@ -7,10 +7,12 @@ const now = new Date('2026-12-23T14:00:00Z');
 const base = {
   usernames: ['a'],
   startedAt: '2026-12-23T14:00:00.000Z',
+  since: '2026-12-22T14:00:00.000Z',
   ok: true,
-  failedPosts: [],
+  failedUrls: [],
+  retriedUrls: [],
 };
-const profile = (iso) => ({ checkedAt: iso, since: iso });
+const profile = (iso) => ({ checkedAt: iso });
 
 test('estado ausente ou inválido vira estado vazio', () => {
   for (const raw of [null, undefined, [], 'x', { profiles: 3 }]) {
@@ -19,13 +21,14 @@ test('estado ausente ou inválido vira estado vazio', () => {
       lastRound: null,
       dayPlan: null,
       profiles: {},
+      retries: {},
     });
   }
 });
 
 test('perfil com data inválida é descartado sem perder os demais', () => {
   const state = normalizeState({
-    profiles: { ruim: { checkedAt: 'x', since: null }, bom: profile('2026-12-23T12:00:00.000Z') },
+    profiles: { ruim: { checkedAt: 'x' }, bom: profile('2026-12-23T12:00:00.000Z') },
   });
   assert.deepEqual(Object.keys(state.profiles), ['bom']);
 });
@@ -49,23 +52,47 @@ test('lote com sucesso avança; lote com falha mantém o ponto anterior', () => 
     reports: [base, { ...base, usernames: ['b'], ok: false }],
   });
 
-  assert.equal(next.profiles.a.since, base.startedAt);
-  assert.equal(next.profiles.b.since, '2026-12-23T10:00:00.000Z');
+  assert.equal(next.profiles.a.checkedAt, base.startedAt);
+  assert.equal(next.profiles.b.checkedAt, '2026-12-23T10:00:00.000Z');
   assert.equal(next.lastRound, '2026-12-23T11');
   assert.equal(state.lastRound, null, 'não muta a entrada');
 });
 
-test('post com falha segura a janela por até 48h', () => {
-  const run = (postedAt) =>
-    advanceState(normalizeState(null), {
-      round: null,
-      dayPlan: null,
-      reports: [{ ...base, failedPosts: [{ username: 'a', postedAt }] }],
-    }).profiles.a;
+test('post com falha é tentado por 48h a partir da primeira falha', () => {
+  const url = 'https://www.instagram.com/p/X/';
+  const fail = (state, startedAt) =>
+    advanceState(state, {
+      reports: [{ ...base, startedAt, since: '2026-12-20T00:00:00.000Z', failedUrls: [url], retriedUrls: [url] }],
+    });
 
-  assert.equal(run('2026-12-23T13:00:00.000Z').since, '2026-12-23T13:00:00.000Z');
-  assert.equal(run('2026-12-23T13:00:00.000Z').checkedAt, base.startedAt);
-  assert.equal(run('2026-12-20T13:00:00.000Z').since, base.startedAt);
+  const first = fail(normalizeState(null), '2026-12-23T14:00:00.000Z');
+  assert.equal(first.profiles.a.checkedAt, '2026-12-23T14:00:00.000Z', 'a janela avança');
+  const second = fail(first, '2026-12-24T14:00:00.000Z');
+  assert.deepEqual(second.retries, { [url]: '2026-12-23T14:00:00.000Z' });
+  assert.deepEqual(fail(second, '2026-12-25T14:30:00.000Z').retries, {});
+});
+
+test('nova tentativa bem-sucedida sai da lista; a de lote com falha fica', () => {
+  const state = normalizeState({ retries: { u: '2026-12-23T12:00:00.000Z', ruim: 'x' } });
+  assert.deepEqual(Object.keys(state.retries), ['u']);
+  const run = (ok) => advanceState(state, { reports: [{ ...base, ok, retriedUrls: ['u'] }] }).retries;
+  assert.deepEqual(Object.keys(run(true)), []);
+  assert.deepEqual(Object.keys(run(false)), ['u']);
+});
+
+test('busca que começa depois da última leitura não avança o perfil', () => {
+  const state = normalizeState({ profiles: { a: profile('2026-12-22T20:00:00.000Z') } });
+  const run = (from, since) => advanceState(from, { reports: [{ ...base, since }] }).profiles.a;
+
+  assert.equal(run(state, '2026-12-23T12:00:00.000Z').checkedAt, '2026-12-22T20:00:00.000Z');
+  assert.equal(run(state, '2026-12-22T19:45:00.000Z').checkedAt, base.startedAt);
+  assert.equal(run(normalizeState(null), '2026-12-23T12:00:00.000Z'), undefined);
+});
+
+test('perfil parado há mais de 7 dias volta a avançar', () => {
+  const state = normalizeState({ profiles: { a: profile('2026-11-01T00:00:00.000Z') } });
+  const next = advanceState(state, { reports: [{ ...base, since: '2026-12-16T13:59:00.000Z' }] });
+  assert.equal(next.profiles.a.checkedAt, base.startedAt);
 });
 
 test('sem nenhum lote concluído, a rodada continua devida', () => {
