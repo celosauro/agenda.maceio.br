@@ -127,8 +127,8 @@ O deploy é automatizado via **GitHub Actions** para o **GitHub Pages**. Cada pu
 
 Os dados são atualizados por workflows separados:
 
-- **Sync Instagram Profiles** (`sync-profiles.yml`) — a cada hora, lê as abas `Perfis` e `Posts` do Google Sheets, atualiza perfis e posts curados e commita com `[skip ci]`.
-- **Fetch Instagram Events** (`fetch-instagram.yml`) — a cada 6 horas, coleta posts via Apify, extrai eventos e imagens, recalcula os destaques do próximo fim de semana e commita o resultado. Como o commit usa `[skip ci]`, o deploy é disparado pela conclusão desse workflow.
+- **Sync Instagram Profiles** (`sync-profiles.yml`) — a cada 3 horas, lê as abas `Perfis` e `Posts` do Google Sheets, atualiza perfis e posts curados e commita com `[skip ci]`.
+- **Fetch Instagram Events** (`fetch-instagram.yml`) — em seis rodadas por dia, das 9h às 19h ([detalhes](docs/COLETA_RODADAS.md)), coleta posts via Apify, extrai eventos e imagens, recalcula os destaques do próximo fim de semana e commita o resultado. Como o commit usa `[skip ci]`, o deploy é disparado pela conclusão desse workflow.
 - **Publish Instagram Carousel** (`publish-instagram.yml`, `publish-today.yml`, `publish-weekend.yml`) — gera, valida e publica os carrosséis no Instagram com aprovação no Environment `instagram`.
 
 O gate de Lighthouse roda localmente com `npm run build` e `npm run lighthouse`.

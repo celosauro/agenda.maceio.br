@@ -61,10 +61,14 @@ Payload enviado pelo pipeline:
 
 Não envie `searchType`/`searchLimit`: eles não se aplicam a `directUrls`.
 
-A janela padrão é **375 minutos (6h15)**, um pouco maior que a cadência de 6h
-do workflow. Isso cobre atrasos do cron sem re-cobrar a maioria dos posts.
-Janelas maiores (24h, 7 dias) multiplicam o custo: a Apify cobra por resultado
-retornado, mesmo que o post já esteja no cache local.
+Esse actor atende posts curados, backfill de perfis novos e coletas locais. As
+rodadas agendadas usam o `apify/instagram-post-scraper`, que pula posts fixados
+e busca desde a última leitura de cada perfil; veja
+[COLETA_RODADAS.md](COLETA_RODADAS.md).
+
+A janela padrão da coleta local é **375 minutos (6h15)**. Janelas maiores
+multiplicam o custo: a Apify cobra por resultado retornado, mesmo que o post já
+esteja no cache local.
 
 ### 1.4 Limite de gastos
 
@@ -72,17 +76,14 @@ retornado, mesmo que o post já esteja no cache local.
 - Planos: https://apify.com/pricing
 - Preço do actor: aba **Pricing** em https://apify.com/apify/instagram-scraper
 
-O plano FREE dá **US$ 5/mês** de crédito e o actor cobra **US$ 0,0027 por
-resultado** (post retornado). O workflow também define:
+A conta usa limite de **US$ 19/mês**. O workflow também define:
 
-- `APIFY_MAX_CHARGE_USD=0.25` — teto por run (25 perfis x 3 posts ≈ US$ 0,2025);
+- `APIFY_MAX_CHARGE_USD=0.25`: teto por run;
+- cota diária, que ajusta os perfis prioritários ao saldo;
 - guardrail que avisa em **80%** e pausa a coleta em **90%** do limite mensal.
 
-O teto de US$ 0,25 assume 3 posts por perfil. Se usar `--limit` maior em um
-backfill manual, aumente `APIFY_MAX_CHARGE_USD` na mesma proporção.
-
-Recomendação: mantenha o limite mensal em US$ 5 no console. O guardrail do
-workflow evita chegar perto do teto, mas não substitui o limite da conta.
+Se usar `--limit` maior em um backfill manual, aumente `APIFY_MAX_CHARGE_USD` na
+mesma proporção. O guardrail não substitui o limite configurado na conta.
 
 ### 1.5 Testar o token
 
@@ -254,7 +255,8 @@ GOOGLE_PROFILES_SHEET_NAME=Perfis
 |---|---|---|---|
 | `APIFY_TOKEN` | Sim | — | Apify |
 | `APIFY_ACTOR_ID` | Não | `shu8hvrXbJbY3Eb9W` | Apify |
-| `APIFY_POSTS_NEWER_THAN` | Não | `375 minutes` | Janela de coleta (6h15; aceita `7 hours`, `2 days` ou data ISO) |
+| `APIFY_POST_ACTOR_ID` | Não | `apify~instagram-post-scraper` | Rodadas agendadas (`--detect`) |
+| `APIFY_POSTS_NEWER_THAN` | Não | `375 minutes` | Janela da coleta local sem `--detect` (6h15; aceita `7 hours`, `2 days` ou data ISO) |
 | `APIFY_PROFILE_CHUNK_SIZE` | Não | `25` | Perfis por job da matrix no GitHub Actions |
 | `APIFY_MAX_CHARGE_USD` | Não | `0.25` | Teto de gasto por run |
 | `APIFY_BUDGET_WARN_RATIO` | Não | `0.8` | Aviso do guardrail (80% do limite mensal) |
@@ -312,7 +314,7 @@ A cada execução, `npm run sync:instagram`:
 4. Preserva categoria, local, endereço, `maxPosts` e `enabled` dos perfis já existentes.
 5. Executa o pipeline de posts e atualiza eventos, cache e imagens. Ao final, recalcula os destaques do próximo fim de semana (sexta a domingo em `America/Maceio`) em `destaque: "sim" | "nao"`.
 
-O workflow `.github/workflows/sync-profiles.yml` roda apenas o sync de perfis a cada 2 horas (`--skip-posts`). O `.github/workflows/fetch-instagram.yml` continua buscando posts a cada 6 horas e já usa a configuração atualizada.
+O workflow `.github/workflows/sync-profiles.yml` roda o sync de perfis a cada 3 horas, com backfill de 7 dias dos novos. O `.github/workflows/fetch-instagram.yml` busca os posts nas rodadas do dia, já com a configuração atualizada.
 
 ### 4.1 Regras
 
@@ -323,7 +325,7 @@ O workflow `.github/workflows/sync-profiles.yml` roda apenas o sync de perfis a 
   teto global de **3** via `MAX_POSTS_PER_PROFILE`; `--limit` sobrepõe o teto em
   execuções manuais.
 - Perfis novos recebem `maxPosts: 3` e `addedAt` (data de inclusão). Posts
-  anteriores à janela normal de 6h15 não entram sozinhos: ao adicionar um perfil,
+  anteriores à janela da rodada não entram sozinhos: ao adicionar um perfil,
   rode um backfill único (veja a seção 4.4).
 - `defaultLocation` e `defaultAddress` são usados quando a legenda/flyer não informa.
 - `scrapeStories` permanece `false` na v0.
@@ -397,11 +399,11 @@ Vídeos continuam no pipeline como **fallback**: se não houver imagem para o ev
 
 ### 4.4 Backfill de perfis novos e manual (janela ou post específico)
 
-Perfis novos entram na planilha e são sincronizados a cada 2 horas. Como o post
+Perfis novos entram na planilha e são sincronizados a cada 3 horas. Como o post
 pode ter sido publicado antes da inclusão, o workflow de sincronização roda
 `--backfill-new`: para cada perfil recém-adicionado, busca os posts dos últimos
 **7 dias** e processa. Assim um perfil que publicou horas antes de ser
-adicionado não fica de fora da janela normal de **6h15**.
+adicionado não fica de fora da primeira rodada.
 
 Para reproduzir ou forçar o backfill manualmente:
 
@@ -410,7 +412,7 @@ npm run sync:instagram -- --backfill-new --dry-run
 npm run sync:instagram -- --backfill-new
 ```
 
-Posts anteriores à janela padrão de **6h15** também podem ser recuperados
+Posts anteriores à última leitura também podem ser recuperados
 manualmente:
 
 **Janela maior** (ex.: depois de adicionar um perfil, de uma falha do workflow
@@ -445,7 +447,7 @@ Perfis de outras cidades que trazem eventos para Maceió de forma sazonal não
 precisam ser monitorados por inteiro. Cadastre apenas as URLs na aba **Posts**
 da planilha (veja `docs/GOOGLE_SHEETS_SETUP.md`). O workflow de sincronização
 exporta a aba para `src/data/curated-posts.json` e o job `curated` do
-**Fetch Instagram Events** processa esses posts a cada 6 horas.
+**Fetch Instagram Events** processa esses posts em cada rodada.
 
 ```bash
 # Atualiza o JSON a partir da planilha
@@ -571,6 +573,7 @@ https://github.com/<OWNER>/<REPO>/settings/variables/actions
 | Variável | Valor |
 |---|---|
 | `APIFY_ACTOR_ID` | `shu8hvrXbJbY3Eb9W` |
+| `APIFY_POST_ACTOR_ID` | `apify~instagram-post-scraper` |
 | `APIFY_PROFILE_CHUNK_SIZE` | `25` |
 | `MAX_POSTS_PER_PROFILE` | `3` |
 | `APIFY_MAX_CHARGE_USD` | `0.25` |
@@ -579,11 +582,8 @@ https://github.com/<OWNER>/<REPO>/settings/variables/actions
 | `GEMINI_MODEL` | `gemini-3.5-flash-lite` |
 | `GEMINI_CAROUSEL_MODEL` | `gemini-3.5-flash` |
 
-> A janela do workflow é fixa em **375 minutes**. Não crie uma variable
-> `APIFY_POSTS_NEWER_THAN`: o workflow a ignora de propósito. Para backfill,
-> use o input **since**; localmente, o `.env` ou `--since` continuam valendo.
-> Se a variable antiga `APIFY_POSTS_NEWER_THAN` existir no repositório
-> (recomenda-se removê-la), ela não afeta mais a coleta.
+> O workflow calcula a janela de cada perfil e ignora `APIFY_POSTS_NEWER_THAN`.
+> Para backfill, use o input **since**; localmente, `.env` e `--since` valem.
 
 ### 5.3 Via GitHub CLI
 
@@ -623,18 +623,13 @@ env:
   GEMINI_CAROUSEL_MODEL: ${{ vars.GEMINI_CAROUSEL_MODEL || 'gemini-3.5-flash' }}
 ```
 
-```yaml
-# No step de fetch, para permitir backfill manual:
-APIFY_POSTS_NEWER_THAN: ${{ inputs.since || '375 minutes' }}
-```
-
 O workflow tem três etapas: `prepare` (guardrail de orçamento, testes, sync
 opcional e cálculo dos lotes), `fetch` (matrix com um job por lote, no máximo
 2 simultâneos) e `merge` (une eventos, cache e imagens e faz um único commit).
-Com `APIFY_PROFILE_CHUNK_SIZE=25` e 85 perfis ativos, são 4 lotes, 2 por vez.
+Perfis, janela e limite de cada lote vêm do planejador.
 
 O workflow `.github/workflows/sync-profiles.yml` usa as mesmas credenciais do
-Google Sheets e roda `--skip-posts` a cada 2 horas. Ele também consulta o
+Google Sheets e roda a cada 3 horas. Ele também consulta o
 guardrail antes de buscar detalhes de perfis novos; acima de 90%, o sync é
 pulado junto com a coleta de posts.
 
@@ -713,14 +708,15 @@ Abra http://localhost:5173 e confira os eventos do Instagram nos filtros e na p�
 
 `.github/workflows/fetch-instagram.yml` roda:
 
-- a cada 6 horas (`cron: '0 */6 * * *'`);
+- seis vezes por dia, pelo gatilho da planilha ([COLETA_RODADAS.md](COLETA_RODADAS.md));
+- de hora em hora como reserva (`cron: '25 12-23 * * *'`), só se faltar a rodada;
 - manualmente (`workflow_dispatch`).
 
 O workflow tem três etapas:
 
-1. `prepare` — instala só o workspace de ingestão (`npm ci -w scripts/ingest`), roda o guardrail de orçamento (`scripts/ingest/apify-budget-check.mjs`), `npm run test:fetch`, o sync de perfis (se solicitado) e calcula os lotes com `scripts/ingest/profile-chunks.mjs`.
-2. `fetch` — matrix com um job por lote, no máximo 2 simultâneos. Cada job usa `--profiles` e `--chunk-out` para gravar apenas seu resultado parcial.
-3. `merge` — roda `npm run test:chunks` antes de unir eventos, cache e imagens dos lotes, recalcula os destaques do próximo fim de semana (`destaque: "sim" | "nao"`) e faz um único commit de `scripts/ingest/instagram-profiles.json`, `scripts/ingest/profile-metadata.json`, `src/data/instagram-events.json`, `src/data/instagram-cache.json` e `public/images/instagram/`.
+1. `prepare` — roda o guardrail de orçamento (`scripts/ingest/apify-budget-check.mjs`), o sync de perfis (se solicitado) e o planejador (`scripts/ingest/plan-round.mjs`). Só com rodada devida instala o workspace de ingestão e roda `npm run test:fetch`.
+2. `fetch` — matrix com um job por lote, no máximo 2 simultâneos. Cada job usa `--detect`, `--profiles`, `--since` e `--chunk-out` para gravar apenas seu resultado parcial.
+3. `merge` — roda `npm run test:chunks` antes de unir eventos, cache e imagens dos lotes, recalcula os destaques do próximo fim de semana (`destaque: "sim" | "nao"`) e faz um único commit de `scripts/ingest/collection-state.json`, `scripts/ingest/instagram-profiles.json`, `scripts/ingest/profile-metadata.json`, `src/data/instagram-events.json`, `src/data/instagram-cache.json` e `public/images/instagram/`.
 
 O guardrail consulta `/v2/users/me/limits` antes de gastar:
 
@@ -760,32 +756,16 @@ Sem o gatilho de `workflow_run` do Instagram, commits do bot podem não gerar de
 - Limite mensal: https://console.apify.com/billing
 - Preço por resultado: https://apify.com/apify/instagram-scraper
 
-No FREE tier: **US$ 5/mês** e **US$ 0,0027 por resultado** (post retornado). O
-custo diário aproximado é:
+O limite mensal atual é de **US$ 19**. A coleta agendada usa o
+`apify/instagram-post-scraper`: **US$ 0,0015** por linha da busca básica,
+inclusive quando o perfil não tem novidade, e **US$ 0,0023** por post detalhado.
+Com 100 perfis, o gasto estimado é de **US$ 16/mês**.
 
-```text
-posts novos/dia x (1 + folga/cadência) x US$ 0,0027
-```
+A cota diária e o número de perfis prioritários se ajustam ao saldo; veja
+[COLETA_RODADAS.md](COLETA_RODADAS.md). Para reduzir o gasto:
 
-Com ~50–55 posts novos/dia, cadência de 6h e janela de 375 min (folga de 15
-min):
-
-```text
-50 x 1,042 x 0,0027 ≈ US$ 0,14/dia
-55 x 1,042 x 0,0027 ≈ US$ 0,16/dia
-```
-
-≈ **US$ 4,2–4,8/mês**. A janela antiga de 24h re-cobrava cada post ~4x
-(~US$ 0,55–0,86/dia). Uma janela de 7h com cadência de 6h ainda re-cobraria
-~17% (~US$ 0,25–0,30/dia).
-
-O guardrail pausa a coleta em **90%** (US$ 4,50), então o pior caso é uma pausa
-no fim do ciclo, não um bloqueio da conta. Para reduzir ainda mais:
-
-- baixe `MAX_POSTS_PER_PROFILE` para 2;
-- desative perfis de baixa atividade (`enabled: false`);
-- evite backfills largos sem necessidade (7 dias em 85 perfis pode custar até
-  `85 x 3 x US$ 0,0027 ≈ US$ 0,69`).
+- desative perfis sem uso (`enabled: false`);
+- evite coletas manuais com `since` sem necessidade.
 
 ### Gemini
 

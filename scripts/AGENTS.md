@@ -30,6 +30,7 @@ Google Sheets (aba Perfis)
 - Instalação local completa: `npm ci` (raiz + todos os workspaces). Em CI, cada pipeline instala só o workspace necessário com `npm ci -w scripts/<domínio>`; o deploy usa `npm ci --include-workspace-root -w scripts/build`.
 - Testes por domínio: `npm run test:fetch` (coleta/merge), `npm run test:sync` (perfis e curadoria), `npm run test:carousel`, `npm run test:publish`, `npm run test:build` (HTML estático, imagens e share), `npm run test:app` (utilitários da SPA), `npm run test:marketing` (links, relatório e insights de patrocínio), `npm run test:insights` (suíte do `sponsor-insights.yml`) e `npm run test:parity`. Os workflows chamam só a suíte da própria pipeline; `npm test` roda todas. O job `merge` do fetch roda `npm run test:chunks` antes de unir os lotes.
 - `npm run sync:instagram`: sincroniza perfis. `-- --skip-posts` não busca posts; `-- --backfill-new` processa só perfis novos (janela de 7 dias).
+- `node scripts/ingest/plan-round.mjs --origin manual`: prévia da rodada, sem chamar a Apify.
 - `npm run fetch:instagram`: coleta e processa posts. Carrosséis e programações de perfis culturais vão ao Gemini com todos os slides; posts simples ficam no parser heurístico.
 - `npm run draft:editorial`: rascunhos de texto editorial (Gemini) em `output/editorial-drafts.json`; revise, marque `"approved": true` e rode com `-- --promote`. `-- --dry-run` não chama a API.
 - `npm run ig:publish -- --dir <saída> --dry-run`: prévia da publicação no Instagram. Os workflows `publish-today.yml` (08:00 em Maceió) e `publish-weekend.yml` (sexta, 09:00) usam o Environment `instagram` e o estado em `src/data/instagram-posts.json`.
@@ -40,6 +41,7 @@ Google Sheets (aba Perfis)
 
 ## Regras do pipeline
 
+- A coleta agendada segue rodadas, prioridade e cota calculadas por `scripts/ingest/plan-round.mjs`, com estado em `scripts/ingest/collection-state.json` (gerado; não edite). Os horários em `scripts/apps-script/disparo-coleta.gs` precisam ser os de `FULL_ROUNDS` (`scripts/lib/collection-plan.mjs`); o teste confere. Ver `docs/COLETA_RODADAS.md`.
 - Todo evento coletado precisa de `url` (página na aplicação, ver `AGENTS.md` raiz) e `sourceUrl` (permalink do post).
 - A cada coleta o pipeline recalcula `destaque` em `src/data/instagram-events.json`: eventos do próximo fim de semana (sexta a domingo em `America/Maceio`, sem os já encerrados, mantendo a regra da madrugada de segunda) recebem `"sim"`; o resto, `"nao"`. O carrossel da home usa esses eventos por proximidade, no máximo 8. `src/data/featured-event-ids.json` é só override manual; sem destaques na janela (coleta pausada, por exemplo), entram os do fim de semana mais próximo.
 - Guias editoriais: `src/data/guides.json` → `/guias/` e `/guias/<slug>/` na SPA e no estático. Cada guia declara `categories` e a lista de eventos futuros é montada no build, então guia não gera link para evento passado nem página vazia.
