@@ -4,13 +4,15 @@ Como a coleta decide quando rodar, quais perfis ler e quanto gastar. O desenho e
 
 ## Rodadas
 
-Seis por dia, em `America/Maceio`: 9h, 11h, 13h, 15h, 17h e 19h.
+Cinco por dia, em `America/Maceio`: 9h, 12h, 15h, 18h e 21h.
 
 - **Prioritários** são lidos em todas as rodadas.
-- **Demais perfis** são lidos uma vez por dia. Se a rodada das 9h falhar, entram na seguinte.
-- **Restritos** (`"restricted": true`) são lidos uma vez por semana.
+- **Demais perfis** são lidos às 12h e às 15h. Se uma dessas leituras falhar, entram na rodada seguinte.
+- **Restritos** (`"restricted": true`) são lidos uma vez por semana, a partir das 12h.
 
-Quem dispara no horário é o gatilho da planilha. O cron do GitHub roda de hora em hora, das 9h25 às 20h25, e só coleta se a rodada devida não foi concluída. Uma rodada já feita termina sem chamar a Apify.
+A meta é coletar pelo menos 80% dos posts de mesmo dia em até 3 horas.
+
+Quem dispara no horário é o gatilho da planilha. O cron do GitHub roda de hora em hora, das 9h25 às 22h25, e só coleta se a rodada devida não foi concluída. Uma rodada já feita termina sem chamar a Apify.
 
 ## Quem é prioritário
 
@@ -23,14 +25,31 @@ A lista é refeita na primeira rodada do dia. As vagas são preenchidas nesta or
 
 `"priority": false` deixa o perfil sempre fora. Sem o campo, a escolha é automática.
 
-## Cota
+## Orçamento e cota
+
+O gasto é fixo: o que sobra em um dia não vira leitura extra.
 
 ```text
-cota do dia = (90% do limite mensal − uso no ciclo) / dias restantes
-vagas       = (cota − US$ 0,0025 × perfis ativos) / (US$ 0,0015 × (rodadas − 1))
+cota do dia = o menor entre US$ 0,50 e (orçamento do ciclo − uso no ciclo) / dias restantes
+vagas       = (cota − US$ 0,0042 × perfis ativos) / US$ 0,0045
 ```
 
-Os US$ 0,0025 cobrem uma leitura diária e a reserva para detalhar posts novos. Se couberem menos de 15 prioritários, o dia passa a ter três rodadas: 9h, 13h e 17h. Aumentar o limite mensal na Apify libera mais vagas sem mudar o código. Se o uso não puder ser consultado, 40% dos perfis ativos são prioritários.
+- O **orçamento do ciclo** é US$ 15,50 e nunca passa de 90% do limite da Apify. Para mudar, crie a variável `APIFY_CYCLE_BUDGET_USD` em **Settings → Secrets and variables → Actions → Variables**.
+- Os US$ 0,0042 cobrem as duas leituras de cada perfil e a reserva para posts novos. Os US$ 0,0045 são as três leituras a mais de um prioritário.
+- As duas leituras diárias não são cortadas pela cota. Só a pausa em 90% do limite interrompe a coleta.
+- Sem conseguir consultar o uso, vale a cota de US$ 0,50.
+- Aumentar o limite na Apify ou o orçamento do ciclo não passa dos US$ 0,50 por dia. Esse valor é `DAILY_BUDGET_USD`, em `scripts/lib/collection-plan.mjs`.
+
+| Perfis ativos | Prioritários que cabem |
+| --- | --- |
+| 100 | 17 |
+| 105 | 13 |
+| 110 | 8 |
+| 120 ou mais | nenhum, e as duas leituras já passam da cota |
+
+Com menos de 16 prioritários, a meta de 80% deixa de ser esperada. Para mantê-la com a lista maior, cada perfil novo exige cerca de US$ 0,13 a mais por mês.
+
+**Até 11/01/2027:** o ciclo atual já começou com gasto alto. A variável `APIFY_CYCLE_BUDGET_USD` deve ficar em `17.1` até essa data e ser apagada em 12/01.
 
 ## O que acontece em uma rodada
 
@@ -48,7 +67,9 @@ O `collection-state.json` é gerado: não edite. Apagar o conteúdo não quebra 
 
 Fica na página da execução, em **Actions → Fetch Instagram Events**. Mostra perfis lidos, posts novos, custo estimado, atraso entre o post e a coleta, lotes com falha e quem entrou ou saiu da prioridade.
 
-**"Qualificados fora por falta de cota"** significa que há mais perfis anunciando no mesmo dia do que o orçamento comporta. Se for frequente, aumente o limite mensal ou reveja a lista.
+**"Qualificados fora por falta de cota"** significa que há mais perfis anunciando no mesmo dia do que o orçamento comporta. Se for frequente, reveja a lista ou o orçamento.
+
+**"As duas leituras diárias passam da cota do dia"** significa que o gasto pode passar do previsto. Reveja o orçamento ou a lista de perfis.
 
 ## Coleta manual
 

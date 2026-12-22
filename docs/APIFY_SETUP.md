@@ -79,7 +79,8 @@ esteja no cache local.
 A conta usa limite de **US$ 19/mês**. O workflow também define:
 
 - `APIFY_MAX_CHARGE_USD=0.25`: teto por run;
-- cota diária, que ajusta os perfis prioritários ao saldo;
+- `APIFY_CYCLE_BUDGET_USD=15.5`: gasto previsto por ciclo, que define quantos
+  perfis prioritários cabem;
 - guardrail que avisa em **80%** e pausa a coleta em **90%** do limite mensal.
 
 Se usar `--limit` maior em um backfill manual, aumente `APIFY_MAX_CHARGE_USD` na
@@ -708,8 +709,8 @@ Abra http://localhost:5173 e confira os eventos do Instagram nos filtros e na p�
 
 `.github/workflows/fetch-instagram.yml` roda:
 
-- seis vezes por dia, pelo gatilho da planilha ([COLETA_RODADAS.md](COLETA_RODADAS.md));
-- de hora em hora como reserva (`cron: '25 12-23 * * *'`), só se faltar a rodada;
+- cinco vezes por dia, das 9h às 21h, pelo gatilho da planilha ([COLETA_RODADAS.md](COLETA_RODADAS.md));
+- de hora em hora como reserva (`cron: '25 0,1,12-23 * * *'`), só se faltar a rodada;
 - manualmente (`workflow_dispatch`).
 
 O workflow tem três etapas:
@@ -759,9 +760,10 @@ Sem o gatilho de `workflow_run` do Instagram, commits do bot podem não gerar de
 O limite mensal atual é de **US$ 19**. A coleta agendada usa o
 `apify/instagram-post-scraper`: **US$ 0,0015** por linha da busca básica,
 inclusive quando o perfil não tem novidade, e **US$ 0,0023** por post detalhado.
-Com 100 perfis, o gasto estimado é de **US$ 16/mês**.
+Com 100 perfis, o gasto estimado é de até **US$ 0,50 por dia**, ou
+US$ 15,50 em um ciclo de 31 dias.
 
-A cota diária e o número de perfis prioritários se ajustam ao saldo; veja
+O orçamento é fixo, e o número de perfis prioritários se ajusta a ele; veja
 [COLETA_RODADAS.md](COLETA_RODADAS.md). Para reduzir o gasto:
 
 - desative perfis sem uso (`enabled: false`);
