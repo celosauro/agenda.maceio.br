@@ -57,7 +57,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 45
     outputs:
-      chunks: ${{ steps.plan.outputs.chunks }}
+      chunk_indexes: ${{ steps.plan.outputs.chunk_indexes }}
       should_run: ${{ steps.plan.outputs.should_run }}
       should_fetch: ${{ steps.budget.outputs.should_fetch }}
 
@@ -147,7 +147,7 @@ jobs:
       # Um lote com problema não cancela os demais.
       fail-fast: false
       matrix:
-        chunk: ${{ fromJson(needs.prepare.outputs.chunks || '[]') }}
+        chunk: ${{ fromJson(needs.prepare.outputs.chunk_indexes || '[]') }}
 
     steps:
       - name: Checkout repository
@@ -177,13 +177,18 @@ jobs:
         env:
           APIFY_TOKEN: ${{ secrets.APIFY_TOKEN }}
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
-          # Perfis, início da janela e limite vêm do planejador da rodada.
-          CHUNK_PROFILES: ${{ join(matrix.chunk.profiles, ',') }}
-          CHUNK_SINCE: ${{ matrix.chunk.since }}
-          CHUNK_LIMIT: ${{ matrix.chunk.limit }}
-          CHUNK_RETRY: ${{ join(matrix.chunk.retry, ',') }}
+          # Perfis, início da janela e limite vêm do plano da rodada, no artefato.
+          ROUND_PLAN: scripts/ingest/round-plan.json
+          CHUNK_INDEX: ${{ matrix.chunk }}
           CHUNK_DIR: scripts/ingest/.chunk-output/chunk-${{ strategy.job-index }}
         run: |
+          field() {
+            node -p "[].concat(JSON.parse(fs.readFileSync(process.env.ROUND_PLAN)).chunks[process.env.CHUNK_INDEX].$1).join(',')"
+          }
+          CHUNK_PROFILES=$(field profiles)
+          CHUNK_SINCE=$(field since)
+          CHUNK_LIMIT=$(field limit)
+          CHUNK_RETRY=$(field retry)
           ARGS=(--detect --profiles "$CHUNK_PROFILES" --since "$CHUNK_SINCE" --limit "$CHUNK_LIMIT" --chunk-out "$CHUNK_DIR")
           if [ -n "$CHUNK_RETRY" ]; then
             ARGS+=(--retry "$CHUNK_RETRY")

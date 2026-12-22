@@ -150,9 +150,12 @@ function main() {
 
   if (args.out) saveJson(path.resolve(args.out), plan);
   if (args.githubOutput && process.env.GITHUB_OUTPUT) {
+    // Só os números dos lotes: o GitHub descarta uma saída com chaves, porque
+    // elas aparecem no JSON das credenciais. O conteúdo vai no arquivo do plano.
+    const indexes = JSON.stringify(plan.chunks.map((_, index) => index));
     fs.appendFileSync(
       process.env.GITHUB_OUTPUT,
-      `should_run=${plan.shouldRun}\nchunks=${JSON.stringify(plan.chunks)}\n`,
+      `should_run=${plan.shouldRun}\nchunk_indexes=${indexes}\n`,
       'utf-8',
     );
   }
