@@ -124,11 +124,17 @@ export function buildRunQuery({
 }
 
 /**
- * Teto defensivo de itens: resultsLimit é por URL no instagram-scraper.
+ * Teto defensivo de itens: resultsLimit é por perfil/URL. No actor de posts,
+ * `username` com URLs de post e sem resultsLimit devolve um item por URL.
  */
 export function defaultMaxItems(input = {}) {
   const limit = Number(input?.resultsLimit);
   const urls = Array.isArray(input?.directUrls) ? input.directUrls.length : 0;
+  const usernames = Array.isArray(input?.username) ? input.username.length : 0;
+
+  if (usernames > 0) {
+    return usernames * (Number.isFinite(limit) && limit >= 1 ? Math.floor(limit) : 1);
+  }
 
   if (!Number.isFinite(limit) || limit < 1 || urls < 1) return null;
   return Math.floor(limit) * urls;
@@ -146,6 +152,9 @@ function runSignature(input = {}) {
     resultsType: input?.resultsType || null,
     resultsLimit: input?.resultsLimit ?? null,
     onlyPostsNewerThan: input?.onlyPostsNewerThan ?? null,
+    usernames: Array.isArray(input?.username) ? [...input.username].sort() : [],
+    skipPinnedPosts: input?.skipPinnedPosts ?? null,
+    dataDetailLevel: input?.dataDetailLevel ?? null,
   });
 }
 
