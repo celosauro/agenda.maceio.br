@@ -6996,5 +6996,224 @@
     "permalink": "https://www.instagram.com/p/DhQE9l2Beja/",
     "mediaType": "Video",
     "slideCount": 1
+  },
+  "4057997320452825812": {
+    "version": 2,
+    "processedAt": "2026-12-22T22:51:00.587Z",
+    "method": "gemini",
+    "reason": null,
+    "classification": "gemini",
+    "eventIds": [
+      "ig-maikaimaceio-4057997320452825812-0"
+    ],
+    "outsideCity": false,
+    "curated": false,
+    "username": "maikaimaceio",
+    "permalink": "https://www.instagram.com/p/DhQ5xARE-LU/",
+    "mediaType": "Sidecar",
+    "slideCount": 2
+  },
+  "4058045319272170761": {
+    "version": 2,
+    "processedAt": "2026-12-22T22:51:00.730Z",
+    "method": "heuristic",
+    "reason": null,
+    "classification": "heuristic",
+    "eventIds": [
+      "ig-botecolugarnenhum-4058045319272170761-0"
+    ],
+    "outsideCity": false,
+    "curated": false,
+    "username": "botecolugarnenhum",
+    "permalink": "https://www.instagram.com/p/DhRErepp4UJ/",
+    "mediaType": "Video",
+    "slideCount": 1
+  },
+  "4057808153902184810": {
+    "version": 2,
+    "processedAt": "2026-12-22T22:51:00.916Z",
+    "method": "heuristic",
+    "reason": null,
+    "classification": "heuristic",
+    "eventIds": [
+      "ig-escritoriobotequimmcz-4057808153902184810-0"
+    ],
+    "outsideCity": false,
+    "curated": false,
+    "username": "escritoriobotequimmcz",
+    "permalink": "https://www.instagram.com/p/DhQOwRMBflq/",
+    "mediaType": "Image",
+    "slideCount": 1
+  },
+  "4058015639091442727": {
+    "version": 2,
+    "processedAt": "2026-12-22T22:51:01.085Z",
+    "method": "heuristic",
+    "reason": null,
+    "classification": "heuristic",
+    "eventIds": [
+      "ig-lopanamcz-4058015639091442727-0"
+    ],
+    "outsideCity": false,
+    "curated": false,
+    "username": "lopanamcz",
+    "permalink": "https://www.instagram.com/p/DhQ97k1BnQn/",
+    "mediaType": "Video",
+    "slideCount": 1
+  },
+  "4058041598472524063": {
+    "version": 2,
+    "processedAt": "2026-12-22T22:51:01.164Z",
+    "method": "heuristic",
+    "reason": null,
+    "classification": "heuristic",
+    "eventIds": [
+      "ig-orakulochopperia-4058041598472524063-0"
+    ],
+    "outsideCity": false,
+    "curated": false,
+    "username": "orakulochopperia",
+    "permalink": "https://www.instagram.com/p/DhRD1VYtpEf/",
+    "mediaType": "Video",
+    "slideCount": 1
+  },
+  "4058068122939645998": {
+    "version": 2,
+    "processedAt": "2026-12-22T22:51:01.759Z",
+    "method": "heuristic",
+    "reason": null,
+    "classification": "heuristic",
+    "eventIds": [
+      "ig-rexjazzbar-4058068122939645998-0"
+    ],
+    "outsideCity": false,
+    "curated": false,
+    "username": "rexjazzbar",
+    "permalink": "https://www.instagram.com/p/DhRJ3UOJ2Au/",
+    "mediaType": "Image",
+    "slideCount": 1
+  },
+  "4058012791513437344": {
+    "version": 2,
+    "processedAt": "2026-12-22T22:51:01.871Z",
+    "method": "heuristic",
+    "reason": null,
+    "classification": "heuristic",
+    "eventIds": [
+      "ig-rexjazzbar-4058012791513437344-0"
+    ],
+    "outsideCity": false,
+    "curated": false,
+    "username": "rexjazzbar",
+    "permalink": "https://www.instagram.com/p/DhQ9SI0JlSg/",
+    "mediaType": "Image",
+    "slideCount": 1
+  },
+  "4057944311630245827": {
+    "version": 2,
+    "processedAt": "2026-12-22T22:51:03.813Z",
+    "method": "gemini",
+    "reason": null,
+    "classification": "gemini",
+    "eventIds": [
+      "ig-cafedelamusiquemaceio-4057944311630245827-0"
+    ],
+    "outsideCity": false,
+    "curated": false,
+    "username": "cafedelamusiquemaceio",
+    "permalink": "https://www.instagram.com/p/DhQttn9Ca_D/",
+    "mediaType": "Video",
+    "slideCount": 1
+  },
+  "4057921736018519813": {
+    "version": 2,
+    "processedAt": "2026-12-22T22:51:05.881Z",
+    "method": "skipped",
+    "reason": "not-a-cultural-event",
+    "classification": "gemini",
+    "eventIds": [],
+    "outsideCity": false,
+    "curated": false,
+    "username": "espaco.naturezaeventos",
+    "permalink": "https://www.instagram.com/p/DhQolGxuGcF/",
+    "mediaType": "Video",
+    "slideCount": 1
+  },
+  "4057973530287822058": {
+    "version": 2,
+    "processedAt": "2026-12-22T22:50:49.044Z",
+    "method": "skipped",
+    "reason": "not-a-cultural-event",
+    "classification": "cultural",
+    "eventIds": [],
+    "outsideCity": false,
+    "curated": false,
+    "username": "galeriakarandash",
+    "permalink": "https://www.instagram.com/p/DhQ0Wz8vlTq/",
+    "mediaType": "Video",
+    "slideCount": 1
+  },
+  "4058052780270151650": {
+    "version": 2,
+    "processedAt": "2026-12-22T22:50:49.120Z",
+    "method": "heuristic",
+    "reason": null,
+    "classification": "heuristic",
+    "eventIds": [
+      "ig-festanoitesbrasileiras-4058052780270151650-0"
+    ],
+    "outsideCity": false,
+    "curated": false,
+    "username": "festanoitesbrasileiras",
+    "permalink": "https://www.instagram.com/p/DhRGYDPyefi/",
+    "mediaType": "Video",
+    "slideCount": 1
+  },
+  "4058016034194836055": {
+    "version": 2,
+    "processedAt": "2026-12-22T22:50:58.407Z",
+    "method": "skipped",
+    "reason": "not-a-cultural-event",
+    "classification": "gemini",
+    "eventIds": [],
+    "outsideCity": false,
+    "curated": false,
+    "username": "elportenopub",
+    "permalink": "https://www.instagram.com/p/DhQ-BUzBcpX/",
+    "mediaType": "Video",
+    "slideCount": 1
+  },
+  "4057714984766460017": {
+    "version": 2,
+    "processedAt": "2026-12-22T22:53:28.823Z",
+    "method": "gemini",
+    "reason": null,
+    "classification": "cultural-program",
+    "eventIds": [
+      "ig-forrozinho_mcz-4057714984766460017-0",
+      "ig-forrozinho_mcz-4057714984766460017-1"
+    ],
+    "outsideCity": false,
+    "curated": false,
+    "username": "forrozinho_mcz",
+    "permalink": "https://www.instagram.com/p/DhP5keqyNBx/",
+    "mediaType": "Image",
+    "slideCount": 1
+  },
+  "4057942487134363033": {
+    "version": 2,
+    "processedAt": "2026-12-22T22:51:45.893Z",
+    "method": "heuristic",
+    "reason": null,
+    "classification": "heuristic",
+    "eventIds": [
+      "ig-seubutecomcz-4057942487134363033-0"
+    ],
+    "outsideCity": false,
+    "curated": false,
+    "username": "seubutecomcz",
+    "permalink": "https://www.instagram.com/p/DhQtTEwm92Z/",
+    "mediaType": "Sidecar",
+    "slideCount": 5
   }
 }
