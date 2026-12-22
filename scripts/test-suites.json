@@ -29,6 +29,7 @@
     "tests/fetch/test-apify-budget.mjs",
     "tests/fetch/test-collection-window.mjs",
     "tests/fetch/test-collection-state.mjs",
+    "tests/fetch/test-collection-plan.mjs",
     "tests/fetch/test-instagram-media.mjs",
     "tests/fetch/test-classification.mjs",
     "tests/fetch/test-event-extractor.mjs",
