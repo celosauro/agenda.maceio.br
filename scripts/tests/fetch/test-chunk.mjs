@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 
-import { chunkArray, mergeCaches, resolveChunkSize } from '../../lib/chunk.js';
+import { chunkArray, mergeCaches, resolveChunkSize, summarizeReports } from '../../lib/chunk.js';
 
 test('divide uma lista em lotes exatos', () => {
   assert.deepEqual(chunkArray(['a', 'b', 'c', 'd'], 2), [
@@ -62,4 +62,33 @@ test('mergeCaches mantém a base e sobrescreve com os lotes', () => {
 test('mergeCaches ignora entradas inválidas', () => {
   assert.deepEqual(mergeCaches({ a: 1 }, [null, undefined, 'x', [1, 2]]), { a: 1 });
   assert.deepEqual(mergeCaches(undefined, undefined), {});
+});
+
+test('resumo da rodada mostra volume, custo, atraso e prioridade', () => {
+  const report = (extra) => ({
+    ok: true, usernames: ['a', 'b'], rows: 4, known: 1, fresh: 2, detailed: 1,
+    costUsd: 0.01, lagMinutes: [30, 90], failedPosts: [], ...extra,
+  });
+  const text = summarizeReports(
+    [report(), report({ lagMinutes: [60], failedPosts: [{}] }), report({ ok: false, usernames: ['c'] })],
+    {
+      round: '2026-12-23T11',
+      dayPlan: { rounds: [9, 11], priority: ['a'], quotaUsd: 0.5 },
+      priorityChanges: {
+        entered: [{ username: 'a', reason: 'mesmo dia' }], left: ['z'], leftOut: ['w'],
+      },
+    },
+  );
+
+  assert.match(text, /2026-12-23T11/);
+  assert.match(text, /Perfis lidos: \*\*4\*\*/);
+  assert.match(text, /Posts novos: \*\*4\*\*/);
+  assert.match(text, /já conhecidos: 2/);
+  assert.match(text, /detalhados: 2/);
+  assert.match(text, /US\$ 0,020/);
+  assert.match(text, /Atraso mediano: 60 min/);
+  assert.match(text, /@c/);
+  assert.match(text, /@a \(mesmo dia\)/);
+  assert.match(text, /Saíram: @z/);
+  assert.match(text, /fora por falta de cota: @w/);
 });

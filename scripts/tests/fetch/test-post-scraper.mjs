@@ -76,17 +76,20 @@ test('conhecido não gera segunda chamada', async () => {
   assert.deepEqual(result.posts, []);
 });
 
-test('imagem nova de monitorado segue sem detalhe', async () => {
-  const actor = fakeActor({ basic: [post('1')] });
+test('imagem nova também é detalhada, para não perder o local marcado', async () => {
+  const actor = fakeActor({
+    basic: [post('1')],
+    details: [post('1', { locationName: 'Sítio Guaruçá' })],
+  });
   const result = await collect(actor);
 
-  assert.equal(actor.inputs.length, 1);
-  assert.equal(result.posts.length, 1);
+  assert.equal(actor.inputs.length, 2);
+  assert.equal(result.posts[0].item.locationName, 'Sítio Guaruçá');
   assert.equal(result.posts[0].profile.username, 'rexjazzbar');
-  near(result.costUsd, 0.0015);
+  near(result.costUsd, 0.0015 + 0.0023);
 });
 
-test('carrossel e colaboração são detalhados numa só chamada', async () => {
+test('posts novos são detalhados numa só chamada', async () => {
   const carousel = post('1', { type: 'Sidecar' });
   const collab = post('2', { ownerUsername: 'banda' });
   const actor = fakeActor({
@@ -94,30 +97,31 @@ test('carrossel e colaboração são detalhados numa só chamada', async () => {
     details: [
       { ...collab, locationName: 'REX BAR' },
       { ...carousel, childPosts: [{ id: 'a' }, { id: 'b' }] },
+      post('3'),
     ],
   });
   const result = await collect(actor);
 
   assert.equal(actor.inputs.length, 2);
-  assert.deepEqual(actor.inputs[1].username, [carousel.url, collab.url]);
+  assert.deepEqual(actor.inputs[1].username, [carousel.url, collab.url, post('3').url]);
   assert.deepEqual(
     result.posts.map(({ item, profile }) => [item.id, profile.username]),
     [['1', 'rexjazzbar'], ['2', 'rexjazzbar'], ['3', 'rexjazzbar']],
   );
   assert.equal(result.posts[0].item.childPosts.length, 2);
-  assert.equal(result.detailed, 2);
-  near(result.costUsd, 3 * 0.0015 + 2 * 0.0023);
+  assert.equal(result.detailed, 3);
+  near(result.costUsd, 3 * 0.0015 + 3 * 0.0023);
 });
 
 test('mesmo post devolvido por dois perfis é processado uma vez', async () => {
-  const result = await collect(fakeActor({ basic: [post('1'), post('1')] }));
+  const result = await collect(fakeActor({ basic: [post('1'), post('1')], details: [post('1')] }));
   assert.equal(result.posts.length, 1);
   assert.equal(result.rows, 2);
 });
 
 test('pendente do Gemini só volta quando há chave', async () => {
   const cache = { 1: { method: 'pending-gemini' } };
-  const withKey = await collect(fakeActor({ basic: [post('1')] }), { cache });
+  const withKey = await collect(fakeActor({ basic: [post('1')], details: [post('1')] }), { cache });
   const without = await collect(fakeActor({ basic: [post('1')] }), { cache, geminiAvailable: false });
 
   assert.equal(withKey.posts.length, 1);
@@ -145,10 +149,16 @@ test('colaboração sem detalhe nem autoria segura todos os perfis do lote', asy
   assert.deepEqual(result.failedPosts.map((f) => f.username), ['rexjazzbar', 'artepajucara']);
 });
 
-test('erro na chamada de detalhe preserva os demais posts', async () => {
+test('erro na chamada de detalhe não derruba o lote e segura os posts', async () => {
   const result = await collect(
-    fakeActor({ basic: [post('1', { type: 'Sidecar' }), post('2')], details: new Error('falhou') }),
+    fakeActor({ basic: [post('1'), post('2')], details: new Error('falhou') }),
   );
+  assert.deepEqual(result.posts, []);
+  assert.equal(result.failedPosts.length, 2);
+});
+
+test('detalhe de um post não depende dos outros', async () => {
+  const result = await collect(fakeActor({ basic: [post('1'), post('2')], details: [post('2')] }));
   assert.deepEqual(result.posts.map(({ item }) => item.id), ['2']);
   assert.equal(result.failedPosts.length, 1);
 });
@@ -183,4 +193,12 @@ test('colaboração: local, menção única e, sem correspondência, o próprio 
       enabled: true,
     });
   }
+});
+
+test('falha de perfil monitorado em outro lote segura os perfis que o devolveram', async () => {
+  const result = await collect(
+    fakeActor({ basic: [post('1', { type: 'Sidecar', ownerUsername: 'artepajucara' })] }),
+    { usernames: ['rexjazzbar'] },
+  );
+  assert.deepEqual(result.failedPosts.map((f) => f.username), ['rexjazzbar']);
 });

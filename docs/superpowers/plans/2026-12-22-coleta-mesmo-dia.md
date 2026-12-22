@@ -206,7 +206,7 @@ test('cota: cresce com o limite, cai com mais perfis e corta rodadas no aperto',
 
 **Regras**
 - *Conhecido:* id no cache, exceto `pending-gemini` quando `geminiAvailable`.
-- *Detalhar:* `type === 'Sidecar'` ou `ownerUsername` fora de `profiles`. O resultado substitui o item básico pelo id.
+- *Detalhar:* todo post novo (mudança feita após o teste pago; ver o desenho). O resultado substitui o item básico pelo id.
 - *Autoria:* autor monitorado; senão, único perfil cujo `name`, `defaultLocation` ou `username` coincida com `locationName`; senão, único monitorado em `mentions` ou nas @menções da legenda; senão, perfil do autor com `category: 'SHOW'`, `defaultLocation: ownerFullName || ownerUsername` e `defaultAddress: 'Maceió - AL'`, como já faz o modo de post avulso.
 - *Falha no detalhe:* lista em `failedPosts`, não em `posts`. Sem autoria conhecida, a falha vale para todos os `usernames` do lote.
 - Erro na detecção é propagado; erro no detalhe não derruba os posts que não dependem dele.

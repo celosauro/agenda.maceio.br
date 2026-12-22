@@ -49,3 +49,50 @@ export function mergeCaches(base = {}, updates = []) {
 
   return merged;
 }
+
+const usd = (value, digits) => `US$ ${value.toFixed(digits).replace('.', ',')}`;
+const handles = (usernames) => usernames.map((username) => `@${username}`).join(', ');
+
+function median(values) {
+  const sorted = [...values].sort((a, b) => a - b);
+  const middle = Math.floor(sorted.length / 2);
+  return sorted.length % 2 ? sorted[middle] : Math.round((sorted[middle - 1] + sorted[middle]) / 2);
+}
+
+/** Resumo da rodada em Markdown, para o log e o resumo do GitHub Actions. */
+export function summarizeReports(reports, plan) {
+  const done = reports.filter((report) => report.ok);
+  const failed = reports.filter((report) => !report.ok);
+  const sum = (field) => done.reduce((total, report) => total + (report[field] || 0), 0);
+  const lags = done.flatMap((report) => report.lagMinutes || []);
+  const retries = done.reduce((total, report) => total + (report.failedPosts?.length || 0), 0);
+  const { entered = [], left = [], leftOut = [] } = plan.priorityChanges || {};
+  const { priority = [], rounds = [], quotaUsd = null } = plan.dayPlan || {};
+
+  const lines = [
+    `### Rodada ${plan.round || 'manual'}`,
+    '',
+    `- Perfis lidos: **${done.reduce((total, report) => total + report.usernames.length, 0)}**`,
+    `- Posts novos: **${sum('fresh')}** (já conhecidos: ${sum('known')}, detalhados: ${sum('detailed')})`,
+    `- Custo estimado: ${usd(sum('costUsd'), 3)}`,
+    `- Prioritários hoje: ${priority.length}, em ${rounds.length} rodadas` +
+      (quotaUsd === null ? '' : ` (cota de ${usd(quotaUsd, 2)})`),
+  ];
+
+  if (lags.length > 0) lines.push(`- Atraso mediano: ${median(lags)} min entre o post e a coleta`);
+  if (retries > 0) lines.push(`- ⚠️ Tentativas pendentes por falha em post: ${retries}`);
+  if (failed.length > 0) {
+    lines.push(`- ⚠️ Lotes com falha: ${handles(failed.flatMap((report) => report.usernames))}`);
+  }
+  if (entered.length > 0) {
+    lines.push(
+      `- Entraram: ${entered.map(({ username, reason }) => `@${username} (${reason})`).join(', ')}`,
+    );
+  }
+  if (left.length > 0) lines.push(`- Saíram: ${handles(left)}`);
+  if (leftOut.length > 0) {
+    lines.push(`- ⚠️ Qualificados fora por falta de cota: ${handles(leftOut)}`);
+  }
+
+  return `${lines.join('\n')}\n`;
+}

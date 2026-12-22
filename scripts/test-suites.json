@@ -32,6 +32,7 @@
     "tests/fetch/test-collection-plan.mjs",
     "tests/fetch/test-post-scraper.mjs",
     "tests/fetch/test-plan-round.mjs",
+    "tests/fetch/test-round-pipeline.mjs",
     "tests/fetch/test-instagram-media.mjs",
     "tests/fetch/test-classification.mjs",
     "tests/fetch/test-event-extractor.mjs",

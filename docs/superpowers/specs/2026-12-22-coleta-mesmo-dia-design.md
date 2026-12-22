@@ -67,7 +67,7 @@ O resumo da primeira rodada mostra quem entrou, quem saiu e o motivo, e avisa qu
 
 1. **Detectar:** `instagram-post-scraper` no modo básico, sem fixados, para os perfis da rodada.
 2. **Filtrar:** descartar ids que já estão em `instagram-cache.json`, antes de qualquer outra cobrança.
-3. **Detalhar:** buscar pela URL do post, no modo detalhado, só carrosséis novos e posts novos de autor não monitorado.
+3. **Detalhar:** buscar pela URL do post, no modo detalhado, todos os posts novos. A versão aprovada detalhava só carrosséis e colaborações; o teste de 22/12 mostrou que, sem o local marcado, 57 de 124 eventos de imagem ou vídeo sairiam com outro local.
 4. **Processar:** o parser, o Gemini, o dedupe e o merge atuais.
 
 Post em colaboração é associado ao perfil monitorado pelo local ou pelas menções. Sem correspondência única, segue com os dados do próprio autor, sem herdar local de ninguém. Falha ao detalhar deixa o post fora do cache, para nova tentativa.
@@ -98,10 +98,8 @@ Na primeira rodada: `cota = (US$ 17,10 − uso no ciclo) / dias restantes`. Dela
 | Item | Por dia |
 | --- | --- |
 | 40 perfis × 6 + 60 perfis × 1 = 300 consultas a US$ 0,0015 | US$ 0,45 |
-| Detalhar cerca de 22 dos 37 posts novos a US$ 0,0023 | US$ 0,05 |
-| **Total** | **US$ 0,50, ou US$ 15 por mês** |
-
-Se todos os posts novos precisarem de detalhe, são cerca de US$ 16 por mês. A proporção de 22 em 37 é uma suposição.
+| Detalhar cerca de 37 posts novos a US$ 0,0023 | US$ 0,09 |
+| **Total** | **US$ 0,54, ou US$ 16 por mês** |
 
 O que pode aumentar o gasto:
 

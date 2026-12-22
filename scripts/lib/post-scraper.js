@@ -2,9 +2,11 @@
  * Coleta de uma rodada com o actor `instagram-post-scraper`, em duas etapas:
  *
  * 1. detecção no modo básico, sem fixados (barata, mas sem slides nem local);
- * 2. detalhes só dos posts novos que precisam: carrosséis e colaborações.
+ * 2. detalhes dos posts novos, buscados pela URL.
  *
- * Entre as duas, posts que já estão no cache são descartados.
+ * Entre as duas, posts que já estão no cache são descartados. Todo post novo é
+ * detalhado, não só carrosséis: sem o local marcado, eventos fora da casa
+ * sairiam com o endereço padrão do perfil.
  */
 import { runActor } from './apify-client.js';
 import { BASIC_ROW_USD, DETAILED_ROW_USD } from './collection-plan.mjs';
@@ -73,6 +75,14 @@ export function attributeProfile(item, profiles) {
   };
 }
 
+/**
+ * Perfis cuja janela precisa voltar até um post que falhou. Se o dono não está
+ * no lote, não dá para saber quem devolveu o post: voltam todos.
+ */
+export function holdTargets(username, usernames) {
+  return usernames.includes(username) ? [username] : usernames;
+}
+
 const isPost = (item) => Boolean(item?.id && item?.shortCode);
 
 export async function collectRound({
@@ -93,28 +103,29 @@ export async function collectRound({
   });
 
   const unique = [...new Map(rows.filter(isPost).map((item) => [item.id, item])).values()];
+  for (const username of usernames) {
+    if (unique.filter((item) => item.ownerUsername === username).length >= limit) {
+      console.warn(`  ⚠️ @${username} atingiu o limite de ${limit} posts; pode haver outros além dele.`);
+    }
+  }
+
   const isKnown = (item) => {
     const entry = cache[item.id];
     return Boolean(entry) && !(entry.method === 'pending-gemini' && geminiAvailable);
   };
   const fresh = unique.filter((item) => !isKnown(item));
 
-  const monitored = new Set(profiles.map((profile) => profile.username));
-  const needsDetails = (item) =>
-    item.type === 'Sidecar' || !monitored.has(item.ownerUsername);
-  const pending = fresh.filter(needsDetails);
-
   let details = [];
-  if (pending.length > 0) {
+  if (fresh.length > 0) {
     try {
       details = await runActorImpl({
         token,
         actorId,
-        input: detailsInput(pending.map((item) => item.url)),
+        input: detailsInput(fresh.map((item) => item.url)),
       });
     } catch (error) {
       if (error.fatal) throw error;
-      console.warn(`  ⚠️ Falha ao detalhar ${pending.length} post(s): ${error.message}`);
+      console.warn(`  ⚠️ Falha ao detalhar ${fresh.length} post(s): ${error.message}`);
     }
   }
 
@@ -123,15 +134,14 @@ export async function collectRound({
   const failedPosts = [];
 
   for (const item of fresh) {
-    const complete = needsDetails(item) ? detailById.get(item.id) : item;
+    const complete = detailById.get(item.id);
     if (complete) {
       posts.push({ item: complete, profile: attributeProfile(complete, profiles) });
       continue;
     }
 
-    // Sem saber de quem é o post, todos os perfis do lote voltam até ele.
-    const owner = findMonitored(item, profiles);
-    for (const username of owner ? [owner.username] : usernames) {
+    const owner = findMonitored(item, profiles)?.username;
+    for (const username of holdTargets(owner, usernames)) {
       failedPosts.push({ username, postedAt: item.timestamp });
     }
   }
