@@ -256,3 +256,26 @@ test('sem data do post ou com data fora do formato, mantém o valor', () => {
   assert.deepEqual(extractDates(['2025-12-25'], undefined), ['2025-12-25']);
   assert.deepEqual(extractDates(['25/12/2025'], '2026-12-19'), ['25/12/2025']);
 });
+
+test('Gemini: evento em igreja e em perfil gospel vira Gospel', () => {
+  const [inChurch] = normalizeExtractedEvents(
+    {
+      isCulturalEvent: true,
+      events: [
+        makeRawEvent({ category: 'DANCA', danceStyles: ['FORRO'], location: 'Igreja São José' }),
+      ],
+    },
+    teatro,
+  ).events;
+  assert.equal(inChurch.category, 'GOSPEL');
+  assert.deepEqual(inChurch.danceStyles, []);
+  assert.equal(inChurch.danceFormat, null);
+
+  const categoryFor = (category) =>
+    normalizeExtractedEvents(
+      { isCulturalEvent: true, events: [makeRawEvent({ category, location: 'Orla' })] },
+      { category: 'GOSPEL' },
+    ).events[0].category;
+  assert.equal(categoryFor('FESTIVAL'), 'GOSPEL');
+  assert.equal(categoryFor('NATAL'), 'NATAL');
+});

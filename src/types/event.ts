@@ -13,6 +13,7 @@ export const EventCategory = {
   DANCA: 'DANCA',
   BARZINHO: 'BARZINHO',
   NATAL: 'NATAL',
+  GOSPEL: 'GOSPEL',
 } as const;
 
 export type EventCategory = typeof EventCategory[keyof typeof EventCategory];
@@ -118,6 +119,13 @@ export const CATEGORY_CONFIG: Record<EventCategory, CategoryConfig> = {
     textColor: 'text-green-900 dark:text-green-100',
     borderColor: 'border-green-300 dark:border-green-700',
     icon: 'M21 11.25v8.25a1.5 1.5 0 01-1.5 1.5H5.25a1.5 1.5 0 01-1.5-1.5v-8.25M12 4.875A2.625 2.625 0 109.375 7.5H12m0-2.625V7.5m0-2.625A2.625 2.625 0 1114.625 7.5H12m0 0V21m-8.625-9.75h18c.621 0 1.125-.504 1.125-1.125v-1.5c0-.621-.504-1.125-1.125-1.125h-18c-.621 0-1.125.504-1.125 1.125v1.5c0 .621.504 1.125 1.125 1.125z',
+  },
+  [EventCategory.GOSPEL]: {
+    label: 'Gospel',
+    bgColor: 'bg-sky-200 dark:bg-sky-900/50',
+    textColor: 'text-sky-900 dark:text-sky-100',
+    borderColor: 'border-sky-300 dark:border-sky-700',
+    icon: 'M12 2.25v6M9.75 4.5h4.5M12 8.25l-5.25 4.5v8.25h10.5v-8.25L12 8.25zM6.75 14.25L3 16.5V21h3.75M17.25 14.25L21 16.5V21h-3.75M10.5 21v-3.75a1.5 1.5 0 013 0V21',
   },
 };
 

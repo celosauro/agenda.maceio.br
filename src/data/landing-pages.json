@@ -131,6 +131,17 @@
       "description": "Programação de Natal em Maceió: corais, cantatas, missas, autos de Natal, iluminação natalina e encontros.",
       "intro": "O Natal de Maceió reunido em um só lugar: corais e cantatas, missas, autos de Natal, vilas iluminadas e encontros de fim de ano.",
       "listHeading": "Programação de Natal em Maceió"
+    },
+    {
+      "key": "GOSPEL",
+      "slug": "gospel",
+      "path": "/categorias/gospel/",
+      "shortLabel": "Gospel",
+      "h1": "Gospel em Maceió",
+      "title": "Gospel em Maceió: shows e louvor — Agenda Maceió",
+      "description": "Shows gospel, noites de louvor, festivais e congressos cristãos em Maceió: veja datas, locais, horários e como chegar.",
+      "intro": "A música cristã de Maceió em um só lugar, evangélica e católica: shows, noites de louvor, festivais, congressos e eventos em igrejas.",
+      "listHeading": "Próximos eventos gospel em Maceió"
     }
   ],
   "dates": [

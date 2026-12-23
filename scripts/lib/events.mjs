@@ -16,6 +16,7 @@ export const CATEGORY_LABELS = {
   DANCA: 'Dança',
   BARZINHO: 'Barzinho',
   NATAL: 'Natal',
+  GOSPEL: 'Gospel',
 };
 
 /**

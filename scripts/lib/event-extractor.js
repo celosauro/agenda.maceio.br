@@ -9,6 +9,7 @@
 import { GoogleGenAI, Type } from '@google/genai';
 
 import { correctPastYear } from './caption-parser.js';
+import { isChurchLocation } from './church-location.js';
 import { isCulturalVenue } from './classification.js';
 import {
   DANCE_FORMATS,
@@ -32,6 +33,7 @@ export const VALID_CATEGORIES = [
   'DANCA',
   'BARZINHO',
   'NATAL',
+  'GOSPEL',
 ];
 
 export const MAX_EVENTS_PER_POST = 20;
@@ -148,12 +150,12 @@ Regras:
 1. Analise a legenda e TODOS os slides recebidos, na ordem (Slide 1, Slide 2...). Um carrossel pode divulgar vários eventos, um por slide.
 2. Identifique eventos culturais/entretenimento FUTUROS em Maceió ou região.
 3. Se o perfil é um teatro/instituição cultural, trate a programação divulgada como evento cultural, mesmo que a legenda pareça institucional.
-4. Ignore apenas slides/posts sem nenhum evento: memes, cardápios, bastidores, agradecimentos, TBT, avisos institucionais e fotos sem programação.
+4. Ignore apenas slides/posts sem nenhum evento: memes, cardápios, bastidores, agradecimentos, TBT, avisos institucionais e fotos sem programação. Ignore também a rotina das igrejas (culto ou missa semanal, novena, terço, escola dominical, célula, grupo de oração).
 5. Se um mesmo flyer divulgar vários dias/atrações, retorne vários objetos em "events".
 6. Resolva datas relativas usando a data de publicação e o fuso America/Maceio.
 7. "date" deve ser YYYY-MM-DD ou YYYY-MM-DDTHH:MM:00 quando houver horário.
 8. "time" deve ser HH:MM ou null.
-9. "category" deve ser exatamente uma de: ${VALID_CATEGORIES.join(', ')}. Use SAMBA, PAGODE ou FORRO para shows, rodas e noites desses ritmos; se houver contexto explícito de dança (baile, aula, dançar, mostra, espetáculo), use DANCA. Use NATAL quando o tema central for natalino (coral ou cantata de Natal, missa do galo, auto de Natal, chegada do Papai Noel, vila ou iluminação natalina, encontro natalino); show, bar ou baile com "especial de Natal" mantém a categoria do ritmo/local, e venda de ceia ou encomenda não é Natal.
+9. "category" deve ser exatamente uma de: ${VALID_CATEGORIES.join(', ')}. Use SAMBA, PAGODE ou FORRO para shows, rodas e noites desses ritmos; se houver contexto explícito de dança (baile, aula, dançar, mostra, espetáculo), use DANCA. Use NATAL quando o tema central for natalino (coral ou cantata de Natal, missa do galo, auto de Natal, chegada do Papai Noel, vila ou iluminação natalina, encontro natalino); show, bar ou baile com "especial de Natal" mantém a categoria do ritmo/local, e venda de ceia ou encomenda não é Natal. Use GOSPEL para música cristã evangélica ou católica e grandes encontros religiosos abertos ao público (show, festival, noite de louvor, congresso, conferência, Marcha para Jesus, luau), mesmo que o ritmo seja samba ou forró. Evento realizado DENTRO de uma igreja é sempre GOSPEL, inclusive o de Natal; praça ou rua perto da igreja não conta.
 10. Use o local/endereço do flyer/legenda; se omitido, use os padrões do perfil.
 11. "price": menor valor numérico se houver preço explícito; null se gratuito ou não informado.
 12. "priceNote": "Gratuito" se entrada franca; "Consulte" se o valor não foi informado; caso contrário, detalhes de lote.
@@ -214,9 +216,19 @@ function normalizeSlideIndex(value, slideCount) {
 }
 
 function normalizeEvent(raw, profile, { slideCount = null, postDate = null } = {}) {
-  const category = VALID_CATEGORIES.includes(raw.category)
+  const location = (raw.location || profile?.defaultLocation || '').trim();
+  let category = VALID_CATEGORIES.includes(raw.category)
     ? raw.category
     : profile?.category || 'SHOW';
+
+  // Espelha o parser: dentro de igreja é sempre Gospel; perfil gospel mantém a
+  // categoria, salvo Natal.
+  if (
+    isChurchLocation(location) ||
+    (profile?.category === 'GOSPEL' && category !== 'NATAL')
+  ) {
+    category = 'GOSPEL';
+  }
 
   const time = raw.time && /^\d{2}:\d{2}$/.test(raw.time) ? raw.time : null;
   // O modelo às vezes erra o ano (post de dez/2026 com data de dez/2025).
@@ -251,7 +263,7 @@ function normalizeEvent(raw, profile, { slideCount = null, postDate = null } = {
     date,
     time,
     description: (raw.description || '').trim(),
-    location: (raw.location || profile?.defaultLocation || '').trim(),
+    location,
     address: (raw.address || profile?.defaultAddress || '').trim(),
     price,
     priceNote,

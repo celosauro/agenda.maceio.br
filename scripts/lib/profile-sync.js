@@ -21,6 +21,12 @@ const CULTURAL_VENUE_RE =
   /\b(teatro|theatre|theater|museu|museum|galeria|gallery|centro cultural|espaco cultural|auditorio|orquestra|filarmonica|exposicao|exhibition|festival)\b/;
 
 const CATEGORY_RULES = [
+  // Antes de Festival e das genéricas. "Ministério" sozinho é órgão público, e
+  // "em frente à igreja" é endereço de bar.
+  [
+    /\b(?:gospel|worship|church|paroquia|arquidiocese|renovacao carismatica|assembleia de deus|ministerio de (?:louvor|adoracao)|comunidade (?:catolica|evangelica|crista)|musica (?:catolica|crista))\b|(?<!\b(?:praca|rua|largo|travessa|frente|lado|perto|proximo|atras) (?:a|da|ao) )\bigreja\b/,
+    'GOSPEL',
+  ],
   [/\bstand[- ]?up\b|\bcomedy\b|\bcomedia\b|\bhumor\b/, 'STANDUP'],
   [/\bteatro\b|\btheater\b|\btheatre\b|\bpeca\b|\bespetaculo\b/, 'TEATRO'],
   [/\bcinema\b|\bmovie\b|\bfilm\b|\bfilme\b/, 'CINEMA'],
