@@ -967,3 +967,17 @@ test('o filtro oferece a categoria Natal mesmo sem eventos', async ({ page }) =>
   const dialog = page.getByRole("dialog", { name: "Filtros" });
   await expect(dialog.getByRole("button", { name: "Natal", exact: true })).toBeVisible();
 });
+
+test('a categoria Gospel tem filtro e página própria', async ({ page }) => {
+  await page.goto("/");
+  await page.getByRole("button", { name: /Filtros/ }).click();
+  const dialog = page.getByRole("dialog", { name: "Filtros" });
+  await expect(dialog.getByRole("button", { name: "Gospel", exact: true })).toBeVisible();
+
+  await page.goto("/categorias/gospel/");
+  await expect(page.getByRole("heading", { level: 1, name: "Gospel em Maceió" })).toBeVisible();
+  const overflow = await page.evaluate(
+    () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+  );
+  expect(overflow).toBeLessThanOrEqual(0);
+});

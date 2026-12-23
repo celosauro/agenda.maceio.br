@@ -483,6 +483,20 @@ Show, bar ou baile com "especial de Natal" mantém a categoria do ritmo/local, e
 venda de ceia ou encomenda não conta. A página
 `/categorias/natal/` e o chip do filtro ficam publicados o ano todo.
 
+A categoria `GOSPEL` cobre música cristã evangélica e católica e grandes encontros
+abertos ao público (show, festival, noite de louvor, congresso, conferência, Marcha
+para Jesus, luau):
+
+- **O local manda:** evento dentro de igreja é sempre `GOSPEL`, inclusive samba,
+  dança e Natal (`scripts/lib/church-location.js`). "Praça da Igreja" não conta. Só
+  a categoria preenchida à mão vence essa regra.
+- Fora de igreja, tema natalino forte continua `NATAL`; nos demais casos, sinal
+  gospel vence ritmo e formato.
+- Perfil `GOSPEL` mantém a categoria em todos os eventos, salvo Natal fora de igreja.
+- Culto, missa, novena, terço, célula e afins são descartados em perfil `GOSPEL`
+  com o motivo `routine-worship`, sem gastar Gemini, a menos que o post anuncie
+  show ou grande encontro.
+
 - Cada evento extraído guarda `sourceSlide` (1-based) e usa como thumbnail o
   slide de onde veio.
 - Uma programação com “11 a 14 de dezembro” gera uma entrada por data. Sessões

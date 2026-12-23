@@ -16,6 +16,7 @@
  */
 import fs from 'node:fs';
 
+import { isChurchLocation } from './church-location.js';
 import { todayInMaceio } from './normalize.js';
 import { normalizeUsername } from './profile-sync.js';
 
@@ -32,6 +33,7 @@ export const VALID_CATEGORIES = new Set([
   'DANCA',
   'BARZINHO',
   'NATAL',
+  'GOSPEL',
 ]);
 
 /** Ordem usada quando a aba não tem linha de cabeçalho. */
@@ -124,6 +126,9 @@ export function normalizeCategory(value) {
     FORRO: 'FORRO',
     DANCA: 'DANCA',
     NATALINO: 'NATAL',
+    LOUVOR: 'GOSPEL',
+    WORSHIP: 'GOSPEL',
+    MUSICACRISTA: 'GOSPEL',
   };
 
   const category = aliases[compact] || compact;
@@ -440,9 +445,12 @@ export function buildCuratedCacheIndex(cache = {}) {
 export function applyCuratedContext(event, post = {}) {
   const next = { ...event, cityOverride: true };
 
-  if (post.category) {
-    next.category = post.category;
-    if (post.category !== 'DANCA') {
+  // Evento em igreja é Gospel, a menos que a planilha diga outra coisa.
+  const category = post.category || (isChurchLocation(post.location) ? 'GOSPEL' : null);
+
+  if (category) {
+    next.category = category;
+    if (category !== 'DANCA') {
       delete next.danceStyles;
       delete next.danceFormat;
     }

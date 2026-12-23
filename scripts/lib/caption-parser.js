@@ -5,6 +5,7 @@
  * Quando data ou título não são encontrados, o pipeline marca o item como
  * `needsGemini` e o extrator multimodal assume.
  */
+import { isChurchLocation } from './church-location.js';
 import {
   detectDanceFormat,
   detectDanceStyles,
@@ -97,6 +98,41 @@ function isNatalEvent(normalizedText = '') {
   return NATAL_STRONG_RE.test(normalizedText) && !NATAL_COMMERCE_RE.test(normalizedText);
 }
 
+// Música cristã (evangélica ou católica) e grandes encontros religiosos. Citar
+// "Deus", um santo ou uma igreja de passagem não basta.
+const GOSPEL_STRONG_RE =
+  /\b(?:gospel|worship|louvorzao|louvor e adoracao|adoracao e louvor|(?:noite|tarde|manha|vigilia|encontro|festival) de (?:louvor|adoracao)|musica (?:crista|catolica|evangelica)|marcha (?:para|pra|p\/) ?jesus|luau com cristo)\b|\b(?:congresso|conferencia|festival|show|encontro|retiro|musical)\b[^.!?\n]{0,40}\b(?:crista|cristao|cristas|cristaos|evangelic[oa]s?|catolic[oa]s?|carismatic[oa]s?)\b/;
+
+// "Blues, soul e gospel" descreve repertório de bar, não um evento cristão.
+const GOSPEL_REPERTOIRE_RE =
+  /\b(?:blues|soul|jazz)\b[^.!?\n]{0,25}\bgospel\b|\bgospel\b[^.!?\n]{0,25}\b(?:blues|soul|jazz)\b/;
+
+function isGospelEvent(normalizedText = '') {
+  return GOSPEL_STRONG_RE.test(normalizedText) && !GOSPEL_REPERTOIRE_RE.test(normalizedText);
+}
+
+// Programação de rotina das igrejas: fica fora da agenda.
+const ROUTINE_WORSHIP_RE =
+  /\b(?:cultos?|missas?|novenas?|tercos?|escola (?:biblica )?dominical|ebd|celulas?|grupo de oracao|adoracao ao santissimo|santa ceia)\b/;
+
+// Show ou grande encontro anunciado junto do culto/missa continua valendo.
+// "Louvor e adoração" e "gospel" ficam de fora: também descrevem o culto comum.
+const RELIGIOUS_GATHERING_RE =
+  /\b(?:shows?|festival|congresso|conferencia|marcha|luau|turne|concerto|cantata|musical|retiro|louvorzao|ingressos?|noite de (?:louvor|adoracao)|encontro de (?:jovens|mulheres|homens|casais|coros|corais))\b/;
+
+function isRoutineWorship(normalizedText = '') {
+  return (
+    ROUTINE_WORSHIP_RE.test(normalizedText) &&
+    !RELIGIOUS_GATHERING_RE.test(normalizedText) &&
+    !isNatalEvent(normalizedText)
+  );
+}
+
+/** Congresso ou show de perfil gospel não é venda por citar "pedido de oração". */
+function isGathering(normalizedText, profile) {
+  return profile?.category === 'GOSPEL' && RELIGIOUS_GATHERING_RE.test(normalizedText);
+}
+
 /**
  * Legenda que só vende/pede algo, sem atração cultural anunciada.
  */
@@ -104,7 +140,8 @@ function isCommerceCaption(normalizedText = '') {
   return (
     COMMERCE_RE.test(normalizedText) &&
     !ATTRACTION_RE.test(normalizedText) &&
-    !isNatalEvent(normalizedText)
+    !isNatalEvent(normalizedText) &&
+    !isGospelEvent(normalizedText)
   );
 }
 
@@ -521,6 +558,10 @@ function detectMusicGenre(normalizedText) {
  * Natal vem antes de tudo, mas só com tema forte (cantata, missa do galo,
  * Papai Noel…): um coral de Natal não é Show nem Teatro.
  *
+ * Gospel vem em seguida e vence ritmo e formato ("samba gospel", "festival
+ * gospel"). Perfil gospel mantém a categoria, salvo Natal. Evento dentro de
+ * igreja é tratado em `parseCaption`, que conhece o local.
+ *
  * Entre as demais, a dança é avaliada primeiro: "espetáculo de dança" e "mostra de dança" são
  * Dança, não Teatro nem Exposição. Nomes de dança isolados não bastam — é
  * preciso contexto (aula, baile, dançar, mostra, espetáculo) para não
@@ -538,6 +579,7 @@ function detectMusicGenre(normalizedText) {
  */
 export function detectCategory(normalizedText, defaultCategory = 'SHOW') {
   if (isNatalEvent(normalizedText)) return 'NATAL';
+  if (defaultCategory === 'GOSPEL' || isGospelEvent(normalizedText)) return 'GOSPEL';
   if (hasDanceEvidence(normalizedText)) return 'DANCA';
   if (/\bstand[- ]?up\b|\bcomedia\b/.test(normalizedText)) return 'STANDUP';
   if (THEATER_STRONG_RE.test(normalizedText)) return 'TEATRO';
@@ -631,11 +673,21 @@ export function parseCaption(item, profile = {}) {
   // Post de venda/atendimento não é evento cultural, mesmo citando data
   // ("dia 24", "sexta-feira"). Fica antes de qualquer extração para não gerar
   // evento nem consumir Gemini.
-  if (isCommerceCaption(matchText)) {
+  if (isCommerceCaption(matchText) && !isGathering(matchText, profile)) {
     return {
       events: [],
       needsGemini: false,
       reason: 'commerce-post',
+      post,
+    };
+  }
+
+  // Só em perfil gospel: em outros perfis "missa" ou "culto" pode ser contexto.
+  if (profile?.category === 'GOSPEL' && isRoutineWorship(matchText)) {
+    return {
+      events: [],
+      needsGemini: false,
+      reason: 'routine-worship',
       post,
     };
   }
@@ -681,7 +733,9 @@ export function parseCaption(item, profile = {}) {
   const priceInfo = extractPrice(matchText);
   const location = extractLocation(caption, matchText, profile, item);
   const address = profile?.defaultAddress || '';
-  const category = detectCategory(matchText, profile.category);
+  const category = isChurchLocation(location)
+    ? 'GOSPEL'
+    : detectCategory(matchText, profile.category);
 
   // Estilo/formato só existem quando o evento é de dança: a categoria do
   // perfil não transfere estilo para o evento.

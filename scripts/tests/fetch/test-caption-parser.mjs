@@ -8,6 +8,7 @@ import {
   extractTime,
   parseCaption,
 } from '../../lib/caption-parser.js';
+import { isChurchLocation } from '../../lib/church-location.js';
 import { carryMergedIds, dedupeEvents, pruneEvents } from '../../lib/normalize.js';
 
 const maikai = {
@@ -406,4 +407,130 @@ test('não trata como Natal o especial de bar, o show e a venda', () => {
 test('29/02 sem ano vai para o próximo ano bissexto ou é ignorado', () => {
   assert.equal(extractDate('dia 29/02', '2027-12-19')?.date, '2028-02-29');
   assert.equal(extractDate('29/02', '2026-02-20'), null);
+});
+
+const POST_DATE = '2026-12-07T12:00:00.000Z';
+const casaDeShow = {
+  username: 'casa',
+  category: 'SHOW',
+  defaultLocation: 'Casa de Show',
+  defaultAddress: 'Maceió - AL',
+};
+const igreja = {
+  username: 'igreja',
+  category: 'GOSPEL',
+  defaultLocation: 'Igreja Batista do Farol',
+  defaultAddress: 'Maceió - AL',
+};
+
+function parsePost(caption, profile) {
+  return parseCaption({ id: 'gospel', timestamp: POST_DATE, caption }, profile);
+}
+
+test('detecta Gospel em música cristã evangélica e católica e em grandes encontros', () => {
+  for (const text of [
+    'festival massayo gospel na orla',
+    'samba gospel no jaragua',
+    'noite de louvor com convidados',
+    'worship night',
+    'louvor e adoracao na praia',
+    'marcha para jesus 2027',
+    'luau com cristo no estacionamento',
+    'show de musica catolica',
+    'congresso de jovens cristaos',
+    'encontro da renovacao carismatica',
+  ]) {
+    assert.equal(detectCategory(text, 'SHOW'), 'GOSPEL', text);
+  }
+});
+
+test('não trata como Gospel a menção religiosa de passagem', () => {
+  assert.equal(detectCategory('gracas a deus sextou no boteco', 'BARZINHO'), 'BARZINHO');
+  assert.equal(detectCategory('show na praca da igreja', 'SHOW'), 'SHOW');
+  assert.equal(detectCategory('samba de sao jorge', 'SHOW'), 'SAMBA');
+  assert.equal(detectCategory('noite de blues, soul e gospel', 'BARZINHO'), 'BARZINHO');
+  assert.equal(detectCategory('show de cristiano e cristina', 'SHOW'), 'SHOW');
+});
+
+test('perfil gospel mantém a categoria, e Natal continua vencendo fora de igreja', () => {
+  assert.equal(detectCategory('festival de verao com teatro e danca', 'GOSPEL'), 'GOSPEL');
+  assert.equal(detectCategory('cantata de natal gospel no parque', 'SHOW'), 'NATAL');
+});
+
+test('evento dentro de igreja é sempre Gospel', () => {
+  for (const caption of [
+    'Roda de samba especial\nSábado, 12/12, às 19h\n📍 Igreja Nossa Senhora Mãe do Povo, Jaraguá',
+    'Cantata de Natal\nSábado, 12/12, às 19h\n📍 Catedral Metropolitana de Maceió',
+    'Baile de forró com aula de dança\nSábado, 12/12, às 19h\n📍 Salão da Igreja São José',
+  ]) {
+    const [event] = parsePost(caption, casaDeShow).events;
+    assert.equal(event.category, 'GOSPEL', caption);
+    assert.deepEqual(event.danceStyles, []);
+    assert.equal(event.danceFormat, null);
+  }
+
+  const [outside] = parsePost(
+    'Roda de samba especial\nSábado, 12/12, às 19h\n📍 Praça da Igreja, Jaraguá',
+    casaDeShow,
+  ).events;
+  assert.equal(outside.category, 'SAMBA');
+});
+
+test('culto e missa de rotina não viram evento em perfil gospel', () => {
+  for (const caption of [
+    'Culto da Família\nDomingo, 13/12, às 18h\nLouvor e adoração com a nossa igreja',
+    'Santa Missa\nDomingo, 13/12, às 19h',
+    'Grupo de oração\nTerça, 15/12, às 19h30',
+  ]) {
+    const result = parsePost(caption, igreja);
+    assert.equal(result.events.length, 0, caption);
+    assert.equal(result.needsGemini, false, caption);
+    assert.equal(result.reason, 'routine-worship', caption);
+  }
+});
+
+test('mantém show, congresso e missa do galo de perfil gospel', () => {
+  for (const caption of [
+    'Conferência Ecoar\nSábado, 12/12, às 19h30\nCultos com convidados. Faça seu pedido de oração',
+    'Show de encerramento após a missa\nSábado, 12/12, às 20h',
+    'Missa do Galo\nQuinta, 24/12, às 22h',
+  ]) {
+    const result = parsePost(caption, igreja);
+    assert.equal(result.events.length, 1, caption);
+    assert.equal(result.events[0].category, 'GOSPEL', caption);
+  }
+
+  assert.notEqual(
+    parsePost('Missa em ação de graças\nDomingo, 13/12, às 19h', casaDeShow).reason,
+    'routine-worship',
+  );
+});
+
+test('reconhece igreja só quando o local é a própria igreja', () => {
+  for (const location of [
+    'Igreja Nossa Senhora Mãe do Povo, Jaraguá',
+    'Primeira Igreja Batista de Maceió',
+    '1ª Igreja Batista',
+    'Paróquia São Pedro',
+    'Catedral Metropolitana',
+    'Santuário Virgem dos Pobres',
+    'Auditório da Igreja Batista',
+    'Salão Paroquial',
+    'Assembleia de Deus',
+  ]) {
+    assert.equal(isChurchLocation(location), true, location);
+  }
+  for (const location of [
+    '',
+    null,
+    'Praça da Igreja',
+    'Rua da Matriz, 10',
+    'Em frente à Igreja São José',
+    'Bar da Capela',
+    'Capela - AL',
+    'Templo da Cerveja',
+    'Teatro Deodoro',
+  ]) {
+    assert.equal(isChurchLocation(location), false, String(location));
+  }
 });
