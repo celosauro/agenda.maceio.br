@@ -264,6 +264,8 @@ test('infere perfil gospel sem confundir ministério público nem endereço', ()
     { fullName: 'Igreja Batista do Farol' },
     { fullName: 'Shalom', biography: 'Comunidade Católica' },
     { fullName: 'Tronos', biography: 'Ministério de louvor' },
+    { fullName: 'Luau com Cristo', biography: 'Luau com Cristo Festival' },
+    { fullName: 'Vem pra Cristo • Evento Católico' },
   ]) {
     assert.equal(inferCategory(details).category, 'GOSPEL', JSON.stringify(details));
   }

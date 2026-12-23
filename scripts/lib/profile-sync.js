@@ -24,7 +24,7 @@ const CATEGORY_RULES = [
   // Antes de Festival e das genéricas. "Ministério" sozinho é órgão público, e
   // "em frente à igreja" é endereço de bar.
   [
-    /\b(?:gospel|worship|church|paroquia|arquidiocese|renovacao carismatica|assembleia de deus|ministerio de (?:louvor|adoracao)|comunidade (?:catolica|evangelica|crista)|musica (?:catolica|crista))\b|(?<!\b(?:praca|rua|largo|travessa|frente|lado|perto|proximo|atras) (?:a|da|ao) )\bigreja\b/,
+    /\b(?:gospel|worship|church|paroquia|arquidiocese|renovacao carismatica|assembleia de deus|ministerio de (?:louvor|adoracao)|comunidade (?:catolica|evangelica|crista)|musica (?:catolica|crista)|evento (?:catolico|evangelico|cristao)|luau com cristo)\b|(?<!\b(?:praca|rua|largo|travessa|frente|lado|perto|proximo|atras) (?:a|da|ao) )\bigreja\b/,
     'GOSPEL',
   ],
   [/\bstand[- ]?up\b|\bcomedy\b|\bcomedia\b|\bhumor\b/, 'STANDUP'],
