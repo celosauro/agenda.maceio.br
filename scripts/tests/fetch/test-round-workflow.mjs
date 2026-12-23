@@ -7,6 +7,7 @@ import test from 'node:test';
 import vm from 'node:vm';
 
 import { FULL_ROUNDS } from '../../lib/collection-plan.mjs';
+import { MAX_PROFILES } from '../../lib/profile-sync.js';
 
 const readText = (file) => fs.readFileSync(new URL(`../../../${file}`, import.meta.url), 'utf-8');
 const fetchWorkflow = readText('.github/workflows/fetch-instagram.yml');
@@ -80,6 +81,13 @@ test('cada lote recebe seu número e lê o conteúdo no plano da rodada', () => 
   assert.deepEqual(run(1), base('a,b'));
   assert.deepEqual(run(0), [...base('x'), '--retry', 'u1,u2']);
   fs.rmSync(dir, { recursive: true });
+});
+
+test('limite de perfis comporta a lista de 212 nos dois workflows e no código', () => {
+  for (const workflow of [fetchWorkflow, syncWorkflow]) {
+    assert.match(workflow, /MAX_PROFILES: \$\{\{ vars\.MAX_PROFILES \|\| '250' \}\}/);
+  }
+  assert.equal(MAX_PROFILES, 250);
 });
 
 test('entradas manuais não são interpoladas dentro dos comandos', () => {

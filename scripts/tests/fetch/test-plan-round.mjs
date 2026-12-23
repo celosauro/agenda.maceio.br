@@ -47,6 +47,7 @@ test('primeira rodada cria o plano e inclui todos', () => {
   assert.equal(result.dayPlan.overBudget, false);
   assert.equal(result.dayPlan.date, '2026-12-23');
   assert.deepEqual(result.dayPlan.priority, ['prio']);
+  assert.deepEqual(result.dayPlan.frequent, ['prio']);
   assert.deepEqual(usernames(result), ['b', 'c', 'prio']);
 });
 
@@ -104,8 +105,9 @@ test('mudanças de prioridade mostram quem entrou e quem saiu', () => {
 });
 
 test('sem cota, avisa quem ficou de fora', () => {
-  // A base dos 3 perfis custa 0,0126; sobram 0,0054 = 1 prioritário.
-  const tight = { ...budget, usageUsd: 16.2 - 0.018 * 29 };
+  // Depois de posts (0,0009), base (0,0023) e duas leituras de b e c (0,0045),
+  // sobram 0,0048 = 1 prioritário.
+  const tight = { ...budget, usageUsd: 16.2 - 0.0125 * 29 };
   const result = plan({ budget: tight, cache: { 1: sameDay('b'), 2: sameDay('c') } });
   assert.deepEqual(result.dayPlan.priority, ['b']);
   assert.deepEqual(result.priorityChanges.leftOut, ['c']);

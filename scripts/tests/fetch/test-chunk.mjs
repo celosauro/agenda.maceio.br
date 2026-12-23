@@ -73,7 +73,7 @@ test('resumo da rodada mostra volume, custo, atraso e prioridade', () => {
     [report(), report({ lagMinutes: [60], failedUrls: ['u'] }), report({ ok: false, usernames: ['c'] })],
     {
       round: '2026-12-23T11',
-      dayPlan: { rounds: [9, 11], priority: ['a'], quotaUsd: 0.5 },
+      dayPlan: { rounds: [9, 11], priority: ['a'], frequent: ['a', 'b'], quotaUsd: 0.5 },
       priorityChanges: {
         entered: [{ username: 'a', reason: 'mesmo dia' }], left: ['z'], leftOut: ['w'],
       },
@@ -91,13 +91,14 @@ test('resumo da rodada mostra volume, custo, atraso e prioridade', () => {
   assert.match(text, /@a \(mesmo dia\)/);
   assert.match(text, /Saíram: @z/);
   assert.match(text, /fora por falta de cota: @w/);
+  assert.match(text, /Lidos duas vezes por dia: 2/);
   assert.doesNotMatch(text, /passam da cota/);
 
   const over = summarizeReports([report()], {
     round: '2026-12-23T12',
     dayPlan: { rounds: [9, 12], priority: [], quotaUsd: 0.5, overBudget: true },
   });
-  assert.match(over, /As duas leituras diárias passam da cota do dia/);
+  assert.match(over, /As leituras básicas passam da cota do dia/);
 });
 
 test('mesmo post em dois lotes: curado vence, pendente perde e a base antiga sai', () => {

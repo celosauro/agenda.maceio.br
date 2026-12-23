@@ -20,7 +20,7 @@ concurrency:
 env:
   APIFY_ACTOR_ID: ${{ vars.APIFY_ACTOR_ID || 'shu8hvrXbJbY3Eb9W' }}
   GOOGLE_PROFILES_SHEET_NAME: ${{ vars.GOOGLE_PROFILES_SHEET_NAME || 'Perfis' }}
-  MAX_PROFILES: ${{ vars.MAX_PROFILES || '200' }}
+  MAX_PROFILES: ${{ vars.MAX_PROFILES || '250' }}
   MAX_NEW_PER_RUN: ${{ vars.MAX_NEW_PER_RUN || '10' }}
 
 jobs:

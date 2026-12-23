@@ -6,7 +6,7 @@
  */
 import { CULTURAL_CATEGORIES } from './classification.js';
 
-export const MAX_PROFILES = 200;
+export const MAX_PROFILES = 250;
 export const MAX_NEW_PER_RUN = 10;
 
 const EMOJI_RE =

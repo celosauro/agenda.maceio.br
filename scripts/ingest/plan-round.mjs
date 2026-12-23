@@ -21,7 +21,9 @@ import {
   groupByWindow,
   localDay,
   planQuota,
+  profileActivity,
   resolveRound,
+  selectFrequent,
   selectPriority,
   selectRoundProfiles,
 } from '../lib/collection-plan.mjs';
@@ -35,17 +37,18 @@ const ORIGINS = ['manual', 'trigger', 'schedule'];
 const NO_CHANGES = { entered: [], left: [], leftOut: [] };
 
 function planDay({ profiles, cache, events, state, now, budget }) {
-  const { quotaUsd, maxPriority, rounds, overBudget } = planQuota({
+  const { quotaUsd, maxFrequent, maxPriority, rounds, overBudget } = planQuota({
     ...budget,
     now,
-    activeProfiles: activeProfiles(profiles).length,
+    ...profileActivity({ profiles, cache, events, now }),
   });
   const { selected, leftOut } = selectPriority({ profiles, cache, events, now, maxPriority });
   const priority = selected.map((entry) => entry.username);
+  const frequent = selectFrequent({ profiles, cache, events, now, priority, maxFrequent });
   const previous = state.dayPlan?.priority || [];
 
   return {
-    dayPlan: { date: localDay(now), rounds, priority, quotaUsd, overBudget },
+    dayPlan: { date: localDay(now), rounds, priority, frequent, quotaUsd, overBudget },
     priorityChanges: {
       entered: selected.filter((entry) => !previous.includes(entry.username)),
       left: previous.filter((username) => !priority.includes(username)),

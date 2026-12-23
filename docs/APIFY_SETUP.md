@@ -240,7 +240,7 @@ APIFY_MAX_CHARGE_USD=0.25
 APIFY_BUDGET_WARN_RATIO=0.8
 APIFY_BUDGET_STOP_RATIO=0.9
 SCRAPER_PROVIDER=apify
-MAX_PROFILES=200
+MAX_PROFILES=250
 MAX_NEW_PER_RUN=10
 
 # Google Sheets (fonte da lista de perfis)
@@ -266,7 +266,7 @@ GOOGLE_PROFILES_SHEET_NAME=Perfis
 | `GEMINI_MODEL` | Não | `gemini-3.5-flash-lite` | Gemini (fallback de posts simples) |
 | `GEMINI_CAROUSEL_MODEL` | Não | `gemini-3.5-flash` | Gemini (carrosséis/programações culturais) |
 | `MAX_POSTS_PER_PROFILE` | Não | `3` | Teto global de posts por perfil |
-| `MAX_PROFILES` | Não | `200` | Teto total de perfis monitorados |
+| `MAX_PROFILES` | Não | `250` | Teto total de perfis monitorados |
 | `MAX_NEW_PER_RUN` | Não | `10` | Novos perfis adicionados por execução |
 | `GOOGLE_SPREADSHEET_ID` | Sim (sync de perfis) | — | Planilha com a aba `Perfis` |
 | `GOOGLE_CREDENTIALS` | Sim (sync de perfis) | — | Conta de serviço do Google Sheets |
@@ -330,7 +330,7 @@ O workflow `.github/workflows/sync-profiles.yml` roda o sync de perfis a cada 3 
   rode um backfill único (veja a seção 4.4).
 - `defaultLocation` e `defaultAddress` são usados quando a legenda/flyer não informa.
 - `scrapeStories` permanece `false` na v0.
-- Limites de segurança configuráveis: `MAX_PROFILES` (padrão **200**) e `MAX_NEW_PER_RUN` (padrão **10**).
+- Limites de segurança configuráveis: `MAX_PROFILES` (padrão **250**) e `MAX_NEW_PER_RUN` (padrão **10**).
 - Metadados ficam em `scripts/ingest/profile-metadata.json`, sem URLs de CDN que expiram.
 - A planilha vazia aborta o sync, para não alterar a configuração por engano.
 
@@ -617,7 +617,7 @@ env:
   APIFY_MAX_CHARGE_USD: ${{ vars.APIFY_MAX_CHARGE_USD || '0.25' }}
   APIFY_BUDGET_WARN_RATIO: ${{ vars.APIFY_BUDGET_WARN_RATIO || '0.8' }}
   APIFY_BUDGET_STOP_RATIO: ${{ vars.APIFY_BUDGET_STOP_RATIO || '0.9' }}
-  MAX_PROFILES: ${{ vars.MAX_PROFILES || '200' }}
+  MAX_PROFILES: ${{ vars.MAX_PROFILES || '250' }}
   MAX_NEW_PER_RUN: ${{ vars.MAX_NEW_PER_RUN || '10' }}
   GOOGLE_PROFILES_SHEET_NAME: ${{ vars.GOOGLE_PROFILES_SHEET_NAME || 'Perfis' }}
   GEMINI_MODEL: ${{ vars.GEMINI_MODEL || 'gemini-3.5-flash-lite' }}
