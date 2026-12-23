@@ -3,6 +3,7 @@ import test from 'node:test';
 
 import {
   ALT_TEXT_MAX_CHARS,
+  GRID_ALT_TEXT_MAX_CHARS,
   CAPTION_LINE_HINT,
   CAPTION_MAX_CHARS,
   allocateSlides,
@@ -13,6 +14,7 @@ import {
   eventLine,
   formatDateRange,
   formatTimeShort,
+  gridAltText,
   isGenericLocation,
   locationHandle,
   mergeRepeatedEvents,
@@ -83,37 +85,126 @@ function categoryEvents(categories, perCategory = 2) {
   return events;
 }
 
-test('seleciona o evento mais antigo de cada categoria', () => {
-  const allocation = allocateSlides(categoryEvents(CATEGORIES));
+/** `count` eventos distribuídos em rodízio entre `categories` categorias. */
+function spreadEvents(count, categories = 8) {
+  return manyEvents(count).map((item, index) => ({
+    ...item,
+    category: `CAT_${index % categories}`,
+  }));
+}
 
-  assert.equal(allocation.bigEvents.length, CATEGORIES.length);
-  assert.equal(allocation.totalSlides, CATEGORIES.length + 2);
-  assert.equal(allocation.totalSlides, 10);
+function gridSizes(allocation) {
+  return allocation.slides
+    .filter((slide) => slide.type === 'grid')
+    .map((slide) => slide.events.length);
+}
 
-  for (const category of CATEGORIES) {
-    const selected = allocation.bigEvents.find((item) => item.category === category);
-    assert.equal(selected.title, `${category} 0`);
+test('até 18 eventos: um slide para cada, sem grade', () => {
+  for (const count of [1, 15, 18]) {
+    const allocation = allocateSlides(spreadEvents(count));
+    assert.equal(allocation.bigEvents.length, count);
+    assert.deepEqual(gridSizes(allocation), []);
+    assert.equal(allocation.totalSlides, count + 2);
+    assert.equal(allocation.notSelected.length, 0);
   }
-
-  assert.equal(allocation.notSelected.length, CATEGORIES.length);
-  assert.equal(slideEventIds(allocation).length, CATEGORIES.length);
-  assert.equal(new Set(slideEventIds(allocation)).size, CATEGORIES.length);
 });
 
-test('menos categorias geram menos slides', () => {
-  const allocation = allocateSlides(categoryEvents(['FESTIVAL', 'SHOW', 'TEATRO', 'DANCA']));
+test('acima de 18: destaques por categoria e o restante em grades', () => {
+  const cases = [
+    // [eventos, categorias, destaques, grades, maior grade, slides]
+    [19, 8, 8, 3, 4, 13],
+    [20, 7, 7, 4, 4, 13],
+    [47, 8, 8, 10, 4, 20],
+    [63, 8, 3, 15, 4, 20],
+    [64, 8, 8, 10, 6, 20],
+    [82, 8, 5, 13, 6, 20],
+    [93, 8, 3, 15, 6, 20],
+  ];
 
-  assert.equal(allocation.bigEvents.length, 4);
-  assert.equal(allocation.totalSlides, 6);
-  assert.equal(allocation.notSelected.length, 4);
+  for (const [count, categories, highlights, grids, maxGrid, total] of cases) {
+    const events = spreadEvents(count, categories);
+    const allocation = allocateSlides(events);
+    const sizes = gridSizes(allocation);
+    const ids = slideEventIds(allocation);
+
+    assert.equal(allocation.bigEvents.length, highlights, `${count}: destaques`);
+    assert.equal(sizes.length, grids, `${count}: grades`);
+    assert.ok(Math.max(...sizes) <= maxGrid, `${count}: tamanho da grade`);
+    assert.ok(Math.min(...sizes) >= 2, `${count}: grade com um só evento`);
+    assert.ok(Math.max(...sizes) - Math.min(...sizes) <= 1, `${count}: divisão por igual`);
+    assert.equal(allocation.totalSlides, total, `${count}: total`);
+    assert.equal(ids.length, count);
+    assert.deepEqual(new Set(ids), new Set(events.map((item) => item.id)));
+    assert.equal(allocation.notSelected.length, 0);
+  }
+});
+
+test('acima de 93: só os últimos em ordem cronológica ficam fora', () => {
+  const events = spreadEvents(94);
+  const allocation = allocateSlides(events);
+  const last = Math.max(...events.map((item) => Date.parse(item.date)));
+
+  assert.equal(allocation.totalSlides, 20);
+  assert.equal(slideEventIds(allocation).length, 93);
+  assert.equal(allocation.notSelected.length, 1);
+  assert.equal(Date.parse(allocation.notSelected[0].date), last);
+});
+
+test('destaques são os mais antigos de cada categoria e abrem o post', () => {
+  const allocation = allocateSlides(categoryEvents(CATEGORIES, 3));
+
+  assert.deepEqual(
+    allocation.bigEvents.map((item) => item.title),
+    CATEGORIES.map((category) => `${category} 0`),
+  );
+  const types = allocation.slides.map((slide) => slide.type);
+  assert.equal(types[0], 'cover');
+  assert.equal(types.at(-1), 'cta');
+  assert.ok(types.lastIndexOf('event') < types.indexOf('grid'));
+
+  const gridDates = allocation.slides
+    .filter((slide) => slide.type === 'grid')
+    .flatMap((slide) => slide.events.map((item) => Date.parse(item.date)));
+  assert.deepEqual(gridDates, [...gridDates].sort((a, b) => a - b));
+});
+
+test('uma única categoria também usa grades', () => {
+  const allocation = allocateSlides(spreadEvents(47, 1));
+
+  assert.equal(allocation.bigEvents.length, 1);
+  assert.equal(allocation.notSelected.length, 0);
 });
 
 test('respeita um limite menor de slides', () => {
-  const allocation = allocateSlides(categoryEvents(CATEGORIES), { maxSlides: 8 });
+  for (const maxSlides of [3, 4, 8, 10]) {
+    const allocation = allocateSlides(spreadEvents(30), { maxSlides });
+    const ids = slideEventIds(allocation);
 
-  assert.equal(allocation.bigEvents.length, 6);
-  assert.equal(allocation.totalSlides, 8);
-  assert.equal(new Set(allocation.bigEvents.map((item) => item.category)).size, 6);
+    assert.ok(allocation.totalSlides <= maxSlides);
+    assert.equal(new Set(ids).size, ids.length);
+    assert.equal(ids.length + allocation.notSelected.length, 30);
+  }
+});
+
+test('texto alternativo da grade lista título, data e local sem passar do limite', () => {
+  const events = [
+    event('2026-12-19T20:00:00', 'Pagode Caseiro', 1),
+    { ...event('2026-12-19T21:00:00', 'Noite da Rainha', 2), location: 'Maceió' },
+  ];
+  const alt = gridAltText(events);
+
+  assert.match(alt, /^Mosaico com 2 eventos/);
+  assert.match(alt, /Pagode Caseiro, .*20h.*, em Local 1/);
+  assert.match(alt, /Noite da Rainha/);
+  assert.doesNotMatch(alt, /em Maceió/);
+
+  const long = manyEvents(6).map((item) => ({
+    ...item,
+    title: `${item.title} ${'palavra '.repeat(60)}`,
+  }));
+  const longAlt = gridAltText(long);
+  assert.ok(longAlt.length <= GRID_ALT_TEXT_MAX_CHARS);
+  for (let index = 0; index < 6; index += 1) assert.match(longAlt, new RegExp(`Evento ${index}`));
 });
 
 test('lista vazia devolve capa e CTA', () => {

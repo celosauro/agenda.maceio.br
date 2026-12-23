@@ -22,8 +22,8 @@ A seleção fica em `scripts/lib/today-events.mjs` e espelha a página
    mesmo evento no mesmo dia aparecem em linhas separadas.
 6. Eventos claramente de outra cidade não entram: `buildEvents` já descarta pelo
    título/local/endereço e o gerador confere novamente com `isOutsideMaceio`.
-7. O limite é o do Instagram: **10 slides** — capa + até 8 categorias (o evento
-   mais antigo de cada) + CTA. Os demais eventos continuam na legenda e no site.
+7. O limite é o do Instagram: **20 slides** — capa + até 18 slides de eventos +
+   CTA. Cabem até 93 eventos, entre tela cheia e grades.
 
 ## Como rodar
 
@@ -39,7 +39,7 @@ npm run carousel:today -- --date 2026-12-12
 | Opção | Padrão | Descrição |
 |---|---|---|
 | `--date YYYY-MM-DD` | hoje em Maceió | Data de referência (meio-dia em Maceió) |
-| `--max-slides N` | 10 | Limite de slides (máximo 10) |
+| `--max-slides N` | 20 | Limite de slides (máximo 20) |
 | `--out DIR` | `out/instagram/hoje/<data>` | Diretório de saída |
 | `--preview` | — | Gera só capa, contra capa e 3 eventos |
 | `--dry-run` | — | Não grava arquivos |
@@ -52,8 +52,12 @@ eventos sem horário e os perfis de origem antes de gerar as imagens.
 
 - **Capa**: “Rola hoje / em Maceió”, selo “Eventos de hoje”, data por extenso
   (ex.: “Sexta, 11 de dezembro”) e faixa com 3 flyers.
-- **Um slide por categoria**: o evento mais antigo daquela categoria, em flyer
-  **full-bleed**.
+- **Tela cheia**: flyer **full-bleed**, sem painel de legenda sobre a mídia. Com
+  até 18 eventos, um slide para cada; acima disso, só os destaques (o mais
+  antigo de cada categoria).
+- **Grades “E tem mais”**: os demais eventos, em ordem cronológica, com flyer,
+  dia/hora, título e local. São até 4 por slide; se não couber, os destaques
+  caem até 3 e, depois disso, as grades passam a ter até 6.
 - **Fallback sem flyer**: card tipográfico claro, no mesmo estilo da capa.
 - **CTA**: “O que rola / hoje” com QR code para
   `agenda.maceio.br/eventos-hoje/`.
@@ -85,7 +89,8 @@ agenda.maceio.br/eventos-hoje/
 
 ## Texto alternativo
 
-Cada imagem tem alt text de até **100 caracteres** em `alt-text.txt`, no mesmo
+Cada imagem tem alt text de até **100 caracteres** (1.000 nas grades, que listam
+os eventos) em `alt-text.txt`, no mesmo
 diretório de `caption.txt`. A capa usa “Rola hoje em Maceió” e a contra capa
 aponta para `agenda.maceio.br/eventos-hoje/`. Ao publicar, cole cada bloco em
 **Configurações avançadas → Escrever texto alternativo**.

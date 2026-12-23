@@ -28,6 +28,7 @@ import {
   ctaAltText,
   datePart,
   eventAltText,
+  gridAltText,
   locationHandle,
   mergeRepeatedEvents,
   selectPreviewEvents,
@@ -38,6 +39,7 @@ import {
   renderCoverSlide,
   renderCtaSlide,
   renderEventSlide,
+  renderGridSlide,
 } from './carousel-card.mjs';
 import { flyerToDataUri, renderCardJpeg } from './share-card.mjs';
 
@@ -142,6 +144,13 @@ function slideLabel(slide, index) {
     return `${index}. mosaico (${slide.events.length} eventos)`;
   }
   return `${index}. ${slide.event.title}`;
+}
+
+function allocationSummary({ bigEvents, gridGroups, selectedEvents }) {
+  return (
+    `${selectedEvents.length} evento(s) nos slides: ${bigEvents.length} em tela cheia e ` +
+    `${selectedEvents.length - bigEvents.length} em ${gridGroups.length} grade(s)`
+  );
 }
 
 async function loadFlyer(event, root, options) {
@@ -380,10 +389,8 @@ export async function runCarousel(config) {
         outside: outsideHighlights.length,
       }),
     );
-    console.log(config.dryRun.selected(allocation.bigEvents.length));
-    console.log(
-      config.dryRun.slides(allocation.totalSlides, allocation.bigEvents.length),
-    );
+    console.log(allocationSummary(allocation));
+    console.log(`Slides: ${allocation.totalSlides}`);
 
     allocation.slides.forEach((slide, index) => {
       console.log(`  ${slideLabel(slide, index + 1)}`);
@@ -391,7 +398,7 @@ export async function runCarousel(config) {
 
     if (allocation.notSelected.length > 0) {
       console.log(
-        `  ${allocation.notSelected.length} evento(s) fora dos slides (seguem na legenda e no site).`,
+        `  ${allocation.notSelected.length} evento(s) fora dos slides (seguem no site e, se couberem, na legenda).`,
       );
     }
 
@@ -568,7 +575,35 @@ export async function runCarousel(config) {
     }
   }
 
-  // 3. CTA com QR code.
+  // 3. Grades com os demais eventos.
+  for (const events of allocation.gridGroups) {
+    const flyers = [];
+    for (const event of events) {
+      flyers.push(await loadFlyer(event, root, { width: 485, height: 517, quality: 86 }));
+    }
+    const meta = {
+      type: 'grid',
+      eventIds: events.map((event) => event.id),
+      alt: gridAltText(events, copy),
+    };
+    const element = (images) =>
+      renderGridSlide({
+        events,
+        flyers: images,
+        index: slideIndex + 1,
+        total: allocation.totalSlides,
+        copy,
+      });
+
+    try {
+      await renderAndWrite(element(flyers), 'grade', meta);
+    } catch (error) {
+      console.warn(`  ⚠️ Falha na grade com flyers (${error.message}); usando fallback.`);
+      await renderAndWrite(element([]), 'grade', meta);
+    }
+  }
+
+  // 4. CTA com QR code.
   const qrDataUri = await buildQrDataUri(ctaUrl);
   await renderAndWrite(
     renderCtaSlide({
@@ -593,7 +628,7 @@ export async function runCarousel(config) {
   const altText = renderedSlides.map((slide) => `${slide.file}\n${slide.alt}`).join('\n\n');
   fs.writeFileSync(path.join(outDir, 'alt-text.txt'), `${altText}\n`, 'utf8');
 
-  const selectedIds = new Set(allocation.bigEvents.map((event) => event.id));
+  const selectedIds = new Set(allocation.selectedEvents.map((event) => event.id));
   const windowDates = config.windowDates(highlights, now);
 
   const manifest = {
@@ -617,7 +652,9 @@ export async function runCarousel(config) {
       location: event.location,
     })),
     totalSlides: allocation.totalSlides,
-    selected: allocation.bigEvents.length,
+    selected: allocation.selectedEvents.length,
+    highlightSlides: allocation.bigEvents.length,
+    gridSlides: allocation.gridGroups.length,
     notSelected: allocation.notSelected.map((event) => ({
       id: event.id,
       title: event.title,
@@ -659,9 +696,9 @@ export async function runCarousel(config) {
 
   console.log(`\n✓ ${allocation.totalSlides} slides em ${path.relative(root, outDir)}`);
   console.log(`  ${config.final.highlights(highlights.length)}`);
-  console.log(`  ${config.final.selected(allocation.bigEvents.length)}`);
+  console.log(`  ${allocationSummary(allocation)}`);
   console.log(
-    `  ${allocation.notSelected.length} evento(s) fora dos slides (seguem na legenda)`,
+    `  ${allocation.notSelected.length} evento(s) fora dos slides`,
   );
   console.log(`  legenda: ${caption.text.length} caracteres (${caption.included} eventos)`);
   console.log(
