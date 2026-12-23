@@ -83,24 +83,24 @@ test('cota: valor fixo por dia, que só diminui quando o ciclo aperta', () => {
   };
   const inDays = (days) => new Date(at('09:00').getTime() + days * 86_400_000).toISOString();
 
-  assert.deepEqual(q(), [0.5, 17, false]);
-  assert.deepEqual(q({ limitUsd: 100 }), [0.5, 17, false]);
-  assert.deepEqual(q({ usageUsd: 6, cycleEnd: inDays(20) }), [0.475, 12, false]);
-  assert.deepEqual(q({ usageUsd: 14.9 }), [0.02, 0, true]);
+  assert.deepEqual(q(), [0.52, 22, false]);
+  assert.deepEqual(q({ limitUsd: 100 }), [0.52, 22, false]);
+  assert.deepEqual(q({ usageUsd: 6, cycleEnd: inDays(20) }), [0.51, 20, false]);
+  assert.deepEqual(q({ usageUsd: 15.6 }), [0.02, 0, true]);
   assert.deepEqual(q({ usageUsd: 18 }), [0, 0, true]);
-  assert.deepEqual(q({ usageUsd: NaN, cycleEnd: null }), [0.5, 17, false]);
+  assert.deepEqual(q({ usageUsd: NaN, cycleEnd: null }), [0.52, 22, false]);
 
   // Orçamento maior não aumenta o gasto do dia nem passa do ponto de pausa.
-  assert.deepEqual(q({ cycleBudgetUsd: 50 }), [0.5, 17, false]);
+  assert.deepEqual(q({ cycleBudgetUsd: 50 }), [0.52, 22, false]);
   assert.deepEqual(q({ cycleBudgetUsd: 50, usageUsd: 17, cycleEnd: inDays(1) }), [0.1, 0, true]);
   for (const cycleBudgetUsd of [NaN, 0, -1]) {
-    assert.deepEqual(q({ cycleBudgetUsd, usageUsd: 6, cycleEnd: inDays(20) }), [0.475, 12, false]);
+    assert.deepEqual(q({ cycleBudgetUsd, usageUsd: 6, cycleEnd: inDays(20) }), [0.51, 20, false]);
   }
 
-  assert.deepEqual(q({ activeProfiles: 105 }), [0.5, 13, false]);
-  assert.deepEqual(q({ activeProfiles: 110 }), [0.5, 8, false]);
-  assert.deepEqual(q({ activeProfiles: 120 }), [0.5, 0, true]);
-  assert.deepEqual(q({ activeProfiles: 5 }), [0.5, 5, false]);
+  assert.deepEqual(q({ activeProfiles: 107 }), [0.52, 15, false]);
+  assert.deepEqual(q({ activeProfiles: 110 }), [0.52, 12, false]);
+  assert.deepEqual(q({ activeProfiles: 125 }), [0.52, 0, true]);
+  assert.deepEqual(q({ activeProfiles: 5 }), [0.52, 5, false]);
 });
 
 test('data do post vem do id do Instagram', () => {

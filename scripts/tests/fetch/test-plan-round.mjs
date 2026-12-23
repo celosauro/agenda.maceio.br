@@ -105,7 +105,7 @@ test('mudanças de prioridade mostram quem entrou e quem saiu', () => {
 
 test('sem cota, avisa quem ficou de fora', () => {
   // A base dos 3 perfis custa 0,0126; sobram 0,0054 = 1 prioritário.
-  const tight = { ...budget, usageUsd: 15.5 - 0.018 * 29 };
+  const tight = { ...budget, usageUsd: 16.2 - 0.018 * 29 };
   const result = plan({ budget: tight, cache: { 1: sameDay('b'), 2: sameDay('c') } });
   assert.deepEqual(result.dayPlan.priority, ['b']);
   assert.deepEqual(result.priorityChanges.leftOut, ['c']);

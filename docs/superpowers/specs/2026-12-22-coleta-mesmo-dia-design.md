@@ -2,6 +2,8 @@
 
 Data: 22/12/2026. Status: revisão de custo aprovada pelo Marcelo em 22/12/2026. A versão anterior, aprovada em 22/12, foi implementada na branch e ajustada pelo plano `2026-12-22-coleta-custo-fixo.md`.
 
+**Atualização de 23/12/2026:** a lista passou a 107 perfis ativos, e o Marcelo aprovou subir o gasto diário de US$ 0,50 para US$ 0,52 (US$ 16,20 em um ciclo de 31 dias). Cabem 15 prioritários. Os valores abaixo são os da decisão original; os vigentes estão em `docs/COLETA_RODADAS.md`.
+
 ## Intenção
 
 Eventos divulgados no próprio dia chegam tarde demais na agenda. Queremos encurtar o tempo entre o post e o site sem aumentar o gasto com a Apify.

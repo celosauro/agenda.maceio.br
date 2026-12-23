@@ -25,8 +25,8 @@ export const DETAILED_ROW_USD = 0.0023;
 export const DETAILS_RESERVE_USD = 0.0012;
 
 // Orçamento fixo: sobra não vira leitura. Aumentar é decisão do dono do projeto.
-export const DAILY_BUDGET_USD = 0.5;
-export const CYCLE_BUDGET_USD = 15.5;
+export const DAILY_BUDGET_USD = 0.52;
+export const CYCLE_BUDGET_USD = 16.2;
 
 export const HISTORY_DAYS = 21;
 export const NEW_PROFILE_DAYS = 14;
