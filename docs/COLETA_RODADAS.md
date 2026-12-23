@@ -30,24 +30,25 @@ A lista é refeita na primeira rodada do dia. As vagas são preenchidas nesta or
 O gasto é fixo: o que sobra em um dia não vira leitura extra.
 
 ```text
-cota do dia = o menor entre US$ 0,50 e (orçamento do ciclo − uso no ciclo) / dias restantes
+cota do dia = o menor entre US$ 0,52 e (orçamento do ciclo − uso no ciclo) / dias restantes
 vagas       = (cota − US$ 0,0042 × perfis ativos) / US$ 0,0045
 ```
 
-- O **orçamento do ciclo** é US$ 15,50 e nunca passa de 90% do limite da Apify. Para mudar, crie a variável `APIFY_CYCLE_BUDGET_USD` em **Settings → Secrets and variables → Actions → Variables**.
+- O **orçamento do ciclo** é US$ 16,20 e nunca passa de 90% do limite da Apify. Para mudar, crie a variável `APIFY_CYCLE_BUDGET_USD` em **Settings → Secrets and variables → Actions → Variables**.
 - Os US$ 0,0042 cobrem as duas leituras de cada perfil e a reserva para posts novos. Os US$ 0,0045 são as três leituras a mais de um prioritário.
 - As duas leituras diárias não são cortadas pela cota. Só a pausa em 90% do limite interrompe a coleta.
-- Sem conseguir consultar o uso, vale a cota de US$ 0,50.
-- Aumentar o limite na Apify ou o orçamento do ciclo não passa dos US$ 0,50 por dia. Esse valor é `DAILY_BUDGET_USD`, em `scripts/lib/collection-plan.mjs`.
+- Sem conseguir consultar o uso, vale a cota de US$ 0,52.
+- Aumentar o limite na Apify ou o orçamento do ciclo não passa dos US$ 0,52 por dia. Esse valor é `DAILY_BUDGET_USD`, em `scripts/lib/collection-plan.mjs`.
 
 | Perfis ativos | Prioritários que cabem |
 | --- | --- |
-| 100 | 17 |
-| 105 | 13 |
-| 110 | 8 |
-| 120 ou mais | nenhum, e as duas leituras já passam da cota |
+| 100 | 22 |
+| 107 | 15 |
+| 110 | 12 |
+| 115 | 8 |
+| 124 ou mais | nenhum, e as duas leituras já passam da cota |
 
-Com menos de 16 prioritários, a meta de 80% deixa de ser esperada. Para mantê-la com a lista maior, cada perfil novo exige cerca de US$ 0,13 a mais por mês.
+Na simulação de dezembro de 2026, com 100 perfis, a meta de 80% exigia cerca de 16 prioritários; com 14, o resultado foi 79%. Para mantê-la com a lista maior, cada perfil novo exige cerca de US$ 0,13 a mais por mês.
 
 **Até 11/01/2027:** o ciclo atual já começou com gasto alto. A variável `APIFY_CYCLE_BUDGET_USD` deve ficar em `17.1` até essa data e ser apagada em 12/01.
 

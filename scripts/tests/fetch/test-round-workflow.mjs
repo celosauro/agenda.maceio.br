@@ -42,8 +42,8 @@ test('planejador roda antes de instalar dependências e o merge grava o estado',
   assert.doesNotMatch(fetchWorkflow, /profile-chunks|375 minutes/);
 });
 
-test('orçamento do ciclo chega ao planejador, com US$ 15,50 como padrão', () => {
-  assert.match(fetchWorkflow, /APIFY_CYCLE_BUDGET_USD: \$\{\{ vars\.APIFY_CYCLE_BUDGET_USD \|\| '15\.5' \}\}/);
+test('orçamento do ciclo chega ao planejador, com US$ 16,20 como padrão', () => {
+  assert.match(fetchWorkflow, /APIFY_CYCLE_BUDGET_USD: \$\{\{ vars\.APIFY_CYCLE_BUDGET_USD \|\| '16\.2' \}\}/);
 });
 
 test('cada lote recebe seu número e lê o conteúdo no plano da rodada', () => {

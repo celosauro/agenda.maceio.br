@@ -79,7 +79,7 @@ esteja no cache local.
 A conta usa limite de **US$ 19/mês**. O workflow também define:
 
 - `APIFY_MAX_CHARGE_USD=0.25`: teto por run;
-- `APIFY_CYCLE_BUDGET_USD=15.5`: gasto previsto por ciclo, que define quantos
+- `APIFY_CYCLE_BUDGET_USD=16.2`: gasto previsto por ciclo, que define quantos
   perfis prioritários cabem;
 - guardrail que avisa em **80%** e pausa a coleta em **90%** do limite mensal.
 
@@ -760,8 +760,8 @@ Sem o gatilho de `workflow_run` do Instagram, commits do bot podem não gerar de
 O limite mensal atual é de **US$ 19**. A coleta agendada usa o
 `apify/instagram-post-scraper`: **US$ 0,0015** por linha da busca básica,
 inclusive quando o perfil não tem novidade, e **US$ 0,0023** por post detalhado.
-Com 100 perfis, o gasto estimado é de até **US$ 0,50 por dia**, ou
-US$ 15,50 em um ciclo de 31 dias.
+Com até 123 perfis ativos, o gasto estimado é de até **US$ 0,52 por dia**, ou
+US$ 16,20 em um ciclo de 31 dias.
 
 O orçamento é fixo, e o número de perfis prioritários se ajusta a ele; veja
 [COLETA_RODADAS.md](COLETA_RODADAS.md). Para reduzir o gasto:

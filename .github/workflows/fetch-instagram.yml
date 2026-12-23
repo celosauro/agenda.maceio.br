@@ -45,7 +45,7 @@ env:
   MAX_POSTS_PER_PROFILE: ${{ vars.MAX_POSTS_PER_PROFILE || '3' }}
   APIFY_MAX_CHARGE_USD: ${{ vars.APIFY_MAX_CHARGE_USD || '0.25' }}
   # Gasto máximo previsto por ciclo; aumentar é decisão do dono do projeto.
-  APIFY_CYCLE_BUDGET_USD: ${{ vars.APIFY_CYCLE_BUDGET_USD || '15.5' }}
+  APIFY_CYCLE_BUDGET_USD: ${{ vars.APIFY_CYCLE_BUDGET_USD || '16.2' }}
   APIFY_BUDGET_WARN_RATIO: ${{ vars.APIFY_BUDGET_WARN_RATIO || '0.8' }}
   APIFY_BUDGET_STOP_RATIO: ${{ vars.APIFY_BUDGET_STOP_RATIO || '0.9' }}
   MAX_PROFILES: ${{ vars.MAX_PROFILES || '200' }}
