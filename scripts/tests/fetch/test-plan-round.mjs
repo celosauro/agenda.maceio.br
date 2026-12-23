@@ -142,6 +142,12 @@ test('CLI grava o plano e as saídas do GitHub', () => {
   assert.equal(result.status, 0, result.stderr);
   const saved = JSON.parse(fs.readFileSync(out, 'utf-8'));
   assert.match(fs.readFileSync(githubOutput, 'utf-8'), new RegExp(`^should_run=${saved.shouldRun}$`, 'm'));
-  assert.match(fs.readFileSync(githubOutput, 'utf-8'), /^chunks=\[/m);
+  // Só números: o GitHub descarta a saída que contém trechos de um segredo, e as
+  // chaves do JSON das credenciais do Google contam como segredo.
+  assert.match(
+    fs.readFileSync(githubOutput, 'utf-8'),
+    new RegExp(`^chunk_indexes=\\[${saved.chunks.map((_, index) => index).join(',')}\\]$`, 'm'),
+  );
+  assert.doesNotMatch(fs.readFileSync(githubOutput, 'utf-8'), /[{}]/);
   fs.rmSync(dir, { recursive: true });
 });

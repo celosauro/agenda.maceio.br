@@ -1,5 +1,8 @@
 import assert from 'node:assert/strict';
+import { spawnSync } from 'node:child_process';
 import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
 import test from 'node:test';
 import vm from 'node:vm';
 
@@ -41,6 +44,42 @@ test('planejador roda antes de instalar dependências e o merge grava o estado',
 
 test('orçamento do ciclo chega ao planejador, com US$ 15,50 como padrão', () => {
   assert.match(fetchWorkflow, /APIFY_CYCLE_BUDGET_USD: \$\{\{ vars\.APIFY_CYCLE_BUDGET_USD \|\| '15\.5' \}\}/);
+});
+
+test('cada lote recebe seu número e lê o conteúdo no plano da rodada', () => {
+  assert.match(job('prepare'), /chunk_indexes: \$\{\{ steps\.plan\.outputs\.chunk_indexes \}\}/);
+  assert.match(job('fetch'), /chunk: \$\{\{ fromJson\(needs\.prepare\.outputs\.chunk_indexes/);
+  assert.doesNotMatch(fetchWorkflow, /outputs\.chunks|matrix\.chunk\./);
+
+  // Executa o comando do passo com um npm que só mostra o que recebeu.
+  const step = job('fetch').split('- name: Fetch Instagram posts (chunk)')[1].split('- name:')[0];
+  const command = step
+    .split(/^ {8}run: \|\n/m)[1]
+    .replace(/^ {10}/gm, '')
+    .replace('${{ inputs.dry_run }}', 'false');
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'lote-'));
+  fs.writeFileSync(path.join(dir, 'npm'), '#!/bin/sh\nprintf "%s\\n" "$@"\n', { mode: 0o755 });
+  const plan = path.join(dir, 'plan.json');
+  const chunk = (profiles, retry) => ({ profiles, since: '2026-12-23T11:45:00.000Z', limit: 3, retry });
+  fs.writeFileSync(plan, JSON.stringify({ chunks: [chunk(['x'], ['u1', 'u2']), chunk(['a', 'b'], [])] }));
+
+  const run = (index) => {
+    const result = spawnSync('bash', ['-e', '-c', command], {
+      encoding: 'utf-8',
+      env: {
+        PATH: `${dir}:${path.dirname(process.execPath)}:${process.env.PATH}`,
+        ROUND_PLAN: plan, CHUNK_INDEX: String(index), CHUNK_DIR: 'saida',
+      },
+    });
+    assert.equal(result.status, 0, result.stderr);
+    return result.stdout.trim().split('\n').slice(3);
+  };
+  const base = (profiles) => [
+    '--detect', '--profiles', profiles, '--since', '2026-12-23T11:45:00.000Z', '--limit', '3', '--chunk-out', 'saida',
+  ];
+  assert.deepEqual(run(1), base('a,b'));
+  assert.deepEqual(run(0), [...base('x'), '--retry', 'u1,u2']);
+  fs.rmSync(dir, { recursive: true });
 });
 
 test('entradas manuais não são interpoladas dentro dos comandos', () => {
