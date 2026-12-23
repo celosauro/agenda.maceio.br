@@ -7,10 +7,13 @@ Como a coleta decide quando rodar, quais perfis ler e quanto gastar. O desenho e
 Cinco por dia, em `America/Maceio`: 9h, 12h, 15h, 18h e 21h.
 
 - **Prioritários** são lidos em todas as rodadas.
-- **Demais perfis** são lidos às 12h e às 15h. Se uma dessas leituras falhar, entram na rodada seguinte.
+- **Ativos** são lidos às 12h e às 15h. Ativo é quem postou nos últimos 14 dias, foi adicionado há menos de 14 dias ou tem `"priority": true`. Se uma dessas leituras falhar, entram na rodada seguinte.
+- **Parados** são lidos uma vez a cada 2 dias, a partir das 12h, metade em cada dia. Quando voltam a postar, passam a ativos no dia seguinte à leitura.
 - **Restritos** (`"restricted": true`) são lidos uma vez por semana, a partir das 12h.
 
-A meta é coletar pelo menos 80% dos posts de mesmo dia em até 3 horas.
+Se a cota não comporta duas leituras de todos os ativos, ficam com elas os que mais anunciam no mesmo dia; os outros são lidos como parados.
+
+A meta é coletar pelo menos 80% dos posts de mesmo dia em até 3 horas. Ela depende de haver vagas de prioritário, o que não acontece com a lista de 212 perfis.
 
 Quem dispara no horário é o gatilho da planilha. O cron do GitHub roda de hora em hora, das 9h25 às 22h25, e só coleta se a rodada devida não foi concluída. Uma rodada já feita termina sem chamar a Apify.
 
@@ -31,24 +34,30 @@ O gasto é fixo: o que sobra em um dia não vira leitura extra.
 
 ```text
 cota do dia = o menor entre US$ 0,52 e (orçamento do ciclo − uso no ciclo) / dias restantes
-vagas       = (cota − US$ 0,0042 × perfis ativos) / US$ 0,0045
+
+sobra = cota
+        − US$ 0,003   × posts por dia (média dos últimos 7 dias)
+        − US$ 0,0012  × perfis novos ainda sem posts coletados
+        − US$ 0,00075 × perfis ativos na configuração (uma leitura a cada 2 dias)
+
+com 2 leituras por dia = sobra / US$ 0,00225
+prioritários           = o que restar / US$ 0,0045
 ```
 
 - O **orçamento do ciclo** é US$ 16,20 e nunca passa de 90% do limite da Apify. Para mudar, crie a variável `APIFY_CYCLE_BUDGET_USD` em **Settings → Secrets and variables → Actions → Variables**.
-- Os US$ 0,0042 cobrem as duas leituras de cada perfil e a reserva para posts novos. Os US$ 0,0045 são as três leituras a mais de um prioritário.
-- As duas leituras diárias não são cortadas pela cota. Só a pausa em 90% do limite interrompe a coleta.
+- A leitura a cada 2 dias não é cortada pela cota. Só a pausa em 90% do limite interrompe a coleta.
 - Sem conseguir consultar o uso, vale a cota de US$ 0,52.
 - Aumentar o limite na Apify ou o orçamento do ciclo não passa dos US$ 0,52 por dia. Esse valor é `DAILY_BUDGET_USD`, em `scripts/lib/collection-plan.mjs`.
 
-| Perfis ativos | Prioritários que cabem |
-| --- | --- |
-| 100 | 22 |
-| 107 | 15 |
-| 110 | 12 |
-| 115 | 8 |
-| 124 ou mais | nenhum, e as duas leituras já passam da cota |
+Resultado simulado em 23/12/2026 com o planejador real, em um ciclo de 31 dias:
 
-Na simulação de dezembro de 2026, com 100 perfis, a meta de 80% exigia cerca de 16 prioritários; com 14, o resultado foi 79%. Para mantê-la com a lista maior, cada perfil novo exige cerca de US$ 0,13 a mais por mês.
+| Lista | Com 2 leituras por dia | Prioritários | Gasto no ciclo |
+| --- | --- | --- | --- |
+| 110 perfis | 60 a 80 | 33 a 43 | US$ 15,44 |
+| 212 perfis, os 102 novos com 0,2 post por dia cada | 60 a 95 | nenhum | US$ 15,79 |
+| 212 perfis, os 102 novos com 0,4 post por dia cada | 40 a 80 | nenhum | US$ 16,27 |
+
+O volume dos perfis novos é uma suposição. Se postarem mais, a cota do dia seguinte diminui as leituras, e não o contrário.
 
 **Até 11/01/2027:** o ciclo atual já começou com gasto alto. A variável `APIFY_CYCLE_BUDGET_USD` deve ficar em `17.1` até essa data e ser apagada em 12/01.
 
@@ -70,7 +79,7 @@ Fica na página da execução, em **Actions → Fetch Instagram Events**. Mostra
 
 **"Qualificados fora por falta de cota"** significa que há mais perfis anunciando no mesmo dia do que o orçamento comporta. Se for frequente, reveja a lista ou o orçamento.
 
-**"As duas leituras diárias passam da cota do dia"** significa que o gasto pode passar do previsto. Reveja o orçamento ou a lista de perfis.
+**"As leituras básicas passam da cota do dia"** significa que o gasto pode passar do previsto. Reveja o orçamento ou a lista de perfis.
 
 ## Coleta manual
 

@@ -6,8 +6,10 @@ import {
   FULL_ROUNDS,
   groupByWindow,
   planQuota,
+  profileActivity,
   postedAtFromMediaId,
   resolveRound,
+  selectFrequent,
   selectPriority,
   selectRoundProfiles,
 } from '../../lib/collection-plan.mjs';
@@ -69,38 +71,87 @@ test('plano do dia com outros horários vale só no próprio dia', () => {
 });
 
 test('cota: valor fixo por dia, que só diminui quando o ciclo aperta', () => {
-  const q = (extra = {}) => {
-    const plan = planQuota({
-      usageUsd: 0,
-      limitUsd: 19,
-      cycleEnd: '2027-01-22T09:00:00-03:00',
-      now: at('09:00'),
-      activeProfiles: 100,
-      ...extra,
-    });
-    assert.deepEqual(plan.rounds, FULL_ROUNDS);
-    return [Number(plan.quotaUsd.toFixed(4)), plan.maxPriority, plan.overBudget];
-  };
+  const quota = (extra = {}) =>
+    Number(
+      planQuota({
+        usageUsd: 0,
+        limitUsd: 19,
+        cycleEnd: '2027-01-22T09:00:00-03:00',
+        now: at('09:00'),
+        profiles: 100,
+        active: 100,
+        ...extra,
+      }).quotaUsd.toFixed(4),
+    );
   const inDays = (days) => new Date(at('09:00').getTime() + days * 86_400_000).toISOString();
 
-  assert.deepEqual(q(), [0.52, 22, false]);
-  assert.deepEqual(q({ limitUsd: 100 }), [0.52, 22, false]);
-  assert.deepEqual(q({ usageUsd: 6, cycleEnd: inDays(20) }), [0.51, 20, false]);
-  assert.deepEqual(q({ usageUsd: 15.6 }), [0.02, 0, true]);
-  assert.deepEqual(q({ usageUsd: 18 }), [0, 0, true]);
-  assert.deepEqual(q({ usageUsd: NaN, cycleEnd: null }), [0.52, 22, false]);
+  assert.equal(quota(), 0.52);
+  assert.equal(quota({ limitUsd: 100 }), 0.52);
+  assert.equal(quota({ usageUsd: 6, cycleEnd: inDays(20) }), 0.51);
+  assert.equal(quota({ usageUsd: 18 }), 0);
+  assert.equal(quota({ usageUsd: NaN, cycleEnd: null }), 0.52);
 
   // Orçamento maior não aumenta o gasto do dia nem passa do ponto de pausa.
-  assert.deepEqual(q({ cycleBudgetUsd: 50 }), [0.52, 22, false]);
-  assert.deepEqual(q({ cycleBudgetUsd: 50, usageUsd: 17, cycleEnd: inDays(1) }), [0.1, 0, true]);
+  assert.equal(quota({ cycleBudgetUsd: 50 }), 0.52);
+  assert.equal(quota({ cycleBudgetUsd: 50, usageUsd: 17, cycleEnd: inDays(1) }), 0.1);
   for (const cycleBudgetUsd of [NaN, 0, -1]) {
-    assert.deepEqual(q({ cycleBudgetUsd, usageUsd: 6, cycleEnd: inDays(20) }), [0.51, 20, false]);
+    assert.equal(quota({ cycleBudgetUsd, usageUsd: 6, cycleEnd: inDays(20) }), 0.51);
   }
+});
 
-  assert.deepEqual(q({ activeProfiles: 107 }), [0.52, 15, false]);
-  assert.deepEqual(q({ activeProfiles: 110 }), [0.52, 12, false]);
-  assert.deepEqual(q({ activeProfiles: 125 }), [0.52, 0, true]);
-  assert.deepEqual(q({ activeProfiles: 5 }), [0.52, 5, false]);
+test('cota paga primeiro a leitura a cada 2 dias, depois as 2 por dia e por fim os prioritários', () => {
+  const split = (extra) => {
+    const plan = planQuota({ usageUsd: NaN, now: at('09:00'), ...extra });
+    assert.deepEqual(plan.rounds, FULL_ROUNDS);
+    return [plan.maxFrequent, plan.maxPriority, plan.overBudget];
+  };
+
+  // 0,52 − 40 posts × 0,003 − 107 × 0,00075 = 0,31975.
+  assert.deepEqual(split({ profiles: 107, active: 77, postsPerDay: 40 }), [77, 32, false]);
+  // Com 102 novos sem histórico, a reserva deles (0,0012 cada) reduz as leituras.
+  assert.deepEqual(split({ profiles: 209, active: 179, postsPerDay: 40, unknown: 102 }), [53, 0, false]);
+  assert.deepEqual(split({ profiles: 5, active: 5 }), [5, 5, false]);
+  assert.deepEqual(split({ profiles: 600, active: 600, postsPerDay: 40 }), [0, 0, true]);
+});
+
+test('atividade: post em 14 dias, novos sem histórico e posts por dia da última semana', () => {
+  const profiles = [
+    { username: 'ativo' },
+    { username: 'parado' },
+    { username: 'novo', addedAt: '2026-12-20T00:00:00Z' },
+    { username: 'restrito', restricted: true },
+    { username: 'off', enabled: false },
+  ];
+  const cache = {
+    ...posts('ativo', { event: 14 }),
+    ...posts('parado', { event: 3 }, '2026-12-05T15:00:00.000Z'),
+    ...posts('restrito', { event: 7 }),
+  };
+  assert.deepEqual(profileActivity({ profiles, cache, events: [], now: at('09:00') }), {
+    profiles: 3, active: 2, unknown: 1, postsPerDay: 2,
+  });
+});
+
+test('duas leituras por dia: prioritários, depois quem mais anuncia, novos por último e parados nunca', () => {
+  const input = {
+    profiles: ['parado', 'novo', 'pouco', 'muito', 'prio', 'fixo', 'fora'].map((username) => ({
+      username,
+      ...(username === 'novo' ? { addedAt: '2026-12-20T00:00:00Z' } : {}),
+      ...(username === 'fixo' ? { priority: true } : {}),
+    })),
+    cache: {
+      ...posts('parado', { same: 9 }, '2026-12-05T15:00:00.000Z'),
+      ...posts('pouco', { plain: 1 }),
+      ...posts('muito', { event: 3 }),
+      ...posts('prio', { same: 1 }),
+    },
+    events: [],
+    now: at('09:00'),
+    priority: ['prio'],
+  };
+  assert.deepEqual(selectFrequent({ ...input, maxFrequent: 10 }), ['prio', 'fixo', 'muito', 'pouco', 'novo']);
+  assert.deepEqual(selectFrequent({ ...input, maxFrequent: 3 }), ['prio', 'fixo', 'muito']);
+  assert.deepEqual(selectFrequent({ ...input, maxFrequent: 0 }), []);
 });
 
 test('data do post vem do id do Instagram', () => {
@@ -233,6 +284,51 @@ test('perfil nunca lido entra na primeira leitura do dia', () => {
     selectRoundProfiles({ profiles: [{ username: 'x' }], state: empty, dayPlan: null, now: at(hm) });
   assert.deepEqual(run('09:01'), []);
   assert.deepEqual(run('12:01'), ['x']);
+});
+
+test('parados são lidos a cada 2 dias, metade em cada dia', () => {
+  const profiles = Array.from({ length: 40 }, (_, i) => ({ username: `p${i}` }));
+  let state = {
+    ...empty,
+    profiles: Object.fromEntries(profiles.map((p) => [p.username, read(iso('12:01', '2026-12-23'))])),
+  };
+  const reads = new Map(profiles.map((p) => [p.username, 0]));
+  const perDay = [];
+
+  for (let day = 24; day <= 31; day += 1) {
+    const date = `2026-12-${day}`;
+    const dayPlan = { date, rounds: FULL_ROUNDS, priority: [], frequent: ['p0'], quotaUsd: 0.5 };
+    let total = 0;
+    for (const hour of FULL_ROUNDS) {
+      const now = at(`${String(hour).padStart(2, '0')}:01`, date);
+      const chosen = selectRoundProfiles({ profiles, state, dayPlan, now });
+      total += chosen.length;
+      for (const username of chosen) reads.set(username, reads.get(username) + 1);
+      state = {
+        ...state,
+        profiles: {
+          ...state.profiles,
+          ...Object.fromEntries(chosen.map((username) => [username, read(now.toISOString())])),
+        },
+      };
+    }
+    perDay.push(total);
+  }
+
+  assert.equal(reads.get('p0'), 16);
+  assert.deepEqual([...new Set([...reads.values()].slice(1))], [4]);
+  assert.ok(perDay.every((total) => total >= 14 && total <= 29), perDay.join());
+});
+
+test('parado que perdeu a leitura entra no dia seguinte', () => {
+  const profiles = [{ username: 'a' }, { username: 'b' }];
+  const dayPlan = { date: '2026-12-23', rounds: FULL_ROUNDS, priority: [], frequent: [], quotaUsd: 0.5 };
+  const state = {
+    ...empty,
+    profiles: { a: read(iso('12:00', '2026-12-20')), b: read(iso('12:00', '2026-12-20')) },
+  };
+  assert.deepEqual(selectRoundProfiles({ profiles, state, dayPlan, now: at('12:01') }), ['a', 'b']);
+  assert.deepEqual(selectRoundProfiles({ profiles, state, dayPlan, now: at('09:01') }), []);
 });
 
 test('restrito volta após 7 dias, a partir das 12h', () => {

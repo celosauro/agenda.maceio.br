@@ -29,6 +29,7 @@ function normalizeDayPlan(raw) {
     date: raw.date,
     rounds: raw.rounds,
     priority: raw.priority,
+    frequent: Array.isArray(raw.frequent) ? raw.frequent : null,
     quotaUsd: Number.isFinite(raw.quotaUsd) ? raw.quotaUsd : null,
     overBudget: raw.overBudget === true,
   };
