@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "lastRound": "2026-12-23T15",
+  "lastRound": "2026-12-23T18",
   "dayPlan": {
     "date": "2026-12-23",
     "rounds": [
@@ -375,6 +375,72 @@
     },
     "attoartes": {
       "checkedAt": "2026-12-23T19:23:47.151Z"
+    },
+    "cmproducoeseassessoria": {
+      "checkedAt": "2026-12-23T23:47:25.063Z"
+    },
+    "reidocangacomaceio": {
+      "checkedAt": "2026-12-23T23:47:25.063Z"
+    },
+    "clownsdequinta": {
+      "checkedAt": "2026-12-23T23:47:25.063Z"
+    },
+    "magoteteatral": {
+      "checkedAt": "2026-12-23T23:47:25.063Z"
+    },
+    "trupecanguele": {
+      "checkedAt": "2026-12-23T23:47:25.063Z"
+    },
+    "sururucirco": {
+      "checkedAt": "2026-12-23T23:47:25.063Z"
+    },
+    "escenacirco": {
+      "checkedAt": "2026-12-23T23:47:25.063Z"
+    },
+    "teatrototustuus": {
+      "checkedAt": "2026-12-23T23:47:25.063Z"
+    },
+    "restingaciadedanca": {
+      "checkedAt": "2026-12-23T23:47:25.063Z"
+    },
+    "petitplie.dancestudio": {
+      "checkedAt": "2026-12-23T23:47:25.063Z"
+    },
+    "maceioegospel": {
+      "checkedAt": "2026-12-23T23:47:25.063Z"
+    },
+    "luaucomcristo_": {
+      "checkedAt": "2026-12-23T23:47:25.063Z"
+    },
+    "vempracristomcz": {
+      "checkedAt": "2026-12-23T23:47:25.063Z"
+    },
+    "ddjunioroficial": {
+      "checkedAt": "2026-12-23T23:47:25.063Z"
+    },
+    "ungidos4": {
+      "checkedAt": "2026-12-23T23:47:25.063Z"
+    },
+    "osomdoben": {
+      "checkedAt": "2026-12-23T23:47:25.063Z"
+    },
+    "ministeriotronos": {
+      "checkedAt": "2026-12-23T23:47:25.063Z"
+    },
+    "coroarqmaceio": {
+      "checkedAt": "2026-12-23T23:47:25.063Z"
+    },
+    "pibmaceio": {
+      "checkedAt": "2026-12-23T23:47:25.063Z"
+    },
+    "elshaddaimaceio": {
+      "checkedAt": "2026-12-23T23:47:25.063Z"
+    },
+    "believechurchmaceio": {
+      "checkedAt": "2026-12-23T23:47:25.063Z"
+    },
+    "shalomaceioficial": {
+      "checkedAt": "2026-12-23T23:47:25.063Z"
     }
   },
   "retries": {}
