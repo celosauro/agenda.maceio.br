@@ -8828,5 +8828,142 @@
     "permalink": "https://www.instagram.com/p/DhS4eFQBvEK/",
     "mediaType": "Video",
     "slideCount": 1
+  },
+  "4057995070127136041": {
+    "version": 2,
+    "processedAt": "2026-12-23T20:54:15.588Z",
+    "method": "gemini",
+    "reason": null,
+    "classification": "gemini",
+    "eventIds": [
+      "ig-reidocangacomaceio-4057995070127136041-0",
+      "ig-reidocangacomaceio-4057995070127136041-1"
+    ],
+    "outsideCity": false,
+    "curated": false,
+    "username": "reidocangacomaceio",
+    "postedAt": "2026-12-22T20:19:30.000Z",
+    "sameDay": false,
+    "permalink": "https://www.instagram.com/p/DhQ5QQfNt0p/",
+    "mediaType": "Image",
+    "slideCount": 1
+  },
+  "4057839858891116218": {
+    "version": 2,
+    "processedAt": "2026-12-23T20:54:40.377Z",
+    "method": "needs-review",
+    "reason": "not-a-cultural-event",
+    "classification": "cultural-program",
+    "eventIds": [],
+    "outsideCity": false,
+    "curated": false,
+    "username": "magoteteatral",
+    "postedAt": "2026-12-22T15:10:28.000Z",
+    "sameDay": false,
+    "permalink": "https://www.instagram.com/p/DhQV9owoE66/",
+    "mediaType": "Sidecar",
+    "slideCount": 10
+  },
+  "4057936442076255711": {
+    "version": 2,
+    "processedAt": "2026-12-23T20:55:34.647Z",
+    "method": "heuristic",
+    "reason": null,
+    "classification": "heuristic",
+    "eventIds": [
+      "ig-sururucirco-4057936442076255711-0"
+    ],
+    "outsideCity": false,
+    "curated": false,
+    "username": "sururucirco",
+    "postedAt": "2026-12-22T18:22:22.000Z",
+    "sameDay": false,
+    "permalink": "https://www.instagram.com/p/DhQr7G3EVXf/",
+    "mediaType": "Sidecar",
+    "slideCount": 7
+  },
+  "4055808048982520821": {
+    "version": 2,
+    "processedAt": "2026-12-23T20:55:35.489Z",
+    "method": "heuristic",
+    "reason": null,
+    "classification": "heuristic",
+    "eventIds": [
+      "ig-sururucirco-4055808048982520821-0"
+    ],
+    "outsideCity": false,
+    "curated": false,
+    "username": "sururucirco",
+    "postedAt": "2026-12-19T19:53:40.000Z",
+    "sameDay": false,
+    "permalink": "https://www.instagram.com/p/DhJH-6UxfP1/",
+    "mediaType": "Image",
+    "slideCount": 1
+  },
+  "4054427804019911523": {
+    "version": 2,
+    "processedAt": "2026-12-23T20:55:36.207Z",
+    "method": "heuristic",
+    "reason": null,
+    "classification": "heuristic",
+    "eventIds": [
+      "ig-escenacirco-4054427804019911523-0"
+    ],
+    "outsideCity": false,
+    "curated": false,
+    "username": "escenacirco",
+    "postedAt": "2026-12-17T22:11:19.000Z",
+    "sameDay": false,
+    "permalink": "https://www.instagram.com/p/DhEOJtCEutj/",
+    "mediaType": "Sidecar",
+    "slideCount": 10
+  },
+  "4054147212786620412": {
+    "version": 2,
+    "processedAt": "2026-12-23T20:55:38.151Z",
+    "method": "skipped",
+    "reason": "not-a-cultural-event",
+    "classification": "gemini",
+    "eventIds": [],
+    "outsideCity": false,
+    "curated": false,
+    "username": "teatrototustuus",
+    "postedAt": "2026-12-17T12:54:22.000Z",
+    "sameDay": false,
+    "permalink": "https://www.instagram.com/p/DhDOWkFSVf8/",
+    "mediaType": "Video",
+    "slideCount": 1
+  },
+  "4031755786430165957": {
+    "version": 2,
+    "processedAt": "2026-12-23T20:55:39.992Z",
+    "method": "skipped",
+    "reason": "not-a-cultural-event",
+    "classification": "gemini",
+    "eventIds": [],
+    "outsideCity": false,
+    "curated": false,
+    "username": "teatrototustuus",
+    "postedAt": "2026-11-16T15:28:00.000Z",
+    "sameDay": false,
+    "permalink": "https://www.instagram.com/p/DfzrIbPS7PF/",
+    "mediaType": "Video",
+    "slideCount": 1
+  },
+  "4058038771033733657": {
+    "version": 2,
+    "processedAt": "2026-12-23T20:55:57.765Z",
+    "method": "needs-review",
+    "reason": "not-a-cultural-event",
+    "classification": "cultural-program",
+    "eventIds": [],
+    "outsideCity": false,
+    "curated": false,
+    "username": "restingaciadedanca",
+    "postedAt": "2026-12-22T21:45:05.000Z",
+    "sameDay": false,
+    "permalink": "https://www.instagram.com/p/DhRDMMIOnoZ/",
+    "mediaType": "Video",
+    "slideCount": 1
   }
 }
