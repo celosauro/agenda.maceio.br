@@ -90,6 +90,16 @@ test('limite de perfis comporta a lista de 212 nos dois workflows e no código',
   assert.equal(MAX_PROFILES, 250);
 });
 
+test('execução que esperou na fila parte da versão atual da branch', () => {
+  for (const workflow of [fetchWorkflow, syncWorkflow]) {
+    const checkouts = workflow.split('uses: actions/checkout@').slice(1);
+    assert.ok(checkouts.length > 0);
+    for (const step of checkouts) {
+      assert.match(step.split('- name:')[0], /ref: \$\{\{ github\.ref_name \}\}/);
+    }
+  }
+});
+
 test('entradas manuais não são interpoladas dentro dos comandos', () => {
   const commands = fetchWorkflow.split('\n').filter((line) => !/^\s*(\w+|-\s\w+):/.test(line));
   assert.doesNotMatch(commands.join('\n'), /\$\{\{\s*(inputs\.(since|origin)|matrix)/);
