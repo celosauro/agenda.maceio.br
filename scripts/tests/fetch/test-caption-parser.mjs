@@ -506,6 +506,36 @@ test('mantém show, congresso e missa do galo de perfil gospel', () => {
   );
 });
 
+test('encontro semanal na igreja não vira evento em perfil gospel', () => {
+  for (const caption of [
+    'Quintas Proféticas\nQuinta, 10/12, às 19h30\nProfetizando 2027',
+    'Quarta da Vitória\nDia 09/12, às 19h\nToda quarta na nossa igreja',
+    'Encontro com Deus\nDia 13/12, às 18h\nTodos os domingos com a família',
+  ]) {
+    const result = parsePost(caption, igreja);
+    assert.equal(result.events.length, 0, caption);
+    assert.equal(result.needsGemini, false, caption);
+    assert.equal(result.reason, 'routine-worship', caption);
+  }
+});
+
+test('repetição semanal não derruba grande encontro nem evento fora da igreja', () => {
+  for (const caption of [
+    'Conferência Ecoar\nSábado, 12/12, às 19h30\nEnsaios todas as quintas',
+    'Acampamento de Jovens\nSábado, 12/12, às 8h\nInscrições todos os domingos',
+    'Cantata de Natal\nSábado, 12/12, às 19h\nEnsaios às quintas',
+    'Quinta Profética especial de aniversário\nQuinta, 10/12, às 19h30',
+    'Quintas de Adoração\nQuinta, 10/12, às 19h30\n📍 Praça Multieventos',
+  ]) {
+    assert.equal(parsePost(caption, igreja).events.length, 1, caption);
+  }
+
+  assert.equal(
+    parsePost('Quintas do Forró\nQuinta, 10/12, às 20h', casaDeShow).events.length,
+    1,
+  );
+});
+
 test('reconhece igreja só quando o local é a própria igreja', () => {
   for (const location of [
     'Igreja Nossa Senhora Mãe do Povo, Jaraguá',

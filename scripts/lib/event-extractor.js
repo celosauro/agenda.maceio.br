@@ -8,7 +8,7 @@
  */
 import { GoogleGenAI, Type } from '@google/genai';
 
-import { correctPastYear } from './caption-parser.js';
+import { correctPastYear, isWeeklyChurchMeeting } from './caption-parser.js';
 import { isChurchLocation } from './church-location.js';
 import { isCulturalVenue } from './classification.js';
 import {
@@ -150,7 +150,7 @@ Regras:
 1. Analise a legenda e TODOS os slides recebidos, na ordem (Slide 1, Slide 2...). Um carrossel pode divulgar vários eventos, um por slide.
 2. Identifique eventos culturais/entretenimento FUTUROS em Maceió ou região.
 3. Se o perfil é um teatro/instituição cultural, trate a programação divulgada como evento cultural, mesmo que a legenda pareça institucional.
-4. Ignore apenas slides/posts sem nenhum evento: memes, cardápios, bastidores, agradecimentos, TBT, avisos institucionais e fotos sem programação. Ignore também a rotina das igrejas (culto ou missa semanal, novena, terço, escola dominical, célula, grupo de oração).
+4. Ignore apenas slides/posts sem nenhum evento: memes, cardápios, bastidores, agradecimentos, TBT, avisos institucionais e fotos sem programação. Ignore também a rotina das igrejas (culto ou missa semanal, novena, terço, escola dominical, célula, grupo de oração) e o encontro que ela repete toda semana, mesmo com nome próprio ("Quintas Proféticas").
 5. Se um mesmo flyer divulgar vários dias/atrações, retorne vários objetos em "events".
 6. Resolva datas relativas usando a data de publicação e o fuso America/Maceio.
 7. "date" deve ser YYYY-MM-DD ou YYYY-MM-DDTHH:MM:00 quando houver horário.
@@ -289,6 +289,31 @@ function eventIdentity(event) {
     .join('|');
 }
 
+const WEEK_MS = 7 * 24 * 60 * 60 * 1000;
+
+/** Mesmo título e local em três semanas seguidas do calendário do post. */
+function repeatsWeekly(event, events) {
+  const key = ({ title, location }) => eventIdentity({ title, location });
+  const days = new Set(
+    events
+      .filter((other) => key(other) === key(event))
+      .map((other) => Date.parse(other.date.slice(0, 10))),
+  );
+  return [...days].some((day) => days.has(day + WEEK_MS) && days.has(day + 2 * WEEK_MS));
+}
+
+/** Tira do calendário de um perfil gospel os encontros semanais da igreja. */
+function withoutWeeklyMeetings(events, profile) {
+  if (profile?.category !== 'GOSPEL') return events;
+
+  return events.filter(
+    (event) =>
+      !isWeeklyChurchMeeting(`${event.title}\n${event.description}`, event.location, {
+        repeats: repeatsWeekly(event, events),
+      }),
+  );
+}
+
 /**
  * Normaliza a resposta do Gemini sem descartar eventos quando o modelo marca
  * `isCulturalEvent: false` mas devolve eventos válidos. Com `postDate`, corrige
@@ -326,10 +351,11 @@ export function normalizeExtractedEvents(
     };
   }
 
+  const kept = withoutWeeklyMeetings(events, profile);
   return {
-    events,
+    events: kept,
     isCulturalEvent: parsed.isCulturalEvent === true,
-    reason: null,
+    reason: kept.length === 0 ? 'routine-worship' : null,
   };
 }
 

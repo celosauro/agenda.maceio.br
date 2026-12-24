@@ -118,13 +118,32 @@ const ROUTINE_WORSHIP_RE =
 // Show ou grande encontro anunciado junto do culto/missa continua valendo.
 // "Louvor e adoração" e "gospel" ficam de fora: também descrevem o culto comum.
 const RELIGIOUS_GATHERING_RE =
-  /\b(?:shows?|festival|congresso|conferencia|marcha|luau|turne|concerto|cantata|musical|retiro|louvorzao|ingressos?|noite de (?:louvor|adoracao)|encontro de (?:jovens|mulheres|homens|casais|coros|corais))\b/;
+  /\b(?:shows?|festival|congresso|conferencia|marcha|luau|turne|concerto|cantata|musical|retiro|acampamento|louvorzao|ingressos?|noite de (?:louvor|adoracao)|encontro de (?:jovens|mulheres|homens|casais|coros|corais))\b/;
 
 function isRoutineWorship(normalizedText = '') {
   return (
     ROUTINE_WORSHIP_RE.test(normalizedText) &&
     !RELIGIOUS_GATHERING_RE.test(normalizedText) &&
     !isNatalEvent(normalizedText)
+  );
+}
+
+// "Toda quinta", "todos os domingos" ou o nome no plural ("Quintas Proféticas").
+const WEEKLY_RE =
+  /\btod[ao]s?\s+(?:[ao]s?\s+)?(?:segunda|terca|quarta|quinta|sexta|sabado|domingo)s?\b|\b(?:segundas|tercas|quartas|quintas|sextas)\b|\b(?:aos|nos)\s+(?:sabados|domingos)\b/;
+
+/**
+ * Encontro que se repete toda semana dentro da igreja é rotina, mesmo com nome
+ * próprio. `repeats` indica que o calendário mostrou a repetição.
+ */
+export function isWeeklyChurchMeeting(text, location, { repeats = false } = {}) {
+  if (!isChurchLocation(location)) return false;
+
+  const normalized = stripAccents(String(text || '').toLowerCase());
+  return (
+    (repeats || WEEKLY_RE.test(normalized)) &&
+    !RELIGIOUS_GATHERING_RE.test(normalized) &&
+    !isNatalEvent(normalized)
   );
 }
 
@@ -732,6 +751,15 @@ export function parseCaption(item, profile = {}) {
 
   const priceInfo = extractPrice(matchText);
   const location = extractLocation(caption, matchText, profile, item);
+  if (profile?.category === 'GOSPEL' && isWeeklyChurchMeeting(matchText, location)) {
+    return {
+      events: [],
+      needsGemini: false,
+      reason: 'routine-worship',
+      post,
+    };
+  }
+
   const address = profile?.defaultAddress || '';
   const category = isChurchLocation(location)
     ? 'GOSPEL'
