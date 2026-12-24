@@ -12005,5 +12005,57 @@
     "permalink": "https://www.instagram.com/p/DhRTcSyxEFN/",
     "mediaType": "Video",
     "slideCount": 1
+  },
+  "4059510398753209242": {
+    "version": 2,
+    "processedAt": "2026-12-24T23:38:33.560Z",
+    "method": "skipped",
+    "reason": "not-a-cultural-event",
+    "classification": "gemini",
+    "eventIds": [],
+    "outsideCity": false,
+    "curated": false,
+    "username": "corojovemifalmaceio",
+    "postedAt": "2026-12-24T22:29:34.000Z",
+    "sameDay": false,
+    "permalink": "https://www.instagram.com/p/DhWRzMPsHua/",
+    "mediaType": "Image",
+    "slideCount": 1
+  },
+  "4059539658764138279": {
+    "version": 2,
+    "processedAt": "2026-12-24T23:38:34.232Z",
+    "method": "heuristic",
+    "reason": null,
+    "classification": "heuristic",
+    "eventIds": [
+      "ig-rexjazzbar-4059539658764138279-0"
+    ],
+    "outsideCity": false,
+    "curated": false,
+    "username": "rexjazzbar",
+    "postedAt": "2026-12-24T23:30:40.000Z",
+    "sameDay": false,
+    "permalink": "https://www.instagram.com/p/DhWYc-wPzcn/",
+    "mediaType": "Video",
+    "slideCount": 1
+  },
+  "4059470723765841239": {
+    "version": 2,
+    "processedAt": "2026-12-24T23:38:36.764Z",
+    "method": "gemini",
+    "reason": null,
+    "classification": "gemini",
+    "eventIds": [
+      "ig-tagsproducoes-4059470723765841239-0"
+    ],
+    "outsideCity": false,
+    "curated": false,
+    "username": "tagsproducoes",
+    "postedAt": "2026-12-24T21:10:47.000Z",
+    "sameDay": false,
+    "permalink": "https://www.instagram.com/p/DhWIx2CKS1X/",
+    "mediaType": "Image",
+    "slideCount": 1
   }
 }

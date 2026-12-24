@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "lastRound": "2026-12-24T15",
+  "lastRound": "2026-12-24T18",
   "dayPlan": {
     "date": "2026-12-24",
     "rounds": [
@@ -540,6 +540,36 @@
     },
     "mandakabloom": {
       "checkedAt": "2026-12-24T19:03:32.258Z"
+    },
+    "corojovemifalmaceio": {
+      "checkedAt": "2026-12-24T23:38:09.863Z"
+    },
+    "musica.ufal": {
+      "checkedAt": "2026-12-24T23:38:09.863Z"
+    },
+    "vipjaraguamcz": {
+      "checkedAt": "2026-12-24T23:38:09.863Z"
+    },
+    "conexaoserraria_ofc": {
+      "checkedAt": "2026-12-24T23:38:09.863Z"
+    },
+    "substationmcz.backup": {
+      "checkedAt": "2026-12-24T23:38:09.863Z"
+    },
+    "joyclubmaceio": {
+      "checkedAt": "2026-12-24T23:38:09.863Z"
+    },
+    "gaproducoes": {
+      "checkedAt": "2026-12-24T23:38:09.863Z"
+    },
+    "suechamuscaoficial": {
+      "checkedAt": "2026-12-24T23:38:09.863Z"
+    },
+    "vdgproducoes": {
+      "checkedAt": "2026-12-24T23:38:09.863Z"
+    },
+    "tagsproducoes": {
+      "checkedAt": "2026-12-24T23:38:09.863Z"
     }
   },
   "retries": {}
