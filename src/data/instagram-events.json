@@ -8572,6 +8572,28 @@
     "extraction": "heuristic"
   },
   {
+    "id": "ig-pibmaceio-4058671503358827426-0",
+    "title": "Seu Nome é Jesus - Musical de Natal com o Coro Cristo em Voz",
+    "category": "GOSPEL",
+    "thumbnail": "/images/instagram/2026-12-23-pibmaceio-4058671503358827426.png",
+    "date": "2026-12-24T19:00:00",
+    "time": "19:00",
+    "description": "Musical de Natal com o Coro Cristo em Voz na PIB Maceió.",
+    "location": "PIB Maceió",
+    "address": "R. Dezesseis de Setembro, 225 - Levada, Maceió - AL",
+    "price": null,
+    "priceNote": "Consulte",
+    "ticketUrl": null,
+    "destaque": "nao",
+    "source": "instagram",
+    "sourceType": "post",
+    "sourceUsername": "pibmaceio",
+    "sourceUrl": "https://www.instagram.com/p/DhTTDqBtBui/",
+    "mediaType": "Image",
+    "sourceSlide": 1,
+    "extraction": "gemini"
+  },
+  {
     "id": "ig-elshaddaimaceio-4058775261339386284-0",
     "title": "Amanhã é noite de celebrar o verdadeiro sentido do Natal!",
     "category": "GOSPEL",
@@ -8591,29 +8613,10 @@
     "sourceUrl": "https://www.instagram.com/p/DhTqpiLRwGs/",
     "mediaType": "Image",
     "sourceSlide": null,
-    "extraction": "heuristic"
-  },
-  {
-    "id": "ig-pibmaceio-4058671503358827426-0",
-    "title": "Seu Nome é Jesus - Musical de Natal",
-    "category": "GOSPEL",
-    "thumbnail": "/images/instagram/2026-12-23-pibmaceio-4058671503358827426.png",
-    "date": "2026-12-24T19:00:00",
-    "time": "19:00",
-    "description": "Musical de Natal com o Coro Cristo em Voz na PIB Maceió.",
-    "location": "PIB Maceió",
-    "address": "R. Dezesseis de Setembro, 225 - Levada, Maceió - AL",
-    "price": null,
-    "priceNote": "Consulte",
-    "ticketUrl": null,
-    "destaque": "nao",
-    "source": "instagram",
-    "sourceType": "post",
-    "sourceUsername": "pibmaceio",
-    "sourceUrl": "https://www.instagram.com/p/DhTTDqBtBui/",
-    "mediaType": "Image",
-    "sourceSlide": 1,
-    "extraction": "gemini"
+    "extraction": "heuristic",
+    "mergedIds": [
+      "ig-elshaddaimaceio-4043385122279798197-7"
+    ]
   },
   {
     "id": "ig-bandamofio-4054479040713991320-1",
@@ -9036,7 +9039,7 @@
   },
   {
     "id": "ig-ddjunioroficial-4058773215488000379-0",
-    "title": "Tá chegando o grande dia !",
+    "title": "26 de dezembro às 15h no POSTO 7 - Jatiúca- Orla de Maceió vai rolar a gravação do meu EP",
     "category": "GOSPEL",
     "thumbnail": "/images/instagram/2026-12-23-ddjunioroficial-4058773215488000379.jpg",
     "date": "2026-12-26T15:00:00",
@@ -9054,7 +9057,12 @@
     "sourceUrl": "https://www.instagram.com/p/DhTqLw1CEF7/",
     "mediaType": "Video",
     "sourceSlide": null,
-    "extraction": "heuristic"
+    "extraction": "heuristic",
+    "mergedIds": [
+      "ig-ddjunioroficial-4057272853851482929-0",
+      "ig-ddjunioroficial-4056466710633762916-0",
+      "ig-ddjunioroficial-4055883376533991030-0"
+    ]
   },
   {
     "id": "ig-riachodocebeachbar-4057457975791143644-0",
@@ -9882,6 +9890,28 @@
     "extraction": "gemini"
   },
   {
+    "id": "ig-elshaddaimaceio-4043385122279798197-8",
+    "title": "Culto da Virada",
+    "category": "GOSPEL",
+    "thumbnail": "/images/instagram/2026-12-02-elshaddaimaceio-4043385122279798197-s8.jpg",
+    "date": "2026-12-31",
+    "time": null,
+    "description": "Culto da Virada 2027 na Igreja El Shaddai.",
+    "location": "Igreja El Shaddai",
+    "address": "Maceió - AL",
+    "price": null,
+    "priceNote": "Consulte",
+    "ticketUrl": null,
+    "destaque": "nao",
+    "source": "instagram",
+    "sourceType": "post",
+    "sourceUsername": "elshaddaimaceio",
+    "sourceUrl": "https://www.instagram.com/p/Dgc_ViPljW1/",
+    "mediaType": "Sidecar",
+    "sourceSlide": 8,
+    "extraction": "gemini"
+  },
+  {
     "id": "ig-chegamaisnews-4058542714797246293-0",
     "title": "Equipe POSSA x Equipe CRER: a cada erro no quiz, uma bebida do open bar é revelada!",
     "category": "SHOW",
@@ -10559,6 +10589,36 @@
     "extraction": "heuristic"
   },
   {
+    "id": "ig-luaucomcristo_-4049966315205779359-0",
+    "title": "É Jesus batendo na porta!",
+    "category": "GOSPEL",
+    "thumbnail": "/images/instagram/2026-12-11-luaucomcristo_-4049966315205779359.png",
+    "date": "2027-01-23",
+    "time": null,
+    "description": "SAVE THE DATE! O dia está marcado! ❤️‍🔥\n\nNo dia 23 de janeiro, temos um encontro na Arena Celebration! Prepare o coração, reúna os amigos e venha viver uma noite que será marcada pela presença de Deus!\n\n📅 23 de janeiro de 2027\n📍 Arena Celebration\n\nCompartilhe com os amigos e não fique de fora. O Senhor nos espera! ❤️",
+    "location": "Arena Celebration",
+    "address": "Maceió - AL",
+    "price": null,
+    "priceNote": "Consulte",
+    "ticketUrl": null,
+    "destaque": "nao",
+    "source": "instagram",
+    "sourceType": "post",
+    "sourceUsername": "luaucomcristo_",
+    "sourceUrl": "https://www.instagram.com/p/Dg0XufyI1-f/",
+    "mediaType": "Image",
+    "sourceSlide": null,
+    "extraction": "heuristic",
+    "mergedIds": [
+      "ig-luaucomcristo_-4050583027345032633-0",
+      "ig-luaucomcristo_-4054110390594998537-0",
+      "ig-luaucomcristo_-4054292666868000452-0",
+      "ig-luaucomcristo_-4054836829015443913-0",
+      "ig-luaucomcristo_-4057757335976826179-0",
+      "ig-ministeriotronos-4054836829015443913-0"
+    ]
+  },
+  {
     "id": "ig-popfuzzpub-4057799936282907261-0",
     "title": "Mulexta, Cova e Pure Hate",
     "category": "SHOW",
@@ -11040,6 +11100,28 @@
     "sourceUsername": "centrodeconvencoesmaceio",
     "sourceUrl": "https://www.instagram.com/p/Dgiqz-khGWx/",
     "mediaType": "Image",
+    "extraction": "heuristic"
+  },
+  {
+    "id": "ig-believechurchmaceio-4057260960326160382-0",
+    "title": "É OFICIAL: PULSE CAMP 2027!",
+    "category": "GOSPEL",
+    "thumbnail": "/images/instagram/2026-12-21-believechurchmaceio-4057260960326160382.jpg",
+    "date": "2027-05-23",
+    "time": null,
+    "description": "É OFICIAL: PULSE CAMP 2027! ❤️‍🔥\n\nO primeiro acampamento de jovens da história da Believe está chegando, e cremos que será um divisor de águas para a nossa geração.\n\nSerão três dias vivendo em comunhão, construindo amizades e buscando juntos a presença de Deus.\n\nUma geração. Um só coração. Uma mesma busca.\n\n🗓️ 21 a 23 de maio de 2027\n📍 Chácara do Cigano\nMaiores de 18 anos\n\nSão apenas 150 vagas, e as inscrições já estão abertas! Aproveite o primeiro lote até 15 de janeiro.\n\nGaranta sua vaga pelo link da bio e venha viver essa história com a gente!",
+    "location": "Chácara do Cigano",
+    "address": "Av. Dona Constança de Góes Monteiro, 659 - Maceió - AL",
+    "price": null,
+    "priceNote": "Consulte",
+    "ticketUrl": null,
+    "destaque": "nao",
+    "source": "instagram",
+    "sourceType": "post",
+    "sourceUsername": "believechurchmaceio",
+    "sourceUrl": "https://www.instagram.com/p/DhOSVjdTQ_-/",
+    "mediaType": "Video",
+    "sourceSlide": null,
     "extraction": "heuristic"
   },
   {

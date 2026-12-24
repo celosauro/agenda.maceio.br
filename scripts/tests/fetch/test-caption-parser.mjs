@@ -516,6 +516,7 @@ test('reconhece igreja só quando o local é a própria igreja', () => {
     'Santuário Virgem dos Pobres',
     'Auditório da Igreja Batista',
     'Salão Paroquial',
+    'PIB Maceió',
     'Assembleia de Deus',
   ]) {
     assert.equal(isChurchLocation(location), true, location);
