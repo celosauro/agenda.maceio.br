@@ -1,8 +1,8 @@
 {
   "version": 1,
-  "lastRound": "2026-12-23T18",
+  "lastRound": "2026-12-24T15",
   "dayPlan": {
-    "date": "2026-12-23",
+    "date": "2026-12-24",
     "rounds": [
       9,
       12,
@@ -11,61 +11,100 @@
       21
     ],
     "priority": [],
-    "frequent": null,
-    "quotaUsd": 0.4233150000000001,
-    "overBudget": true
+    "frequent": [
+      "rexjazzbar",
+      "artepajucara",
+      "confraria_do_rei_",
+      "kanoa_bar",
+      "giramundocitybar",
+      "osomdoben",
+      "botecodocervejeiro_",
+      "elportenopub",
+      "botecolugarnenhum",
+      "botecodabola77",
+      "pibmaceio",
+      "mercadodasartes31",
+      "lordenelson",
+      "maikaimaceio",
+      "rockmaceio",
+      "seubutecomcz",
+      "mostrasururu",
+      "babasomrockbar",
+      "escritoriobotequimmcz",
+      "hookahloungemaceio",
+      "txomacrew",
+      "popfuzzpub",
+      "hypehousemaceio",
+      "museutheobrandao",
+      "orakulochopperia",
+      "coroarqmaceio",
+      "cafefarolmaceio",
+      "quintalculturalmcz",
+      "theatrohomerinho",
+      "torresmosmcz",
+      "bandamofio",
+      "teatrodeodoro",
+      "believechurchmaceio",
+      "studiomineirinho",
+      "sambamigosdapracinha",
+      "artepofagia",
+      "tapanacebeertruck",
+      "dicordeiro_"
+    ],
+    "quotaUsd": 0.37576842105263164,
+    "overBudget": false
   },
   "profiles": {
     "maikaimaceio": {
-      "checkedAt": "2026-12-23T19:11:01.591Z"
+      "checkedAt": "2026-12-24T18:59:10.366Z"
     },
     "botecolugarnenhum": {
-      "checkedAt": "2026-12-23T19:11:01.591Z"
+      "checkedAt": "2026-12-24T18:59:10.366Z"
     },
     "fmacmaceio": {
-      "checkedAt": "2026-12-23T19:11:01.591Z"
+      "checkedAt": "2026-12-24T18:59:10.366Z"
     },
     "escritoriobotequimmcz": {
-      "checkedAt": "2026-12-23T19:11:01.591Z"
+      "checkedAt": "2026-12-24T18:59:10.366Z"
     },
     "dicordeiro_": {
-      "checkedAt": "2026-12-23T19:11:01.591Z"
+      "checkedAt": "2026-12-24T18:59:10.366Z"
     },
     "botecodocervejeiro_": {
-      "checkedAt": "2026-12-23T19:11:01.591Z"
+      "checkedAt": "2026-12-24T18:59:10.366Z"
     },
     "botecoresenha_mcz": {
-      "checkedAt": "2026-12-23T19:11:01.591Z"
+      "checkedAt": "2026-12-24T18:59:10.366Z"
     },
     "botecodabola77": {
-      "checkedAt": "2026-12-23T19:11:01.591Z"
+      "checkedAt": "2026-12-24T18:59:10.366Z"
     },
     "ellugar.bar": {
-      "checkedAt": "2026-12-23T19:11:01.591Z"
+      "checkedAt": "2026-12-24T18:59:10.366Z"
     },
     "hypehousemaceio": {
-      "checkedAt": "2026-12-23T19:11:01.591Z"
+      "checkedAt": "2026-12-24T18:59:10.366Z"
     },
     "thepublichousemcz": {
       "checkedAt": "2026-12-23T19:11:01.591Z"
     },
     "lopanamcz": {
-      "checkedAt": "2026-12-23T19:11:01.591Z"
+      "checkedAt": "2026-12-24T18:59:10.366Z"
     },
     "kanoa_bar": {
-      "checkedAt": "2026-12-23T19:11:01.591Z"
+      "checkedAt": "2026-12-24T18:59:10.366Z"
     },
     "orakulochopperia": {
-      "checkedAt": "2026-12-23T19:11:01.591Z"
+      "checkedAt": "2026-12-24T18:59:10.366Z"
     },
     "rexjazzbar": {
-      "checkedAt": "2026-12-23T19:11:01.591Z"
+      "checkedAt": "2026-12-24T18:59:10.366Z"
     },
     "popfuzzpub": {
-      "checkedAt": "2026-12-23T19:11:01.591Z"
+      "checkedAt": "2026-12-24T18:59:10.366Z"
     },
     "hookahloungemaceio": {
-      "checkedAt": "2026-12-23T19:11:01.591Z"
+      "checkedAt": "2026-12-24T18:59:10.366Z"
     },
     "cafedelamusiquemaceio": {
       "checkedAt": "2026-12-23T19:11:01.591Z"
@@ -74,25 +113,25 @@
       "checkedAt": "2026-12-23T19:11:01.591Z"
     },
     "espaco.vivence": {
-      "checkedAt": "2026-12-23T19:11:01.591Z"
+      "checkedAt": "2026-12-24T18:59:10.366Z"
     },
     "espacoarmazem": {
       "checkedAt": "2026-12-23T19:11:01.591Z"
     },
     "espacoprimaveraal": {
-      "checkedAt": "2026-12-23T19:11:01.591Z"
+      "checkedAt": "2026-12-24T18:59:10.366Z"
     },
     "espaco.naturezaeventos": {
-      "checkedAt": "2026-12-23T19:11:01.591Z"
+      "checkedAt": "2026-12-24T18:59:10.366Z"
     },
     "resplendorfestas": {
       "checkedAt": "2026-12-23T19:11:01.591Z"
     },
     "centrodeconvencoesmaceio": {
-      "checkedAt": "2026-12-23T19:11:01.591Z"
+      "checkedAt": "2026-12-24T18:59:10.366Z"
     },
     "artepajucara": {
-      "checkedAt": "2026-12-23T19:11:03.200Z"
+      "checkedAt": "2026-12-24T18:59:10.366Z"
     },
     "galeriakarandash": {
       "checkedAt": "2026-12-23T19:11:03.200Z"
@@ -107,7 +146,7 @@
       "checkedAt": "2026-12-23T19:11:03.200Z"
     },
     "maceioreggaefestival": {
-      "checkedAt": "2026-12-23T19:11:03.200Z"
+      "checkedAt": "2026-12-24T18:59:10.366Z"
     },
     "festivalcarambola": {
       "checkedAt": "2026-12-23T19:11:03.200Z"
@@ -116,76 +155,76 @@
       "checkedAt": "2026-12-23T19:11:03.200Z"
     },
     "babasomrockbar": {
-      "checkedAt": "2026-12-23T19:11:03.200Z"
+      "checkedAt": "2026-12-24T18:59:10.366Z"
     },
     "baile_charme_mcz": {
-      "checkedAt": "2026-12-23T19:11:03.200Z"
+      "checkedAt": "2026-12-24T18:59:10.366Z"
     },
     "alagoanabotequim": {
       "checkedAt": "2026-12-23T19:11:03.200Z"
     },
     "amoresabor.cafebistro": {
-      "checkedAt": "2026-12-23T19:11:03.200Z"
+      "checkedAt": "2026-12-24T18:59:10.366Z"
     },
     "amostradinhopetiscaria": {
       "checkedAt": "2026-12-23T19:11:03.200Z"
     },
     "confraria_do_rei_": {
-      "checkedAt": "2026-12-23T19:11:03.200Z"
+      "checkedAt": "2026-12-24T18:59:38.348Z"
     },
     "elportenopub": {
-      "checkedAt": "2026-12-23T19:11:03.200Z"
+      "checkedAt": "2026-12-24T18:59:38.348Z"
     },
     "estacaojatiuca": {
-      "checkedAt": "2026-12-23T19:11:03.200Z"
+      "checkedAt": "2026-12-24T18:59:38.348Z"
     },
     "estaiadachoperia": {
-      "checkedAt": "2026-12-23T19:11:03.200Z"
+      "checkedAt": "2026-12-24T18:59:38.348Z"
     },
     "giramundocitybar": {
-      "checkedAt": "2026-12-23T19:11:03.200Z"
+      "checkedAt": "2026-12-24T18:59:38.348Z"
     },
     "jardimsecretomaceio": {
       "checkedAt": "2026-12-23T19:11:03.200Z"
     },
     "lordenelson": {
-      "checkedAt": "2026-12-23T19:11:03.200Z"
+      "checkedAt": "2026-12-24T18:59:38.348Z"
     },
     "riachodocebeachbar": {
-      "checkedAt": "2026-12-23T19:11:03.200Z"
+      "checkedAt": "2026-12-24T18:59:38.348Z"
     },
     "tapanacebeertruck": {
-      "checkedAt": "2026-12-23T19:11:03.200Z"
+      "checkedAt": "2026-12-24T18:59:38.348Z"
     },
     "terrinhacozinhacultural": {
-      "checkedAt": "2026-12-23T19:11:03.200Z"
+      "checkedAt": "2026-12-24T18:59:38.348Z"
     },
     "torresmosmcz": {
-      "checkedAt": "2026-12-23T19:11:03.200Z"
+      "checkedAt": "2026-12-24T18:59:38.348Z"
     },
     "villafarol": {
       "checkedAt": "2026-12-23T19:11:03.200Z"
     },
     "bandamemorias": {
-      "checkedAt": "2026-12-23T19:13:03.952Z"
+      "checkedAt": "2026-12-24T18:59:38.348Z"
     },
     "bandamofio": {
-      "checkedAt": "2026-12-23T19:13:03.952Z"
+      "checkedAt": "2026-12-24T18:59:38.348Z"
     },
     "bandaroyalgarden": {
       "checkedAt": "2026-12-23T19:13:03.952Z"
     },
     "casablanca.mcz": {
-      "checkedAt": "2026-12-23T19:13:03.952Z"
+      "checkedAt": "2026-12-24T18:59:38.348Z"
     },
     "coletivoafrocaete_al": {
-      "checkedAt": "2026-12-23T19:13:03.952Z"
+      "checkedAt": "2026-12-24T18:59:38.348Z"
     },
     "filarmonicadealagoas": {
       "checkedAt": "2026-12-23T19:13:03.952Z"
     },
     "linkinparkmcz": {
-      "checkedAt": "2026-12-23T19:13:03.952Z"
+      "checkedAt": "2026-12-24T18:59:38.348Z"
     },
     "nakan.pub": {
       "checkedAt": "2026-12-23T19:13:03.952Z"
@@ -197,64 +236,64 @@
       "checkedAt": "2026-12-23T19:13:03.952Z"
     },
     "rockmaceio": {
-      "checkedAt": "2026-12-23T19:13:03.952Z"
+      "checkedAt": "2026-12-24T18:59:38.348Z"
     },
     "rocknrootsal": {
-      "checkedAt": "2026-12-23T19:13:03.952Z"
+      "checkedAt": "2026-12-24T18:59:38.348Z"
     },
     "rolezinhodosambamcz": {
-      "checkedAt": "2026-12-23T19:13:03.952Z"
+      "checkedAt": "2026-12-24T18:59:38.348Z"
     },
     "sambadaperiferia.al": {
-      "checkedAt": "2026-12-23T19:13:03.952Z"
+      "checkedAt": "2026-12-24T18:59:38.348Z"
     },
     "saputibanda": {
       "checkedAt": "2026-12-23T19:13:03.952Z"
     },
     "espacodedancaitalomiguel": {
-      "checkedAt": "2026-12-23T19:13:03.952Z"
+      "checkedAt": "2026-12-24T18:59:38.348Z"
     },
     "forrozinho_mcz": {
-      "checkedAt": "2026-12-23T19:13:03.952Z"
+      "checkedAt": "2026-12-24T18:59:38.348Z"
     },
     "simbora_dancar_mcz": {
       "checkedAt": "2026-12-23T19:13:03.952Z"
     },
     "studiomineirinho": {
-      "checkedAt": "2026-12-23T19:13:03.952Z"
+      "checkedAt": "2026-12-24T18:59:38.348Z"
     },
     "teatrodeodoro": {
-      "checkedAt": "2026-12-23T19:13:03.952Z"
+      "checkedAt": "2026-12-24T18:59:38.348Z"
     },
     "mostrasururu": {
-      "checkedAt": "2026-12-23T19:13:03.952Z"
+      "checkedAt": "2026-12-24T18:59:38.348Z"
     },
     "gajuru_": {
-      "checkedAt": "2026-12-23T19:13:03.952Z"
+      "checkedAt": "2026-12-24T18:59:38.348Z"
     },
     "mercadodasartes31": {
-      "checkedAt": "2026-12-23T19:13:03.952Z"
+      "checkedAt": "2026-12-24T19:00:27.068Z"
     },
     "mhnufal": {
-      "checkedAt": "2026-12-23T19:13:03.952Z"
+      "checkedAt": "2026-12-24T19:00:27.068Z"
     },
     "sistemaalagoanodemuseus": {
-      "checkedAt": "2026-12-23T19:13:03.952Z"
+      "checkedAt": "2026-12-24T19:00:27.068Z"
     },
     "fcn_al": {
-      "checkedAt": "2026-12-23T19:17:36.353Z"
+      "checkedAt": "2026-12-24T19:00:27.068Z"
     },
     "festadesaopedromaceio": {
-      "checkedAt": "2026-12-23T19:17:36.353Z"
+      "checkedAt": "2026-12-24T19:00:27.068Z"
     },
     "festivalficpop": {
-      "checkedAt": "2026-12-23T19:17:36.353Z"
+      "checkedAt": "2026-12-24T19:00:27.068Z"
     },
     "festivalvivarock": {
-      "checkedAt": "2026-12-23T19:17:36.353Z"
+      "checkedAt": "2026-12-24T19:00:27.068Z"
     },
     "negritudefestival": {
-      "checkedAt": "2026-12-23T19:17:36.353Z"
+      "checkedAt": "2026-12-24T19:00:27.068Z"
     },
     "oxetoberfest": {
       "checkedAt": "2026-12-23T19:17:36.353Z"
@@ -263,43 +302,43 @@
       "checkedAt": "2026-12-23T19:17:36.353Z"
     },
     "museutheobrandao": {
-      "checkedAt": "2026-12-23T19:17:36.353Z"
+      "checkedAt": "2026-12-24T19:00:27.068Z"
     },
     "rodadecocooficialmcz": {
       "checkedAt": "2026-12-23T19:17:36.353Z"
     },
     "quintalculturalmcz": {
-      "checkedAt": "2026-12-23T19:17:36.353Z"
+      "checkedAt": "2026-12-24T19:00:27.068Z"
     },
     "rodadechorodealagoas": {
-      "checkedAt": "2026-12-23T19:17:36.353Z"
+      "checkedAt": "2026-12-24T19:00:27.068Z"
     },
     "bailedahypemcz": {
       "checkedAt": "2026-12-23T19:17:36.353Z"
     },
     "tripinhacultural": {
-      "checkedAt": "2026-12-23T19:17:36.353Z"
+      "checkedAt": "2026-12-24T19:00:27.068Z"
     },
     "txomacrew": {
-      "checkedAt": "2026-12-23T19:17:36.353Z"
+      "checkedAt": "2026-12-24T19:00:27.068Z"
     },
     "novasraizes_": {
       "checkedAt": "2026-12-23T19:17:36.353Z"
     },
     "teatromaceio": {
-      "checkedAt": "2026-12-23T19:17:36.353Z"
+      "checkedAt": "2026-12-24T19:00:27.068Z"
     },
     "nalajeshowbar": {
-      "checkedAt": "2026-12-23T19:17:36.353Z"
+      "checkedAt": "2026-12-24T19:00:27.068Z"
     },
     "quintaldahop": {
       "checkedAt": "2026-12-23T19:17:36.353Z"
     },
     "seubutecomcz": {
-      "checkedAt": "2026-12-23T19:17:36.353Z"
+      "checkedAt": "2026-12-24T19:00:27.068Z"
     },
     "cafefarolmaceio": {
-      "checkedAt": "2026-12-23T19:17:36.353Z"
+      "checkedAt": "2026-12-24T19:00:27.068Z"
     },
     "nucleoarteculturaifalmaceio": {
       "checkedAt": "2026-12-23T19:17:36.353Z"
@@ -308,10 +347,10 @@
       "checkedAt": "2026-12-23T19:17:36.353Z"
     },
     "mupaalagoas": {
-      "checkedAt": "2026-12-23T19:17:36.353Z"
+      "checkedAt": "2026-12-24T19:00:27.068Z"
     },
     "pinacotecaufal": {
-      "checkedAt": "2026-12-23T19:17:36.353Z"
+      "checkedAt": "2026-12-24T19:00:27.068Z"
     },
     "ccmtjal": {
       "checkedAt": "2026-12-23T19:17:36.353Z"
@@ -326,10 +365,10 @@
       "checkedAt": "2026-12-23T19:23:12.701Z"
     },
     "secultal": {
-      "checkedAt": "2026-12-23T19:23:12.701Z"
+      "checkedAt": "2026-12-24T19:00:27.068Z"
     },
     "semcemaceio": {
-      "checkedAt": "2026-12-23T19:23:12.701Z"
+      "checkedAt": "2026-12-24T19:00:27.068Z"
     },
     "cenartealagoas": {
       "checkedAt": "2026-12-23T19:23:12.701Z"
@@ -347,43 +386,43 @@
       "checkedAt": "2026-12-23T19:23:47.151Z"
     },
     "arquivopublicoalagoas": {
-      "checkedAt": "2026-12-23T19:23:47.151Z"
+      "checkedAt": "2026-12-24T19:00:27.068Z"
     },
     "sistemadebibliotecasdealagoas": {
-      "checkedAt": "2026-12-23T19:23:47.151Z"
+      "checkedAt": "2026-12-24T19:00:27.068Z"
     },
     "eta.ufal": {
       "checkedAt": "2026-12-23T19:23:47.151Z"
     },
     "proexc.ufal": {
-      "checkedAt": "2026-12-23T19:23:47.151Z"
+      "checkedAt": "2026-12-24T19:00:27.068Z"
     },
     "parquemunicipaldemaceio": {
-      "checkedAt": "2026-12-23T19:23:47.151Z"
+      "checkedAt": "2026-12-24T19:00:27.068Z"
     },
     "bienaldealagoas": {
       "checkedAt": "2026-12-23T19:23:47.151Z"
     },
     "comitedecultura.al": {
-      "checkedAt": "2026-12-23T19:23:47.151Z"
+      "checkedAt": "2026-12-24T19:01:14.366Z"
     },
     "theatrohomerinho": {
-      "checkedAt": "2026-12-23T19:23:47.151Z"
+      "checkedAt": "2026-12-24T19:01:14.366Z"
     },
     "cepecal": {
-      "checkedAt": "2026-12-23T19:23:47.151Z"
+      "checkedAt": "2026-12-24T19:01:14.366Z"
     },
     "attoartes": {
-      "checkedAt": "2026-12-23T19:23:47.151Z"
+      "checkedAt": "2026-12-24T19:01:14.366Z"
     },
     "cmproducoeseassessoria": {
       "checkedAt": "2026-12-23T23:47:25.063Z"
     },
     "reidocangacomaceio": {
-      "checkedAt": "2026-12-23T23:47:25.063Z"
+      "checkedAt": "2026-12-24T19:01:14.366Z"
     },
     "clownsdequinta": {
-      "checkedAt": "2026-12-23T23:47:25.063Z"
+      "checkedAt": "2026-12-24T19:01:14.366Z"
     },
     "magoteteatral": {
       "checkedAt": "2026-12-23T23:47:25.063Z"
@@ -395,52 +434,112 @@
       "checkedAt": "2026-12-23T23:47:25.063Z"
     },
     "escenacirco": {
-      "checkedAt": "2026-12-23T23:47:25.063Z"
+      "checkedAt": "2026-12-24T19:01:14.366Z"
     },
     "teatrototustuus": {
-      "checkedAt": "2026-12-23T23:47:25.063Z"
+      "checkedAt": "2026-12-24T19:01:14.366Z"
     },
     "restingaciadedanca": {
       "checkedAt": "2026-12-23T23:47:25.063Z"
     },
     "petitplie.dancestudio": {
-      "checkedAt": "2026-12-23T23:47:25.063Z"
+      "checkedAt": "2026-12-24T19:01:14.366Z"
     },
     "maceioegospel": {
-      "checkedAt": "2026-12-23T23:47:25.063Z"
+      "checkedAt": "2026-12-24T19:01:14.366Z"
     },
     "luaucomcristo_": {
-      "checkedAt": "2026-12-23T23:47:25.063Z"
+      "checkedAt": "2026-12-24T19:01:14.366Z"
     },
     "vempracristomcz": {
-      "checkedAt": "2026-12-23T23:47:25.063Z"
+      "checkedAt": "2026-12-24T19:01:14.366Z"
     },
     "ddjunioroficial": {
       "checkedAt": "2026-12-23T23:47:25.063Z"
     },
     "ungidos4": {
-      "checkedAt": "2026-12-23T23:47:25.063Z"
+      "checkedAt": "2026-12-24T19:01:14.366Z"
     },
     "osomdoben": {
-      "checkedAt": "2026-12-23T23:47:25.063Z"
+      "checkedAt": "2026-12-24T19:01:14.366Z"
     },
     "ministeriotronos": {
       "checkedAt": "2026-12-23T23:47:25.063Z"
     },
     "coroarqmaceio": {
-      "checkedAt": "2026-12-23T23:47:25.063Z"
+      "checkedAt": "2026-12-24T19:01:14.366Z"
     },
     "pibmaceio": {
-      "checkedAt": "2026-12-23T23:47:25.063Z"
+      "checkedAt": "2026-12-24T19:01:14.366Z"
     },
     "elshaddaimaceio": {
-      "checkedAt": "2026-12-23T23:47:25.063Z"
+      "checkedAt": "2026-12-24T19:01:14.366Z"
     },
     "believechurchmaceio": {
-      "checkedAt": "2026-12-23T23:47:25.063Z"
+      "checkedAt": "2026-12-24T19:01:14.366Z"
     },
     "shalomaceioficial": {
-      "checkedAt": "2026-12-23T23:47:25.063Z"
+      "checkedAt": "2026-12-24T19:01:14.366Z"
+    },
+    "sescalagoas": {
+      "checkedAt": "2026-12-24T19:01:14.366Z"
+    },
+    "artepofagia": {
+      "checkedAt": "2026-12-24T19:01:14.366Z"
+    },
+    "carambola.lab": {
+      "checkedAt": "2026-12-24T19:01:14.366Z"
+    },
+    "revoadadecinema": {
+      "checkedAt": "2026-12-24T19:01:14.366Z"
+    },
+    "cinesociaisufal_": {
+      "checkedAt": "2026-12-24T19:01:14.366Z"
+    },
+    "afestival.mcz": {
+      "checkedAt": "2026-12-24T19:01:14.366Z"
+    },
+    "festadassaficas": {
+      "checkedAt": "2026-12-24T19:03:32.258Z"
+    },
+    "aacnerd": {
+      "checkedAt": "2026-12-24T19:03:32.258Z"
+    },
+    "ligadobumbameuboial": {
+      "checkedAt": "2026-12-24T19:03:32.258Z"
+    },
+    "maracatu_acorte": {
+      "checkedAt": "2026-12-24T19:03:32.258Z"
+    },
+    "os_verdelinhos": {
+      "checkedAt": "2026-12-24T19:03:32.258Z"
+    },
+    "zumbidara_": {
+      "checkedAt": "2026-12-24T19:03:32.258Z"
+    },
+    "lesim.mcz": {
+      "checkedAt": "2026-12-24T19:03:32.258Z"
+    },
+    "ligacarnavalescademaceio": {
+      "checkedAt": "2026-12-24T19:03:32.258Z"
+    },
+    "pintodamadrugada": {
+      "checkedAt": "2026-12-24T19:03:32.258Z"
+    },
+    "clubedojazzmaceio": {
+      "checkedAt": "2026-12-24T19:03:32.258Z"
+    },
+    "_lugaralgum": {
+      "checkedAt": "2026-12-24T19:03:32.258Z"
+    },
+    "sambamigosdapracinha": {
+      "checkedAt": "2026-12-24T19:03:32.258Z"
+    },
+    "junioralmeida.oficial": {
+      "checkedAt": "2026-12-24T19:03:32.258Z"
+    },
+    "mandakabloom": {
+      "checkedAt": "2026-12-24T19:03:32.258Z"
     }
   },
   "retries": {}
