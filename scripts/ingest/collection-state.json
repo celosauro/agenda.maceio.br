@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "lastRound": "2026-12-25T15",
+  "lastRound": "2026-12-25T18",
   "dayPlan": {
     "date": "2026-12-25",
     "rounds": [
@@ -603,6 +603,36 @@
     },
     "teatroeta2025": {
       "checkedAt": "2026-12-25T18:53:38.809Z"
+    },
+    "movimenta.tuas.raizes": {
+      "checkedAt": "2026-12-25T23:29:18.149Z"
+    },
+    "aoperadomalandromaceio": {
+      "checkedAt": "2026-12-25T23:29:18.149Z"
+    },
+    "maceio.comedy": {
+      "checkedAt": "2026-12-25T23:29:18.149Z"
+    },
+    "balletmariaemiliaclarkoficial": {
+      "checkedAt": "2026-12-25T23:29:18.149Z"
+    },
+    "legrandballetescola": {
+      "checkedAt": "2026-12-25T23:29:18.149Z"
+    },
+    "saltare.maceio": {
+      "checkedAt": "2026-12-25T23:29:18.149Z"
+    },
+    "balletmanuducoulombier_": {
+      "checkedAt": "2026-12-25T23:29:18.149Z"
+    },
+    "planobballetadulto": {
+      "checkedAt": "2026-12-25T23:29:18.149Z"
+    },
+    "danca_ufal_oficial": {
+      "checkedAt": "2026-12-25T23:29:18.149Z"
+    },
+    "raizes_negrasofc": {
+      "checkedAt": "2026-12-25T23:29:18.149Z"
     }
   },
   "retries": {}
