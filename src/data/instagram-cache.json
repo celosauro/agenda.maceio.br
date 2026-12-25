@@ -12057,5 +12057,359 @@
     "permalink": "https://www.instagram.com/p/DhWIx2CKS1X/",
     "mediaType": "Image",
     "slideCount": 1
+  },
+  "4057836930157537919": {
+    "version": 2,
+    "processedAt": "2026-12-25T01:45:50.959Z",
+    "method": "skipped",
+    "reason": "not-a-cultural-event",
+    "classification": "cultural",
+    "eventIds": [],
+    "outsideCity": false,
+    "curated": false,
+    "username": "bbqshowmaceio",
+    "postedAt": "2026-12-22T15:04:47.000Z",
+    "sameDay": false,
+    "permalink": "https://www.instagram.com/p/DhQVTBKgGp_/",
+    "mediaType": "Image",
+    "slideCount": 1
+  },
+  "4042012709504036447": {
+    "version": 2,
+    "processedAt": "2026-12-25T01:46:09.461Z",
+    "method": "gemini",
+    "reason": null,
+    "classification": "cultural-program",
+    "eventIds": [
+      "ig-bbqshowmaceio-4042012709504036447-0"
+    ],
+    "outsideCity": false,
+    "curated": false,
+    "username": "bbqshowmaceio",
+    "postedAt": "2026-11-30T19:04:45.000Z",
+    "sameDay": false,
+    "permalink": "https://www.instagram.com/p/DgYHSTPmi5f/",
+    "mediaType": "Sidecar",
+    "slideCount": 4
+  },
+  "4059302508487886143": {
+    "version": 2,
+    "processedAt": "2026-12-25T01:46:11.892Z",
+    "method": "gemini",
+    "reason": null,
+    "classification": "gemini",
+    "eventIds": [
+      "ig-reveillondoalto-4059302508487886143-0"
+    ],
+    "outsideCity": false,
+    "curated": false,
+    "username": "reveillondoalto",
+    "postedAt": "2026-12-24T15:37:18.000Z",
+    "sameDay": false,
+    "permalink": "https://www.instagram.com/p/DhVih_WRcU_/",
+    "mediaType": "Video",
+    "slideCount": 1
+  },
+  "4058094132139592706": {
+    "version": 2,
+    "processedAt": "2026-12-25T01:46:12.248Z",
+    "method": "heuristic",
+    "reason": null,
+    "classification": "heuristic",
+    "eventIds": [
+      "ig-reveillondoalto-4058094132139592706-0"
+    ],
+    "outsideCity": false,
+    "curated": false,
+    "username": "reveillondoalto",
+    "postedAt": "2026-12-22T23:36:41.000Z",
+    "sameDay": true,
+    "permalink": "https://www.instagram.com/p/DhRPxzLRwwC/",
+    "mediaType": "Video",
+    "slideCount": 1
+  },
+  "4058002541894888500": {
+    "version": 2,
+    "processedAt": "2026-12-25T01:46:12.412Z",
+    "method": "heuristic",
+    "reason": null,
+    "classification": "heuristic",
+    "eventIds": [
+      "ig-reveillondoalto-4058002541894888500-0"
+    ],
+    "outsideCity": false,
+    "curated": false,
+    "username": "reveillondoalto",
+    "postedAt": "2026-12-22T20:34:49.000Z",
+    "sameDay": true,
+    "permalink": "https://www.instagram.com/p/DhQ68_HRuw0/",
+    "mediaType": "Video",
+    "slideCount": 1
+  },
+  "4059254190363818161": {
+    "version": 2,
+    "processedAt": "2026-12-25T01:46:35.614Z",
+    "method": "gemini",
+    "reason": null,
+    "classification": "cultural-program",
+    "eventIds": [
+      "ig-sururucultural-4059254190363818161-0"
+    ],
+    "outsideCity": false,
+    "curated": false,
+    "username": "sururucultural",
+    "postedAt": "2026-12-24T14:00:05.000Z",
+    "sameDay": false,
+    "permalink": "https://www.instagram.com/p/DhVXi3lprix/",
+    "mediaType": "Video",
+    "slideCount": 1
+  },
+  "4058740640118334761": {
+    "version": 2,
+    "processedAt": "2026-12-25T01:49:19.358Z",
+    "method": "gemini",
+    "reason": null,
+    "classification": "cultural-program",
+    "eventIds": [
+      "ig-sururucultural-4058740640118334761-0",
+      "ig-sururucultural-4058740640118334761-1",
+      "ig-sururucultural-4058740640118334761-2",
+      "ig-sururucultural-4058740640118334761-3",
+      "ig-sururucultural-4058740640118334761-4",
+      "ig-sururucultural-4058740640118334761-5",
+      "ig-sururucultural-4058740640118334761-7",
+      "ig-sururucultural-4058740640118334761-8",
+      "ig-sururucultural-4058740640118334761-9",
+      "ig-sururucultural-4058740640118334761-10",
+      "ig-sururucultural-4058740640118334761-11",
+      "ig-sururucultural-4058740640118334761-12",
+      "ig-sururucultural-4058740640118334761-13",
+      "ig-sururucultural-4058740640118334761-14",
+      "ig-sururucultural-4058740640118334761-15",
+      "ig-sururucultural-4058740640118334761-16",
+      "ig-sururucultural-4058740640118334761-17",
+      "ig-sururucultural-4058740640118334761-18",
+      "ig-sururucultural-4058740640118334761-19"
+    ],
+    "outsideCity": true,
+    "curated": false,
+    "username": "sururucultural",
+    "postedAt": "2026-12-23T21:00:09.000Z",
+    "sameDay": false,
+    "permalink": "https://www.instagram.com/p/DhTixupseUp/",
+    "mediaType": "Sidecar",
+    "slideCount": 10
+  },
+  "4057291236975411914": {
+    "version": 2,
+    "processedAt": "2026-12-25T01:49:19.704Z",
+    "method": "heuristic",
+    "reason": null,
+    "classification": "heuristic",
+    "eventIds": [
+      "ig-sururucultural-4057291236975411914-0"
+    ],
+    "outsideCity": false,
+    "curated": false,
+    "username": "sururucultural",
+    "postedAt": "2026-12-21T21:00:44.000Z",
+    "sameDay": false,
+    "permalink": "https://www.instagram.com/p/DhOZOIyOYLK/",
+    "mediaType": "Video",
+    "slideCount": 1
+  },
+  "4059400790742000455": {
+    "version": 2,
+    "processedAt": "2026-12-25T01:49:20.222Z",
+    "method": "heuristic",
+    "reason": null,
+    "classification": "heuristic",
+    "eventIds": [
+      "ig-colae_app-4059400790742000455-0"
+    ],
+    "outsideCity": false,
+    "curated": false,
+    "username": "colae_app",
+    "postedAt": "2026-12-24T18:51:45.000Z",
+    "sameDay": false,
+    "permalink": "https://www.instagram.com/p/DhV44L1HeNH/",
+    "mediaType": "Sidecar",
+    "slideCount": 10
+  },
+  "4058567261808306410": {
+    "version": 2,
+    "processedAt": "2026-12-25T01:49:20.970Z",
+    "method": "heuristic",
+    "reason": null,
+    "classification": "heuristic",
+    "eventIds": [
+      "ig-colae_app-4058567261808306410-0"
+    ],
+    "outsideCity": false,
+    "curated": false,
+    "username": "colae_app",
+    "postedAt": "2026-12-23T15:15:01.000Z",
+    "sameDay": true,
+    "permalink": "https://www.instagram.com/p/DhS7WvhHSjq/",
+    "mediaType": "Sidecar",
+    "slideCount": 10
+  },
+  "4057999785773051229": {
+    "version": 2,
+    "processedAt": "2026-12-25T01:49:21.579Z",
+    "method": "heuristic",
+    "reason": null,
+    "classification": "heuristic",
+    "eventIds": [
+      "ig-colae_app-4057999785773051229-0"
+    ],
+    "outsideCity": false,
+    "curated": false,
+    "username": "colae_app",
+    "postedAt": "2026-12-22T20:28:13.000Z",
+    "sameDay": false,
+    "permalink": "https://www.instagram.com/p/DhQ6U4RnS1d/",
+    "mediaType": "Sidecar",
+    "slideCount": 10
+  },
+  "4059092861084712674": {
+    "version": 2,
+    "processedAt": "2026-12-25T01:49:22.266Z",
+    "method": "heuristic",
+    "reason": null,
+    "classification": "heuristic",
+    "eventIds": [
+      "ig-maceio40graus-4059092861084712674-0"
+    ],
+    "outsideCity": false,
+    "curated": false,
+    "username": "maceio40graus",
+    "postedAt": "2026-12-24T08:42:43.000Z",
+    "sameDay": false,
+    "permalink": "https://www.instagram.com/p/DhUy3N_Rz7i/",
+    "mediaType": "Video",
+    "slideCount": 1
+  },
+  "4059016075464317392": {
+    "version": 2,
+    "processedAt": "2026-12-25T01:49:22.471Z",
+    "method": "heuristic",
+    "reason": null,
+    "classification": "heuristic",
+    "eventIds": [
+      "ig-maceio40graus-4059016075464317392-0"
+    ],
+    "outsideCity": false,
+    "curated": false,
+    "username": "maceio40graus",
+    "postedAt": "2026-12-24T06:09:57.000Z",
+    "sameDay": true,
+    "permalink": "https://www.instagram.com/p/DhUhZ1zppnQ/",
+    "mediaType": "Video",
+    "slideCount": 1
+  },
+  "4058464156213828503": {
+    "version": 2,
+    "processedAt": "2026-12-25T01:49:22.719Z",
+    "method": "skipped",
+    "reason": "commerce-post",
+    "classification": "non-event",
+    "eventIds": [],
+    "outsideCity": false,
+    "curated": false,
+    "username": "maceio40graus",
+    "postedAt": "2026-12-23T11:53:29.000Z",
+    "sameDay": false,
+    "permalink": "https://www.instagram.com/p/DhSj6W8x9uX/",
+    "mediaType": "Video",
+    "slideCount": 1
+  },
+  "4059216294703523489": {
+    "version": 2,
+    "processedAt": "2026-12-25T01:49:23.296Z",
+    "method": "heuristic",
+    "reason": null,
+    "classification": "heuristic",
+    "eventIds": [
+      "ig-botequimdozapi-4059216294703523489-0"
+    ],
+    "outsideCity": false,
+    "curated": false,
+    "username": "botequimdozapi",
+    "postedAt": "2026-12-24T12:46:22.000Z",
+    "sameDay": false,
+    "permalink": "https://www.instagram.com/p/DhVO7agR-ah/",
+    "mediaType": "Image",
+    "slideCount": 1
+  },
+  "4059214817477849080": {
+    "version": 2,
+    "processedAt": "2026-12-25T01:49:28.234Z",
+    "method": "skipped",
+    "reason": "not-a-cultural-event",
+    "classification": "gemini",
+    "eventIds": [],
+    "outsideCity": false,
+    "curated": false,
+    "username": "botequimdozapi",
+    "postedAt": "2026-12-24T12:43:41.000Z",
+    "sameDay": false,
+    "permalink": "https://www.instagram.com/p/DhVOl6uxO_4/",
+    "mediaType": "Image",
+    "slideCount": 1
+  },
+  "4059290293286461173": {
+    "version": 2,
+    "processedAt": "2026-12-25T01:49:28.746Z",
+    "method": "heuristic",
+    "reason": null,
+    "classification": "heuristic",
+    "eventIds": [
+      "ig-truckzonemaceio-4059290293286461173-0"
+    ],
+    "outsideCity": false,
+    "curated": false,
+    "username": "truckzonemaceio",
+    "postedAt": "2026-12-24T15:15:12.000Z",
+    "sameDay": true,
+    "permalink": "https://www.instagram.com/p/DhVfwPDh971/",
+    "mediaType": "Video",
+    "slideCount": 1
+  },
+  "4059284515853812377": {
+    "version": 2,
+    "processedAt": "2026-12-25T01:49:29.072Z",
+    "method": "heuristic",
+    "reason": null,
+    "classification": "heuristic",
+    "eventIds": [
+      "ig-truckzonemaceio-4059284515853812377-0"
+    ],
+    "outsideCity": false,
+    "curated": false,
+    "username": "truckzonemaceio",
+    "postedAt": "2026-12-24T15:00:09.000Z",
+    "sameDay": false,
+    "permalink": "https://www.instagram.com/p/DhVecKZtcKZ/",
+    "mediaType": "Video",
+    "slideCount": 1
+  },
+  "4058521085451530332": {
+    "version": 2,
+    "processedAt": "2026-12-25T01:49:29.424Z",
+    "method": "heuristic",
+    "reason": null,
+    "classification": "heuristic",
+    "eventIds": [
+      "ig-truckzonemaceio-4058521085451530332-0"
+    ],
+    "outsideCity": false,
+    "curated": false,
+    "username": "truckzonemaceio",
+    "postedAt": "2026-12-23T13:46:20.000Z",
+    "sameDay": false,
+    "permalink": "https://www.instagram.com/p/DhSw2ybxXBc/",
+    "mediaType": "Video",
+    "slideCount": 1
   }
 }
