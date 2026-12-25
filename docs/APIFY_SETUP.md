@@ -496,6 +496,10 @@ para Jesus, luau):
 - Culto, missa, novena, terço, célula e afins são descartados em perfil `GOSPEL`
   com o motivo `routine-worship`, sem gastar Gemini, a menos que o post anuncie
   show ou grande encontro.
+- Encontro semanal dentro da igreja também é rotina em perfil `GOSPEL`, mesmo com
+  nome próprio: vale para "toda quinta", para o nome no plural ("Quintas
+  Proféticas") e para o mesmo título em três semanas seguidas do calendário. Show,
+  congresso, cantata, acampamento e Natal não são afetados.
 
 - Cada evento extraído guarda `sourceSlide` (1-based) e usa como thumbnail o
   slide de onde veio.

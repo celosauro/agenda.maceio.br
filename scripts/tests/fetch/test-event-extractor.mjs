@@ -279,3 +279,43 @@ test('Gemini: evento em igreja e em perfil gospel vira Gospel', () => {
   assert.equal(categoryFor('FESTIVAL'), 'GOSPEL');
   assert.equal(categoryFor('NATAL'), 'NATAL');
 });
+
+const igreja = { category: 'GOSPEL', defaultLocation: 'Igreja El Shaddai' };
+const extract = (events, profile = igreja) =>
+  normalizeExtractedEvents({ isCulturalEvent: true, events: events.map(makeRawEvent) }, profile);
+
+test('Gemini: calendário da igreja perde só os encontros semanais', () => {
+  const { events, reason } = extract([
+    { title: 'Quintas Proféticas', date: '2026-12-03' },
+    { title: 'Quintas Proféticas', date: '2026-12-10' },
+    { title: 'Noite da Família', date: '2026-12-04' },
+    { title: 'Noite da Família', date: '2026-12-11' },
+    { title: 'Noite da Família', date: '2026-12-18' },
+    { title: 'Cantata Infantil', date: '2026-12-13' },
+    { title: 'Culto da Virada', date: '2026-12-31' },
+  ]);
+  assert.deepEqual(
+    events.map((event) => event.title),
+    ['Cantata Infantil', 'Culto da Virada'],
+  );
+  assert.equal(reason, null);
+});
+
+test('Gemini: só encontros semanais vira rotina religiosa', () => {
+  const { events, reason } = extract([{ title: 'Quintas Proféticas', date: '2026-12-03' }]);
+  assert.deepEqual(events, []);
+  assert.equal(reason, 'routine-worship');
+});
+
+test('Gemini: temporada curta, dias seguidos e outros perfis não são rotina', () => {
+  const on = (title, dates, extra = {}) => dates.map((date) => ({ title, date, ...extra }));
+  assert.equal(extract(on('Peça Paixão', ['2026-12-05', '2026-12-12'])).events.length, 2);
+  assert.equal(
+    extract(on('Semana Jovem', ['2026-12-08', '2026-12-09', '2026-12-10'])).events.length,
+    3,
+  );
+  const weeks = ['2026-12-05', '2026-12-12', '2026-12-19'];
+  assert.equal(extract(on('Musical da Páscoa', weeks)).events.length, 3);
+  assert.equal(extract(on('Luz na Orla', weeks, { location: 'Orla' })).events.length, 3);
+  assert.equal(extract(on('Quintas no Teatro', weeks), teatro).events.length, 3);
+});
