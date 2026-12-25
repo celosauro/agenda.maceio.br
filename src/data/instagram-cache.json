@@ -12411,5 +12411,163 @@
     "permalink": "https://www.instagram.com/p/DhSw2ybxXBc/",
     "mediaType": "Video",
     "slideCount": 1
+  },
+  "4058816633574205020": {
+    "version": 2,
+    "processedAt": "2026-12-25T11:03:35.770Z",
+    "method": "heuristic",
+    "reason": null,
+    "classification": "heuristic",
+    "eventIds": [
+      "ig-bombar_galeteria-4058816633574205020-0"
+    ],
+    "outsideCity": false,
+    "curated": false,
+    "username": "bombar_galeteria",
+    "postedAt": "2026-12-23T23:34:32.000Z",
+    "sameDay": false,
+    "permalink": "https://www.instagram.com/p/DhT0DlEoyZc/",
+    "mediaType": "Image",
+    "slideCount": 1
+  },
+  "4058766513103680953": {
+    "version": 2,
+    "processedAt": "2026-12-25T11:03:36.221Z",
+    "method": "heuristic",
+    "reason": null,
+    "classification": "heuristic",
+    "eventIds": [
+      "ig-bombar_galeteria-4058766513103680953-0"
+    ],
+    "outsideCity": false,
+    "curated": false,
+    "username": "bombar_galeteria",
+    "postedAt": "2026-12-23T21:58:24.000Z",
+    "sameDay": false,
+    "permalink": "https://www.instagram.com/p/DhToqOvy7W5/",
+    "mediaType": "Image",
+    "slideCount": 1
+  },
+  "4058164169548174557": {
+    "version": 2,
+    "processedAt": "2026-12-25T11:03:37.180Z",
+    "method": "heuristic",
+    "reason": null,
+    "classification": "heuristic",
+    "eventIds": [
+      "ig-bombar_galeteria-4058164169548174557-0"
+    ],
+    "outsideCity": false,
+    "curated": false,
+    "username": "bombar_galeteria",
+    "postedAt": "2026-12-23T01:55:01.000Z",
+    "sameDay": false,
+    "permalink": "https://www.instagram.com/p/DhRfs-mIxTd/",
+    "mediaType": "Image",
+    "slideCount": 1
+  },
+  "4055802766923608876": {
+    "version": 2,
+    "processedAt": "2026-12-25T11:03:37.231Z",
+    "method": "heuristic",
+    "reason": null,
+    "classification": "heuristic",
+    "eventIds": [
+      "ig-barzarte_-4055802766923608876-0"
+    ],
+    "outsideCity": false,
+    "curated": false,
+    "username": "barzarte_",
+    "postedAt": "2026-12-19T19:47:39.000Z",
+    "sameDay": false,
+    "permalink": "https://www.instagram.com/p/DhJGyDBhzMs/",
+    "mediaType": "Video",
+    "slideCount": 1
+  },
+  "4059314406629543735": {
+    "version": 2,
+    "processedAt": "2026-12-25T11:03:39.210Z",
+    "method": "skipped",
+    "reason": "not-a-cultural-event",
+    "classification": "gemini",
+    "eventIds": [],
+    "outsideCity": false,
+    "curated": false,
+    "username": "ifal.maceio",
+    "postedAt": "2026-12-24T16:00:09.000Z",
+    "sameDay": false,
+    "permalink": "https://www.instagram.com/p/DhVlPIWx483/",
+    "mediaType": "Image",
+    "slideCount": 1
+  },
+  "4059223827779776972": {
+    "version": 2,
+    "processedAt": "2026-12-25T11:03:39.253Z",
+    "method": "heuristic",
+    "reason": null,
+    "classification": "heuristic",
+    "eventIds": [
+      "ig-ifal-maceio-4059223827779776972-0"
+    ],
+    "outsideCity": false,
+    "curated": false,
+    "username": "ifal.maceio",
+    "postedAt": "2026-12-24T13:00:11.000Z",
+    "sameDay": false,
+    "permalink": "https://www.instagram.com/p/DhVQpCOnXHM/",
+    "mediaType": "Image",
+    "slideCount": 1
+  },
+  "4058680200097295601": {
+    "version": 2,
+    "processedAt": "2026-12-25T11:03:39.655Z",
+    "method": "heuristic",
+    "reason": null,
+    "classification": "heuristic",
+    "eventIds": [
+      "ig-ifal-maceio-4058680200097295601-0"
+    ],
+    "outsideCity": false,
+    "curated": false,
+    "username": "ifal.maceio",
+    "postedAt": "2026-12-23T19:00:05.000Z",
+    "sameDay": false,
+    "permalink": "https://www.instagram.com/p/DhTVCNftezx/",
+    "mediaType": "Video",
+    "slideCount": 1
+  },
+  "4058508930298795909": {
+    "version": 2,
+    "processedAt": "2026-12-25T11:03:39.806Z",
+    "method": "skipped",
+    "reason": "no-event-signal",
+    "classification": "non-event",
+    "eventIds": [],
+    "outsideCity": false,
+    "curated": false,
+    "username": "academiadeatoresalexandrelima",
+    "postedAt": "2026-12-23T13:19:50.000Z",
+    "sameDay": false,
+    "permalink": "https://www.instagram.com/p/DhSuF6ENdeF/",
+    "mediaType": "Image",
+    "slideCount": 1
+  },
+  "4055748463747594345": {
+    "version": 2,
+    "processedAt": "2026-12-25T11:03:40.425Z",
+    "method": "heuristic",
+    "reason": null,
+    "classification": "heuristic",
+    "eventIds": [
+      "ig-teatrolicenciaturaufal-4055748463747594345-0"
+    ],
+    "outsideCity": false,
+    "curated": false,
+    "username": "teatrolicenciaturaufal",
+    "postedAt": "2026-12-19T18:28:10.000Z",
+    "sameDay": true,
+    "permalink": "https://www.instagram.com/p/DhI6b1QAvhp/",
+    "mediaType": "Image",
+    "slideCount": 1
   }
 }
