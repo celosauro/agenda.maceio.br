@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "lastRound": "2026-12-26T12",
+  "lastRound": "2026-12-26T18",
   "dayPlan": {
     "date": "2026-12-26",
     "rounds": [
@@ -681,6 +681,12 @@
     },
     "shoppingpatiomaceio": {
       "checkedAt": "2026-12-26T17:45:59.012Z"
+    },
+    "parqueshoppingmaceio": {
+      "checkedAt": "2026-12-26T22:06:55.905Z"
+    },
+    "maceio_shopping": {
+      "checkedAt": "2026-12-26T22:06:55.905Z"
     }
   },
   "retries": {}

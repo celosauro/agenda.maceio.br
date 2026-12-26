@@ -15380,5 +15380,21 @@
     "permalink": "https://www.instagram.com/p/DhTa_1Wx6-y/",
     "mediaType": "Video",
     "slideCount": 1
+  },
+  "4060863057022096436": {
+    "version": 2,
+    "processedAt": "2026-12-26T22:07:12.149Z",
+    "method": "skipped",
+    "reason": "not-a-cultural-event",
+    "classification": "gemini",
+    "eventIds": [],
+    "outsideCity": false,
+    "curated": false,
+    "username": "parqueshoppingmaceio",
+    "postedAt": "2026-12-26T20:00:33.000Z",
+    "sameDay": false,
+    "permalink": "https://www.instagram.com/p/DhbFW9bTxQ0/",
+    "mediaType": "Video",
+    "slideCount": 1
   }
 }
