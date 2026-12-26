@@ -2821,6 +2821,34 @@
       "addedAt": "2026-12-26T10:35:03.435Z",
       "autoAdded": true,
       "needsReview": true
+    },
+    {
+      "username": "parqueshoppingmaceio",
+      "category": "SHOW",
+      "name": "Parque Shopping Maceió",
+      "defaultLocation": "Parque Shopping Maceió",
+      "defaultAddress": "25/12: somente Praça de alimentação, lazer e restaurantes abertos - Maceió - AL",
+      "culturalVenue": false,
+      "enabled": true,
+      "scrapeStories": false,
+      "maxPosts": 3,
+      "addedAt": "2026-12-26T17:51:46.388Z",
+      "autoAdded": true,
+      "needsReview": true
+    },
+    {
+      "username": "maceio_shopping",
+      "category": "SHOW",
+      "name": "Maceió Shopping",
+      "defaultLocation": "Maceió Shopping",
+      "defaultAddress": "Maceió - AL",
+      "culturalVenue": false,
+      "enabled": true,
+      "scrapeStories": false,
+      "maxPosts": 3,
+      "addedAt": "2026-12-26T17:51:46.389Z",
+      "autoAdded": true,
+      "needsReview": true
     }
   ]
 }

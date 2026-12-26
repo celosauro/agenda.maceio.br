@@ -15278,5 +15278,107 @@
     "permalink": "https://www.instagram.com/p/DhYFG79gIVQ/",
     "mediaType": "Image",
     "slideCount": 1
+  },
+  "4060684897785486677": {
+    "version": 2,
+    "processedAt": "2026-12-26T17:51:58.160Z",
+    "method": "skipped",
+    "reason": "not-a-cultural-event",
+    "classification": "gemini",
+    "eventIds": [],
+    "outsideCity": false,
+    "curated": false,
+    "username": "parqueshoppingmaceio",
+    "postedAt": "2026-12-26T14:00:34.000Z",
+    "sameDay": false,
+    "permalink": "https://www.instagram.com/p/Dhac2ZtTB1V/",
+    "mediaType": "Video",
+    "slideCount": 1
+  },
+  "4060082683731385555": {
+    "version": 2,
+    "processedAt": "2026-12-26T17:51:58.544Z",
+    "method": "heuristic",
+    "reason": null,
+    "classification": "heuristic",
+    "eventIds": [
+      "ig-parqueshoppingmaceio-4060082683731385555-0"
+    ],
+    "outsideCity": false,
+    "curated": false,
+    "username": "parqueshoppingmaceio",
+    "postedAt": "2026-12-25T17:27:19.000Z",
+    "sameDay": true,
+    "permalink": "https://www.instagram.com/p/DhYT7CKhhzT/",
+    "mediaType": "Video",
+    "slideCount": 1
+  },
+  "4059927115611868180": {
+    "version": 2,
+    "processedAt": "2026-12-26T17:51:58.837Z",
+    "method": "heuristic",
+    "reason": null,
+    "classification": "heuristic",
+    "eventIds": [
+      "ig-parqueshoppingmaceio-4059927115611868180-0"
+    ],
+    "outsideCity": false,
+    "curated": false,
+    "username": "parqueshoppingmaceio",
+    "postedAt": "2026-12-25T13:00:35.000Z",
+    "sameDay": true,
+    "permalink": "https://www.instagram.com/p/DhXwjOEBYwU/",
+    "mediaType": "Video",
+    "slideCount": 1
+  },
+  "4059228519117284850": {
+    "version": 2,
+    "processedAt": "2026-12-26T17:52:07.185Z",
+    "method": "skipped",
+    "reason": "not-a-cultural-event",
+    "classification": "gemini",
+    "eventIds": [],
+    "outsideCity": false,
+    "curated": false,
+    "username": "maceio_shopping",
+    "postedAt": "2026-12-24T13:09:29.000Z",
+    "sameDay": false,
+    "permalink": "https://www.instagram.com/p/DhVRtTYHuXy/",
+    "mediaType": "Sidecar",
+    "slideCount": 10
+  },
+  "4059224179707245895": {
+    "version": 2,
+    "processedAt": "2026-12-26T17:52:09.792Z",
+    "method": "skipped",
+    "reason": "not-a-cultural-event",
+    "classification": "gemini",
+    "eventIds": [],
+    "outsideCity": false,
+    "curated": false,
+    "username": "maceio_shopping",
+    "postedAt": "2026-12-24T13:05:28.000Z",
+    "sameDay": false,
+    "permalink": "https://www.instagram.com/p/DhVQuJ_IHVH/",
+    "mediaType": "Video",
+    "slideCount": 1
+  },
+  "4058706425017774002": {
+    "version": 2,
+    "processedAt": "2026-12-26T17:52:10.234Z",
+    "method": "heuristic",
+    "reason": null,
+    "classification": "heuristic",
+    "eventIds": [
+      "ig-maceio_shopping-4058706425017774002-0"
+    ],
+    "outsideCity": false,
+    "curated": false,
+    "username": "maceio_shopping",
+    "postedAt": "2026-12-23T19:54:39.000Z",
+    "sameDay": false,
+    "permalink": "https://www.instagram.com/p/DhTa_1Wx6-y/",
+    "mediaType": "Video",
+    "slideCount": 1
   }
 }
