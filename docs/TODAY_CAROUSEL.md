@@ -120,14 +120,15 @@ e as métricas da legenda.
 
 ### Automática (fluxo padrão)
 
-O `publish-today.yml` roda todos os dias às 08:00 em Maceió (11:00 UTC): gera o
+O `publish-today.yml` publica uma vez por dia, no primeiro cron que o
+GitHub iniciar a partir das 07:00 em Maceió: gera o
 carrossel com `npm run carousel:today`, valida com
 `publish-instagram.mjs --dry-run`, hospeda os slides em
-`public/social/today/<data>/`, espera a aprovação no Environment `instagram` e
-publica pela API oficial. Depois grava o estado em
+`public/social/today/<data>/` e publica pela
+API oficial, sem aprovação manual. Depois grava o estado em
 `src/data/instagram-posts.json` e remove os slides hospedados. Sem eventos no
-dia, o run é pulado sem falhar. Se a aprovação sair depois do dia, o post é
-descartado (não sai atrasado).
+dia, o run é pulado sem falhar. Um run que passe do dia não
+publica (o post não sai atrasado).
 
 Fluxo completo, guardrails, estado e como reprocessar:
 [INSTAGRAM_PUBLISHING.md](INSTAGRAM_PUBLISHING.md).

@@ -4,11 +4,9 @@ name: Sponsor Insights (Instagram)
 # Stories só têm insights por 24 h, por isso a coleta roda a cada 6 h.
 # Só leitura na API do Instagram.
 #
-# O Environment `instagram` exige aprovação manual. Por isso ele fica só no job
-# `insights`, que é pulado quando não há mídia de campanha para coletar. Para
-# coletar sem aprovação, crie um Environment sem revisor com o secret
-# IG_ACCESS_TOKEN e aponte a variable SPONSOR_INSIGHTS_ENVIRONMENT para ele
-# (docs/PATROCINIOS.md, passo 1.3).
+# O Environment `instagram` (com o token) fica só no job `insights`, que é pulado
+# quando não há mídia de campanha para coletar. Para usar outro Environment,
+# defina a variable SPONSOR_INSIGHTS_ENVIRONMENT (docs/PATROCINIOS.md, passo 1.3).
 
 permissions:
   contents: write

@@ -56,7 +56,8 @@
   "publish": [
     "tests/fetch/test-env.mjs",
     "tests/publish/test-instagram-auth.mjs",
-    "tests/publish/test-instagram-publish.mjs"
+    "tests/publish/test-instagram-publish.mjs",
+    "tests/publish/test-publish-schedule.mjs"
   ],
   "parity": [
     "tests/parity/test-events-parity.mjs",
