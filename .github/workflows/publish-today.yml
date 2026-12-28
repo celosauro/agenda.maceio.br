@@ -2,8 +2,10 @@ name: Publish Instagram — Rola hoje
 
 on:
   schedule:
-    # 08:00 em America/Maceio (UTC-3 o ano todo, sem horário de verão)
-    - cron: "0 11 * * *"
+    # O GitHub atrasa os crons por horas. Por isso há uma tentativa por hora desde
+    # 22:17 em Maceió: a primeira que começar a partir das 07:00 publica e o job
+    # `gate` pula as demais (scripts/lib/publish-schedule.mjs).
+    - cron: "17 1-18 * * *"
   workflow_dispatch:
     inputs:
       date:
@@ -16,6 +18,11 @@ on:
         required: false
         type: boolean
         default: false
+
+# Um run por vez: o seguinte precisa ler o estado que o anterior gravou.
+concurrency:
+  group: instagram-run-today
+  cancel-in-progress: false
 
 permissions:
   contents: write

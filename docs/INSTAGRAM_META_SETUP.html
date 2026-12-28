@@ -1160,27 +1160,24 @@ IG_APP_SECRET=abcdef0123456789</code></pre>
         <span class="step-number" aria-hidden="true">6</span>
         <h2 id="titulo-github">Configurar o GitHub</h2>
       </div>
-      <p>Crie o Environment com revisor obrigatório:</p>
+      <p>Crie o Environment sem revisor e restrito à branch <code>main</code>:</p>
       <div class="code-block">
         <button class="copy-btn" type="button" aria-label="Copiar comandos do Environment">Copiar</button>
-        <pre><code>cd ~/projects/agenda.maceio.br
-ME=$(gh api user -q .id)
-gh api -X PUT repos/celosauro/agenda.maceio.br/environments/instagram --input - &lt;&lt;JSON
+        <pre><code>REPO=repos/celosauro/agenda.maceio.br/environments/instagram
+gh api -X PUT "$REPO" --input - &lt;&lt;JSON
 {
-  "reviewers": [{ "type": "User", "id": $ME }],
-  "prevent_self_review": false
+  "reviewers": null,
+  "deployment_branch_policy": { "protected_branches": false, "custom_branch_policies": true }
 }
-JSON</code></pre>
+JSON
+gh api -X POST "$REPO/deployment-branch-policies" -f name=main -f type=branch</code></pre>
       </div>
       <ul>
         <li>
-          <code>prevent_self_review: true</code> impede a mesma pessoa que disparou o run de aprovar.
-          Para runs agendados não faz diferença; use <code>true</code> se houver um segundo revisor.
+          Sem revisor, os carrosséis são publicados sozinhos. Com um revisor, cada post fica parado
+          até a aprovação e trava os seguintes.
         </li>
-        <li>
-          Environments com revisor obrigatório exigem repositório público ou plano Pro. Este
-          repositório é público.
-        </li>
+        <li>A restrição de branch impede que um workflow de outra branch leia o token.</li>
       </ul>
       <p>Cadastre os secrets no nível do Environment:</p>
       <div class="code-block">
@@ -1199,7 +1196,7 @@ gh variable set IG_PUBLISH_ENABLED --env instagram --body "true"</code></pre>
         <button class="copy-btn" type="button" aria-label="Copiar comandos de verificação do GitHub">Copiar</button>
         <pre><code>gh secret list --env instagram
 gh variable list --env instagram
-gh api repos/celosauro/agenda.maceio.br/environments/instagram -q '.reviewers'</code></pre>
+gh api repos/celosauro/agenda.maceio.br/environments/instagram -q '.protection_rules'</code></pre>
       </div>
     </section>
 
@@ -1444,10 +1441,10 @@ npm run ig:token -- --refresh</code></pre>
         <li><label><input type="checkbox" data-check="c6"> <span><code>IG_APP_ID</code> e <code>IG_APP_SECRET</code> no <code>.env</code></span></label></li>
         <li><label><input type="checkbox" data-check="c7"> <span><code>npm run ig:token</code> concluído e <code>.env.local</code> gravado</span></label></li>
         <li><label><input type="checkbox" data-check="c8"> <span><code>npm run ig:token -- --check</code> retorna <code>0/100</code></span></label></li>
-        <li><label><input type="checkbox" data-check="c9"> <span>Environment <code>instagram</code> com revisor</span></label></li>
+        <li><label><input type="checkbox" data-check="c9"> <span>Environment <code>instagram</code> sem revisor e restrito à <code>main</code></span></label></li>
         <li><label><input type="checkbox" data-check="c10"> <span>Secrets <code>IG_USER_ID</code> e <code>IG_ACCESS_TOKEN</code> cadastrados</span></label></li>
         <li><label><input type="checkbox" data-check="c11"> <span>Variáveis <code>IG_API_VERSION</code> e <code>IG_PUBLISH_ENABLED</code> cadastradas</span></label></li>
-        <li><label><input type="checkbox" data-check="c12"> <span>Primeiro teste de publicação aprovado no GitHub</span></label></li>
+        <li><label><input type="checkbox" data-check="c12"> <span>Primeiro teste de publicação concluído no GitHub</span></label></li>
       </ul>
     </section>
   </main>

@@ -281,24 +281,22 @@ de permissão e o workflow `sponsor-insights.yml` fica vermelho.
 
 ## 6. Configurar o GitHub
 
-Crie o Environment com revisor obrigatório:
+Crie o Environment sem revisor e restrito à branch `main`:
 
 ```bash
-cd ~/projects/agenda.maceio.br
-ME=$(gh api user -q .id)
-gh api -X PUT repos/celosauro/agenda.maceio.br/environments/instagram --input - <<JSON
+REPO=repos/celosauro/agenda.maceio.br/environments/instagram
+gh api -X PUT "$REPO" --input - <<JSON
 {
-  "reviewers": [{ "type": "User", "id": $ME }],
-  "prevent_self_review": false
+  "reviewers": null,
+  "deployment_branch_policy": { "protected_branches": false, "custom_branch_policies": true }
 }
 JSON
+gh api -X POST "$REPO/deployment-branch-policies" -f name=main -f type=branch
 ```
 
-- `prevent_self_review: true` impede a mesma pessoa que disparou o run de
-  aprovar. Para runs agendados não faz diferença; use `true` se houver um
-  segundo revisor.
-- Environments com revisor obrigatório exigem repositório público ou plano Pro.
-  Este repositório é público.
+- Sem revisor, os carrosséis são publicados sozinhos. Com um revisor, cada post
+  fica parado até a aprovação e trava os seguintes.
+- A restrição de branch impede que um workflow de outra branch leia o token.
 
 Cadastre os secrets no nível do Environment:
 
@@ -317,7 +315,7 @@ Confira:
 ```bash
 gh secret list --env instagram
 gh variable list --env instagram
-gh api repos/celosauro/agenda.maceio.br/environments/instagram -q '.reviewers'
+gh api repos/celosauro/agenda.maceio.br/environments/instagram -q '.protection_rules'
 ```
 
 ## 7. Verificar a configuração
@@ -420,6 +418,6 @@ Facebook Login. Para publicar via API, não é preciso.
 - [ ] `IG_APP_ID` e `IG_APP_SECRET` no `.env`
 - [ ] `npm run ig:token` concluído e `.env.local` gravado
 - [ ] `npm run ig:token -- --check` retorna `0/100`
-- [ ] Environment `instagram` com revisor
+- [ ] Environment `instagram` sem revisor e restrito à `main`
 - [ ] Secrets `IG_USER_ID` e `IG_ACCESS_TOKEN` cadastrados
 - [ ] Variáveis `IG_API_VERSION` e `IG_PUBLISH_ENABLED` cadastradas
