@@ -14,7 +14,7 @@ manualmente. A configuração da conta Meta, do token e dos secrets está em
 | Gerador | `npm run carousel:today` | `npm run carousel:weekend` |
 | Saída local | `out/instagram/hoje/<data>` | `out/instagram/<sexta>` |
 | Workflow | `publish-today.yml` | `publish-weekend.yml` |
-| Janela (Maceió) | todo dia, a partir das 07:00 | sexta, a partir das 09:00 |
+| Janela (Maceió) | todo dia, das 07:00 às 20:00 | sexta, a partir das 09:00 |
 | Crons (UTC) | `17 1-18 * * *` | `47 1-18 * * 5` |
 | Hospedagem temporária | `public/social/today/<data>/` | `public/social/weekend/<sexta>/` |
 | Chave de idempotência | `today:<referenceDate>` | `weekend:<referenceDate>` |
@@ -26,13 +26,18 @@ os dois, com chaves diferentes.
 
 O GitHub atrasa e descarta crons: entre 16 e 27/12/2026, o de 08:00 começou
 entre 12:43 e 17:11. Por isso há uma tentativa por hora. O job `gate`
-(`scripts/publish/check-publish-window.mjs`) deixa seguir a primeira que começar
-dentro da janela e pula as demais:
+(`scripts/publish/check-publish-window.mjs`) decide o que fazer com cada uma.
+
+Na prática o GitHub inicia só 2 ou 3 por dia (em 29/12: 05:21, 14:16 e 19:44).
+Por isso a que começa de madrugada **espera** a janela abrir (`reason=wait`, até
+5h30) e publica logo depois. Se nenhuma começar de madrugada, publica a primeira
+que começar dentro da janela. As demais são puladas:
 
 | `reason` | Quando |
 |---|---|
-| `too-early` | `today` antes das 07:00 |
-| `outside-window` | `weekend` fora de sexta ou antes das 09:00 |
+| `too-early` | faltam mais de 5h30 para a janela abrir (`today` antes de 01:30, `weekend` antes de 03:30) |
+| `too-late` | `today` a partir das 20:00 |
+| `outside-window` | `weekend` fora de sexta |
 | `already-published` | a chave do dia já está em `src/data/instagram-posts.json` |
 | `already-attempted` | outro run já executou o passo `Publish to Instagram` hoje, com qualquer resultado |
 
@@ -40,6 +45,9 @@ Uma falha antes desse passo (geração, deploy do Pages) é tentada de novo pelo
 próximo cron. Uma falha **nele** não é: o post pode ter saído mesmo com erro, e
 `media_publish` nunca é repetido automaticamente. Confira o Instagram e rode o
 workflow na mão. O disparo manual não passa pelas regras do `gate`.
+
+Durante a espera, o run segura a fila do próprio tipo: um disparo manual fica
+pendente até ele terminar. Para publicar antes, cancele o run que está esperando.
 
 O horário exato continua dependendo do GitHub.
 
@@ -220,7 +228,7 @@ comportamento continua sendo sair 1 com a mensagem de janela vazia.
    `src/data/instagram-posts.json`.
 4. Ative o kill switch quando precisar parar: `IG_PUBLISH_ENABLED=false` nas
    variables do Environment `instagram`. Para retomar, `true`.
-5. Os crons passam a rodar sozinhos: `today` todo dia a partir das 07:00 e
+5. Os crons passam a rodar sozinhos: `today` todo dia entre 07:00 e 20:00 e
    `weekend` às sextas a partir das 09:00 (Maceió).
 
 ## Exemplo real executado (15/12/2026)
@@ -271,7 +279,8 @@ Validação dos workflows no GitHub (15/12/2026):
   MB por semana no semanal).
 - **Sem revisão humana**: títulos e descrições saem como estão na base. Corrija
   pelo painel local (`docs/ADMIN_LOCAL.md`) antes da janela.
-- **Horário variável**: depende de quando o GitHub inicia os crons.
+- **Horário variável**: perto das 07:00 quando o GitHub inicia um cron de
+  madrugada; senão, só quando ele iniciar o próximo.
 - **Token de 60 dias**: renovar com `npm run ig:token -- --refresh` e
   `npm run ig:token -- --refresh --github --env instagram` (o token precisa ter
   ao menos 24 h). Veja [INSTAGRAM_META_SETUP.md](INSTAGRAM_META_SETUP.md).

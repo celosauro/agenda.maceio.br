@@ -3,7 +3,7 @@
 /**
  * Porteiro dos crons de publicação do Instagram (job `gate` do
  * publish-instagram.yml). Só leitura: consulta o estado e os runs recentes do
- * workflow e grava `run` e `reason` em GITHUB_OUTPUT.
+ * workflow e grava `run`, `reason` e `wait_seconds` em GITHUB_OUTPUT.
  *
  * Uso: node scripts/publish/check-publish-window.mjs --kind today|weekend [--now ISO]
  * Requer GH_TOKEN e GITHUB_REPOSITORY. Se a API falhar, sai com erro.
@@ -72,7 +72,8 @@ async function main() {
     decision = decideScheduledRun({ kind: values.kind, now, state, jobs });
   }
 
-  const lines = `run=${decision.run}\nreason=${decision.reason}\n`;
+  const waitSeconds = Math.ceil(decision.waitMs / 1000);
+  const lines = `run=${decision.run}\nreason=${decision.reason}\nwait_seconds=${waitSeconds}\n`;
   if (process.env.GITHUB_OUTPUT) fs.appendFileSync(process.env.GITHUB_OUTPUT, lines);
   process.stdout.write(lines);
 

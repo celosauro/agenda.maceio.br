@@ -27,7 +27,8 @@ jobs:
   # Disparo manual sempre segue.
   gate:
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    # Até 5h30 de espera pela janela (MAX_WAIT_MS em publish-schedule.mjs).
+    timeout-minutes: 345
     outputs:
       run: ${{ steps.manual.outputs.run || steps.window.outputs.run }}
 
@@ -56,6 +57,16 @@ jobs:
           KIND: ${{ inputs.kind }}
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: node scripts/publish/check-publish-window.mjs --kind "$KIND"
+
+      # O prepare faz um checkout novo depois da espera: usa os eventos e o
+      # estado de agora. Nenhum outro run do mesmo tipo roda enquanto isso.
+      - name: Wait for publish window
+        if: steps.window.outputs.reason == 'wait'
+        env:
+          WAIT_SECONDS: ${{ steps.window.outputs.wait_seconds }}
+        run: |
+          echo "Esperando ${WAIT_SECONDS}s até a janela de publicação."
+          sleep "$WAIT_SECONDS"
 
   prepare:
     needs: gate
