@@ -129,6 +129,8 @@ O helper `trackEvent(nome, params)` em `src/lib/analytics.ts` envia
 | `view_promotion` | Card/slide de evento **patrocinado** fica ≥ 50% visível (1× por sessão, evento e slot) | `promotion_id` (campanha), `promotion_name` (patrocinador), `creative_slot` (`home_carousel`, `list`, `related`), `event_slug` |
 | `select_promotion` | Clique no evento patrocinado (card ou carrossel) | idem |
 | `outbound_click` | Clique de saída na página de **qualquer** evento | `link_type` (`ticket`, `source`, `maps`, `calendar`), `event_slug`, `promotion_id` (`(none)` fora de campanha) |
+| `banner_view` | Banner próprio (Tábua de Marés, na home) fica ≥ 50% visível (1× por sessão) | `banner_id` (`tabua-de-mares`), `creative_slot` (`home`) |
+| `banner_click` | Clique no banner próprio | idem |
 
 Os eventos de saída valem para todos os eventos: os não patrocinados servem
 de base de comparação. Nenhum parâmetro carrega dado pessoal.

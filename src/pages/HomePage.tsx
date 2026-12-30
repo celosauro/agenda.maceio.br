@@ -14,6 +14,7 @@ import {
   Footer,
   AdSlot,
   GuidesSection,
+  TideBanner,
   PAGE_SIZE,
   VenueSearchResultCard,
 } from '../components';
@@ -551,6 +552,8 @@ export function HomePage() {
             <>
               {/* Carrossel de destaques no formato Sympla */}
               {weekendHighlights.length > 0 && <FeaturedCarousel events={weekendHighlights} />}
+
+              <TideBanner className="mb-6" />
 
               {/* Filtros em card único (desktop) */}
               {desktopFilters}
