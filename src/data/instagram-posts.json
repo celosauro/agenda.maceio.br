@@ -54,5 +54,19 @@
     "publishedAt": "2026-12-29T17:24:22.602Z",
     "agendaUrl": "https://agenda.maceio.br/eventos-hoje/",
     "slides": 6
+  },
+  "today:2026-12-30": {
+    "key": "today:2026-12-30",
+    "kind": "today",
+    "referenceDate": "2026-12-30",
+    "window": {
+      "start": "2026-12-30",
+      "end": "2026-12-30"
+    },
+    "mediaId": "18136348576834787",
+    "permalink": "https://www.instagram.com/p/DhlDg_bloru/",
+    "publishedAt": "2026-12-30T16:13:29.072Z",
+    "agendaUrl": "https://agenda.maceio.br/eventos-hoje/",
+    "slides": 7
   }
 }
