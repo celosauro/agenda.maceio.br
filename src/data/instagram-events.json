@@ -13411,6 +13411,28 @@
     "extraction": "heuristic"
   },
   {
+    "id": "ig-amoresabor-cafebistro-4062468263642236067-0",
+    "title": "É oficial",
+    "category": "BARZINHO",
+    "thumbnail": "/images/instagram/2026-12-29-amoresabor-cafebistro-4062468263642236067.jpg",
+    "date": "2026-12-28",
+    "time": null,
+    "description": "É oficial! Hoje firmamos uma parceria com a @amoresabor.cafebistro no ecossistema Mulheres Magnéticas. 🤝☕\n\nMais um passo fortalecendo negócios, criando conexões genuínas e abrindo portas para experiências incríveis na nossa comunidade.\n\nSeja muito bem-vinda, @amoresabor.cafebistro ! O que vem por aí tem muito propósito (e sabor). ✨",
+    "location": "Amor e Sabor Café Bistrô",
+    "address": "Rua Maria Júlia dos Santos,364-Jatiúca - Maceió - AL",
+    "price": null,
+    "priceNote": "Consulte",
+    "ticketUrl": null,
+    "destaque": "nao",
+    "source": "instagram",
+    "sourceType": "post",
+    "sourceUsername": "amoresabor.cafebistro",
+    "sourceUrl": "https://www.instagram.com/p/DhgyVylsYSj/",
+    "mediaType": "Video",
+    "sourceSlide": null,
+    "extraction": "heuristic"
+  },
+  {
     "id": "ig-popfuzzpub-4057295193581044936-0",
     "title": "R$ 10 até 28/12 R$ 15 até 04/12 R$ 20 até 1h antes do evento R$ 25 na porta",
     "category": "BARZINHO",
@@ -13944,6 +13966,50 @@
     "extraction": "heuristic"
   },
   {
+    "id": "ig-semcemaceio-4062965669440790337-0",
+    "title": "Tem mais oportunidades chegando para a cultura de Maceió!",
+    "category": "SHOW",
+    "thumbnail": "/images/instagram/2026-12-29-semcemaceio-4062965669440790337.png",
+    "date": "2026-12-29",
+    "time": null,
+    "description": "Tem mais oportunidades chegando para a cultura de Maceió! ❤️\n\n87 suplentes dos editais de Fomento e Premiação Cultural da PNAB Ciclo 2 foram chamados para a etapa de habilitação.\n\n📅 Fique atento! O prazo para apresentação da documentação vai de 29 de dezembro, hoje, a 6 de janeiro de 2027.\n\nArraste para o lado e confira o cronograma! \n\n📧 Dúvidas? contatopnab@semce.maceio.al.gov.br\n\nA cultura maceioense segue ganhando espaço e novas oportunidades! ✨",
+    "location": "Secretaria de Cultura e Economia Criativa",
+    "address": "R. Melo Morais, 59 - Centro, Maceió",
+    "price": null,
+    "priceNote": "Consulte",
+    "ticketUrl": null,
+    "destaque": "nao",
+    "source": "instagram",
+    "sourceType": "post",
+    "sourceUsername": "semcemaceio",
+    "sourceUrl": "https://www.instagram.com/p/Dhijb_1oB9B/",
+    "mediaType": "Sidecar",
+    "sourceSlide": null,
+    "extraction": "heuristic"
+  },
+  {
+    "id": "ig-believechurchmaceio-4062908334724442792-0",
+    "title": "Às vezes, a gente só precisa parar por um instante e lembrar de tudo aquilo que merece um",
+    "category": "GOSPEL",
+    "thumbnail": "/images/instagram/2026-12-29-believechurchmaceio-4062908334724442792.jpg",
+    "date": "2026-12-29",
+    "time": null,
+    "description": "Às vezes, a gente só precisa parar por um instante e lembrar de tudo aquilo que merece um obrigado. ❤️\n\nPelo que você é grato hoje?\n\nAs respostas podem ser diferentes, mas todas nos lembram de uma mesma coisa: sempre existem motivos para agradecer.\n\nQue a gratidão nunca seja apenas uma reação ao que recebemos, mas uma parte de quem somos.\n\nAté aqui, Deus tem sido bom! 🙌",
+    "location": "Igreja Believe Church",
+    "address": "Av. Dona Constança de Góes Monteiro, 659 - Maceió - AL",
+    "price": null,
+    "priceNote": "Consulte",
+    "ticketUrl": null,
+    "destaque": "nao",
+    "source": "instagram",
+    "sourceType": "post",
+    "sourceUsername": "believechurchmaceio",
+    "sourceUrl": "https://www.instagram.com/p/DhiWZquOWqo/",
+    "mediaType": "Video",
+    "sourceSlide": null,
+    "extraction": "heuristic"
+  },
+  {
     "id": "ig-kanoa_bar-4062553130988394173-0",
     "title": "Semana Full Kanoa: Thyago Correia",
     "category": "BARZINHO",
@@ -14007,11 +14073,14 @@
     "sourceUrl": "https://www.instagram.com/p/DhZIOCLnUkC/",
     "mediaType": "Sidecar",
     "sourceSlide": 1,
-    "extraction": "gemini"
+    "extraction": "gemini",
+    "mergedIds": [
+      "ig-artepajucara-4062934778525895444-0"
+    ]
   },
   {
     "id": "ig-artepajucara-4060312687838316802-13",
-    "title": "Victor, como Hugo",
+    "title": "Victor, Como Hugo",
     "category": "CINEMA",
     "thumbnail": "/images/instagram/2026-12-26-artepajucara-4060312687838316802-s2.png",
     "date": "2026-12-29T14:45:00",
@@ -14029,29 +14098,35 @@
     "sourceUrl": "https://www.instagram.com/p/DhZIOCLnUkC/",
     "mediaType": "Sidecar",
     "sourceSlide": 2,
-    "extraction": "gemini"
+    "extraction": "gemini",
+    "mergedIds": [
+      "ig-artepajucara-4062934778525895444-3"
+    ]
   },
   {
-    "id": "ig-artepajucara-4060312687838316802-14",
+    "id": "ig-artepajucara-4062934778525895444-1",
     "title": "Tudo Pode Ser Visto",
     "category": "CINEMA",
-    "thumbnail": "/images/instagram/2026-12-26-artepajucara-4060312687838316802.png",
+    "thumbnail": "/images/instagram/2026-12-29-artepajucara-4062934778525895444.png",
     "date": "2026-12-29T16:00:00",
     "time": "16:00",
-    "description": "Exibição do filme Tudo Pode Ser Visto na Sala Arte 1.",
+    "description": "Exibição do filme Tudo Pode Ser Visto (Legendado, 14 anos) na Sala Arte 1.",
     "location": "Arte Pajuçara",
-    "address": "Av. Dr. Antônio Gouveia, 1113, Pajuçara, Maceió - AL",
+    "address": "Maceió - AL",
     "price": 15,
-    "priceNote": "R$ 15",
+    "priceNote": "Todos pagam meia R$ 15,00",
     "ticketUrl": null,
     "destaque": "nao",
     "source": "instagram",
     "sourceType": "post",
     "sourceUsername": "artepajucara",
-    "sourceUrl": "https://www.instagram.com/p/DhZIOCLnUkC/",
+    "sourceUrl": "https://www.instagram.com/p/DhicaebncsU/",
     "mediaType": "Sidecar",
     "sourceSlide": 1,
-    "extraction": "gemini"
+    "extraction": "gemini",
+    "mergedIds": [
+      "ig-artepajucara-4060312687838316802-14"
+    ]
   },
   {
     "id": "ig-kanoa_bar-4062553130988394173-1",
@@ -14076,30 +14151,33 @@
     "extraction": "gemini"
   },
   {
-    "id": "ig-artepajucara-4060312687838316802-15",
+    "id": "ig-artepajucara-4062934778525895444-4",
     "title": "Covarde",
     "category": "CINEMA",
-    "thumbnail": "/images/instagram/2026-12-26-artepajucara-4060312687838316802-s2.png",
+    "thumbnail": "/images/instagram/2026-12-29-artepajucara-4062934778525895444-s2.png",
     "date": "2026-12-29T16:30:00",
     "time": "16:30",
-    "description": "Exibição do filme Covarde na Sala Arte 2.",
+    "description": "Exibição do filme Covarde (Legendado, 14 anos) na Sala Arte 2.",
     "location": "Arte Pajuçara",
-    "address": "Av. Dr. Antônio Gouveia, 1113, Pajuçara, Maceió - AL",
+    "address": "Maceió - AL",
     "price": 15,
-    "priceNote": "R$ 15",
+    "priceNote": "Todos pagam meia R$ 15,00",
     "ticketUrl": null,
     "destaque": "nao",
     "source": "instagram",
     "sourceType": "post",
     "sourceUsername": "artepajucara",
-    "sourceUrl": "https://www.instagram.com/p/DhZIOCLnUkC/",
+    "sourceUrl": "https://www.instagram.com/p/DhicaebncsU/",
     "mediaType": "Sidecar",
     "sourceSlide": 2,
-    "extraction": "gemini"
+    "extraction": "gemini",
+    "mergedIds": [
+      "ig-artepajucara-4060312687838316802-15"
+    ]
   },
   {
     "id": "ig-artepajucara-4060312687838316802-16",
-    "title": "Uma em Mil (Sessão Especial)",
+    "title": "Sessão Especial: Uma em Mil",
     "category": "CINEMA",
     "thumbnail": "/images/instagram/2026-12-26-artepajucara-4060312687838316802-s2.png",
     "date": "2026-12-29T19:00:00",
@@ -14117,7 +14195,10 @@
     "sourceUrl": "https://www.instagram.com/p/DhZIOCLnUkC/",
     "mediaType": "Sidecar",
     "sourceSlide": 2,
-    "extraction": "gemini"
+    "extraction": "gemini",
+    "mergedIds": [
+      "ig-artepajucara-4062934778525895444-5"
+    ]
   },
   {
     "id": "ig-kanoa_bar-4062553130988394173-2",
@@ -14142,26 +14223,54 @@
     "extraction": "gemini"
   },
   {
-    "id": "ig-artepajucara-4060312687838316802-17",
+    "id": "ig-artepajucara-4062934778525895444-2",
     "title": "Duna: Parte Três",
     "category": "CINEMA",
-    "thumbnail": "/images/instagram/2026-12-26-artepajucara-4060312687838316802.png",
+    "thumbnail": "/images/instagram/2026-12-29-artepajucara-4062934778525895444.png",
     "date": "2026-12-29T19:15:00",
     "time": "19:15",
-    "description": "Exibição do filme Duna: Parte Três na Sala Arte 1.",
+    "description": "Exibição do filme Duna: Parte Três (Legendado, 14 anos) na Sala Arte 1.",
     "location": "Arte Pajuçara",
-    "address": "Av. Dr. Antônio Gouveia, 1113, Pajuçara, Maceió - AL",
+    "address": "Maceió - AL",
     "price": 15,
-    "priceNote": "R$ 15",
+    "priceNote": "Todos pagam meia R$ 15,00",
     "ticketUrl": null,
     "destaque": "nao",
     "source": "instagram",
     "sourceType": "post",
     "sourceUsername": "artepajucara",
-    "sourceUrl": "https://www.instagram.com/p/DhZIOCLnUkC/",
+    "sourceUrl": "https://www.instagram.com/p/DhicaebncsU/",
     "mediaType": "Sidecar",
     "sourceSlide": 1,
-    "extraction": "gemini"
+    "extraction": "gemini",
+    "mergedIds": [
+      "ig-artepajucara-4060312687838316802-17"
+    ]
+  },
+  {
+    "id": "ig-confraria_do_rei_-4062876694463139790-0",
+    "title": "PROGRAMAÇÃO ESPECIAL – SEMANA DE RÉVEILLON!",
+    "category": "BARZINHO",
+    "thumbnail": "/images/instagram/2026-12-29-confraria_do_rei_-4062876694463139790.png",
+    "date": "2026-12-29T19:30:00",
+    "time": "19:30",
+    "description": "✨🥂 PROGRAMAÇÃO ESPECIAL – SEMANA DE RÉVEILLON!\nVamos nos despedir de 2026 e dar boas-vindas a 2027 com muita música ao vivo, cerveja gelada e aquela energia que só o Confraria do Rei tem!\n🎸 Terça | 29/12\n19h30 – Banda Nexus\n🎤 Quarta | 30/12\n18h30 – Nato Fernandes\n🎶 Sábado | 02/01\n18h30 – Samba Cai Dentro\n21h30 – Gira Mundo\n🥁 Domingo | 03/01\n17h30 – Raízes do Samba\n🍻 Happy do Rei: das 16h às 20h, com bebidas e petiscos a partir de R$ 9,99.\nVenha celebrar o fim de um ciclo e o início de um novo ano no melhor boteco de Maceió! 👑\n📍 Confraria do Rei – Av. Brasil, Poço.\n VemProRei",
+    "location": "Confraria do Rei - O Boteco",
+    "address": "Poço – Av. Brasil, 1342 - Maceió - AL",
+    "price": 9.99,
+    "priceNote": null,
+    "ticketUrl": null,
+    "destaque": "nao",
+    "source": "instagram",
+    "sourceType": "post",
+    "sourceUsername": "confraria_do_rei_",
+    "sourceUrl": "https://www.instagram.com/p/DhiPNPbsE_O/",
+    "mediaType": "Image",
+    "sourceSlide": null,
+    "extraction": "heuristic",
+    "mergedIds": [
+      "ig-confraria_do_rei_-4062552303424900909-0"
+    ]
   },
   {
     "id": "ig-cafedelamusiquemaceio-4062989132837252153-1",
@@ -14256,7 +14365,7 @@
   },
   {
     "id": "ig-rexjazzbar-4055150499922751096-0",
-    "title": "SUNDOWN — ALL NIGHT LONG!",
+    "title": "Sundown All Night Long",
     "category": "DANCA",
     "danceStyles": [],
     "danceFormat": null,
@@ -14264,7 +14373,7 @@
     "date": "2026-12-29T23:00:00",
     "time": "23:00",
     "description": "🌅 SUNDOWN — ALL NIGHT LONG! 💚\n\nTem festas que são mais do que uma noite. São parte da história da música eletrônica em Maceió. E a Sundown é uma delas! 💚\n\nCom uma trajetória marcada por encontros, pista cheia, grandes DJs e aquela energia que só quem já viveu conhece, a Sundown está de volta para mais uma edição especial.\n\nNo dia 29 de dezembro, o Rex Bar será o ponto de encontro de quem sabe que uma boa festa eletrônica não tem hora para acabar. Uma experiência para se perder na música, encontrar os amigos, dançar sem olhar para o relógio e deixar o som conduzir a noite até o amanhecer.\n\nE para essa jornada, um time de peso:\n\n🎧 BULLET\n🎧 MOMX\n🎧 KHAIROS (RN)\n🎧 VTTI & WHITE\n🎧 ERMS\n🎧 MIUK\n\n📅 29 de dezembro\n⏰ A partir das 23h\n📍 Rex Bar — Jaraguá\n\nSUNDOWN. ALL NIGHT LONG.\n\nUma tradição da noite eletrônica alagoana, uma pista, muitas histórias e uma noite inteira pela frente.\n\n🎟️ I",
-    "location": "REX BAR",
+    "location": "Rex Jazz Bar",
     "address": "Maceió - AL",
     "price": null,
     "priceNote": "Consulte",
@@ -14275,10 +14384,11 @@
     "sourceUsername": "rexjazzbar",
     "sourceUrl": "https://www.instagram.com/p/DhGyeUCpK54/",
     "mediaType": "Image",
-    "sourceSlide": null,
+    "sourceSlide": 1,
     "extraction": "heuristic",
     "mergedIds": [
-      "ig-rexjazzbar-4062272105623272629-0"
+      "ig-rexjazzbar-4062272105623272629-0",
+      "ig-sundown-crew-4063077113107401489-0"
     ]
   },
   {
@@ -14300,6 +14410,72 @@
     "sourceUsername": "rockemdobrofc",
     "sourceUrl": "https://www.instagram.com/p/Dg8Mwf1Aqu6/",
     "mediaType": "Image",
+    "sourceSlide": null,
+    "extraction": "heuristic"
+  },
+  {
+    "id": "ig-babasomrockbar-4063696632350910072-0",
+    "title": "Dia 30/12/26 estarei no Babasom e depois vai ter a",
+    "category": "BARZINHO",
+    "thumbnail": "/images/instagram/2026-12-30-babasomrockbar-4063696632350910072.jpg",
+    "date": "2026-12-30",
+    "time": null,
+    "description": "Dia 30/12/26 estarei no Babasom e depois vai ter a @sick_illusions.mcz \n\nVem pra essa noite Rock'n Roll no @babasomrockbar !",
+    "location": "Babasom Rock Bar",
+    "address": "Maceió - AL",
+    "price": null,
+    "priceNote": "Consulte",
+    "ticketUrl": null,
+    "destaque": "nao",
+    "source": "instagram",
+    "sourceType": "post",
+    "sourceUsername": "babasomrockbar",
+    "sourceUrl": "https://www.instagram.com/p/DhlJo6GOiZ4/",
+    "mediaType": "Video",
+    "sourceSlide": null,
+    "extraction": "heuristic"
+  },
+  {
+    "id": "ig-secultal-4063510744187655416-0",
+    "title": "EDITAL PUBLICADO!",
+    "category": "SHOW",
+    "thumbnail": "/images/instagram/2026-12-30-secultal-4063510744187655416.png",
+    "date": "2026-12-30",
+    "time": null,
+    "description": "EDITAL PUBLICADO! 🎬\n\nAtenção, realizadores, produtoras, coletivos e profissionais do audiovisual alagoano! Estão disponíveis R$ 4,25 milhões para o desenvolvimento de até 67 projetos, distribuídos em 17 categorias.\n\nO edital contempla diferentes frentes do setor, como produção de curtas, desenvolvimento de longas e séries, jogos eletrônicos, festivais, cineclubes, formação profissional, pesquisa e preservação audiovisual.\n\nO edital está disponível no Diário Oficial de hoje, 30 de dezembro. As inscrições são gratuitas e estarão abertas de 18 de janeiro a 21 de fevereiro de 2027, pelo cuca.al.gov.br. \n\nÉ hora de preparar os projetos!",
+    "location": "Secult Alagoas",
+    "address": "Maceió - AL",
+    "price": 4.25,
+    "priceNote": null,
+    "ticketUrl": null,
+    "destaque": "nao",
+    "source": "instagram",
+    "sourceType": "post",
+    "sourceUsername": "secultal",
+    "sourceUrl": "https://www.instagram.com/p/DhkfX4QSdT4/",
+    "mediaType": "Image",
+    "sourceSlide": null,
+    "extraction": "heuristic"
+  },
+  {
+    "id": "ig-shoppingpatiomaceio-4063620484640847116-0",
+    "title": "Se a palavra é sabor, a resposta é Subway!",
+    "category": "SHOW",
+    "thumbnail": "/images/instagram/2026-12-30-shoppingpatiomaceio-4063620484640847116.jpg",
+    "date": "2026-12-30",
+    "time": null,
+    "description": "Se a palavra é sabor, a resposta é Subway! 🥪💚\n\nHoje é o último dia 30 do ano para aproveitar aquela promoção que a gente ama! Na compra de um sanduíche de 15cm, você leva um de 30cm. É o dobro de Subway para fechar o ano com muito sabor!\n\nNão perde tempo, vem aproveitar! 💙\n\n📍 Subway do Shopping Pátio Maceió.",
+    "location": "Shopping Pátio Maceió",
+    "address": "Maceió - AL",
+    "price": null,
+    "priceNote": "Consulte",
+    "ticketUrl": null,
+    "destaque": "nao",
+    "source": "instagram",
+    "sourceType": "post",
+    "sourceUsername": "shoppingpatiomaceio",
+    "sourceUrl": "https://www.instagram.com/p/Dhk4U0BBLUM/",
+    "mediaType": "Video",
     "sourceSlide": null,
     "extraction": "heuristic"
   },
@@ -14389,7 +14565,120 @@
     "sourceUrl": "https://www.instagram.com/p/DhZIOCLnUkC/",
     "mediaType": "Sidecar",
     "sourceSlide": 1,
+    "extraction": "gemini",
+    "mergedIds": [
+      "ig-artepajucara-4063618462828084936-0"
+    ]
+  },
+  {
+    "id": "ig-artepajucara-4063618462828084936-3",
+    "title": "Covarde",
+    "category": "CINEMA",
+    "thumbnail": "/images/instagram/2026-12-30-artepajucara-4063618462828084936-s2.png",
+    "date": "2026-12-30T15:00:00",
+    "time": "15:00",
+    "description": "Sessão do filme Covarde na Sala 2 do Arte Pajuçara.",
+    "location": "Arte Pajuçara",
+    "address": "Maceió - AL",
+    "price": 15,
+    "priceNote": "Todos pagam meia R$ 15,00",
+    "ticketUrl": null,
+    "destaque": "nao",
+    "source": "instagram",
+    "sourceType": "post",
+    "sourceUsername": "artepajucara",
+    "sourceUrl": "https://www.instagram.com/p/Dhk33ZDlj7I/",
+    "mediaType": "Sidecar",
+    "sourceSlide": 2,
     "extraction": "gemini"
+  },
+  {
+    "id": "ig-artepajucara-4063618462828084936-1",
+    "title": "Duna: Parte Três",
+    "category": "CINEMA",
+    "thumbnail": "/images/instagram/2026-12-30-artepajucara-4063618462828084936.png",
+    "date": "2026-12-30T16:30:00",
+    "time": "16:30",
+    "description": "Sessão do filme Duna: Parte Três na Sala 1 do Arte Pajuçara.",
+    "location": "Arte Pajuçara",
+    "address": "Maceió - AL",
+    "price": 15,
+    "priceNote": "Todos pagam meia R$ 15,00",
+    "ticketUrl": null,
+    "destaque": "nao",
+    "source": "instagram",
+    "sourceType": "post",
+    "sourceUsername": "artepajucara",
+    "sourceUrl": "https://www.instagram.com/p/Dhk33ZDlj7I/",
+    "mediaType": "Sidecar",
+    "sourceSlide": 1,
+    "extraction": "gemini"
+  },
+  {
+    "id": "ig-bluraven-oficial-4063201773666779793-0",
+    "title": "Último Rock do Ano - Pré Réveillon Rock em Dobro",
+    "category": "SHOW",
+    "thumbnail": "/images/instagram/2026-12-30-bluraven-oficial-4063201773666779793.jpg",
+    "date": "2026-12-30T17:00:00",
+    "time": "17:00",
+    "description": "Pré Réveillon Rock em Dobro com abertura da casa às 17h, ensaio aberto da banda às 18h e show acústico às 21h.",
+    "location": "El Porteno",
+    "address": "Maceió - AL",
+    "price": null,
+    "priceNote": "Consulte",
+    "ticketUrl": null,
+    "destaque": "nao",
+    "source": "instagram",
+    "sourceType": "post",
+    "sourceUsername": "bluraven.oficial",
+    "sourceUrl": "https://www.instagram.com/p/DhjZHxCJUKR/",
+    "mediaType": "Image",
+    "sourceSlide": 1,
+    "extraction": "gemini"
+  },
+  {
+    "id": "ig-artepajucara-4063618462828084936-4",
+    "title": "Victor, Como Hugo",
+    "category": "CINEMA",
+    "thumbnail": "/images/instagram/2026-12-30-artepajucara-4063618462828084936-s2.png",
+    "date": "2026-12-30T17:30:00",
+    "time": "17:30",
+    "description": "Sessão do filme Victor, Como Hugo na Sala 2 do Arte Pajuçara.",
+    "location": "Arte Pajuçara",
+    "address": "Maceió - AL",
+    "price": 15,
+    "priceNote": "Todos pagam meia R$ 15,00",
+    "ticketUrl": null,
+    "destaque": "nao",
+    "source": "instagram",
+    "sourceType": "post",
+    "sourceUsername": "artepajucara",
+    "sourceUrl": "https://www.instagram.com/p/Dhk33ZDlj7I/",
+    "mediaType": "Sidecar",
+    "sourceSlide": 2,
+    "extraction": "gemini"
+  },
+  {
+    "id": "ig-confraria_do_rei_-4063775211533994731-0",
+    "title": "Hoje tem muita música ao vivo no Boteco do Rei!",
+    "category": "BARZINHO",
+    "thumbnail": "/images/instagram/2026-12-30-confraria_do_rei_-4063775211533994731.png",
+    "date": "2026-12-30T18:30:00",
+    "time": "18:30",
+    "description": "🎶 Hoje tem muita música ao vivo no Boteco do Rei! ✨\nNossa semana de Réveillon continua com Nato Fernandes, trazendo o melhor da MPB e do Pop Rock para animar sua quarta-feira!\n🎸 Show a partir das 18h30\n🍻 Happy do Rei das 16h às 20h\n😋 Bebidas e petiscos a partir de R$ 9,99\nVenha celebrar os últimos dias do ano com boa música, cerveja gelada e os amigos reunidos!\n📍 Confraria do Rei – Av. Brasil, Poço.",
+    "location": "Confraria do Rei - O Boteco",
+    "address": "Poço – Av. Brasil, 1342 - Maceió - AL",
+    "price": 9.99,
+    "priceNote": null,
+    "ticketUrl": null,
+    "destaque": "nao",
+    "source": "instagram",
+    "sourceType": "post",
+    "sourceUsername": "confraria_do_rei_",
+    "sourceUrl": "https://www.instagram.com/p/DhlbgYqhYrr/",
+    "mediaType": "Image",
+    "sourceSlide": null,
+    "extraction": "heuristic"
   },
   {
     "id": "ig-bombar_galeteria-4061012125829612257-0",
@@ -14398,8 +14687,8 @@
     "thumbnail": "/images/instagram/2026-12-27-bombar_galeteria-4061012125829612257.png",
     "date": "2026-12-30T19:00:00",
     "time": "19:00",
-    "description": "✨ PRÉ-RÉVEILLON – EDIÇÃO ESPECIAL ✨\n\nDia 30 de dezembro, vamos encerrar 2026 em grande estilo, com muito samba, alegria e energia positiva!\n\n🥁 Samba da Periferia & convidados surpresa 🎶 Palco 360° no meio da rua 🎆 Queima de fogos com contagem regressiva\n\n🤍 Use branco! Vamos celebrar!\n\n📅 Quarta-feira, 30 de dezembro 🕖 Acesso ao evento: a partir das 19h 🕘 Início do samba: 21h 📍 Rua Álvaro Marinho, 728 – Prado\n\nO último samba do ano promete ser inesquecível. Venha celebrar, sambar e brindar à chegada de 2027!\n\nVEM PRO BOMBAR!",
-    "location": "Bombar",
+    "description": "✨ HOJE VAI SER UMA NOITE INESQUECÍVEL! ✨\n\nVamos encerrar 2026 com muito samba, alegria e energia boa no Pré-Réveillon do Bombar, junto com o Samba da Periferia!\n\n🎤 Participações especiais: Negro Mir e Ricardo Salles.\n\n🎧 DJ Ricco – após o samba.\n\n📅 Hoje, quarta-feira, 30 de dezembro.\n\n🕖 Acesso ao evento: a partir das 19h.\n\n🕘 Início do samba: 21h.\n\n🔥 Palco 360 graus.\n\n🎆 Queima de fogos.\n\n🤍 Use branco e venha celebrar! (Opcional)\n\n📍 Rua Álvaro Marinho, 728 – Prado.\n\nVem sambar, celebrar e brindar a chegada de 2027 com a gente! 🥂",
+    "location": "Rua Álvaro Marinho, 728 – Prado",
     "address": "Maceió - AL",
     "price": null,
     "priceNote": "Consulte",
@@ -14413,7 +14702,8 @@
     "sourceSlide": 1,
     "extraction": "heuristic",
     "mergedIds": [
-      "ig-bombar_galeteria-4061760422043291331-1"
+      "ig-bombar_galeteria-4061760422043291331-1",
+      "ig-bombar_galeteria-4063651172882910749-0"
     ]
   },
   {
@@ -14439,6 +14729,50 @@
     "extraction": "gemini"
   },
   {
+    "id": "ig-artepajucara-4063618462828084936-2",
+    "title": "Vingadores: Doutor Destino",
+    "category": "CINEMA",
+    "thumbnail": "/images/instagram/2026-12-30-artepajucara-4063618462828084936.png",
+    "date": "2026-12-30T19:15:00",
+    "time": "19:15",
+    "description": "Sessão do filme Vingadores: Doutor Destino na Sala 1 do Arte Pajuçara.",
+    "location": "Arte Pajuçara",
+    "address": "Maceió - AL",
+    "price": 15,
+    "priceNote": "Todos pagam meia R$ 15,00",
+    "ticketUrl": null,
+    "destaque": "nao",
+    "source": "instagram",
+    "sourceType": "post",
+    "sourceUsername": "artepajucara",
+    "sourceUrl": "https://www.instagram.com/p/Dhk33ZDlj7I/",
+    "mediaType": "Sidecar",
+    "sourceSlide": 1,
+    "extraction": "gemini"
+  },
+  {
+    "id": "ig-babasomrockbar-4063686109292520233-0",
+    "title": "EITA, QUE CHEGOU A HORA DE FECHAR 2026 COM CHAVE DE ROCK!",
+    "category": "BARZINHO",
+    "thumbnail": "/images/instagram/2026-12-30-babasomrockbar-4063686109292520233.png",
+    "date": "2026-12-30T19:30:00",
+    "time": "19:30",
+    "description": "🔥 EITA, QUE CHEGOU A HORA DE FECHAR 2026 COM CHAVE DE ROCK! 🤘\n\nO ano está chegando ao fim, mas antes de virar a página, temos um último encontro marcado: O ÚLTIMO BABA DO ANO! 🍻\n\nE preparamos uma noite daquelas, com música que atravessa gerações e motivos de sobra pra reunir os amigos!\n\n🎸 19h30 — BELO STRINGS\nUma viagem pelos grandes clássicos dos anos 40, 50, 60 e 70.\n\n🔥 SICK ILLUSIONS — TRIBUTO AO GUNS N’ ROSES\nPra cantar junto, matar a saudade e celebrar o rock!\n\nEntão nada de dizer que vai ficar em casa e depois perguntar como foi! 😂 Chama a turma, combina o encontro e vem fazer parte dessa última noite com a gente.\n\n❤️ Porque mais do que fechar um ano, queremos celebrar tudo o que vivemos juntos.\n\n30/12 é dia de Baba! O último do ano. E tem que ser especial! 🤘🍻",
+    "location": "Maceió, Alagoas, Brasil",
+    "address": "Maceió - AL",
+    "price": null,
+    "priceNote": "Consulte",
+    "ticketUrl": null,
+    "destaque": "nao",
+    "source": "instagram",
+    "sourceType": "post",
+    "sourceUsername": "babasomrockbar",
+    "sourceUrl": "https://www.instagram.com/p/DhlHPxvEeMp/",
+    "mediaType": "Sidecar",
+    "sourceSlide": null,
+    "extraction": "heuristic"
+  },
+  {
     "id": "ig-reidocangacomaceio-4057995070127136041-1",
     "title": "O Santo, O Diabo e O Rei do Cangaço",
     "category": "TEATRO",
@@ -14460,7 +14794,8 @@
     "sourceSlide": 1,
     "extraction": "gemini",
     "mergedIds": [
-      "ig-artepajucara-4060312687838316802-19"
+      "ig-artepajucara-4060312687838316802-19",
+      "ig-artepajucara-4063618462828084936-5"
     ]
   },
   {
@@ -14507,7 +14842,8 @@
     "extraction": "heuristic",
     "mergedIds": [
       "ig-rexjazzbar-4057328951962729785-0",
-      "ig-rexjazzbar-4062351538298760133-0"
+      "ig-rexjazzbar-4062351538298760133-0",
+      "ig-rexjazzbar-4063692377043727918-0"
     ]
   },
   {
@@ -14583,7 +14919,7 @@
     "date": "2026-12-31",
     "time": null,
     "description": "Entre um brinde e outro, a Água Mineral Solara garante a hidratação da noite toda! Renda-se ao Alto 2027 no Motonáutica com All Inclusive.",
-    "location": "Motonáutica",
+    "location": "Réveillon Do Alto",
     "address": "Maceió - AL",
     "price": null,
     "priceNote": "Consulte",
@@ -14602,7 +14938,8 @@
       "ig-reveillondoalto-4060262081977871479-0",
       "ig-reveillondoalto-4059302508487886143-0",
       "ig-reveillondoalto-4061670360004054936-0",
-      "ig-reveillondoalto-4062961836352786218-0"
+      "ig-reveillondoalto-4062961836352786218-0",
+      "ig-reveillondoalto-4063641490088755991-0"
     ]
   },
   {
@@ -14671,6 +15008,28 @@
     "sourceUsername": "elshaddaimaceio",
     "sourceUrl": "https://www.instagram.com/p/DhbcUrXn07R/",
     "mediaType": "Sidecar",
+    "sourceSlide": null,
+    "extraction": "heuristic"
+  },
+  {
+    "id": "ig-reveillondoalto-4063527583948993393-0",
+    "title": "FALTA SÓ 1 DIA! É AMANHÃ!",
+    "category": "SHOW",
+    "thumbnail": "/images/instagram/2026-12-30-reveillondoalto-4063527583948993393.jpg",
+    "date": "2026-12-31",
+    "time": null,
+    "description": "✨ FALTA SÓ 1 DIA! É AMANHÃ! ✨\n\n🎫 Últimos ingressos disponíveis no link da bio",
+    "location": "Motonáutica Lagoa Clube",
+    "address": "Maceió - AL",
+    "price": null,
+    "priceNote": "Consulte",
+    "ticketUrl": null,
+    "destaque": "nao",
+    "source": "instagram",
+    "sourceType": "post",
+    "sourceUsername": "reveillondoalto",
+    "sourceUrl": "https://www.instagram.com/p/DhkjM7gR_Nx/",
+    "mediaType": "Video",
     "sourceSlide": null,
     "extraction": "heuristic"
   },
@@ -14745,6 +15104,72 @@
     "extraction": "heuristic"
   },
   {
+    "id": "ig-confraria_do_rei_-4062514995310897057-0",
+    "title": "HORÁRIO ESPECIAL DE ANO NOVO!",
+    "category": "BARZINHO",
+    "thumbnail": "/images/instagram/2026-12-29-confraria_do_rei_-4062514995310897057.png",
+    "date": "2026-12-31T18:00:00",
+    "time": "18:00",
+    "description": "✨ HORÁRIO ESPECIAL DE ANO NOVO! 👑🥂\nPrograme-se para brindar os últimos momentos de 2026 no seu boteco favorito!\n📅 31/12 – Quinta-feira: funcionamento até as 18h.\n📅 01/01 – Sexta-feira: fechado.\n📅 02/01 – Sábado: retornaremos em horário normal.\nAgradecemos a todos os clientes e amigos que fizeram parte da nossa história neste ano. Que 2027 seja repleto de saúde, prosperidade, alegria e muitos brindes!\nFeliz Ano Novo! 🍾✨\nSão os votos de toda a família Confraria do Rei!",
+    "location": "Confraria do Rei - O Boteco",
+    "address": "Poço – Av. Brasil, 1342 - Maceió - AL",
+    "price": null,
+    "priceNote": "Consulte",
+    "ticketUrl": null,
+    "destaque": "nao",
+    "source": "instagram",
+    "sourceType": "post",
+    "sourceUsername": "confraria_do_rei_",
+    "sourceUrl": "https://www.instagram.com/p/Dhg8902NCeh/",
+    "mediaType": "Image",
+    "sourceSlide": null,
+    "extraction": "heuristic"
+  },
+  {
+    "id": "ig-elshaddaimaceio-4063710706780253551-0",
+    "title": "O ano está chegando ao fim, e não queremos atravessar essa virada sem antes reconhecer a",
+    "category": "GOSPEL",
+    "thumbnail": "/images/instagram/2026-12-30-elshaddaimaceio-4063710706780253551.png",
+    "date": "2026-12-31T19:00:00",
+    "time": "19:00",
+    "description": "O ano está chegando ao fim, e não queremos atravessar essa virada sem antes reconhecer a bondade de Deus, agradecer por tudo o que Ele fez e entregar a Ele tudo o que está por vir. \n\nQue nossa primeira decisão para 2027 seja estar na presença do Senhor!\n\nAmanhã temos dois horários para celebrar juntos:\n🕖 19h e às 22h\n\nConvide sua família, chame alguém e venha viver essa noite conosco! Vamos juntos celebrar os feitos de Deus e consagrar 2027 a Ele. 🙌",
+    "location": "Igreja El Shaddai",
+    "address": "Maceió - AL",
+    "price": null,
+    "priceNote": "Consulte",
+    "ticketUrl": null,
+    "destaque": "nao",
+    "source": "instagram",
+    "sourceType": "post",
+    "sourceUsername": "elshaddaimaceio",
+    "sourceUrl": "https://www.instagram.com/p/DhlM1t7lq1v/",
+    "mediaType": "Sidecar",
+    "sourceSlide": null,
+    "extraction": "heuristic"
+  },
+  {
+    "id": "ig-prefeiturademaceio-4063676448165364568-0",
+    "title": "Réveillon do Biu 2027",
+    "category": "SHOW",
+    "thumbnail": "/images/instagram/2026-12-30-prefeiturademaceio-4063676448165364568.png",
+    "date": "2026-12-31T20:00:00",
+    "time": "20:00",
+    "description": "Réveillon do Biu com apresentações de Karisma, Nenê DJ, Dona do Muído e Arthur Senna, além de muita música, queima de fogos e energia boa.",
+    "location": "Praça Padre Cícero",
+    "address": "Maceió - AL",
+    "price": null,
+    "priceNote": "Consulte",
+    "ticketUrl": null,
+    "destaque": "nao",
+    "source": "instagram",
+    "sourceType": "post",
+    "sourceUsername": "prefeiturademaceio",
+    "sourceUrl": "https://www.instagram.com/p/DhlFDMHBINY/",
+    "mediaType": "Image",
+    "sourceSlide": 1,
+    "extraction": "gemini"
+  },
+  {
     "id": "ig-reveillonpossacrer-4061077400904377368-0",
     "title": "O ANO NOVO TEM DESTINO CERTO: RÉVEILLON POSSA CRER 2027!",
     "category": "BARZINHO",
@@ -14766,7 +15191,8 @@
     "sourceSlide": null,
     "extraction": "heuristic",
     "mergedIds": [
-      "ig-rexjazzbar-4054473738755110877-0"
+      "ig-rexjazzbar-4054473738755110877-0",
+      "ig-reveillonpossacrer-4063739482988677069-0"
     ]
   },
   {
@@ -14833,6 +15259,28 @@
     "sourceUrl": "https://www.instagram.com/p/Dhc_BUfB3j1/",
     "mediaType": "Sidecar",
     "sourceSlide": 2,
+    "extraction": "gemini"
+  },
+  {
+    "id": "ig-ellugar-bar-4063617259359047968-0",
+    "title": "Banda Terral",
+    "category": "SHOW",
+    "thumbnail": "/images/instagram/2026-12-30-ellugar-bar-4063617259359047968.png",
+    "date": "2027-01-01",
+    "time": null,
+    "description": "Apresentação da Banda Terral no ElLugar",
+    "location": "ElLugar",
+    "address": "Maceió - AL",
+    "price": null,
+    "priceNote": "Consulte",
+    "ticketUrl": null,
+    "destaque": "sim",
+    "source": "instagram",
+    "sourceType": "post",
+    "sourceUsername": "ellugar.bar",
+    "sourceUrl": "https://www.instagram.com/p/Dhk3l4PPhEg/",
+    "mediaType": "Image",
+    "sourceSlide": 1,
     "extraction": "gemini"
   },
   {
@@ -15023,6 +15471,50 @@
     "extraction": "heuristic"
   },
   {
+    "id": "ig-ellugar-bar-4063617259359047968-1",
+    "title": "Anderson Lourenço & Pavilhão do Subúrbio",
+    "category": "SHOW",
+    "thumbnail": "/images/instagram/2026-12-30-ellugar-bar-4063617259359047968.png",
+    "date": "2027-01-02",
+    "time": null,
+    "description": "Apresentação de Anderson Lourenço & Pavilhão do Subúrbio no ElLugar",
+    "location": "ElLugar",
+    "address": "Maceió - AL",
+    "price": null,
+    "priceNote": "Consulte",
+    "ticketUrl": null,
+    "destaque": "sim",
+    "source": "instagram",
+    "sourceType": "post",
+    "sourceUsername": "ellugar.bar",
+    "sourceUrl": "https://www.instagram.com/p/Dhk3l4PPhEg/",
+    "mediaType": "Image",
+    "sourceSlide": 1,
+    "extraction": "gemini"
+  },
+  {
+    "id": "ig-somdevinilmcz-4063636434337267095-0",
+    "title": "E depois de 10 anos, a Som de Vinil está de volta ao Baba Som pra fazer aquele primeiro",
+    "category": "SHOW",
+    "thumbnail": "/images/instagram/2026-12-30-somdevinilmcz-4063636434337267095.jpg",
+    "date": "2027-01-02",
+    "time": null,
+    "description": "E depois de 10 anos, a Som de Vinil está de volta ao Baba Som pra fazer aquele primeiro show do ano especial com muitos clássicos do rock n’ roll!!! \n\nNeste sábado dia 02/01/2027!!!\n\nEntão nos vemos lá oooookkkk???!!",
+    "location": "Som de Vinil - Maceió",
+    "address": "Maceió - AL",
+    "price": null,
+    "priceNote": "Consulte",
+    "ticketUrl": null,
+    "destaque": "sim",
+    "source": "instagram",
+    "sourceType": "post",
+    "sourceUsername": "somdevinilmcz",
+    "sourceUrl": "https://www.instagram.com/p/Dhk786VAf2X/",
+    "mediaType": "Video",
+    "sourceSlide": null,
+    "extraction": "heuristic"
+  },
+  {
     "id": "ig-popfuzzpub-4062167895121990004-0",
     "title": "Confra Underground",
     "category": "SHOW",
@@ -15089,6 +15581,28 @@
     "extraction": "gemini"
   },
   {
+    "id": "ig-confraria_do_rei_-4063655897488507486-0",
+    "title": "A Semana de Réveillon continua em grande estilo na !",
+    "category": "BARZINHO",
+    "thumbnail": "/images/instagram/2026-12-30-confraria_do_rei_-4063655897488507486.jpg",
+    "date": "2027-01-02T21:30:00",
+    "time": "21:30",
+    "description": "A Semana de Réveillon continua em grande estilo na @confraria_do_rei_ ! 🥂🎸\n\n​No sábado, 02 de janeiro, às 21h30, a @giramundobanda sobe ao palco para uma noite de Rock no Rei que promete abrir o ano com o pé direito.",
+    "location": "Confraria do Rei - O Boteco",
+    "address": "Poço – Av. Brasil, 1342 - Maceió - AL",
+    "price": null,
+    "priceNote": "Consulte",
+    "ticketUrl": null,
+    "destaque": "sim",
+    "source": "instagram",
+    "sourceType": "post",
+    "sourceUsername": "confraria_do_rei_",
+    "sourceUrl": "https://www.instagram.com/p/DhlAYIzOUJe/",
+    "mediaType": "Image",
+    "sourceSlide": null,
+    "extraction": "heuristic"
+  },
+  {
     "id": "ig-rexjazzbar-4050748515035904928-0",
     "title": "A TEMPORADA DA PATROA COMEÇA EM MACEIÓ!",
     "category": "BARZINHO",
@@ -15108,7 +15622,10 @@
     "sourceUrl": "https://www.instagram.com/p/Dg3JlAJJ_ug/",
     "mediaType": "Image",
     "sourceSlide": null,
-    "extraction": "heuristic"
+    "extraction": "heuristic",
+    "mergedIds": [
+      "ig-rexjazzbar-4062994767542659376-0"
+    ]
   },
   {
     "id": "ig-rockmaceio-4055750831986144129-0",
@@ -15134,6 +15651,28 @@
     "mergedIds": [
       "ig-sururucultural-4061398131626440949-1"
     ]
+  },
+  {
+    "id": "ig-ellugar-bar-4063617259359047968-2",
+    "title": "Márcio Dessantt",
+    "category": "SHOW",
+    "thumbnail": "/images/instagram/2026-12-30-ellugar-bar-4063617259359047968.png",
+    "date": "2027-01-03",
+    "time": null,
+    "description": "Apresentação de Márcio Dessantt no ElLugar",
+    "location": "ElLugar",
+    "address": "Maceió - AL",
+    "price": null,
+    "priceNote": "Consulte",
+    "ticketUrl": null,
+    "destaque": "sim",
+    "source": "instagram",
+    "sourceType": "post",
+    "sourceUsername": "ellugar.bar",
+    "sourceUrl": "https://www.instagram.com/p/Dhk3l4PPhEg/",
+    "mediaType": "Image",
+    "sourceSlide": 1,
+    "extraction": "gemini"
   },
   {
     "id": "ig-colae_app-4057999785773051229-0",
@@ -15191,7 +15730,7 @@
     "thumbnail": "/images/instagram/2026-12-27-seubutecomcz-4061464502117764182.png",
     "date": "2027-01-03T12:00:00",
     "time": "12:00",
-    "description": "Domingo é dia de feijoada no Seu Buteco! ❤️\n\nA casa acabou de abrir e nosso buffet livre de feijoada já está esperando por você: R$ 38,90 por pessoa, das 12h às 15h. E nesse mesmo horário, o chopp tem 50% OFF! 🍻😋\n\nPra acompanhar o almoço, a música fica por conta de Raízes do Samba, às 14h, e Pagode do Chocolate, às 17h 🎶💃🏻\n\nChama os amigos e vem aproveitar o domingo com a gente! 🤩",
+    "description": "A última semana do ano merece uma programação à altura! 🍻🎶\n\nNo Seu Buteco, a despedida de 2026 vem acompanhada de muito samba, pagode, música boa e aquele clima que já faz parte da casa.\n\nDe quarta a domingo, tem música ao vivo com @gabalcantaraoficial , @gporacaso , @limadocavaco , @juninholinsoficiall , @raizesdosambamcz e @pagode_do_chocolate .\n\nE para acompanhar, tem promoção durante a semana: Happy Seu Buteco na quarta, happy hour na sexta e, no domingo, chopp pela metade do preço e buffet livre de feijoada por R$ 36,90, das 12h às 15h.\n\nA tradicional Quartinha também está confirmada: quarta-feira tem @gabalcantaraoficial e chopp por R$ 6,90 durante o Happy Hour! 🍺\n\nConfira a programação, escolha seu dia e venha aproveitar os últimos encontros do ano com a gente.\n\nA gente se encontra no Seu Buteco! ❤️",
     "location": "Seu Buteco MCZ",
     "address": "Maceió - AL",
     "price": 38.9,
@@ -15204,7 +15743,10 @@
     "sourceUrl": "https://www.instagram.com/p/DhdOHI0loxW/",
     "mediaType": "Sidecar",
     "sourceSlide": null,
-    "extraction": "heuristic"
+    "extraction": "heuristic",
+    "mergedIds": [
+      "ig-seubutecomcz-4062876608520166007-0"
+    ]
   },
   {
     "id": "ig-rexjazzbar-4057879963477839631-0",
@@ -15295,32 +15837,6 @@
     "extraction": "gemini"
   },
   {
-    "id": "ig-espacodedancaitalomiguel-4055122195973262920-0",
-    "title": "Aulas de Forró Estilizado - Turma do Zero",
-    "category": "DANCA",
-    "danceStyles": [
-      "FORRO"
-    ],
-    "danceFormat": "AULA",
-    "thumbnail": "/images/instagram/2026-12-18-espacodedancaitalomiguel-4055122195973262920.jpg",
-    "date": "2027-01-07",
-    "time": null,
-    "description": "Nova turma de Forró Estilizado totalmente do zero nas quintas-feiras de janeiro de 2027.",
-    "location": "EDIM - Espaço de Dança Ítalo Miguel",
-    "address": "R. São Francisco de Assis, 2 - Barro Duro, Maceió - AL",
-    "price": null,
-    "priceNote": "Consulte",
-    "ticketUrl": null,
-    "destaque": "nao",
-    "source": "instagram",
-    "sourceType": "post",
-    "sourceUsername": "espacodedancaitalomiguel",
-    "sourceUrl": "https://www.instagram.com/p/DhGsCb7yc5I/",
-    "mediaType": "Image",
-    "sourceSlide": 1,
-    "extraction": "gemini"
-  },
-  {
     "id": "ig-rexjazzbar-4046998208942273855-0",
     "title": "O Fino Coletivo celebra 20 anos de carreira com uma turnê especial pelo Nordeste em",
     "category": "BARZINHO",
@@ -15363,6 +15879,35 @@
     "mediaType": "Image",
     "sourceSlide": null,
     "extraction": "heuristic"
+  },
+  {
+    "id": "ig-espacodedancaitalomiguel-4063095431008815527-0",
+    "title": "Aulas de Forró Estilizado - Turma do Zero",
+    "category": "DANCA",
+    "danceStyles": [
+      "FORRO"
+    ],
+    "danceFormat": "AULA",
+    "thumbnail": "/images/instagram/2026-12-29-espacodedancaitalomiguel-4063095431008815527.jpg",
+    "date": "2027-01-07T19:40:00",
+    "time": "19:40",
+    "description": "Início da nova turma de Forró Estilizado nível iniciante com Ítalo Miguel. Aulas todas as quintas-feiras, das 19:40 às 21:00.",
+    "location": "EDIM - Espaço de Dança Ítalo Miguel",
+    "address": "R. São Francisco de Assis, 2 - Barro Duro, Maceió - AL",
+    "price": 150,
+    "priceNote": "R$ 150,00 (Mensalidade: R$ 110,00 + Taxa de Matrícula: R$ 40,00)",
+    "ticketUrl": "https://espacodedancaitalomiguel.com.br/inscricao",
+    "destaque": "nao",
+    "source": "instagram",
+    "sourceType": "post",
+    "sourceUsername": "espacodedancaitalomiguel",
+    "sourceUrl": "https://www.instagram.com/p/DhjA8Rtywmn/",
+    "mediaType": "Image",
+    "sourceSlide": 1,
+    "extraction": "gemini",
+    "mergedIds": [
+      "ig-espacodedancaitalomiguel-4055122195973262920-0"
+    ]
   },
   {
     "id": "ig-lordenelson-4062407947576520257-0",
@@ -15426,6 +15971,32 @@
     "sourceType": "post",
     "sourceUsername": "nego_zika_ocria",
     "sourceUrl": "https://www.instagram.com/p/DhdcLgWBQxd/",
+    "mediaType": "Video",
+    "sourceSlide": null,
+    "extraction": "heuristic",
+    "mergedIds": [
+      "ig-nego_zika_ocria-4063631225397780507-0",
+      "ig-nego_zika_ocria-4062905797108457823-0"
+    ]
+  },
+  {
+    "id": "ig-nego_zika_ocria-4062454318853564812-0",
+    "title": "A FREQUÊNCIA VAI SUBIR!",
+    "category": "SHOW",
+    "thumbnail": "/images/instagram/2026-12-28-nego_zika_ocria-4062454318853564812.jpg",
+    "date": "2027-01-08T22:00:00",
+    "time": "22:00",
+    "description": "🚨 A FREQUÊNCIA VAI SUBIR! 🔊🔥\n\nPrepare-se para uma viagem sonora com SLATER, trazendo a energia da música eletrônica, do Trance e suas batidas envolventes para incendiar a pista do MISTURA BRABA! ⚡🎶\n\nÉ hora de sair do comum, misturar ritmos e viver uma experiência sem limites! Aqui a regra é uma só: HIT ATRÁS DE HIT! 💥\n\n🎧 SLATER\n⚡ Música eletrônica • Trance • Vibe intensa\n\n📍 Na Laje Show Bar – Rua Sá e Albuquerque, Jaraguá.\n📅 08 de janeiro\n⏰ A partir das 22h\n\n🔥 REGGAE + RAP + BREGA FUNK + ELETRÔNICA.\n\nMISTURA BRABA — UMA MISTURA DE HITS!\n\nChama a tropa e vem viver essa mistura! 🚀",
+    "location": "Na Laje Show Bar – Rua Sá e Albuquerque, Jaraguá",
+    "address": "Maceió - AL",
+    "price": null,
+    "priceNote": "Consulte",
+    "ticketUrl": null,
+    "destaque": "nao",
+    "source": "instagram",
+    "sourceType": "post",
+    "sourceUsername": "nego_zika_ocria",
+    "sourceUrl": "https://www.instagram.com/p/DhgvK3fhKmM/",
     "mediaType": "Video",
     "sourceSlide": null,
     "extraction": "heuristic"
