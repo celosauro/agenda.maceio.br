@@ -176,8 +176,8 @@ bloco por imagem, com o nome do arquivo e o texto alternativo correspondente.
 
 ### Automática (fluxo padrão)
 
-O `publish-weekend.yml` publica uma vez por sexta, no primeiro cron que o
-GitHub iniciar a partir das 09:00 em Maceió: gera o
+O `publish-weekend.yml` publica uma vez por sexta, a partir das 09:00 em Maceió
+(um cron que comece de madrugada espera a janela abrir): gera o
 carrossel com `npm run carousel:weekend`, valida com
 `publish-instagram.mjs --dry-run`, hospeda os slides em
 `public/social/weekend/<sexta>/` e publica pela

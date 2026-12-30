@@ -120,8 +120,8 @@ e as métricas da legenda.
 
 ### Automática (fluxo padrão)
 
-O `publish-today.yml` publica uma vez por dia, no primeiro cron que o
-GitHub iniciar a partir das 07:00 em Maceió: gera o
+O `publish-today.yml` publica uma vez por dia, a partir das 07:00 em Maceió
+(um cron que comece de madrugada espera a janela abrir): gera o
 carrossel com `npm run carousel:today`, valida com
 `publish-instagram.mjs --dry-run`, hospeda os slides em
 `public/social/today/<data>/` e publica pela

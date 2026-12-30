@@ -3,8 +3,8 @@ name: Publish Instagram — Fim de semana
 on:
   schedule:
     # O GitHub atrasa os crons por horas. Por isso há uma tentativa por hora: a
-    # primeira que começar na sexta a partir das 09:00 em Maceió publica e o job
-    # `gate` pula as demais (scripts/lib/publish-schedule.mjs).
+    # que começar na madrugada de sexta espera até as 09:00 em Maceió e publica.
+    # O job `gate` pula as demais (scripts/lib/publish-schedule.mjs).
     # Na sexta também sai o "Rola hoje" (publish-today.yml).
     - cron: "47 1-18 * * 5"
   workflow_dispatch:

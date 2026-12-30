@@ -3,8 +3,9 @@ name: Publish Instagram — Rola hoje
 on:
   schedule:
     # O GitHub atrasa os crons por horas. Por isso há uma tentativa por hora desde
-    # 22:17 em Maceió: a primeira que começar a partir das 07:00 publica e o job
-    # `gate` pula as demais (scripts/lib/publish-schedule.mjs).
+    # 22:17 em Maceió: a que começar de madrugada espera até as 07:00 e publica.
+    # O job `gate` pula as demais e as que começarem a partir das 20:00
+    # (scripts/lib/publish-schedule.mjs).
     - cron: "17 1-18 * * *"
   workflow_dispatch:
     inputs:

@@ -102,7 +102,7 @@ Regras do pipeline, curadoria e taxonomia estão em `AGENTS.md` (e em `scripts/A
 
 - Execução manual: `npm run carousel:weekend` usa a próxima sexta-feira em Maceió e grava em `out/instagram/<sexta>/`; `npm run carousel:today` usa o dia corrente em Maceió e grava em `out/instagram/hoje/<data>/`. `-- --preview` gera capa, contra capa e três eventos para revisão.
 - Limite de 10 slides: capa + um evento por categoria (o mais antigo de cada) + CTA com QR. A legenda lista todos os eventos da janela.
-- Publicação: `npm run ig:publish -- --dir <saída> --dry-run` para prévia; os workflows `publish-today.yml` (todo dia, a partir das 07:00 em Maceió), `publish-weekend.yml` (sexta, a partir das 09:00) e `publish-instagram.yml` (manual) usam o Environment `instagram`, com estado em `src/data/instagram-posts.json`. Guia: [`docs/INSTAGRAM_PUBLISHING.md`](docs/INSTAGRAM_PUBLISHING.md).
+- Publicação: `npm run ig:publish -- --dir <saída> --dry-run` para prévia; os workflows `publish-today.yml` (todo dia, das 07:00 às 20:00 em Maceió), `publish-weekend.yml` (sexta, a partir das 09:00) e `publish-instagram.yml` (manual) usam o Environment `instagram`, com estado em `src/data/instagram-posts.json`. Guia: [`docs/INSTAGRAM_PUBLISHING.md`](docs/INSTAGRAM_PUBLISHING.md).
 - `out/` e `output/` são ignorados pelo Git; os scripts não enviam nada ao repositório.
 - Guias dos carrosséis: [`docs/WEEKEND_CAROUSEL.md`](docs/WEEKEND_CAROUSEL.md) e [`docs/TODAY_CAROUSEL.md`](docs/TODAY_CAROUSEL.md).
 

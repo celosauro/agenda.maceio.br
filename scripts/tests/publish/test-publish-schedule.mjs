@@ -17,34 +17,61 @@ function publishJob({ startedAt, conclusion = 'success', status = 'completed', .
   };
 }
 
-test('today: só a partir das 07:00 de Maceió', () => {
-  assert.deepEqual(decideScheduledRun({ kind: 'today', now: at('2026-12-29T09:59:59Z') }), {
-    run: false,
-    reason: 'too-early',
-  });
-  assert.deepEqual(decideScheduledRun({ kind: 'today', now: at('2026-12-29T10:00:00Z') }), {
+const MINUTE = 60_000;
+
+test('today: de madrugada espera até as 07:00 de Maceió', () => {
+  const decide = (iso) => decideScheduledRun({ kind: 'today', now: at(iso) });
+
+  // 05:21 local, início real de 29/12.
+  assert.deepEqual(decide('2026-12-29T08:21:00Z'), { run: true, reason: 'wait', waitMs: 99 * MINUTE });
+  assert.equal(decide('2026-12-29T09:59:59Z').waitMs, 1000);
+  assert.deepEqual(decide('2026-12-29T10:00:00Z'), { run: true, reason: 'ok', waitMs: 0 });
+});
+
+test('today: espera no máximo 5h30, para caber no limite de um job', () => {
+  const decide = (iso) => decideScheduledRun({ kind: 'today', now: at(iso) });
+
+  assert.deepEqual(decide('2026-12-29T04:29:59Z'), { run: false, reason: 'too-early', waitMs: 0 });
+  assert.deepEqual(decide('2026-12-29T04:30:00Z'), {
     run: true,
-    reason: 'ok',
+    reason: 'wait',
+    waitMs: 330 * MINUTE,
   });
 });
 
-test('today: run atrasado que começa depois da meia-noite espera a manhã', () => {
-  assert.equal(
-    decideScheduledRun({ kind: 'today', now: at('2026-12-30T03:10:00Z') }).reason,
-    'too-early',
-  );
+test('today: não publica a partir das 20:00 de Maceió', () => {
+  const reason = (iso) => decideScheduledRun({ kind: 'today', now: at(iso) }).reason;
+
+  assert.equal(reason('2026-12-29T22:59:59Z'), 'ok');
+  assert.equal(reason('2026-12-29T23:00:00Z'), 'too-late');
+  // Primeiro cron do dia UTC: 22:17 da véspera em Maceió.
+  assert.equal(reason('2026-12-29T01:17:00Z'), 'too-late');
 });
 
 test('weekend: só na sexta de Maceió, a partir das 09:00', () => {
-  const reason = (iso) => decideScheduledRun({ kind: 'weekend', now: at(iso) }).reason;
+  const decide = (iso) => decideScheduledRun({ kind: 'weekend', now: at(iso) });
 
   // Já é sexta em UTC, ainda quinta à noite em Maceió.
-  assert.equal(reason('2027-01-01T01:47:00Z'), 'outside-window');
-  assert.equal(reason('2027-01-01T11:59:59Z'), 'outside-window');
-  assert.equal(reason('2027-01-01T12:00:00Z'), 'ok');
-  // Já é sábado em UTC, ainda sexta à noite em Maceió.
-  assert.equal(reason('2027-01-02T01:00:00Z'), 'ok');
-  assert.equal(reason('2027-01-02T12:00:00Z'), 'outside-window');
+  assert.equal(decide('2027-01-01T01:47:00Z').reason, 'outside-window');
+  assert.equal(decide('2027-01-01T06:29:59Z').reason, 'too-early');
+  assert.deepEqual(decide('2027-01-01T11:00:00Z'), { run: true, reason: 'wait', waitMs: 60 * MINUTE });
+  assert.equal(decide('2027-01-01T12:00:00Z').reason, 'ok');
+  // Já é sábado em UTC, ainda sexta à noite em Maceió: o fim de semana ainda vale.
+  assert.equal(decide('2027-01-02T01:00:00Z').reason, 'ok');
+  assert.equal(decide('2027-01-02T12:00:00Z').reason, 'outside-window');
+});
+
+test('já publicado ou tentado no dia não espera', () => {
+  const now = at('2026-12-29T08:21:00Z');
+  const state = { 'today:2026-12-29': {} };
+  const jobs = [publishJob({ startedAt: '2026-12-29T07:00:00Z' })];
+
+  assert.deepEqual(decideScheduledRun({ kind: 'today', now, state }), {
+    run: false,
+    reason: 'already-published',
+    waitMs: 0,
+  });
+  assert.equal(decideScheduledRun({ kind: 'today', now, jobs }).reason, 'already-attempted');
 });
 
 test('chave já publicada pula; a de outro dia ou tipo não interfere', () => {
