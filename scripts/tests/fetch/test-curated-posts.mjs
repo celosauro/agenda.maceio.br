@@ -234,3 +234,19 @@ test('aceita a categoria Natal na planilha de posts', () => {
   assert.equal(normalizeCategory('Natal'), 'NATAL');
   assert.equal(normalizeCategory('Natalino'), 'NATAL');
 });
+
+test('aceita a categoria Gospel na planilha de posts', () => {
+  for (const value of ['Gospel', 'Louvor', 'Worship', 'Música cristã']) {
+    assert.equal(normalizeCategory(value), 'GOSPEL', value);
+  }
+});
+
+test('local de igreja na planilha vira Gospel, salvo categoria explícita', () => {
+  const event = { category: 'SHOW', location: 'Orla' };
+  assert.equal(applyCuratedContext(event, { location: 'Igreja São José' }).category, 'GOSPEL');
+  assert.equal(
+    applyCuratedContext(event, { location: 'Igreja São José', category: 'NATAL' }).category,
+    'NATAL',
+  );
+  assert.equal(applyCuratedContext(event, { location: 'Teatro Deodoro' }).category, 'SHOW');
+});

@@ -134,3 +134,21 @@ export function trackOutbound(event: TrackableEvent, linkType: OutboundLinkType)
     promotion_id: event.sponsorship?.campaignId ?? '(none)',
   });
 }
+
+/*
+ * Banners próprios (ex.: Tábua de Marés). Eventos separados dos de patrocínio
+ * para não entrar nos relatórios de campanha.
+ */
+
+/** Impressão de um banner próprio: uma vez por sessão por banner e slot. */
+export function trackBannerView(bannerId: string, slot: string): void {
+  const key = `banner|${bannerId}|${slot}`;
+  if (hasViewed(key)) return;
+  markViewed(key);
+  trackEvent('banner_view', { banner_id: bannerId, creative_slot: slot });
+}
+
+/** Clique em um banner próprio. */
+export function trackBannerClick(bannerId: string, slot: string): void {
+  trackEvent('banner_click', { banner_id: bannerId, creative_slot: slot });
+}

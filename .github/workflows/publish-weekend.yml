@@ -2,9 +2,11 @@ name: Publish Instagram — Fim de semana
 
 on:
   schedule:
-    # Sexta 09:00 em America/Maceio (UTC-3 o ano todo, sem horário de verão).
-    # Na sexta também roda o "Rola hoje" às 08:00 (publish-today.yml).
-    - cron: "0 12 * * 5"
+    # O GitHub atrasa os crons por horas. Por isso há uma tentativa por hora: a
+    # que começar na madrugada de sexta espera até as 09:00 em Maceió e publica.
+    # O job `gate` pula as demais (scripts/lib/publish-schedule.mjs).
+    # Na sexta também sai o "Rola hoje" (publish-today.yml).
+    - cron: "47 1-18 * * 5"
   workflow_dispatch:
     inputs:
       date:
@@ -17,6 +19,11 @@ on:
         required: false
         type: boolean
         default: false
+
+# Um run por vez: o seguinte precisa ler o estado que o anterior gravou.
+concurrency:
+  group: instagram-run-weekend
+  cancel-in-progress: false
 
 permissions:
   contents: write

@@ -102,6 +102,38 @@ test('defaultMaxItems usa resultsLimit x quantidade de URLs', () => {
   assert.equal(defaultMaxItems({ resultsLimit: 3, directUrls: ['a', 'b'] }), 6);
   assert.equal(defaultMaxItems({ resultsType: 'details', directUrls: ['a'] }), null);
   assert.equal(defaultMaxItems({}), null);
+  assert.equal(defaultMaxItems({ resultsLimit: 3, username: ['a', 'b'] }), 6);
+  assert.equal(defaultMaxItems({ username: ['u1', 'u2'] }), 2);
+});
+
+test('lotes com perfis diferentes no actor de posts não reaproveitam o mesmo run', async () => {
+  const input = { username: ['a'], resultsLimit: 3, dataDetailLevel: 'basicData' };
+  let started = 0;
+  const { fetchImpl } = createFetchMock([
+    syncTimeoutRoute(),
+    runsListRoute([
+      {
+        id: 'r1',
+        status: 'SUCCEEDED',
+        startedAt: new Date().toISOString(),
+        defaultDatasetId: 'd1',
+        defaultKeyValueStoreId: 'k1',
+      },
+    ]),
+    inputRoute('k1', { ...input, username: ['b'] }),
+    startRunRoute({ id: 'r2', defaultDatasetId: 'd2' }, () => {
+      started += 1;
+    }),
+    runStatusRoute('r2', 'SUCCEEDED', 'd2'),
+    datasetRoute('d1', [{ id: 'errado' }]),
+    datasetRoute('d2', [{ id: 'certo' }]),
+  ]);
+
+  const items = await runActor({
+    token: TOKEN, actorId: ACTOR, input, fetchImpl, sleepFn: async () => {},
+  });
+  assert.equal(started, 1);
+  assert.deepEqual(items, [{ id: 'certo' }]);
 });
 
 test('runActor usa o endpoint síncrono e devolve os itens', async () => {

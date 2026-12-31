@@ -180,13 +180,14 @@ bloco por imagem, com o nome do arquivo e o texto alternativo correspondente.
 
 ### Automática (fluxo padrão)
 
-O `publish-weekend.yml` roda toda sexta às 09:00 em Maceió (12:00 UTC): gera o
+O `publish-weekend.yml` publica uma vez por sexta, a partir das 09:00 em Maceió
+(um cron que comece de madrugada espera a janela abrir): gera o
 carrossel com `npm run carousel:weekend`, valida com
 `publish-instagram.mjs --dry-run`, hospeda os slides em
-`public/social/weekend/<sexta>/`, espera a aprovação no Environment `instagram`
-e publica pela API oficial. Depois grava o estado em
+`public/social/weekend/<sexta>/` e publica pela
+API oficial, sem aprovação manual. Depois grava o estado em
 `src/data/instagram-posts.json` e remove os slides hospedados. Na sexta também
-roda o `Rola hoje` às 08:00 (`publish-today.yml`), com chave de idempotência
+sai o `Rola hoje` (`publish-today.yml`), com chave de idempotência
 própria.
 
 Fluxo completo, guardrails, estado e como reprocessar:

@@ -16,6 +16,7 @@ export { EventImage } from './EventImage';
 export { FlyerFrame } from './FlyerFrame';
 export { ToastHost } from './Toast';
 export { AdSlot } from './AdSlot';
+export { TideBanner } from './TideBanner';
 export { GuidesSection } from './GuidesSection';
 export { CookieConsent } from './CookieConsent';
 export { FeedbackWidget } from './FeedbackWidget';

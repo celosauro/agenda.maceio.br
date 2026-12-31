@@ -256,3 +256,22 @@ test('mescla metadados sem guardar URLs de CDN', () => {
   assert.equal(merged.newone.lastSyncedAt, '2026-12-01T00:00:00.000Z');
   assert.equal('profilePicUrl' in merged.newone, false);
 });
+
+test('infere perfil gospel sem confundir ministério público nem endereço', () => {
+  for (const details of [
+    { businessCategoryName: 'Church', fullName: 'PIB Maceió' },
+    { fullName: 'Festival Gospel MCZ' },
+    { fullName: 'Igreja Batista do Farol' },
+    { fullName: 'Shalom', biography: 'Comunidade Católica' },
+    { fullName: 'Tronos', biography: 'Ministério de louvor' },
+    { fullName: 'Luau com Cristo', biography: 'Luau com Cristo Festival' },
+    { fullName: 'Vem pra Cristo • Evento Católico' },
+  ]) {
+    assert.equal(inferCategory(details).category, 'GOSPEL', JSON.stringify(details));
+  }
+  assert.notEqual(inferCategory({ fullName: 'Ministério da Cultura' }).category, 'GOSPEL');
+  assert.equal(
+    inferCategory({ fullName: 'Bar do Zé', biography: 'Em frente à igreja' }).category,
+    'BARZINHO',
+  );
+});

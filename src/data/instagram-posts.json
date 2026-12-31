@@ -40,5 +40,47 @@
     "publishedAt": "2026-12-20T18:05:05.648Z",
     "agendaUrl": "https://agenda.maceio.br/eventos-hoje/",
     "slides": 9
+  },
+  "today:2026-12-29": {
+    "key": "today:2026-12-29",
+    "kind": "today",
+    "referenceDate": "2026-12-29",
+    "window": {
+      "start": "2026-12-29",
+      "end": "2026-12-29"
+    },
+    "mediaId": "18134762413862942",
+    "permalink": "https://www.instagram.com/p/Dhim1TVkX3-/",
+    "publishedAt": "2026-12-29T17:24:22.602Z",
+    "agendaUrl": "https://agenda.maceio.br/eventos-hoje/",
+    "slides": 6
+  },
+  "today:2026-12-30": {
+    "key": "today:2026-12-30",
+    "kind": "today",
+    "referenceDate": "2026-12-30",
+    "window": {
+      "start": "2026-12-30",
+      "end": "2026-12-30"
+    },
+    "mediaId": "18136348576834787",
+    "permalink": "https://www.instagram.com/p/DhlDg_bloru/",
+    "publishedAt": "2026-12-30T16:13:29.072Z",
+    "agendaUrl": "https://agenda.maceio.br/eventos-hoje/",
+    "slides": 7
+  },
+  "today:2026-12-31": {
+    "key": "today:2026-12-31",
+    "kind": "today",
+    "referenceDate": "2026-12-31",
+    "window": {
+      "start": "2026-12-31",
+      "end": "2026-12-31"
+    },
+    "mediaId": "18209360464379758",
+    "permalink": "https://www.instagram.com/p/Dhm-fQhHqk0/",
+    "publishedAt": "2026-12-31T10:08:02.351Z",
+    "agendaUrl": "https://agenda.maceio.br/eventos-hoje/",
+    "slides": 6
   }
 }

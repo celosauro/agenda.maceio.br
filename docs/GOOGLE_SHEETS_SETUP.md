@@ -38,7 +38,7 @@ https://www.instagram.com/fmacmaceio/
 @escritoriobotequimmcz
 ```
 
-Basta adicionar uma linha para monitorar um novo perfil. A cada 2 horas o
+Basta adicionar uma linha para monitorar um novo perfil. A cada 3 horas o
 workflow **Sync Instagram Profiles** lê a aba, busca os detalhes dos perfis
 novos na Apify e atualiza `scripts/ingest/instagram-profiles.json`.
 
@@ -71,9 +71,9 @@ Regras:
   o filtro automático de cidade**. Cuide para listar apenas posts dedicados ao
   evento em Maceió; um post que liste várias cidades publicará todas.
 
-O workflow **Sync Instagram Profiles** lê a aba a cada hora e grava
+O workflow **Sync Instagram Profiles** lê a aba a cada 3 horas e grava
 `src/data/curated-posts.json`. O workflow **Fetch Instagram Events** processa
-esses posts a cada 6 horas pelo job `curated`. Para atualizar manualmente:
+esses posts em cada rodada pelo job `curated`. Para atualizar manualmente:
 
 ```bash
 npm run sync:curated-posts
@@ -140,8 +140,8 @@ npm run seed:profiles-sheet
 3. Clique em **Run workflow**
 4. Confira nos logs quantos perfis foram lidos e se há novos
 
-O workflow roda automaticamente a cada 2 horas. O **Fetch Instagram Events**
-continua a cada 6 horas, usando a configuração atualizada.
+O workflow roda automaticamente a cada 3 horas. O **Fetch Instagram Events**
+usa a configuração atualizada na rodada seguinte ([COLETA_RODADAS.md](COLETA_RODADAS.md)).
 
 ## 🔧 Executar localmente
 
