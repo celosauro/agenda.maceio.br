@@ -6,8 +6,8 @@ Agenda Maceió. Aprovado em 30/12/2026.
 - **Posição:** só na home, logo abaixo do carrossel. Não aparece na busca, na
   visão de local nem em outras páginas.
 - **Visual:** HTML/CSS (sem imagem), tons de azul-mar, claro e escuro, área
-  inteira clicável, rótulo "Publicidade".
-- **Link:** nova aba, `rel="sponsored noopener"`, UTM
+  inteira clicável. Sem rótulo "Publicidade": o site é do mesmo grupo.
+- **Link:** nova aba, `rel="noopener"`, UTM
   `agenda-maceio / banner / divulgacao`, conteúdo `home`.
 - **Consentimento:** é um link próprio, sem script de terceiros nem cookie;
   não depende do consentimento de publicidade, que continua valendo para o AdSense.

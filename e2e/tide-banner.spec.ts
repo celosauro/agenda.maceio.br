@@ -23,7 +23,7 @@ test.beforeEach(async ({ page }) => {
   });
 });
 
-const banner = (page: Page) => page.getByRole('complementary', { name: 'Publicidade: Tábua de Marés' });
+const banner = (page: Page) => page.getByRole('complementary', { name: 'Tábua de Marés' });
 
 async function events(page: Page, name: string) {
   return page.evaluate((eventName) => {
@@ -34,15 +34,14 @@ async function events(page: Page, name: string) {
   }, name);
 }
 
-test('fica acima da lista, identificado e com link seguro', async ({ page }) => {
+test('fica acima da lista, sem rótulo de publicidade e com link seguro', async ({ page }) => {
   await page.goto('/');
   await expect(banner(page)).toBeVisible();
-  await expect(banner(page).getByText('Publicidade', { exact: true })).toBeVisible();
+  await expect(banner(page).getByText(/publicidade/i)).toHaveCount(0);
 
   const link = banner(page).getByRole('link', { name: /maré/i });
   await expect(link).toHaveAttribute('target', '_blank');
-  await expect(link).toHaveAttribute('rel', /sponsored/);
-  await expect(link).toHaveAttribute('rel', /noopener/);
+  await expect(link).toHaveAttribute('rel', 'noopener');
   const url = new URL((await link.getAttribute('href'))!);
   expect(url.origin).toBe('https://tabuademares.maceio.br');
   expect(url.searchParams.get('utm_source')).toBe('agenda-maceio');

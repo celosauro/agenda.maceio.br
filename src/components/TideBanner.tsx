@@ -9,8 +9,9 @@ const HREF =
   'https://tabuademares.maceio.br/?utm_source=agenda-maceio&utm_medium=banner&utm_campaign=divulgacao&utm_content=home';
 
 /**
- * Banner próprio do Tábua de Marés Maceió. É um link comum, sem script de
- * terceiros nem cookie: não depende do consentimento de publicidade, que
+ * Banner do Tábua de Marés Maceió, site do mesmo grupo: não é anúncio pago, por
+ * isso não leva o rótulo "Publicidade" nem `rel="sponsored"`. É um link comum,
+ * sem script de terceiros nem cookie: não depende do consentimento de publicidade, que
  * continua valendo para o AdSense (ver AdSlot).
  */
 export function TideBanner({ className = '' }: { className?: string }) {
@@ -19,14 +20,11 @@ export function TideBanner({ className = '' }: { className?: string }) {
   useEffect(() => observeHalfVisible(ref.current, () => trackBannerView(BANNER_ID, SLOT)), []);
 
   return (
-    <aside ref={ref} aria-label="Publicidade: Tábua de Marés" className={className}>
-      <p className="mb-1 text-[11px] font-medium uppercase tracking-wider text-gray-500 dark:text-slate-400">
-        Publicidade
-      </p>
+    <aside ref={ref} aria-label="Tábua de Marés" className={className}>
       <a
         href={HREF}
         target="_blank"
-        rel="sponsored noopener"
+        rel="noopener"
         onClick={() => trackBannerClick(BANNER_ID, SLOT)}
         className="group flex items-center gap-3 rounded-2xl border border-cyan-200 bg-gradient-to-r from-cyan-50 to-teal-100 p-4 shadow-sm transition-shadow hover:shadow-md focus:outline-none focus-visible:ring-2 focus-visible:ring-cyan-600 focus-visible:ring-offset-2 sm:gap-4 sm:px-6 dark:border-cyan-900 dark:from-cyan-950 dark:to-teal-950 dark:focus-visible:ring-offset-slate-950"
       >
