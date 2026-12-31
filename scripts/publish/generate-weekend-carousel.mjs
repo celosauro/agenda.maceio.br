@@ -4,9 +4,8 @@
  * Gera o carrossel de Instagram com os destaques do próximo fim de semana.
  *
  * A seleção reutiliza `scripts/lib/highlights.mjs`: todos os eventos do fim de
- * semana em America/Maceio entram como destaque. Para caber no limite de 10
- * imagens, os slides usam o evento mais antigo de cada categoria; os demais
- * continuam na legenda e na agenda do site.
+ * semana em America/Maceio entram como destaque. A distribuição em
+ * até 20 slides (tela cheia e grades) fica em `allocateSlides`.
  *
  * O fluxo comum (argumentos, preview, renderização e manifest) fica em
  * `scripts/lib/carousel-run.mjs`.
@@ -67,13 +66,9 @@ const config = {
   dryRun: {
     summary: ({ unique, source, outside }) =>
       `Destaques: ${unique} único(s) (${source} no fim de semana, ${outside} fora de Maceió)`,
-    selected: (count) =>
-      `Selecionados: ${count} (o evento mais antigo de cada categoria)`,
-    slides: (total, count) => `Slides: ${total} (capa + ${count} categorias + CTA)`,
   },
   final: {
     highlights: (count) => `${count} destaques no fim de semana`,
-    selected: (count) => `${count} categorias nos slides (o evento mais antigo de cada)`,
   },
 };
 

@@ -15,15 +15,16 @@ A seleção reutiliza o commit `8e01ad3` (`scripts/lib/highlights.mjs`):
 1. `markWeekendHighlights` marca como `destaque: "sim"` todos os eventos do fim
    de semana em curso (`America/Maceio`), de sexta a domingo.
 2. `selectUpcomingWeekend` mantém apenas os eventos que ainda não encerraram.
-3. O gerador seleciona **o evento mais antigo de cada categoria** para os slides.
-   Os demais continuam na legenda e na agenda do site.
+3. O gerador distribui os eventos entre slides de tela cheia e grades (ver
+   [Slides](#slides)).
 4. Eventos com o mesmo título e local em dias diferentes (ex.: festival de sexta
    a domingo) são mesclados em um slide com o intervalo de datas.
 5. Eventos claramente de outra cidade (Garanhuns, Arapiraca, Recife…) não entram
    na agenda: a coleta e a publicação descartam pelo título/local/endereço. A
    lista fica em `NON_LOCAL_CITIES`, em `scripts/lib/local-events.mjs`, e é
    espelhada em `src/data/allEvents.ts`.
-6. O limite é o do Instagram: **10 slides** — capa + até 8 categorias + CTA.
+6. O limite é o do Instagram: **20 slides** — capa + até 18 slides de eventos +
+   CTA.
 
 Para tirar um evento do carrossel, use `src/data/hidden-event-ids.json`. Ele
 também sai do site, mantendo a curadoria coerente. Como o filtro de cidade já
@@ -49,7 +50,7 @@ semana seguinte. O script é executado manualmente; as saídas em `out/` estão 
 | Opção | Padrão | Descrição |
 |---|---|---|
 | `--date YYYY-MM-DD` | próxima sexta | Data de referência (meio-dia em Maceió) |
-| `--max-slides N` | 10 | Limite de slides (máximo 10) |
+| `--max-slides N` | 20 | Limite de slides (máximo 20) |
 | `--out DIR` | `out/instagram/<sexta>` | Diretório de saída |
 | `--preview` | — | Gera só capa, contra capa e 3 eventos |
 | `--dry-run` | — | Não grava arquivos |
@@ -59,14 +60,17 @@ semana seguinte. O script é executado manualmente; as saídas em `out/` estão 
 - **Capa**: mesma paleta clara da contra capa (rose, coral, âmbar e `ink`),
   título “Fim de semana em Maceió” e faixa inferior com 3 flyers em cartões
   brancos.
-- **Um slide por categoria**: o evento mais antigo daquela categoria, em flyer
-  **full-bleed**, sem painel de legenda sobre a mídia. Ficam apenas o selo da
-  marca e o contador.
+- **Tela cheia**: flyer **full-bleed**, sem painel de legenda sobre a mídia. Com
+  até 18 eventos, um slide para cada; acima disso, só os destaques (o mais
+  antigo de cada categoria).
+- **Grades “E tem mais”**: os demais eventos, em ordem cronológica, com flyer,
+  dia/hora, título e local. São até 4 por slide; se não couber, os destaques
+  caem até 3 e, depois disso, as grades passam a ter até 6.
 - **Fallback sem flyer**: card tipográfico claro, no mesmo estilo da capa.
 - **CTA**: QR code para `agenda.maceio.br/eventos/fim-de-semana/`.
 
-Com o limite de 10 slides, o post mostra até 8 categorias; o restante dos
-eventos continua na legenda e na agenda do site. A seleção está coberta por
+Cabem até 93 eventos nas imagens; o `--dry-run` avisa quantos ficaram fora. A
+distribuição está coberta por
 `scripts/tests/carousel/test-weekend-carousel.mjs`.
 
 ## Legenda
@@ -119,7 +123,7 @@ confortável no celular — ela nunca é cortada automaticamente.
 
 ## Texto alternativo
 
-Cada imagem do carrossel tem um alt text de até **100 caracteres** (limite do
+Cada imagem do carrossel tem um alt text de até **100 caracteres** (1.000 nas grades; limite do
 Instagram), gravado em `alt-text.txt` no mesmo diretório do `caption.txt`:
 
 ```text
@@ -164,8 +168,8 @@ out/instagram/2026-12-11/
   manifest.json
 ```
 
-`manifest.json` traz a janela, a contagem total, os eventos selecionados (um por
-categoria) e os não selecionados. A legenda é limitada a 2.200 caracteres, com
+`manifest.json` traz a janela, a contagem total, os eventos que entraram nos slides
+(`selected`) e os que ficaram fora (`notSelected`). A legenda é limitada a 2.200 caracteres, com
 no máximo 60 por linha; o manifest registra `caption.maxLine`,
 `caption.longLines` e `caption.handles` (quantos eventos saíram com `@`),
 além de `locationInstagram` por evento. Se não couber, o gerador omite os

@@ -17,7 +17,7 @@ export const KIND_WEEKEND = 'weekend';
 export const SUPPORTED_KINDS = [KIND_TODAY, KIND_WEEKEND];
 
 export const MIN_SLIDES = 3;
-export const MAX_SLIDES = 10;
+export const MAX_SLIDES = 20;
 export const CAPTION_MAX_CHARS = 2200;
 export const ALT_MAX_CHARS = 1000;
 export const MAX_IMAGE_BYTES = 8 * 1024 * 1024;

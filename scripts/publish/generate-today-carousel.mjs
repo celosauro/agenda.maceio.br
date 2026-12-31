@@ -49,13 +49,9 @@ const config = {
   dryRun: {
     summary: ({ unique, source, outside }) =>
       `Eventos: ${unique} (${source} hoje, ${outside} fora de Maceió)`,
-    selected: (count) =>
-      `Selecionados: ${count} (o evento mais antigo de cada categoria)`,
-    slides: (total, count) => `Slides: ${total} (capa + ${count} categorias + CTA)`,
   },
   final: {
     highlights: (count) => `${count} evento(s) hoje`,
-    selected: (count) => `${count} categorias nos slides (o evento mais antigo de cada)`,
   },
 };
 
