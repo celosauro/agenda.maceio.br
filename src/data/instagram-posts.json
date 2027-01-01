@@ -82,5 +82,19 @@
     "publishedAt": "2026-12-31T10:08:02.351Z",
     "agendaUrl": "https://agenda.maceio.br/eventos-hoje/",
     "slides": 6
+  },
+  "weekend:2027-01-01": {
+    "key": "weekend:2027-01-01",
+    "kind": "weekend",
+    "referenceDate": "2027-01-01",
+    "window": {
+      "start": "2027-01-01",
+      "end": "2027-01-03"
+    },
+    "mediaId": "17937058455166444",
+    "permalink": "https://www.instagram.com/p/DhpxLrHES8Q/",
+    "publishedAt": "2027-01-01T12:09:31.321Z",
+    "agendaUrl": "https://agenda.maceio.br/eventos/fim-de-semana/",
+    "slides": 20
   }
 }
