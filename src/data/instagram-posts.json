@@ -83,6 +83,20 @@
     "agendaUrl": "https://agenda.maceio.br/eventos-hoje/",
     "slides": 6
   },
+  "today:2027-01-02": {
+    "key": "today:2027-01-02",
+    "kind": "today",
+    "referenceDate": "2027-01-02",
+    "window": {
+      "start": "2027-01-02",
+      "end": "2027-01-02"
+    },
+    "mediaId": "18110485826456697",
+    "permalink": "https://www.instagram.com/p/DhsII5VlboP/",
+    "publishedAt": "2027-01-02T10:08:34.860Z",
+    "agendaUrl": "https://agenda.maceio.br/eventos-hoje/",
+    "slides": 15
+  },
   "weekend:2027-01-01": {
     "key": "weekend:2027-01-01",
     "kind": "weekend",
